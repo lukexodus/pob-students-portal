@@ -6,6 +6,14 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lukexodus/pob_students_portal.git"
+  },
   "author": "Adrian Luke Labasan",
   "license": "ISC"
+  "bugs": {
+    "url": "https://github.com/lukexodus/pob_students_portal/issues"
+  },
+  "homepage": "https://github.com/lukexodus/pob_students_portal#readme"
 }
