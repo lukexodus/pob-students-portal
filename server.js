@@ -1,25 +1,28 @@
 const express = require('express');
 const cors = require('cors');
-
 const path = require('path');
+const passport = require('passport');
+require('dotenv').config()
+
+const PORT = 5000;
 
 const app = express();
 
-const PORT = 5000;
-app.use(cors());
+require('./config/database');
+require('./config/passport')(passport);
+
+app.use(passport.initialize());
+
+app.use(express.json());
+app.use(express.urlencoded({extended: true}));
+
 const corsOptions = {
-    origin: "http://localhost:5174"
-}
-// app.use(express.json());
-// app.use(express.urlencoded({extended: true}));
-// app.use((req, res, next) => {
-    // res.header("Access-Control-Allow-Origin", "*");
-    // res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
-    // next();
-//   });
+    origin: process.env.CLIENT_URL
+};
+app.use(cors(corsOptions));
 
-app.get("/api", cors(corsOptions), (req, res) => {
-    res.json({ "users": ["userOne", "userTwo", "userThree"]})
-})
+app.use(express.static(path.join(__dirname, 'client', 'public')));
 
-app.listen(PORT, () => {console.log("Server started on port ${PORT}")})
+app.use("/api/v1", require('./routes'));
+
+app.listen(PORT, () => {console.log(`Server started on port ${PORT}`)})

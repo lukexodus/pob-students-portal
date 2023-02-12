@@ -1,0 +1,66 @@
+const router = require('express').Router();
+const passport = require('passport');
+const utils = require('../lib/utils');
+const { connectToDB } = require('../config/database')
+
+
+
+router.get('/protected', passport.authenticate('jwt', { session: false }), (req, res, next) => {
+    res.status(200).json({ success: true, msg: 'you are authorized!' })
+});
+
+router.post('/login', async (req, res, next) => {
+    try {
+        const db = await connectToDB();
+        const usersCollection = db.collection('users');
+
+        const user = await usersCollection.findOne({username: req.body.username});
+
+        if (!user) {
+            res.status(401).json({ success: false, msg: 'could not find user' });
+        }
+
+        const isValid = utils.validPassword(req.body.password, user.hash);
+
+        if (isValid) {
+            const tokenObject = utils.issueJWT(user._id);
+
+            res.status(200).json({ success: true, user: { username: user.username },  token: tokenObject.token, expiresIn: tokenObject.expires });
+        } else {
+            res.status(401).json({ success: false, msg: "you entered the wrong password;" })
+        }
+
+    } catch (err) {
+        next(err);
+    }
+});
+
+router.post('/register', async (req, res, next) => {
+    console.log("req: ", req);
+    const hashedPassword = await utils.genPassword(req.body.password);
+
+    const newUser = {
+        username: req.body.username,
+        hash: hashedPassword
+    }
+
+    try {
+        const db = await connectToDB();
+        const usersCollection = db.collection('users');
+
+        const insertResult = await usersCollection.insertOne(newUser);
+        const id = insertResult.insertedId;
+
+        if (id) {
+            const jwt = utils.issueJWT(id);
+
+            res.json({success: true, user: {_id: id, token: jwt.token, expiresIn: jwt.expires}})
+        }
+    } catch (err) {
+        next(err);
+    }
+    
+
+});
+
+module.exports = router;
