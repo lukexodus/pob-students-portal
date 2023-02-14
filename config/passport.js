@@ -21,11 +21,7 @@ const strategy = new JwtStrategy(options, async (payload, done) => {
         const db = await connectToDB();
         const usersCollection = db.collection('users');
 
-        console.log("payload: ", payload);
-
         const user = await usersCollection.findOne({ _id: new ObjectId(payload.sub) });
-
-        console.log("user: ", user);
 
         if (user) {
             return done(null, user);

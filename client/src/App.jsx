@@ -1,27 +1,17 @@
-import React,  { useEffect, useState } from 'react';
-import './App.css';
+import React, { useEffect, useState } from 'react';
+import {Route, BrowserRouter, Routes} from 'react-router-dom';
+import Auth from "./components/Auth";
 
-function App() {
-  const [backendData, setBackendData] = useState([]);
-
-  useEffect(() => {
-    fetch("http://localhost:5000/api")
-    .then(res => res.json())
-    .then(data => setBackendData(data))
-  }, []);
-
+const App = () => {
   return (
-    <div>
-      Hello World!
-      {(typeof backendData.users === "undefined") ? (
-        <p>Loading...</p>
-      ) : (
-        backendData.users.map((user, i) => (
-          <p>{user}</p>
-        ))
-      )}
-    </div>
+    <div>App</div>
+    // <BrowserRouter>
+    //   <Routes>
+    //     <Route path='/auth' element={<Auth/>}/>
+    //     <Route path="/" element={<div>Hello World!</div>} />
+    //   </Routes>
+    // </BrowserRouter>
   )
 }
 
-export default App;
+export default App

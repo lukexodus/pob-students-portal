@@ -3,7 +3,7 @@ const { MongoClient } = require('mongodb');
 require('dotenv').config();
 
 const client = new MongoClient(process.env.DB_STRING, { useNewUrlParser: true });
-const dbName = "pob_students_portal";
+const dbName = "pobStudentsPortal";
 
 // if (process.env.NODE_ENV === 'development') {
 
