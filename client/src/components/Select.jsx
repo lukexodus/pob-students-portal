@@ -2,13 +2,13 @@ import React, {useReducer, useEffect} from "react";
 
 const inputReducer = (state, action) => {
     switch (action.type) {case 'CHANGE':
-        return {...state, value: action.va1};
+        return {...state, value: action.val};
         default: return state;
     }
 }
 
 const Select = (props) => {
-    const [selectState, dispatch] = useReducer(inputReducer, {value: 'Student'});
+    const [selectState, dispatch] = useReducer(inputReducer, {value: 'student'});
 
     const {id, onSelect} = props;
     const {value} = selectState;

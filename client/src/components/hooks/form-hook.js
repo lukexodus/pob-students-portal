@@ -26,5 +26,5 @@ export const useForm = (initialInput) => {
         dispatch({type: 'SET_DATA', inputs: inputData})
     }, []);
 
-    return [formState, inputHandler];
+    return [formState, inputHandler, setFormData];
 }

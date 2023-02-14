@@ -2,7 +2,7 @@ import React, {useReducer, useEffect} from "react";
 
 const inputReducer = (state, action) => {
     switch (action.type) {case 'CHANGE':
-        return {...state, value: action.va1};
+        return {...state, value: action.val};
         default: return state;
     }
 }
@@ -13,7 +13,13 @@ const [inputState, dispatch] = useReducer(inputReducer, {value: ''});
 const {id, onInput} = props;
 const {value} = inputState;
 
-useEffect(() => { onInput(id, value)}, [id, onInput, value])
+useEffect(() => {
+    if (props.type === 'number') {
+        onInput(id, parseInt(value))
+    } else {
+        onInput(id, value);
+    }
+}, [id, onInput, value])
 
 const changeHandler = event => { dispatch( {type: 'CHANGE', val: event.target.value}); }
 const element = props.element === 'input' ? (

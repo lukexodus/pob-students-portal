@@ -1,3 +1,5 @@
-export default sections = [
-    '8-SPA'
+const sections = [
+    ['8-spa', '8-SPA']
 ];
+
+export default sections

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useForm } from './hooks/form-hook';
 import Input from "./Input";
 import Select from "./Select";
@@ -6,12 +6,12 @@ import roles from "../config/roles";
 import sections from "../config/sections";
  
 const Auth = (props) => {
-    const [formState, inputHandler] = useForm({
+    const [formState, inputHandler, setFormData] = useForm({
         email: { value: ''},
         password: {value: ''},
         firstName: {value: ''},
         lastName: {value: ''},
-        role: {value: 'student'},
+        role: {value: ''},
         LRN: {value: ''},
         section: { value: '' },
         gradeLevel: { value: '' }
@@ -23,8 +23,8 @@ const Auth = (props) => {
     const sectionHandler = useCallback(inputHandler, [formState.section])
 
     useEffect(() => {
-        sectionHandler(gradeLevel, formState.section.match(/^\d*/))
-    }, [formState.section])
+        sectionHandler("gradeLevel", formState.inputs.section.value.match(/^\d*/)[0])
+    }, [formState.inputs.section.value])
 
     const switchModeHandler = () => {
         if(!isLoginMode) {
@@ -60,13 +60,22 @@ const Auth = (props) => {
             </>
             )}
 
-            {(!isLoginMode && formState.role === 'student') && (
+            {(!isLoginMode && formState.inputs.role.value === 'student') && (
+            <>
+            <Input element="input" id="lrn" name="lrn" type="number" label="LRN"
+                    onInput={inputHandler} required="required" />
+            <Select id="section" name="section" label="Select Section" arrayOfData={sections} onSelect={inputHandler} />
+            </>
+            )}
+
+            {/* TODO */}
+            {/* {(!isLoginMode && formState.inputs.role.value === 'parent') && (
             <>
             <Input element="input" id="lrn" name="lrn" type="text" label="LRN"
                     onInput={inputHandler} required="required" />
             <Select id="section" name="section" label="Select Section" arrayOfData={sections} onSelect={inputHandler} />
             </>
-            )}
+            )} */}
             
             <Input id="email" name="email" element="input" type="email" label="E-mail" onInput=  {inputHandler} />
             <Input id="password" name="password" element="input" type="password" label="Password"
