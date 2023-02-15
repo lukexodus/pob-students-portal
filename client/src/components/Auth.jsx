@@ -4,6 +4,7 @@ import Input from "./Input";
 import Select from "./Select";
 import roles from "../config/roles";
 import sections from "../config/sections";
+import { API_URL } from "../config/config";
  
 const Auth = (props) => {
     const [formState, inputHandler, setFormData] = useForm({
@@ -12,28 +13,29 @@ const Auth = (props) => {
         firstName: {value: ''},
         lastName: {value: ''},
         role: {value: ''},
-        LRN: {value: ''},
+        LRN: {value: 0},
         section: { value: '' },
+        adviseeSection: { value: '' },
         gradeLevel: { value: '' }
     })
 
     const [isLoginMode, setIsLoginMode] = useState(true);
-    const [authRoute, setAuthRoute] = useState("/api/v1/users/register");
+    const [authRoute, setAuthRoute] = useState(`${API_URL}/api/v1/users/register`);
 
-    const sectionHandler = useCallback(inputHandler, [formState.section])
+    const gradeLevelHandler = useCallback(inputHandler, [formState.section])
 
     useEffect(() => {
-        sectionHandler("gradeLevel", formState.inputs.section.value.match(/^\d*/)[0])
+        gradeLevelHandler("gradeLevel", formState.inputs.section.value.match(/^\d*/)[0])
     }, [formState.inputs.section.value])
 
     const switchModeHandler = () => {
         if(!isLoginMode) {
-            setAuthRoute("/api/v1/users/register");
+            setAuthRoute(`${API_URL}/api/v1/users/register`);
             setFormData({
                 name: undefined
             })
         } else {
-            setAuthRoute("/api/v1/users/login");
+            setAuthRoute(`${API_URL}/api/v1/users/login`);
             setFormData({
                 ...formState.inputs,
                 name: {value: ''}
@@ -45,11 +47,26 @@ const Auth = (props) => {
     const authSubmitHandler = (event) => {
         event.preventDefault();
         console.log(formState.inputs);
+
+        fetch({authRoute}, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formState.inputs)
+          })
+          .then(res => res.json())
+          .then(data => {
+            console.log(data);
+          })
+          .catch(error => {
+            console.error(error);
+          });
     }
 
     return ( 
         <>
-        <form onSubmit={authSubmitHandler} action={authRoute} method="POST">
+        <form onSubmit={authSubmitHandler}>
             {!isLoginMode && (
             <>
             <Input element="input" id="firstName" name="firstName" type="text" label="First Name"
@@ -68,6 +85,12 @@ const Auth = (props) => {
             </>
             )}
 
+            {(!isLoginMode && formState.inputs.role.value === 'admin') && (
+            <>
+            <Select id="adviseeSection" name="adviseeSection" label="Select Advisee Section" arrayOfData={sections} onSelect={inputHandler} />
+            </>
+            )}
+
             {/* TODO */}
             {/* {(!isLoginMode && formState.inputs.role.value === 'parent') && (
             <>
@@ -76,7 +99,7 @@ const Auth = (props) => {
             <Select id="section" name="section" label="Select Section" arrayOfData={sections} onSelect={inputHandler} />
             </>
             )} */}
-            
+
             <Input id="email" name="email" element="input" type="email" label="E-mail" onInput=  {inputHandler} />
             <Input id="password" name="password" element="input" type="password" label="Password"
                 onInput={inputHandler} />

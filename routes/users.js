@@ -6,7 +6,7 @@ const { connectToDB } = require('../config/database')
 
 
 router.get('/protected', passport.authenticate('jwt', { session: false }), (req, res, next) => {
-    res.status(200).json({ success: true, msg: 'you are authorized!' })
+    res.status(200).json({ success: true, msg: 'You are authorized!' })
 });
 
 router.post('/login', async (req, res, next) => {
@@ -36,7 +36,6 @@ router.post('/login', async (req, res, next) => {
 });
 
 router.post('/register', async (req, res, next) => {
-    console.log("req: ", req);
     const hashedPassword = await utils.genPassword(req.body.password);
 
     const newUser = {
@@ -59,8 +58,28 @@ router.post('/register', async (req, res, next) => {
     } catch (err) {
         next(err);
     }
-    
+});
 
+router.post('/add-lrn', passport.authenticate('jwt', { session: false }), async (req, res, next) => {
+    const LRNs = [
+
+    ]
+
+    try {
+        const db = await connectToDB();
+        const LRNsCollection = db.collection('users.students.LRNs');
+
+        const insertResult = await LRNsCollection.insertMany(LRNs);
+        const insertedCount = insertResult.insertedCount;
+
+        if (insertedCount !== 0) {
+            res.json({success: true, msg:'LRNs added.'})
+        } else {
+            res.json({success: false, msg:'An error occured.'})
+        }
+    } catch (err) {
+        next(err);
+    }
 });
 
 module.exports = router;
