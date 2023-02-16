@@ -28,3 +28,16 @@ export const useForm = (initialInput) => {
 
     return [formState, inputHandler, setFormData];
 }
+
+export const processFormState = (formState) => {
+    const keys = Object.keys(formState);
+    let newFormState = {};
+    for (let key of keys) {
+        let value = formState[key].value;
+        if (Array.isArray(value) && value.length === 0 ) { continue; }
+        if (value) { 
+            newFormState[key] = formState[key].value;
+        }
+    }
+    return newFormState;
+}

@@ -40,7 +40,8 @@ router.post('/register', async (req, res, next) => {
 
     const newUser = {
         username: req.body.username,
-        hash: hashedPassword
+        hash: hashedPassword,
+        role: req.body.role,
     }
 
     try {
@@ -61,9 +62,7 @@ router.post('/register', async (req, res, next) => {
 });
 
 router.post('/add-lrn', passport.authenticate('jwt', { session: false }), async (req, res, next) => {
-    const LRNs = [
-
-    ]
+    const LRNs = req.body.LRNs
 
     try {
         const db = await connectToDB();

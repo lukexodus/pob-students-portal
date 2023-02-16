@@ -1,10 +1,17 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useForm } from './hooks/form-hook';
+import { useForm, processFormState } from './hooks/form-hook';
 import Input from "./Input";
 import Select from "./Select";
+import Button from "./Button";
 import roles from "../config/roles";
 import sections from "../config/sections";
+import subjects from "../config/subjects";
 import { API_URL } from "../config/config";
+import { removeFromList } from "../utils/utils";
+
+const validateForm = (formState) => {
+    
+}
  
 const Auth = (props) => {
     const [formState, inputHandler, setFormData] = useForm({
@@ -16,9 +23,17 @@ const Auth = (props) => {
         LRN: {value: 0},
         section: { value: '' },
         adviseeSection: { value: '' },
+        subjectClasses: { value: {} },
         gradeLevel: { value: '' }
     })
 
+    const [midDataState, midInputHandler] = useForm({
+        subject: { value: '' },
+        section: { value: '' },
+        subjectClass: { value: {} }
+    })
+
+    const [render, setRender] = useState(false);
     const [isLoginMode, setIsLoginMode] = useState(true);
     const [authRoute, setAuthRoute] = useState(`${API_URL}/api/v1/users/register`);
 
@@ -31,65 +46,108 @@ const Auth = (props) => {
     const switchModeHandler = () => {
         if(!isLoginMode) {
             setAuthRoute(`${API_URL}/api/v1/users/register`);
-            setFormData({
-                name: undefined
-            })
         } else {
             setAuthRoute(`${API_URL}/api/v1/users/login`);
-            setFormData({
-                ...formState.inputs,
-                name: {value: ''}
-            })
         }
         setIsLoginMode(prevMode => !prevMode);
     };  
 
+    const addSubjectClassHandler = () => {
+        const subjectClasses = formState.inputs.subjectClasses.value;
+        const subjectClass = midDataState.inputs.subjectClass.value;
+        const subject = Object.keys(subjectClass)[0];
+        if (!subjectClasses[subject]) {
+            setFormData({
+                ...formState.inputs,
+                subjectClasses: {value: subjectClasses.push(subjectClass)}
+            })
+            setRender(!render);
+        }
+    }; 
+
     const authSubmitHandler = (event) => {
         event.preventDefault();
-        console.log(formState.inputs);
+        console.log("Form State: ", formState.inputs);
+        console.log("processed Form State: ", processFormState(formState.inputs));
 
-        fetch({authRoute}, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(formState.inputs)
-          })
-          .then(res => res.json())
-          .then(data => {
-            console.log(data);
-          })
-          .catch(error => {
-            console.error(error);
-          });
+        // fetch({authRoute}, {
+        //     method: 'POST',
+        //     headers: {
+        //       'Content-Type': 'application/json'
+        //     },
+        //     body: JSON.stringify(formState.inputs)
+        //   })
+        //   .then(res => res.json())
+        //   .then(data => {
+        //     console.log(data);
+        //   })
+        //   .catch(error => {
+        //     console.error(error);
+        //   });
     }
 
     return ( 
         <>
+        <span></span>
         <form onSubmit={authSubmitHandler}>
+            {/* GLOBAL */}
+
             {!isLoginMode && (
             <>
             <Input element="input" id="firstName" name="firstName" type="text" label="First Name"
-                    onInput={inputHandler} required="required" />
+                    onInput={inputHandler} />
             <Input element="input" id="lastName" name="lastName" type="text" label="Last Name"
-                    onInput={inputHandler} required="required" />
+                    onInput={inputHandler} />
             <Select id="role" name="role" label="Select Role" arrayOfData={roles} onSelect={inputHandler} />
             </>
             )}
 
+            {/* STUDENT */}
+
             {(!isLoginMode && formState.inputs.role.value === 'student') && (
             <>
             <Input element="input" id="lrn" name="lrn" type="number" label="LRN"
-                    onInput={inputHandler} required="required" />
+                    onInput={inputHandler} />
             <Select id="section" name="section" label="Select Section" arrayOfData={sections} onSelect={inputHandler} />
             </>
             )}
 
+            {/* ADMIN */}
+
             {(!isLoginMode && formState.inputs.role.value === 'admin') && (
             <>
-            <Select id="adviseeSection" name="adviseeSection" label="Select Advisee Section" arrayOfData={sections} onSelect={inputHandler} />
+            <br/>
+            <Select id="adviseeSection" name="adviseeSection" label="Select Advisee Section" arrayOfData={sections} onSelect={inputHandler} /><br/>
+            {((formState.inputs.adviseeSection.value && formState.inputs.adviseeSection.value !== "Select Advisee Section")) && (
+                <>
+                <span>Advisee Section: {Object.fromEntries(sections)[formState.inputs.adviseeSection.value]}</span>
+                <br/>
+                </>
+            )}<br/>
+
+            <span>Add Subject Classes</span><br/>
+            I teach
+            <Select variant="secondary" size="small" id="subject" name="subject" label="what subject" arrayOfData={subjects} onSelect={midInputHandler} />
+            at
+            <Select id="section" name="section" label="what section" arrayOfData={sections} onSelect={midInputHandler} />
+            <Button variant="secondary" size="small" type="button" onClick={addSubjectClassHandler} >
+                Add
+            </Button><br/>
+            {(Object.keys(formState.inputs.subjectClasses.value).length !== 0) && (
+            <>
+            <span>Subject Classes:</span>
+            <ul>
+                {/* {(formState.inputs.subjectClasses.value.map((item, i) => (
+                    <li key={i}>{Object.fromEntries(sections)[item]} <Button variant="secondary" size="small" onClick={() => { removeFromList(formState.inputs.subjectClasses.value, item); setRender(!render); }}>x</Button></li>
+                ))
+                )} */}
+            </ul><br/><br/>
             </>
             )}
+            </>
+            )}
+
+            {/* PARENT */}
 
             {/* TODO */}
             {/* {(!isLoginMode && formState.inputs.role.value === 'parent') && (
@@ -100,13 +158,15 @@ const Auth = (props) => {
             </>
             )} */}
 
-            <Input id="email" name="email" element="input" type="email" label="E-mail" onInput=  {inputHandler} />
+            {/* GLOBAL */}
+
+            <br/><Input id="email" name="email" element="input" type="email" label="E-mail" onInput=  {inputHandler} />
             <Input id="password" name="password" element="input" type="password" label="Password"
                 onInput={inputHandler} />
-            <button type="submit">{isLoginMode ? 'LOGIN' : 'SIGNUP'}</button>
-            <button type="button" onClick={switchModeHandler} >
+            <Button type="submit" size="small">{isLoginMode ? 'LOGIN' : 'SIGNUP'}</Button>
+            <Button type="button" variant="secondary" size="small" onClick={switchModeHandler} >
                 SWITCH TO {isLoginMode ? 'SIGNUP' : 'LOGIN'}
-            </button>
+            </Button>
             </form>
         </> 
     );
