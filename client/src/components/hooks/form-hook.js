@@ -35,6 +35,7 @@ export const processFormState = (formState) => {
     for (let key of keys) {
         let value = formState[key].value;
         if (Array.isArray(value) && value.length === 0 ) { continue; }
+        if (typeof value === "object" && Object.keys(value).length === 0) { continue; }
         if (value) { 
             newFormState[key] = formState[key].value;
         }

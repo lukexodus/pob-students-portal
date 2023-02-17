@@ -9,6 +9,10 @@ import subjects from "../config/subjects";
 import { API_URL } from "../config/config";
 import { removeFromList } from "../utils/utils";
 
+
+const whatSubject = "what subject";
+const whatSection = "what section";
+
 const validateForm = (formState) => {
     
 }
@@ -28,11 +32,11 @@ const Auth = (props) => {
     })
 
     const [midDataState, midInputHandler] = useForm({
-        subject: { value: '' },
-        section: { value: '' },
-        subjectClass: { value: {} }
+        subject: { value: whatSubject },
+        section: { value: whatSection }
     })
 
+    const [subjectClassValidationMsg, setSubjectClassValidationMsg] = useState('');
     const [render, setRender] = useState(false);
     const [isLoginMode, setIsLoginMode] = useState(true);
     const [authRoute, setAuthRoute] = useState(`${API_URL}/api/v1/users/register`);
@@ -53,14 +57,23 @@ const Auth = (props) => {
     };  
 
     const addSubjectClassHandler = () => {
-        const subjectClasses = formState.inputs.subjectClasses.value;
-        const subjectClass = midDataState.inputs.subjectClass.value;
-        const subject = Object.keys(subjectClass)[0];
-        if (!subjectClasses[subject]) {
-            setFormData({
-                ...formState.inputs,
-                subjectClasses: {value: subjectClasses.push(subjectClass)}
-            })
+        console.log("midDataState", midDataState);
+        const section = midDataState.inputs.section.value;
+        const subject = midDataState.inputs.subject.value;
+        if ((section === whatSection || !section) || (subject === whatSubject  || !subject)) {
+            setSubjectClassValidationMsg('Please enter both subject and section.');
+            return
+        } else {
+            setSubjectClassValidationMsg('');
+        }
+
+        if (!formState.inputs.subjectClasses.value[section]) {
+            formState.inputs.subjectClasses.value[section] = [subject];
+            setRender(!render);
+        } else if (formState.inputs.subjectClasses.value[section].includes(subject)) {
+            return
+        } else {
+            formState.inputs.subjectClasses.value[section].push(subject)
             setRender(!render);
         }
     }; 
@@ -127,20 +140,27 @@ const Auth = (props) => {
 
             <span>Add Subject Classes</span><br/>
             I teach
-            <Select variant="secondary" size="small" id="subject" name="subject" label="what subject" arrayOfData={subjects} onSelect={midInputHandler} />
+            <Select variant="secondary" size="small" id="subject" name="subject" label={whatSubject} arrayOfData={subjects} onSelect={midInputHandler} />
             at
-            <Select id="section" name="section" label="what section" arrayOfData={sections} onSelect={midInputHandler} />
+            <Select id="section" name="section" label={whatSection} arrayOfData={sections} onSelect={midInputHandler} />
             <Button variant="secondary" size="small" type="button" onClick={addSubjectClassHandler} >
                 Add
-            </Button><br/>
+            </Button>
+            <span>{subjectClassValidationMsg}</span><br/>
             {(Object.keys(formState.inputs.subjectClasses.value).length !== 0) && (
             <>
             <span>Subject Classes:</span>
             <ul>
-                {/* {(formState.inputs.subjectClasses.value.map((item, i) => (
-                    <li key={i}>{Object.fromEntries(sections)[item]} <Button variant="secondary" size="small" onClick={() => { removeFromList(formState.inputs.subjectClasses.value, item); setRender(!render); }}>x</Button></li>
+                {(Object.keys(formState.inputs.subjectClasses.value).map((section, i) => (
+                    <li key={i}>{Object.fromEntries(sections)[section]} <Button variant="secondary" size="small" onClick={() => { delete formState.inputs.subjectClasses.value[section]; setRender(!render); }}>x</Button>
+                    <ul>
+                        {(formState.inputs.subjectClasses.value[section].map((subject, j) => (
+                            <li key={j}>{Object.fromEntries(subjects)[subject]}</li>
+                        )))}
+                    </ul>
+                    </li>
                 ))
-                )} */}
+                )}
             </ul><br/><br/>
             </>
             )}
