@@ -23,7 +23,7 @@ router.post('/login', async (req, res, next) => {
         const isValid = utils.validPassword(req.body.password, user.hash);
 
         if (isValid) {
-            const tokenObject = utils.issueJWT(user._id);
+            const tokenObject = utils.issueJWT(user);
 
             res.status(200).json({ success: true, user: { username: user.username },  token: tokenObject.token, expiresIn: tokenObject.expires });
         } else {
@@ -68,12 +68,12 @@ router.post('/register', async (req, res, next) => {
         const id = insertResult.insertedId;
 
         if (id) {
-            const jwt = utils.issueJWT(id);
+            const jwt = utils.issueJWT({...newUser, _id: id});
 
-            let response = {success: true, user: {_id: id, token: jwt.token, expiresIn: jwt.expires, ...newUser}};
+            let response = {success: true, user: {_id: id, ...newUser}, token: jwt.token, expiresIn: jwt.expires};
             delete response.hash;
 
-            res.json(response);
+            res.status(200).json(response);
         }
     } catch (err) {
         next(err);

@@ -1,10 +1,23 @@
 import React from 'react';
 import { Route, BrowserRouter, Routes, Link } from 'react-router-dom';
+import axios from "axios";
 import './App.css'
 import Auth from "./components/Auth";
 import Layout from "./components/Layout";
 import AddLRN from "./components/AddLRN";
 
+// axios.defaults.baseURL = API_URL;
+
+axios.interceptors.request.use((req) => {
+  const idToken = localStorage.getItem('token');
+  if (idToken) {
+    const newReq = {...req, Authorization: idToken};
+    console.log(newReq);
+    return newReq;
+  } else {
+    return req;
+  }
+})
 
 const App = () => {
   return (

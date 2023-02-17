@@ -8,8 +8,7 @@ import roles from "../config/roles";
 import sections from "../config/sections";
 import subjects from "../config/subjects";
 import { API_URL } from "../config/config";
-console.log("API_URL ", API_URL);
-
+import { setLocalStorage } from "../services/auth"
 
 const whatSubject = "what subject";
 const whatSection = "what section";
@@ -152,6 +151,19 @@ const Auth = (props) => {
             setFormValidationMsg('');
         }
 
+        console.log("authRoute ", authRoute);
+        
+        // axios.get(`${API_URL}/api/v1/users/protected`)
+        //     .then(res => {
+        //         console.log("res.data ", res.data);
+        //         setLocalStorage(res.data)
+        //     })
+        //     .catch(error => {
+        //         console.log("An error occured.")
+        //         console.error(error);
+        //     })
+        // }
+
         axios.post(authRoute, JSON.stringify(processedFormState), {
             headers: {
                 'Content-Type': 'application/json'
@@ -159,6 +171,7 @@ const Auth = (props) => {
         })
             .then(res => {
                 console.log("res.data ", res.data);
+                setLocalStorage(res.data)
             })
             .catch(error => {
                 console.log("An error occured.")
