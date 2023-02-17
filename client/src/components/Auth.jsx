@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useForm, processFormState } from './hooks/form-hook';
+import axios from "axios";
 import Input from "./Input";
 import Select from "./Select";
 import Button from "./Button";
@@ -7,6 +8,7 @@ import roles from "../config/roles";
 import sections from "../config/sections";
 import subjects from "../config/subjects";
 import { API_URL } from "../config/config";
+console.log("API_URL ", API_URL);
 
 
 const whatSubject = "what subject";
@@ -97,7 +99,8 @@ const Auth = (props) => {
     }, [formState.inputs.role.value])
 
     const switchModeHandler = () => {
-        if(!isLoginMode) {
+        setIsLoginMode(!isLoginMode);
+        if(isLoginMode) {
             setAuthRoute(`${API_URL}/api/v1/users/register`);
         } else {
             setAuthRoute(`${API_URL}/api/v1/users/login`);
@@ -113,7 +116,6 @@ const Auth = (props) => {
                 gradeLevel: { value: '' }
             })
         }
-        setIsLoginMode(prevMode => !prevMode);
     };  
 
     const addSubjectClassHandler = () => {
@@ -150,20 +152,18 @@ const Auth = (props) => {
             setFormValidationMsg('');
         }
 
-        // fetch({authRoute}, {
-        //     method: 'POST',
-        //     headers: {
-        //       'Content-Type': 'application/json'
-        //     },
-        //     body: JSON.stringify(processFormState(formState.inputs));)
-        //   })
-        //   .then(res => res.json())
-        //   .then(data => {
-        //     console.log(data);
-        //   })
-        //   .catch(error => {
-        //     console.error(error);
-        //   });
+        axios.post(authRoute, JSON.stringify(processedFormState), {
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+            .then(res => {
+                console.log("res.data ", res.data);
+            })
+            .catch(error => {
+                console.log("An error occured.")
+                console.error(error);
+            })
     }
 
     return ( 

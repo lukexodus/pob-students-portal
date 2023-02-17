@@ -36,17 +36,33 @@ router.post('/login', async (req, res, next) => {
 });
 
 router.post('/register', async (req, res, next) => {
+    console.log("req.body ", req.body);
     const hashedPassword = await utils.genPassword(req.body.password);
+    const role = req.body.role;
 
     const newUser = {
-        username: req.body.username,
+        firstName: req.body.firstName,
+        lastName: req.body.lastName,
+        role: role,
+        email: req.body.email,
         hash: hashedPassword,
-        role: req.body.role,
+    }
+
+    if (role === "student") {
+        newUser.lrn = req.body.lrn;
+        newUser.section = req.body.section;
+    } else if (role === "admin") {
+        if (newUser.adviseeSection) {
+            newUser.adviseeSection = req.body.adviseeSection;
+        }
+        newUser.subjectClasses = req.body.subjectClasses;
+    } else if (role === "parent") {
+
     }
 
     try {
         const db = await connectToDB();
-        const usersCollection = db.collection('users');
+        const usersCollection = db.collection(`users.${role}s`);
 
         const insertResult = await usersCollection.insertOne(newUser);
         const id = insertResult.insertedId;
@@ -54,7 +70,10 @@ router.post('/register', async (req, res, next) => {
         if (id) {
             const jwt = utils.issueJWT(id);
 
-            res.json({success: true, user: {_id: id, token: jwt.token, expiresIn: jwt.expires}})
+            let response = {success: true, user: {_id: id, token: jwt.token, expiresIn: jwt.expires, ...newUser}};
+            delete response.hash;
+
+            res.json(response);
         }
     } catch (err) {
         next(err);
@@ -62,7 +81,7 @@ router.post('/register', async (req, res, next) => {
 });
 
 router.post('/add-lrn', passport.authenticate('jwt', { session: false }), async (req, res, next) => {
-    const LRNs = req.body.LRNs
+    const LRNs = req.body.LRNs;
 
     try {
         const db = await connectToDB();
@@ -79,6 +98,12 @@ router.post('/add-lrn', passport.authenticate('jwt', { session: false }), async 
     } catch (err) {
         next(err);
     }
+});
+
+module.exports = router;
+
+router.post('/get-test', async (req, res, next) => {
+    res.json({ ...req.body.jsonData })
 });
 
 module.exports = router;

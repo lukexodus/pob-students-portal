@@ -19,7 +19,8 @@ app.use(express.urlencoded({extended: true}));
 const corsOptions = {
     origin: process.env.CLIENT_URL
 };
-app.use(cors(corsOptions));
+// app.use(cors(corsOptions));
+app.use(cors());
 
 app.use(express.static(path.join(__dirname, 'client', 'public')));
 
