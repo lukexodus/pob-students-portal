@@ -11,9 +11,34 @@ import { API_URL } from "../config/config";
 
 const whatSubject = "what subject";
 const whatSection = "what section";
+const selectRole = "Select Role";
+const selectSection = "Select Section";
 
-const validateForm = (formState) => {
-    
+const validateForm = (formState, isLoginMode) => {
+    if (!isLoginMode) {
+        if (!formState.role || formState.role === selectRole) {return false;}
+        if (
+            !formState.firstName ||
+            !formState.lastName ||
+            !formState.email ||
+            !formState.password
+        ) {return false;}
+        else if (
+            formState.role === "student" &&
+            (!formState.lrn ||
+            !formState.section || formState.section === selectSection)
+        ) {return false;}
+        else if (
+            formState.role === "admin" &&
+            (!formState.subjectClasses)
+        ) {return false;}
+    } else {
+        if (
+            !formState.email ||
+            !formState.password
+        ) {return false;}
+    }
+    return true;
 }
  
 const Auth = (props) => {
@@ -36,6 +61,7 @@ const Auth = (props) => {
     })
 
     const [subjectClassValidationMsg, setSubjectClassValidationMsg] = useState('');
+    const [formValidationMsg, setFormValidationMsg] = useState('');
     const [render, setRender] = useState(false);
     const [isLoginMode, setIsLoginMode] = useState(true);
     const [authRoute, setAuthRoute] = useState(`${API_URL}/api/v1/users/register`);
@@ -75,6 +101,17 @@ const Auth = (props) => {
             setAuthRoute(`${API_URL}/api/v1/users/register`);
         } else {
             setAuthRoute(`${API_URL}/api/v1/users/login`);
+            setFormData({
+                ...formState.inputs,
+                firstName: {value: ''},
+                lastName: {value: ''},
+                role: {value: ''},
+                LRN: {value: 0},
+                section: { value: '' },
+                adviseeSection: { value: '' },
+                subjectClasses: { value: {} },
+                gradeLevel: { value: '' }
+            })
         }
         setIsLoginMode(prevMode => !prevMode);
     };  
@@ -103,14 +140,22 @@ const Auth = (props) => {
     const authSubmitHandler = (event) => {
         event.preventDefault();
         console.log("Form State: ", formState.inputs);
-        console.log("processed Form State: ", processFormState(formState.inputs));
+        const processedFormState = processFormState(formState.inputs);
+        console.log("processed Form State: ", processedFormState);
+
+        if (!validateForm(processedFormState, isLoginMode)) {
+            setFormValidationMsg('Some of the required fields are empty.');
+            return
+        } else {
+            setFormValidationMsg('');
+        }
 
         // fetch({authRoute}, {
         //     method: 'POST',
         //     headers: {
         //       'Content-Type': 'application/json'
         //     },
-        //     body: JSON.stringify(formState.inputs)
+        //     body: JSON.stringify(processFormState(formState.inputs));)
         //   })
         //   .then(res => res.json())
         //   .then(data => {
@@ -123,7 +168,7 @@ const Auth = (props) => {
 
     return ( 
         <>
-        <span></span>
+        <span>{formValidationMsg}</span>
         <form onSubmit={authSubmitHandler}>
             {/* GLOBAL */}
 
@@ -133,7 +178,7 @@ const Auth = (props) => {
                     onInput={inputHandler} />
             <Input element="input" id="lastName" name="lastName" type="text" label="Last Name"
                     onInput={inputHandler} />
-            <Select id="role" name="role" label="Select Role" arrayOfData={roles} onSelect={inputHandler} />
+            <Select id="role" name="role" label={selectRole} arrayOfData={roles} onSelect={inputHandler} />
             </>
             )}
 
@@ -143,7 +188,7 @@ const Auth = (props) => {
             <>
             <Input element="input" id="lrn" name="lrn" type="number" label="LRN"
                     onInput={inputHandler} />
-            <Select id="section" name="section" label="Select Section" arrayOfData={sections} onSelect={inputHandler} />
+            <Select id="section" name="section" label={selectSection} arrayOfData={sections} onSelect={inputHandler} />
             </>
             )}
 
