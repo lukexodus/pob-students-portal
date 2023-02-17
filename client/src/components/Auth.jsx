@@ -7,7 +7,6 @@ import roles from "../config/roles";
 import sections from "../config/sections";
 import subjects from "../config/subjects";
 import { API_URL } from "../config/config";
-import { removeFromList } from "../utils/utils";
 
 
 const whatSubject = "what subject";
@@ -47,6 +46,30 @@ const Auth = (props) => {
         gradeLevelHandler("gradeLevel", formState.inputs.section.value.match(/^\d*/)[0])
     }, [formState.inputs.section.value])
 
+    useEffect(() => {
+        const role = formState.inputs.role.value;
+        if (role === "student") {
+            setFormData({
+                ...formState.inputs,
+                adviseeSection: { value: '' },
+                subjectClasses: { value: {} }
+            })
+        } else if (role === "admin") {
+            setFormData({
+                ...formState.inputs,
+                lrn: { value: 0 },
+                section: { value: '' }
+            })
+        } else if (role === "parent") {
+            setFormData({
+                ...formState.inputs,
+                lrn: { value: 0 },
+                adviseeSection: { value: '' },
+                subjectClasses: { value: {} }
+            })
+        }
+    }, [formState.inputs.role.value])
+
     const switchModeHandler = () => {
         if(!isLoginMode) {
             setAuthRoute(`${API_URL}/api/v1/users/register`);
@@ -57,7 +80,6 @@ const Auth = (props) => {
     };  
 
     const addSubjectClassHandler = () => {
-        console.log("midDataState", midDataState);
         const section = midDataState.inputs.section.value;
         const subject = midDataState.inputs.subject.value;
         if ((section === whatSection || !section) || (subject === whatSubject  || !subject)) {

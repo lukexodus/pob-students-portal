@@ -1,15 +1,23 @@
 import {useReducer, useCallback} from 'react';
 
 const formReducer = (state, action) => {
-    switch(action.type) { case 'INPUT_CHANGE':
-       return {
-        ...state,
-        inputs: {
-            ...state.inputs,
-            [action.inputId]: {value: action.value}
-        }
-        
-    };
+    switch(action.type) {
+        case 'INPUT_CHANGE':
+            return {
+                ...state,
+                inputs: {
+                    ...state.inputs,
+                    [action.inputId]: {value: action.value}
+                }
+            };
+        case 'SET_DATA':
+            return {
+                ...state,
+                inputs: {
+                    ...state.inputs,
+                    ...action.inputs
+                }
+            };
         default:
             return state
     }    
