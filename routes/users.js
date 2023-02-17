@@ -17,17 +17,20 @@ router.post('/login', async (req, res, next) => {
         const user = await usersCollection.findOne({username: req.body.username});
 
         if (!user) {
-            res.status(401).json({ success: false, msg: 'could not find user' });
+            res.status(401).json({ success: false, msg: 'Could not find user.' });
         }
 
         const isValid = utils.validPassword(req.body.password, user.hash);
 
         if (isValid) {
-            const tokenObject = utils.issueJWT(user);
+            const jwt = utils.issueJWT(user);
+            let userClone = {...user};
+            delete userClone.hash;
 
-            res.status(200).json({ success: true, user: { username: user.username },  token: tokenObject.token, expiresIn: tokenObject.expires });
+            res.status(200).json({ success: true, user: userClone,  token: jwt.token, expiresIn: jwt.expires });
+
         } else {
-            res.status(401).json({ success: false, msg: "you entered the wrong password;" })
+            res.status(401).json({ success: false, msg: "You entered the wrong password." })
         }
 
     } catch (err) {
@@ -62,7 +65,7 @@ router.post('/register', async (req, res, next) => {
 
     try {
         const db = await connectToDB();
-        const usersCollection = db.collection(`users.${role}s`);
+        const usersCollection = db.collection(`users`);
 
         const insertResult = await usersCollection.insertOne(newUser);
         const id = insertResult.insertedId;

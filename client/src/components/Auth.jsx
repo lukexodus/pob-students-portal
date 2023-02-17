@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from "react-router-dom";
 import { useForm, processFormState } from './hooks/form-hook';
 import axios from "axios";
 import Input from "./Input";
@@ -60,6 +61,8 @@ const Auth = (props) => {
         subject: { value: whatSubject },
         section: { value: whatSection }
     })
+
+    const navigate = useNavigate();
 
     const [subjectClassValidationMsg, setSubjectClassValidationMsg] = useState('');
     const [formValidationMsg, setFormValidationMsg] = useState('');
@@ -171,7 +174,8 @@ const Auth = (props) => {
         })
             .then(res => {
                 console.log("res.data ", res.data);
-                setLocalStorage(res.data)
+                setLocalStorage(res.data);
+                navigate('/');
             })
             .catch(error => {
                 console.log("An error occured.")
