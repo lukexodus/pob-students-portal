@@ -15,20 +15,24 @@ router.post('/login', async (req, res, next) => {
 
         const user = await usersCollection.findOne({email: req.body.email});
 
+        console.log("user ", user);
+
         if (!user) {
-            res.status(401).json({ success: false, msg: 'Could not find user.' });
-        }
-
-        const isValid = utils.validPassword(req.body.password, user.hash);
-
-        if (isValid) {
-            delete user.hash;
-            const jwt = utils.issueJWT(user);
-
-            res.status(200).json({ success: true, user,  token: jwt.token, expiresIn: jwt.expires });
-
+            res.json({ success: false, msg: 'Could not find user.' });
         } else {
-            res.status(401).json({ success: false, msg: "You entered the wrong password." })
+            console.log("req.body.password", req.body.password);
+            console.log("user.hash", user.hash)
+            const isValid = await utils.validPassword(req.body.password, user.hash);
+
+            if (isValid) {
+                delete user.hash;
+                const jwt = utils.issueJWT(user);
+
+                res.status(200).json({ success: true, user,  token: jwt.token, expiresIn: jwt.expires });
+
+            } else {
+                res.json({ success: false, msg: "You entered the wrong password." })
+            }
         }
 
     } catch (err) {
@@ -64,11 +68,26 @@ router.post('/register', async (req, res, next) => {
         const db = await connectToDB();
         const usersCollection = db.collection('users');
 
-        const findUserResult = await usersCollection.findOne({ email: newUser.email });
-        
-        if (findUserResult) {
-            res.json({ success: false, msg: "Email is already registered." });
-        } else {
+        const LRNsCollection = db.collection('LRNs');
+        const findLRNResult = await LRNsCollection.findOne({ _id: newUser.lrn });
+
+        let stopRegistering = false;
+
+        if (!findLRNResult) {
+            res.json({ success: false, msg: "LRN is not registered in the school. If this is a mistake, please inform the school admins." });
+            stopRegistering = true;
+        }
+
+        const findUserResult = await usersCollection.findOne({"$or": [{email: newUser.email}, {lrn: newUser.lrn}]});
+
+        if (findUserResult && !stopRegistering) {
+            res.json({ success: false, msg: "An account is already registered with the inputted LRN/email." });
+            stopRegistering = true;
+        }
+
+        if (!stopRegistering) {
+            console.log("adding user...")
+
             const insertResult = await usersCollection.insertOne(newUser);
             const id = insertResult.insertedId;
 

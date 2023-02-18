@@ -8,7 +8,6 @@ import Button from "./Button";
 import roles from "../config/roles";
 import sections from "../config/sections";
 import subjects from "../config/subjects";
-import { API_URL } from "../config/config";
 import { setLocalStorage } from "../services/auth"
 import { validateLRN } from "../utils/utils";
 
@@ -21,7 +20,7 @@ const validateForm = (formState, isLoginMode) => {
     const fieldEmptyMsg = 'Some of the required fields are empty.';
     let LRNInvalidMsg = '';
     if (!isLoginMode) {
-        if (!formState.role || formState.role === selectRole) {return false;}
+        if (!formState.role || formState.role === selectRole) {return fieldEmptyMsg;}
         if (
             !formState.firstName ||
             !formState.lastName ||
@@ -73,12 +72,12 @@ const Auth = (props) => {
 
     const navigate = useNavigate();
 
-    const [LRNValidationMsg, setLRNValidationMsg] = useState('');
+    const [serverMsg, setServerMsg] = useState('');
     const [subjectClassValidationMsg, setSubjectClassValidationMsg] = useState('');
     const [formValidationMsg, setFormValidationMsg] = useState('');
     const [render, setRender] = useState(false);
     const [isLoginMode, setIsLoginMode] = useState(true);
-    const [authRoute, setAuthRoute] = useState(`/api/v1/users/register`);
+    const [authRoute, setAuthRoute] = useState(`/api/v1/users/login`);
 
     const gradeLevelHandler = useCallback(inputHandler, [formState.section])
 
@@ -112,6 +111,7 @@ const Auth = (props) => {
 
     const switchModeHandler = () => {
         setIsLoginMode(!isLoginMode);
+        setServerMsg('');
         if(isLoginMode) {
             setAuthRoute(`/api/v1/users/register`);
         } else {
@@ -121,7 +121,7 @@ const Auth = (props) => {
                 firstName: {value: ''},
                 lastName: {value: ''},
                 role: {value: ''},
-                LRN: {value: 0},
+                lrn: {value: 0},
                 section: { value: '' },
                 adviseeSection: { value: '' },
                 subjectClasses: { value: {} },
@@ -152,8 +152,11 @@ const Auth = (props) => {
     }; 
 
     const authSubmitHandler = (event) => {
+        setServerMsg('');
         event.preventDefault();
         const processedFormState = processFormState(formState.inputs);
+
+        console.log("processedFormState ", processedFormState);
 
         const validationStr = validateForm(processedFormState, isLoginMode);
         if (validationStr) {
@@ -162,6 +165,8 @@ const Auth = (props) => {
         } else {
             setFormValidationMsg('');
         }
+
+        console.log(authRoute);
         
         // axios.get(`${API_URL}/api/v1/users/protected`)
         //     .then(res => {
@@ -177,23 +182,24 @@ const Auth = (props) => {
                 'Content-Type': 'application/json'
             }
         })
-            .then(res => {
-                console.log("res.data ", res.data);
-                setLocalStorage(res.data);
-                console.log(res.data.msg);
-                if (res.data.sucess) {
-                    navigate('/');
-                    console.log("login/signup successful");
-                }
-            })
-            .catch(error => {
-                console.log("(Auth) An error occured.")
-                console.error(error);
-            })
+        .then(res => {
+            console.log("res.data ", res.data);
+            setLocalStorage(res.data);
+            setServerMsg(res.data.msg);
+            if (res.data.success) {
+                navigate('/');
+                console.log("login/signup successful");
+            }
+        })
+        .catch(error => {
+            console.log("(Auth) An error occured.")
+            console.error(error);
+        })
     }
 
     return ( 
         <>
+        <span>{serverMsg}</span>
         <span>{formValidationMsg}</span>
         <form onSubmit={authSubmitHandler}>
             {/* GLOBAL */}
