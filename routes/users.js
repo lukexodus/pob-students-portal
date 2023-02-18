@@ -4,7 +4,7 @@ const utils = require('../lib/utils');
 const { connectToDB } = require('../config/database')
 
 
-router.get('/protected', passport.authenticate('jwt', { session: false }), (req, res, next) => {
+router.get('/protected', passport.authenticate('non-admin', { session: false }), (req, res, next) => {
     res.status(200).json({ success: true, msg: 'You are authorized!' })
 });
 
@@ -38,7 +38,6 @@ router.post('/login', async (req, res, next) => {
 });
 
 router.post('/register', async (req, res, next) => {
-    // console.log("req.body ", req.body);
     const hashedPassword = await utils.genPassword(req.body.password);
     const role = req.body.role;
 
@@ -82,14 +81,15 @@ router.post('/register', async (req, res, next) => {
     }
 });
 
-router.post('/add-lrn', passport.authenticate('jwt', { session: false }), async (req, res, next) => {
-    const LRNs = req.body.LRNs;
+router.post('/add-lrn', passport.authenticate('admin', { session: false }), async (req, res, next) => {
+    const LRNs = JSON.parse(req.body.LRNs);
+    console.log("LRNs ", LRNs);
 
     try {
         const db = await connectToDB();
-        const LRNsCollection = db.collection('users.students.LRNs');
+        const LRNsCollection = db.collection('LRNs');
 
-        const insertResult = await LRNsCollection.insertMany(LRNs);
+        const insertResult = await LRNsCollection.insertMany(LRNs, { "ordered": false });
         const insertedCount = insertResult.insertedCount;
 
         if (insertedCount !== 0) {
@@ -104,8 +104,3 @@ router.post('/add-lrn', passport.authenticate('jwt', { session: false }), async 
 
 module.exports = router;
 
-router.post('/get-test', async (req, res, next) => {
-    res.json({ ...req.body.jsonData })
-});
-
-module.exports = router;

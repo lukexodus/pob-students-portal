@@ -7,8 +7,9 @@ import Layout from "./components/Layout";
 import RequireAuth from './components/RequireAuth';
 import AddLRN from "./components/AddLRN";
 import { isLoggedIn, isLoggedOut, logout } from "./services/auth"
+import { API_URL } from "./config/config";
 
-// axios.defaults.baseURL = API_URL;
+axios.defaults.baseURL = API_URL;
 
 axios.interceptors.request.use((req) => {
   if (isLoggedOut()) { logout(); }

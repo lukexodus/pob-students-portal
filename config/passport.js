@@ -16,24 +16,42 @@ const options = {
     algorithms: ['RS256']
 };
 
-const strategy = new JwtStrategy(options, async (payload, done) => {
-    try {
-        const db = await connectToDB();
-        const usersCollection = db.collection('users');
-
-        const user = await usersCollection.findOne({ _id: new ObjectId(payload.sub) });
-
-        if (user) {
-            return done(null, user);
-        } else {
-            return done(null, false);
-        }
-    } catch (err) {
-        done(err, null);
-    }
-    
-})
-
 module.exports = (passport) => {
-    passport.use(strategy);
+
+    passport.use("non-admin", new JwtStrategy(options, async (payload, done) => {
+        try {
+            const db = await connectToDB();
+            const usersCollection = db.collection('users');
+    
+            const user = await usersCollection.findOne({ _id: new ObjectId(payload.sub) });
+    
+            if (user) {
+                return done(null, user);
+            } else {
+                return done(null, false);
+            }
+        } catch (err) {
+            done(err, null);
+        }
+        
+    }));
+
+    passport.use("admin", new JwtStrategy(options, async (payload, done) => {
+        try {
+            const db = await connectToDB();
+            const usersCollection = db.collection('users');
+    
+            const user = await usersCollection.findOne({ _id: new ObjectId(payload.sub) });
+    
+            if (user && user.role === "admin") {
+                return done(null, user);
+            } else {
+                return done(null, false);
+            }
+        } catch (err) {
+            done(err, null);
+        }
+        
+    }));
+
 }

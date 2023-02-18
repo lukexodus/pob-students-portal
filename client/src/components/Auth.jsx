@@ -78,7 +78,7 @@ const Auth = (props) => {
     const [formValidationMsg, setFormValidationMsg] = useState('');
     const [render, setRender] = useState(false);
     const [isLoginMode, setIsLoginMode] = useState(true);
-    const [authRoute, setAuthRoute] = useState(`${API_URL}/api/v1/users/register`);
+    const [authRoute, setAuthRoute] = useState(`/api/v1/users/register`);
 
     const gradeLevelHandler = useCallback(inputHandler, [formState.section])
 
@@ -113,9 +113,9 @@ const Auth = (props) => {
     const switchModeHandler = () => {
         setIsLoginMode(!isLoginMode);
         if(isLoginMode) {
-            setAuthRoute(`${API_URL}/api/v1/users/register`);
+            setAuthRoute(`/api/v1/users/register`);
         } else {
-            setAuthRoute(`${API_URL}/api/v1/users/login`);
+            setAuthRoute(`/api/v1/users/login`);
             setFormData({
                 ...formState.inputs,
                 firstName: {value: ''},
@@ -163,30 +163,30 @@ const Auth = (props) => {
             setFormValidationMsg('');
         }
         
-        axios.get(`${API_URL}/api/v1/users/protected`)
-            .then(res => {
-                console.log("res ", res);
-            })
-            .catch(error => {
-                console.log("An error occured.")
-                console.error(error);
-            })
-
-        // axios.post(authRoute, JSON.stringify(processedFormState), {
-        //     headers: {
-        //         'Content-Type': 'application/json'
-        //     }
-        // })
+        // axios.get(`${API_URL}/api/v1/users/protected`)
         //     .then(res => {
-        //         console.log("res.data ", res.data);
-        //         setLocalStorage(res.data);
-        //         console.log("login/signup successful");
-        //         navigate('/');
+        //         console.log("res ", res);
         //     })
         //     .catch(error => {
         //         console.log("An error occured.")
         //         console.error(error);
         //     })
+
+        axios.post(authRoute, JSON.stringify(processedFormState), {
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+            .then(res => {
+                console.log("res.data ", res.data);
+                setLocalStorage(res.data);
+                console.log("login/signup successful");
+                navigate('/');
+            })
+            .catch(error => {
+                console.log("(Auth) An error occured.")
+                console.error(error);
+            })
     }
 
     return ( 
