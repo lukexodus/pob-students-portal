@@ -180,8 +180,11 @@ const Auth = (props) => {
             .then(res => {
                 console.log("res.data ", res.data);
                 setLocalStorage(res.data);
-                console.log("login/signup successful");
-                navigate('/');
+                console.log(res.data.msg);
+                if (res.data.sucess) {
+                    navigate('/');
+                    console.log("login/signup successful");
+                }
             })
             .catch(error => {
                 console.log("(Auth) An error occured.")

@@ -22,11 +22,10 @@ router.post('/login', async (req, res, next) => {
         const isValid = utils.validPassword(req.body.password, user.hash);
 
         if (isValid) {
+            delete user.hash;
             const jwt = utils.issueJWT(user);
-            let userClone = {...user};
-            delete userClone.hash;
 
-            res.status(200).json({ success: true, user: userClone,  token: jwt.token, expiresIn: jwt.expires });
+            res.status(200).json({ success: true, user,  token: jwt.token, expiresIn: jwt.expires });
 
         } else {
             res.status(401).json({ success: false, msg: "You entered the wrong password." })
@@ -63,18 +62,26 @@ router.post('/register', async (req, res, next) => {
 
     try {
         const db = await connectToDB();
-        const usersCollection = db.collection(`users`);
+        const usersCollection = db.collection('users');
 
-        const insertResult = await usersCollection.insertOne(newUser);
-        const id = insertResult.insertedId;
+        const findUserResult = await usersCollection.findOne({ email: newUser.email });
+        
+        if (findUserResult) {
+            res.json({ success: false, msg: "Email is already registered." });
+        } else {
+            const insertResult = await usersCollection.insertOne(newUser);
+            const id = insertResult.insertedId;
 
-        if (id) {
-            const jwt = utils.issueJWT({...newUser, _id: id});
+            if (id) {
+                delete newUser.hash;
+                const jwt = utils.issueJWT({...newUser, _id: id});
 
-            let response = {success: true, user: {_id: id, ...newUser}, token: jwt.token, expiresIn: jwt.expires};
-            delete response.hash;
+                let response = {success: true, user: {_id: id, ...newUser}, token: jwt.token, expiresIn: jwt.expires};
 
-            res.status(200).json(response);
+                res.status(200).json(response);
+            } else {
+                res.json({ success: false, msg: "An error occured." });
+            }
         }
     } catch (err) {
         next(err);
