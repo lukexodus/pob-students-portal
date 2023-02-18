@@ -13,4 +13,15 @@ export const cls = (input) =>
         .join(" ")
         .trim();
 
-        
+export function validateLRN(LRN) {
+    let validationStr = '';
+    const trimmedLRN = LRN.trim();
+    if (/[^\d]/.test(trimmedLRN)) {
+      validationStr += `LRN: "${LRN}" contains non-integer characters.`;
+      return validationStr;
+    }
+    if (trimmedLRN.length !== 12) {
+      validationStr += `LRN: "${LRN}" is not a 12-digit value.`;
+      return validationStr;
+    }
+}

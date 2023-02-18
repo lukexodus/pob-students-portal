@@ -10,6 +10,7 @@ import sections from "../config/sections";
 import subjects from "../config/subjects";
 import { API_URL } from "../config/config";
 import { setLocalStorage } from "../services/auth"
+import { validateLRN } from "../utils/utils";
 
 const whatSubject = "what subject";
 const whatSection = "what section";
@@ -17,6 +18,8 @@ const selectRole = "Select Role";
 const selectSection = "Select Section";
 
 const validateForm = (formState, isLoginMode) => {
+    const fieldEmptyMsg = 'Some of the required fields are empty.';
+    let LRNInvalidMsg = '';
     if (!isLoginMode) {
         if (!formState.role || formState.role === selectRole) {return false;}
         if (
@@ -24,23 +27,29 @@ const validateForm = (formState, isLoginMode) => {
             !formState.lastName ||
             !formState.email ||
             !formState.password
-        ) {return false;}
+        ) {return fieldEmptyMsg;}
         else if (
-            formState.role === "student" &&
-            (!formState.lrn ||
-            !formState.section || formState.section === selectSection)
-        ) {return false;}
+            formState.role === "student" 
+        ) {
+            if (
+                (!formState.lrn ||
+                    !formState.section || formState.section === selectSection)
+            ) { return fieldEmptyMsg; } else {
+                LRNInvalidMsg = validateLRN(String(formState.lrn))
+                if (LRNInvalidMsg) { return LRNInvalidMsg; }
+            }
+        }
         else if (
             formState.role === "admin" &&
             (!formState.subjectClasses)
-        ) {return false;}
+        ) {return fieldEmptyMsg;}
     } else {
         if (
             !formState.email ||
             !formState.password
-        ) {return false;}
+        ) {return fieldEmptyMsg;}
     }
-    return true;
+    return '';
 }
  
 const Auth = (props) => {
@@ -64,6 +73,7 @@ const Auth = (props) => {
 
     const navigate = useNavigate();
 
+    const [LRNValidationMsg, setLRNValidationMsg] = useState('');
     const [subjectClassValidationMsg, setSubjectClassValidationMsg] = useState('');
     const [formValidationMsg, setFormValidationMsg] = useState('');
     const [render, setRender] = useState(false);
@@ -147,8 +157,9 @@ const Auth = (props) => {
         const processedFormState = processFormState(formState.inputs);
         console.log("processed Form State: ", processedFormState);
 
-        if (!validateForm(processedFormState, isLoginMode)) {
-            setFormValidationMsg('Some of the required fields are empty.');
+        const validationStr = validateForm(processedFormState, isLoginMode);
+        if (validationStr) {
+            setFormValidationMsg(validationStr);
             return
         } else {
             setFormValidationMsg('');
@@ -167,20 +178,20 @@ const Auth = (props) => {
         //     })
         // }
 
-        axios.post(authRoute, JSON.stringify(processedFormState), {
-            headers: {
-                'Content-Type': 'application/json'
-            }
-        })
-            .then(res => {
-                console.log("res.data ", res.data);
-                setLocalStorage(res.data);
-                navigate('/');
-            })
-            .catch(error => {
-                console.log("An error occured.")
-                console.error(error);
-            })
+        // axios.post(authRoute, JSON.stringify(processedFormState), {
+        //     headers: {
+        //         'Content-Type': 'application/json'
+        //     }
+        // })
+        //     .then(res => {
+        //         console.log("res.data ", res.data);
+        //         setLocalStorage(res.data);
+        //         navigate('/');
+        //     })
+        //     .catch(error => {
+        //         console.log("An error occured.")
+        //         console.error(error);
+        //     })
     }
 
     return ( 

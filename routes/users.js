@@ -4,7 +4,6 @@ const utils = require('../lib/utils');
 const { connectToDB } = require('../config/database')
 
 
-
 router.get('/protected', passport.authenticate('jwt', { session: false }), (req, res, next) => {
     res.status(200).json({ success: true, msg: 'You are authorized!' })
 });
@@ -14,7 +13,7 @@ router.post('/login', async (req, res, next) => {
         const db = await connectToDB();
         const usersCollection = db.collection('users');
 
-        const user = await usersCollection.findOne({username: req.body.username});
+        const user = await usersCollection.findOne({email: req.body.email});
 
         if (!user) {
             res.status(401).json({ success: false, msg: 'Could not find user.' });
@@ -39,7 +38,7 @@ router.post('/login', async (req, res, next) => {
 });
 
 router.post('/register', async (req, res, next) => {
-    console.log("req.body ", req.body);
+    // console.log("req.body ", req.body);
     const hashedPassword = await utils.genPassword(req.body.password);
     const role = req.body.role;
 
