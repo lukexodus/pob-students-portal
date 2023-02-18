@@ -153,9 +153,7 @@ const Auth = (props) => {
 
     const authSubmitHandler = (event) => {
         event.preventDefault();
-        console.log("Form State: ", formState.inputs);
         const processedFormState = processFormState(formState.inputs);
-        console.log("processed Form State: ", processedFormState);
 
         const validationStr = validateForm(processedFormState, isLoginMode);
         if (validationStr) {
@@ -164,19 +162,15 @@ const Auth = (props) => {
         } else {
             setFormValidationMsg('');
         }
-
-        console.log("authRoute ", authRoute);
         
-        // axios.get(`${API_URL}/api/v1/users/protected`)
-        //     .then(res => {
-        //         console.log("res.data ", res.data);
-        //         setLocalStorage(res.data)
-        //     })
-        //     .catch(error => {
-        //         console.log("An error occured.")
-        //         console.error(error);
-        //     })
-        // }
+        axios.get(`${API_URL}/api/v1/users/protected`)
+            .then(res => {
+                console.log("res ", res);
+            })
+            .catch(error => {
+                console.log("An error occured.")
+                console.error(error);
+            })
 
         // axios.post(authRoute, JSON.stringify(processedFormState), {
         //     headers: {
@@ -186,6 +180,7 @@ const Auth = (props) => {
         //     .then(res => {
         //         console.log("res.data ", res.data);
         //         setLocalStorage(res.data);
+        //         console.log("login/signup successful");
         //         navigate('/');
         //     })
         //     .catch(error => {

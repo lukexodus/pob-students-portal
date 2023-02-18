@@ -4,17 +4,20 @@ import axios from "axios";
 import './App.css'
 import Auth from "./components/Auth";
 import Layout from "./components/Layout";
+import RequireAuth from './components/RequireAuth';
 import AddLRN from "./components/AddLRN";
+import { isLoggedIn, isLoggedOut, logout } from "./services/auth"
 
 // axios.defaults.baseURL = API_URL;
 
 axios.interceptors.request.use((req) => {
+  if (isLoggedOut()) { logout(); }
   const idToken = localStorage.getItem('token');
-  if (idToken) {
-    const newReq = {...req, Authorization: idToken};
-    console.log(newReq);
-    return newReq;
+  if (isLoggedIn()) {
+    req.headers['Authorization'] = idToken;
+    return req;
   } else {
+    console.log("id token not present");
     return req;
   }
 })
@@ -26,7 +29,7 @@ const App = () => {
         <Routes>
 
           <Route path='/admin' element={<Layout/>}>
-            <Route path='database/lrn' element={<AddLRN/>}>
+            <Route path='database/lrn' element={<RequireAuth><AddLRN/></RequireAuth>}>
             </Route>
           </Route>
 

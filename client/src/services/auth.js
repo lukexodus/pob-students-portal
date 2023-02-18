@@ -1,10 +1,11 @@
+import { useState, useEffect } from 'react';
 import { DateTime } from "luxon";
 
 export function setLocalStorage(responseObjData) {
-    const expires = DateTime.now().plus({seconds: responseObjData.expiresIn})
+    const expiresDate = DateTime.now().plus({seconds: responseObjData.expiresIn})
 
     localStorage.setItem('token', responseObjData.token);
-    localStorage.setItem('expires', JSON.stringify(expires.valueOf() * 1000));
+    localStorage.setItem('expires', JSON.stringify(expiresDate.valueOf() * 1000));
 }
 
 export function logout() {
@@ -13,7 +14,7 @@ export function logout() {
 }
 
 export function isLoggedIn() {
-    return DateTime.now().startOf('day') < getExpiration().startOf('day');
+    return DateTime.now().valueOf() < getExpiration();
 }
 
 export function isLoggedOut() {
@@ -23,5 +24,16 @@ export function isLoggedOut() {
 export function getExpiration() {
     const expiration = localStorage.getItem('expires');
     const expiresAt = JSON.parse(expiration);
-    return DateTime.fromSeconds(expiresAt);
+    return expiresAt;
 }
+
+export function useAuth() {
+    const [authed, setAuthed] = useState(false);
+  
+    useEffect(() => {
+      const token = localStorage.getItem('token');
+      setAuthed(!!token);
+    }, []);
+  
+    return { authed };
+};
