@@ -17,8 +17,6 @@ router.post('/login', async (req, res, next) => {
 
         const user = await usersCollection.findOne({email: req.body.email});
 
-        console.log("user ", user);
-
         if (!user) {
             res.json({ success: false, msg: 'Could not find user.' });
         } 
@@ -26,15 +24,18 @@ router.post('/login', async (req, res, next) => {
             res.json({ success: false, msg: 'Account is not yet approved.' });
         }
         else {
-            console.log("req.body.password", req.body.password);
-            console.log("user.hash", user.hash)
             const isValid = await utils.validPassword(req.body.password, user.hash);
 
             if (isValid) {
                 delete user.hash;
                 const jwt = utils.issueJWT(user);
 
-                res.status(200).json({ success: true, user,  token: jwt.token, expiresIn: jwt.expires });
+                let response = { success: true, role: user.role, mode: "login" };
+                if (user.role === 'student' || user.approved === true) {
+                    response = {...response,  user,  token: jwt.token, expiresIn: jwt.expires}
+                }
+
+                res.status(200).json(response);
 
             } else {
                 res.json({ success: false, msg: "You entered the wrong password." })
@@ -81,7 +82,6 @@ router.post('/register', async (req, res, next) => {
             const sectionsCollection = db.collection('sections');
             for (const section of Object.keys(newUser.subjectClasses)) {
                 const findSubjectClassResult = await sectionsCollection.findOne({"section": section, "subjects.subject": {"$in": [...newUser.subjectClasses[section]]}});
-                // console.log("findSubjectClassResult", findSubjectClassResult)
                 if (findSubjectClassResult) {
                     res.json({ success: false, msg: `A teacher already teaches one of the subjects you inputted at ${sectionsFromEntries[section]}.` });
                     stopRegistering = true;
@@ -100,33 +100,6 @@ router.post('/register', async (req, res, next) => {
                         stopRegistering = true;
                     }
 
-                }
-            }
-
-            if (!stopRegistering) {
-                adminId = new ObjectId();
-                console.log("updating subject classes... (sections)");
-                for (const section of Object.keys(newUser.subjectClasses)) {
-                    let subjectClasses = [];
-                    for (const subject of newUser.subjectClasses[section]) {
-                        subjectClasses.push({subject: subject, subjectTeacher: {_id: adminId, firstName: newUser.firstName, lastName: newUser.lastName}})
-                    }
-                    const upsertResult = await sectionsCollection.updateOne({section: section}, {'$push': {subjects: {'$each': subjectClasses}}, '$setOnInsert': {achievements: []}}, {upsert: true});
-                    if (upsertResult.upsertedCount) {
-                        console.log("updated sections collection (subject classes)")
-                    } else {
-                        console.error("error updating sections collection (subject classes)")
-                    }
-                }
-                
-                if (newUser.adviseeSection) {
-                    console.log("updating adviser... (sections)");
-                    const updateResult = await sectionsCollection.updateOne({section: newUser.adviseeSection}, {"$set": {adviser: {_id: adminId, firstName: newUser.firstName, lastName: newUser.lastName}}});
-                    if (updateResult.modifiedCount) {
-                        console.log("updated sections collection (adviser)")
-                    } else {
-                        console.error("error updating sections collection (adviser)")
-                    }
                 }
             }
         }
@@ -159,9 +132,6 @@ router.post('/register', async (req, res, next) => {
 
             if (role !== 'student') {
                 newUser.approved = false;
-                if (role === 'admin') {
-                    newUser._id = adminId;
-                }
             }
 
             const insertResult = await usersCollection.insertOne(newUser);
@@ -171,7 +141,10 @@ router.post('/register', async (req, res, next) => {
                 delete newUser.hash;
                 const jwt = utils.issueJWT({...newUser, _id: id});
 
-                let response = {success: true, user: {_id: id, ...newUser}, token: jwt.token, expiresIn: jwt.expires};
+                let response = {success: true, role, mode: 'register'};
+                if (role === 'student') {
+                    response = {...response, user: {...newUser, _id: id}, token: jwt.token, expiresIn: jwt.expires}
+                }
 
                 res.status(200).json(response);
             } else {
@@ -244,14 +217,71 @@ router.patch('/requests', passport.authenticate('admin', { session: false }), as
     try {
         const db = await connectToDB();
         const usersCollection = db.collection('users');
+        const sectionsCollection = db.collection('sections');
+        const adminId = new ObjectId(req.body._id);
+        let stopPatching;
 
-        const updateResult = await usersCollection.updateOne({_id: new ObjectId(req.body._id)}, {"$set": {approved: true}});
+        const adminUser = await usersCollection.findOne({_id: adminId});
 
-        if (updateResult.modifiedCount) {
-            res.json({success: true, msg:'Account successfully approved.'})
-        } else {
-            res.json({success: false, msg:'An error occured.'})
+        console.log("checking availability of subject classes...");
+        for (const section of Object.keys(adminUser.subjectClasses)) {
+            const findSubjectClassResult = await sectionsCollection.findOne({"section": section, "subjects.subject": {"$in": [...adminUser.subjectClasses[section]]}});
+            if (findSubjectClassResult) {
+                res.json({ success: false, msg: `A teacher already teaches one of the specified subject at ${sectionsFromEntries[section]}. This request cannot be approved.` });
+                stopPatching = true;
+                break;
+            }
         }
+
+        if (adminUser.adviseeSection && !stopPatching) {
+            console.log("checking adviser... (sections)");
+            const findAdminResult = await sectionsCollection.findOne({section: adminUser.adviseeSection}, {_id: 0, adviser: 1});
+
+            if (findAdminResult) {
+                if (findAdminResult.adviser) {
+                    res.json({ success: false, msg: `${findAdminResult.adviser.firstName} ${findAdminResult.adviser.lastName} is already the adviser of ${sectionsFromEntries[adminUser.adviseeSection]}. This request cannot be approved.` });
+                    stopPatching = true;
+                }
+            }
+        }
+
+        let errorUpdatingSections;
+        if (!stopPatching) {
+            const updateAdminResult = await usersCollection.updateOne({_id: adminId}, {"$set": {approved: true}});
+
+            console.log("updating subject classes... (sections)");
+            for (const section of Object.keys(adminUser.subjectClasses)) {
+                let subjectClasses = [];
+                for (const subject of adminUser.subjectClasses[section]) {
+                    subjectClasses.push({subject: subject, subjectTeacher: {_id: adminId, firstName: adminUser.firstName, lastName: adminUser.lastName}})
+                }
+                const upsertResult = await sectionsCollection.updateOne({section: section}, {'$push': {subjects: {'$each': subjectClasses}}, '$setOnInsert': {achievements: []}}, {upsert: true});
+                if (upsertResult.upsertedCount) {
+                    console.log("updated sections collection (subject classes)")
+                } else {
+                    console.error("error updating sections collection (subject classes)")
+                    errorUpdatingSections = true;
+                }
+            }
+            
+            if (adminUser.adviseeSection) {
+                console.log("updating adviser... (sections)");
+                const updateSectionResult = await sectionsCollection.updateOne({section: adminUser.adviseeSection}, {"$set": {adviser: {_id: adminId, firstName: adminUser.firstName, lastName: adminUser.lastName}}});
+                if (updateSectionResult.modifiedCount) {
+                    console.log("updated sections collection (adviser)")
+                } else {
+                    console.error("error updating sections collection (adviser)")
+                    errorUpdatingSections = true;
+                }
+            }
+
+            if (updateAdminResult.modifiedCount && !errorUpdatingSections) {
+                res.json({success: true, msg:'Account successfully approved.'})
+            } else {
+                res.json({success: false, msg:'An error occured.'})
+            }
+        }
+
     } catch (err) {
         next(err);
     }

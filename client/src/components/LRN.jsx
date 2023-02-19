@@ -78,6 +78,14 @@ const LRN = (props) => {
 
   return ( 
     <>
+    <h2>Add LRNs</h2>
+    <small>Please type one LRN per line.</small><br/>
+    <span>{validationMsg}</span>
+    <Input id="LRNs" name="LRNs" element="textarea" label="Add LRNs" onInput={inputHandler} />
+    <button type="submit" onClick={submitHandler}>Add to Database</button>
+    
+    <br/><br/>
+
     <h2>LRNs</h2>
     <span>{getLRNMsg}</span>
     <span>{loading}</span>
@@ -86,12 +94,6 @@ const LRN = (props) => {
         <li key={i}>{LRN._id}</li>
       ))}
     </ul>
-    <br/>
-    <h2>Add LRNs</h2>
-    <small>Please type one LRN per line.</small><br/>
-    <span>{validationMsg}</span>
-    <Input id="LRNs" name="LRNs" element="textarea" label="Add LRNs" onInput={inputHandler} />
-    <button type="submit" onClick={submitHandler}>Add to Database</button>
     </> 
   );
 }

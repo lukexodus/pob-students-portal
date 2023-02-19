@@ -180,11 +180,22 @@ const Auth = (props) => {
         })
         .then(res => {
             console.log("res.data ", res.data);
-            setServerMsg(res.data.msg);
             if (res.data.success) {
-                storeToken(res.data);
-                setUser(res.data.user);
-                navigate('/');
+                if (res.data.role === 'student') {
+                    storeToken(res.data);
+                    setUser(res.data.user);
+                    navigate('/');
+                } else {
+                    if (res.data.mode === 'login') {
+                        storeToken(res.data);
+                        setUser(res.data.user);
+                        navigate('/');
+                    } else {
+                        setServerMsg('Account requested. Please ask for the approval of your account from the school admins.');
+                    }
+                }
+            } else {
+                setServerMsg(res.data.msg);
             }
         })
         .catch(error => {
