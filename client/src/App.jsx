@@ -6,7 +6,7 @@ import { API_URL } from "./config/config";
 import Auth from "./components/Auth";
 import Layout from "./components/Layout";
 import RequireAuth from './components/RequireAuth';
-import AddLRN from "./components/AddLRN";
+import LRN from "./components/LRN";
 import { UserProvider, useUser } from "./components/contexts/UserContext";
 
 
@@ -31,7 +31,7 @@ const App = () => {
         <Routes>
 
           <Route path='/admin' element={<RequireAuth><Layout/></RequireAuth>}>
-            <Route path='database/lrn' element={<AddLRN/>}>
+            <Route path='database/lrn' element={<LRN/>}>
             </Route>
           </Route>
 

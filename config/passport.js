@@ -23,7 +23,7 @@ module.exports = (passport) => {
             const db = await connectToDB();
             const usersCollection = db.collection('users');
     
-            const user = await usersCollection.findOne({ _id: new ObjectId(payload.sub) });
+            const user = await usersCollection.findOne({ _id: new ObjectId(payload.sub) }, { _id: 1 });
     
             if (user) {
                 return done(null, user);
@@ -41,9 +41,9 @@ module.exports = (passport) => {
             const db = await connectToDB();
             const usersCollection = db.collection('users');
     
-            const user = await usersCollection.findOne({ _id: new ObjectId(payload.sub) });
+            const user = await usersCollection.findOne({ _id: new ObjectId(payload.sub) }, { role: 1, approved: 1 });
     
-            if (user && user.role === "admin") {
+            if (user && user.role === "admin" && user.approved === true) {
                 return done(null, user);
             } else {
                 return done(null, false);

@@ -186,7 +186,7 @@ router.post('/register', async (req, res, next) => {
     }
 });
 
-router.post('/add-lrn', passport.authenticate('admin', { session: false }), async (req, res, next) => {
+router.post('/lrn', passport.authenticate('admin', { session: false }), async (req, res, next) => {
     const LRNs = JSON.parse(req.body.LRNs);
     console.log("LRNs ", LRNs);
 
@@ -201,6 +201,24 @@ router.post('/add-lrn', passport.authenticate('admin', { session: false }), asyn
             res.json({success: true, msg:'LRNs added.'})
         } else {
             res.json({success: false, msg:'An error occured.'})
+        }
+    } catch (err) {
+        next(err);
+    }
+});
+
+router.get('/lrn', passport.authenticate('admin', { session: false }), async (req, res, next) => {
+    try {
+        const db = await connectToDB();
+        const LRNsCollection = db.collection('LRNs');
+
+        const cursor = LRNsCollection.find({});
+        const LRNs = await cursor.toArray();
+
+        if (LRNs.length !== 0) {
+            res.json({success: true, msg:'LRNs fetched.', LRNs: LRNs})
+        } else {
+            res.json({success: false, msg:'No LRNs found.'})
         }
     } catch (err) {
         next(err);
