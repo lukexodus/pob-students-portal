@@ -1,4 +1,4 @@
-const subjects = [
+export const subjects = [
     ["mathematics", "Mathematics"],
     ["english", "English"],
     ["science", "Science"],
@@ -14,4 +14,4 @@ const subjects = [
     ["major", "Major"]
 ];
 
-export default subjects
+export const subjectsFromEntries = Object.fromEntries(subjects);

@@ -240,5 +240,39 @@ router.get('/requests', passport.authenticate('admin', { session: false }), asyn
     }
 });
 
+router.patch('/requests', passport.authenticate('admin', { session: false }), async (req, res, next) => {
+    try {
+        const db = await connectToDB();
+        const usersCollection = db.collection('users');
+
+        const updateResult = await usersCollection.updateOne({_id: new ObjectId(req.body._id)}, {"$set": {approved: true}});
+
+        if (updateResult.modifiedCount) {
+            res.json({success: true, msg:'Account successfully approved.'})
+        } else {
+            res.json({success: false, msg:'An error occured.'})
+        }
+    } catch (err) {
+        next(err);
+    }
+});
+
+router.delete('/requests/:_id', passport.authenticate('admin', { session: false }), async (req, res, next) => {
+    try {
+        const db = await connectToDB();
+        const usersCollection = db.collection('users');
+
+        const deleteResult = await usersCollection.deleteOne({_id: new ObjectId(req.params._id)});
+
+        if (deleteResult.deletedCount) {
+            res.json({success: true, msg:'Account successfully rejected.'})
+        } else {
+            res.json({success: false, msg:'An error occured.'})
+        }
+    } catch (err) {
+        next(err);
+    }
+});
+
 module.exports = router;
 

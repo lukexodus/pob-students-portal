@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import roles from "../config/roles";
 import { sections } from "../config/sections";
-import subjects from "../config/subjects";
+import { subjects } from "../config/subjects";
 import { storeToken } from "../services/auth"
 import { validateLRN } from "../utils/utils";
 import { useForm, processFormState } from './hooks/form-hook';
