@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useContext } from 'react';
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import roles from "../config/roles";
 import { sections } from "../config/sections";
@@ -82,6 +82,13 @@ const Auth = (props) => {
     const [render, setRender] = useState(false);
     const [isLoginMode, setIsLoginMode] = useState(true);
     const [authRoute, setAuthRoute] = useState(`/api/v1/users/login`);
+
+    const location = useLocation();
+    let stateDataMsg;
+    const stateData = location.state;
+    if (stateData) {
+        stateDataMsg = stateData.msg
+    }
 
     const gradeLevelHandler = useCallback(inputHandler, [formState.section])
 
@@ -206,6 +213,7 @@ const Auth = (props) => {
 
     return ( 
         <>
+        <span>{stateDataMsg}</span>
         <span>{serverMsg}</span>
         <span>{formValidationMsg}</span>
         <form onSubmit={authSubmitHandler}>

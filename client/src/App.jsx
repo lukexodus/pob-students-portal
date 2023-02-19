@@ -1,14 +1,16 @@
-import React, { useContext } from 'react';
-import { Route, BrowserRouter, Routes, Link } from 'react-router-dom';
+import React from 'react';
+import { Route, BrowserRouter as Router, Routes, Outlet } from 'react-router-dom';
 import axios from "axios";
 import { isLoggedIn, isLoggedOut, logout } from "./services/auth"
 import { API_URL } from "./config/config";
 import Auth from "./components/Auth";
-import Layout from "./components/Layout";
 import RequireAuth from './components/RequireAuth';
+import RequireAdmin from './components/RequireAdmin';
+import Layout from "./components/Layout";
 import LRN from "./components/LRN";
 import Requests from "./components/Requests";
-import { UserProvider, useUser } from "./components/contexts/UserContext";
+import Dashboard from './components/Dashboard';
+import Admin from './components/Admin'
 
 
 axios.defaults.baseURL = API_URL;
@@ -27,31 +29,20 @@ axios.interceptors.request.use((req) => {
 const App = () => {
   return (
     <div>
-      <UserProvider>
-      <BrowserRouter>
+      <Router>
+        <Layout>
         <Routes>
-
-          <Route path='/admin' element={<RequireAuth><Layout/></RequireAuth>}>
-            <Route path='database/lrn' element={<LRN/>}>
-            </Route>
-            <Route path='database/requests' element={<Requests/>}>
-            </Route>
+          <Route path='/admin' element={<RequireAuth><RequireAdmin><Admin/></RequireAdmin></RequireAuth>}>
+            <Route path='database/lrn' element={<LRN/>} />
+            <Route path='database/requests' element={<Requests/>} />
           </Route>
 
           <Route path='/auth' element={<Auth/>}/>
 
-          <Route path="/" element={
-          <div>
-            <Link to='/auth'>Login/Signup</Link><br/>
-            <Link to='/admin/database/lrn'>LRNs</Link><br/>
-            <Link to='/admin/database/requests'>Requests</Link><br/>
-            Hello World!
-          </div>
-          } />
+          <Route path="/" element={<Dashboard />} />
         </Routes>
-
-      </BrowserRouter>
-      </UserProvider>
+        </Layout>
+      </Router>
     </div>
   )
 }
