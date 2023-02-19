@@ -16,6 +16,7 @@ const whatSubject = "what subject";
 const whatSection = "what section";
 const selectRole = "Select Role";
 const selectSection = "Select Section";
+const selectAdviseeSection = "Select Advisee Section";
 
 const validateForm = (formState, isLoginMode) => {
     const fieldEmptyMsg = 'Some of the required fields are empty.';
@@ -157,6 +158,9 @@ const Auth = (props) => {
     const authSubmitHandler = (event) => {
         event.preventDefault();
         setServerMsg('');
+        if (formState.inputs.adviseeSection.value === selectAdviseeSection) {
+            formState.inputs.adviseeSection.value = '';
+        }
         const processedFormState = processFormState(formState.inputs);
 
         console.log("processedFormState ", processedFormState);
@@ -221,8 +225,8 @@ const Auth = (props) => {
             {(!isLoginMode && formState.inputs.role.value === 'admin') && (
             <>
             <br/>
-            <Select id="adviseeSection" name="adviseeSection" label="Select Advisee Section" arrayOfData={sections} onSelect={inputHandler} /><br/>
-            {((formState.inputs.adviseeSection.value && formState.inputs.adviseeSection.value !== "Select Advisee Section")) && (
+            <Select id="adviseeSection" name="adviseeSection" label={selectAdviseeSection} arrayOfData={sections} onSelect={inputHandler} /><br/>
+            {((formState.inputs.adviseeSection.value && formState.inputs.adviseeSection.value !== selectAdviseeSection)) && (
                 <>
                 <span>Advisee Section: {Object.fromEntries(sections)[formState.inputs.adviseeSection.value]}</span>
                 <br/>

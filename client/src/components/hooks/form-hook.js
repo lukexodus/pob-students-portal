@@ -38,6 +38,7 @@ export const useForm = (initialInput) => {
 }
 
 export const processFormState = (formState) => {
+    console.log("formState", formState);
     const keys = Object.keys(formState);
     let newFormState = {};
     for (let key of keys) {

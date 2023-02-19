@@ -48,7 +48,6 @@ router.post('/login', async (req, res, next) => {
 
 router.post('/register', async (req, res, next) => {
     const hashedPassword = await utils.genPassword(req.body.password);
-    console.log("req.body", req.body);
     const role = req.body.role;
 
     const newUser = {
@@ -71,8 +70,6 @@ router.post('/register', async (req, res, next) => {
 
     }
 
-    console.log("newUser", newUser);
-
     try {
         const db = await connectToDB();
         let stopRegistering = false;
@@ -84,7 +81,7 @@ router.post('/register', async (req, res, next) => {
             const sectionsCollection = db.collection('sections');
             for (const section of Object.keys(newUser.subjectClasses)) {
                 const findSubjectClassResult = await sectionsCollection.findOne({"section": section, "subjects.subject": {"$in": [...newUser.subjectClasses[section]]}});
-                console.log("findSubjectClassResult", findSubjectClassResult)
+                // console.log("findSubjectClassResult", findSubjectClassResult)
                 if (findSubjectClassResult) {
                     res.json({ success: false, msg: `A teacher already teaches one of the subjects you inputted at ${sectionsFromEntries[section]}.` });
                     stopRegistering = true;
@@ -92,13 +89,27 @@ router.post('/register', async (req, res, next) => {
                 }
             }
 
+            if (newUser.adviseeSection && !stopRegistering) {
+
+                console.log("checking adviser... (sections)");
+                const findAdminResult = await sectionsCollection.findOne({section: newUser.adviseeSection}, {_id: 0, adviser: 1});
+
+                if (findAdminResult) {
+                    if (findAdminResult.adviser) {
+                        res.json({ success: false, msg: `${findAdminResult.adviser.firstName} ${findAdminResult.adviser.lastName} is already the adviser of ${sectionsFromEntries[newUser.adviseeSection]}.` });
+                        stopRegistering = true;
+                    }
+
+                }
+            }
+
             if (!stopRegistering) {
-                console.log("updating subject classes... (sections)");
                 adminId = new ObjectId();
+                console.log("updating subject classes... (sections)");
                 for (const section of Object.keys(newUser.subjectClasses)) {
                     let subjectClasses = [];
                     for (const subject of newUser.subjectClasses[section]) {
-                        subjectClasses.push({subject: subject, subjectTeacher: adminId})
+                        subjectClasses.push({subject: subject, subjectTeacher: {_id: adminId, firstName: newUser.firstName, lastName: newUser.lastName}})
                     }
                     const upsertResult = await sectionsCollection.updateOne({section: section}, {'$push': {subjects: {'$each': subjectClasses}}, '$setOnInsert': {achievements: []}}, {upsert: true});
                     if (upsertResult.upsertedCount) {
@@ -107,21 +118,8 @@ router.post('/register', async (req, res, next) => {
                         console.error("error updating sections collection (subject classes)")
                     }
                 }
-            }
-
-            if (newUser.adviseeSection && !stopRegistering) {
-
-                console.log("checking adviser... (sections)");
-                const findAdminResult = await sectionsCollection.findOne({"adviser.firstName": newUser.firstName, "adviser.lastName": newUser.lastName}, {section: 1, _id: 0});
-
-                if (findAdminResult) {
-
-                    const whatSection = findAdminResult.section !== newUser.adviseeSection ? "another" : "this";
-                    res.json({ success: false, msg: `You are already an adviser of ${whatSection} section.` });
-                    stopRegistering = true;
-
-                } else {
-
+                
+                if (newUser.adviseeSection) {
                     console.log("updating adviser... (sections)");
                     const updateResult = await sectionsCollection.updateOne({section: newUser.adviseeSection}, {"$set": {adviser: {_id: adminId, firstName: newUser.firstName, lastName: newUser.lastName}}});
                     if (updateResult.modifiedCount) {
@@ -129,13 +127,14 @@ router.post('/register', async (req, res, next) => {
                     } else {
                         console.error("error updating sections collection (adviser)")
                     }
-                    
                 }
-
             }
         }
 
-        const usersCollection = db.collection('users');
+        let usersCollection;
+        if (!stopRegistering) {
+            usersCollection = db.collection('users');
+        }
         if (role === "student") {
             const LRNsCollection = db.collection('LRNs');
             const findLRNResult = await LRNsCollection.findOne({ _id: newUser.lrn });
@@ -164,8 +163,6 @@ router.post('/register', async (req, res, next) => {
                     newUser._id = adminId;
                 }
             }
-
-            console.log("newUser", newUser);
 
             const insertResult = await usersCollection.insertOne(newUser);
             const id = insertResult.insertedId;
@@ -219,6 +216,24 @@ router.get('/lrn', passport.authenticate('admin', { session: false }), async (re
             res.json({success: true, msg:'LRNs fetched.', LRNs: LRNs})
         } else {
             res.json({success: false, msg:'No LRNs found.'})
+        }
+    } catch (err) {
+        next(err);
+    }
+});
+
+router.get('/requests', passport.authenticate('admin', { session: false }), async (req, res, next) => {
+    try {
+        const db = await connectToDB();
+        const usersCollection = db.collection('users');
+
+        const cursor = usersCollection.find({approved: false});
+        const accounts = await cursor.toArray();
+
+        if (accounts.length !== 0) {
+            res.json({success: true, msg:'Account requests fetched.', accounts: accounts})
+        } else {
+            res.json({success: false, msg:'No account requests found.'})
         }
     } catch (err) {
         next(err);
