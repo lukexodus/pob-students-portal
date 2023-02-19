@@ -11,7 +11,7 @@ const dbName = "pobStudentsPortal";
 
 async function connectToDB() {
     await client.connect();
-    console.log('Connected successfully to server');
+    console.log('Connected successfully to database');
     return client.db(dbName);
 }
 

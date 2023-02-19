@@ -1,15 +1,16 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useContext } from 'react';
 import { useNavigate } from "react-router-dom";
-import { useForm, processFormState } from './hooks/form-hook';
 import axios from "axios";
+import roles from "../config/roles";
+import { sections } from "../config/sections";
+import subjects from "../config/subjects";
+import { storeToken } from "../services/auth"
+import { validateLRN } from "../utils/utils";
+import { useForm, processFormState } from './hooks/form-hook';
 import Input from "./Input";
 import Select from "./Select";
 import Button from "./Button";
-import roles from "../config/roles";
-import sections from "../config/sections";
-import subjects from "../config/subjects";
-import { setLocalStorage } from "../services/auth"
-import { validateLRN } from "../utils/utils";
+import { useUser } from './contexts/UserContext'; 
 
 const whatSubject = "what subject";
 const whatSection = "what section";
@@ -72,6 +73,8 @@ const Auth = (props) => {
 
     const navigate = useNavigate();
 
+    const { user, setUser } = useUser();
+
     const [serverMsg, setServerMsg] = useState('');
     const [subjectClassValidationMsg, setSubjectClassValidationMsg] = useState('');
     const [formValidationMsg, setFormValidationMsg] = useState('');
@@ -110,8 +113,8 @@ const Auth = (props) => {
     }, [formState.inputs.role.value])
 
     const switchModeHandler = () => {
-        setIsLoginMode(!isLoginMode);
-        setServerMsg('');
+        setIsLoginMode((prev) => !prev);
+        setServerMsg(''); 
         if(isLoginMode) {
             setAuthRoute(`/api/v1/users/register`);
         } else {
@@ -142,18 +145,18 @@ const Auth = (props) => {
 
         if (!formState.inputs.subjectClasses.value[section]) {
             formState.inputs.subjectClasses.value[section] = [subject];
-            setRender(!render);
+            setRender((prev) => !prev);
         } else if (formState.inputs.subjectClasses.value[section].includes(subject)) {
             return
         } else {
             formState.inputs.subjectClasses.value[section].push(subject)
-            setRender(!render);
+            setRender((prev) => !prev);
         }
     }; 
 
     const authSubmitHandler = (event) => {
-        setServerMsg('');
         event.preventDefault();
+        setServerMsg('');
         const processedFormState = processFormState(formState.inputs);
 
         console.log("processedFormState ", processedFormState);
@@ -166,17 +169,6 @@ const Auth = (props) => {
             setFormValidationMsg('');
         }
 
-        console.log(authRoute);
-        
-        // axios.get(`${API_URL}/api/v1/users/protected`)
-        //     .then(res => {
-        //         console.log("res ", res);
-        //     })
-        //     .catch(error => {
-        //         console.log("An error occured.")
-        //         console.error(error);
-        //     })
-
         axios.post(authRoute, JSON.stringify(processedFormState), {
             headers: {
                 'Content-Type': 'application/json'
@@ -184,11 +176,11 @@ const Auth = (props) => {
         })
         .then(res => {
             console.log("res.data ", res.data);
-            setLocalStorage(res.data);
             setServerMsg(res.data.msg);
             if (res.data.success) {
+                storeToken(res.data);
+                setUser(res.data.user);
                 navigate('/');
-                console.log("login/signup successful");
             }
         })
         .catch(error => {
@@ -251,7 +243,7 @@ const Auth = (props) => {
             <span>Subject Classes:</span>
             <ul>
                 {(Object.keys(formState.inputs.subjectClasses.value).map((section, i) => (
-                    <li key={i}>{Object.fromEntries(sections)[section]} <Button variant="secondary" size="small" onClick={() => { delete formState.inputs.subjectClasses.value[section]; setRender(!render); }}>x</Button>
+                    <li key={i}>{Object.fromEntries(sections)[section]} <Button variant="secondary" size="small" onClick={() => { delete formState.inputs.subjectClasses.value[section]; setRender((prev) => !prev); }}>x</Button>
                     <ul>
                         {(formState.inputs.subjectClasses.value[section].map((subject, j) => (
                             <li key={j}>{Object.fromEntries(subjects)[subject]}</li>

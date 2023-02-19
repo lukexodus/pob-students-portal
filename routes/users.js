@@ -1,7 +1,9 @@
 const router = require('express').Router();
 const passport = require('passport');
 const utils = require('../lib/utils');
-const { connectToDB } = require('../config/database')
+const { sectionsFromEntries } = require('../config/sections');
+const { connectToDB } = require('../config/database');
+const { ObjectId } =  require('mongodb'); 
 
 
 router.get('/protected', passport.authenticate('non-admin', { session: false }), (req, res, next) => {
@@ -19,7 +21,11 @@ router.post('/login', async (req, res, next) => {
 
         if (!user) {
             res.json({ success: false, msg: 'Could not find user.' });
-        } else {
+        } 
+        else if (user.role !== 'student' && user.approved === false) {
+            res.json({ success: false, msg: 'Account is not yet approved.' });
+        }
+        else {
             console.log("req.body.password", req.body.password);
             console.log("user.hash", user.hash)
             const isValid = await utils.validPassword(req.body.password, user.hash);
@@ -66,27 +72,95 @@ router.post('/register', async (req, res, next) => {
 
     try {
         const db = await connectToDB();
-        const usersCollection = db.collection('users');
-
-        const LRNsCollection = db.collection('LRNs');
-        const findLRNResult = await LRNsCollection.findOne({ _id: newUser.lrn });
-
         let stopRegistering = false;
+        let findQuery = {email: newUser.email};
+        let adminId = null;
 
-        if (!findLRNResult) {
-            res.json({ success: false, msg: "LRN is not registered in the school. If this is a mistake, please inform the school admins." });
-            stopRegistering = true;
+        if (role === "admin") {
+            console.log("checking availability of subject classes...");
+            const sectionsCollection = db.collection('sections');
+            for (const section of Object.keys(newUser.subjectClasses)) {
+                const findSubjectClassResult = await sectionsCollection.findOne({"section": section, "subjects.subject": {"$in": [...newUser.subjectClasses[section]]}});
+                console.log("findSubjectClassResult", findSubjectClassResult)
+                if (findSubjectClassResult) {
+                    res.json({ success: false, msg: `A teacher already teaches one of the subjects you inputted at ${sectionsFromEntries[section]}.` });
+                    stopRegistering = true;
+                    break;
+                }
+            }
+
+            if (!stopRegistering) {
+                console.log("updating subject classes... (sections)");
+                adminId = new ObjectId();
+                for (const section of Object.keys(newUser.subjectClasses)) {
+                    let subjectClasses = [];
+                    for (const subject of newUser.subjectClasses[section]) {
+                        subjectClasses.push({subject: subject, subjectTeacher: adminId})
+                    }
+                    const upsertResult = await sectionsCollection.updateOne({section: section}, {'$push': {subjects: {'$each': subjectClasses}}, '$setOnInsert': {achievements: []}}, {upsert: true});
+                    if (upsertResult.upsertedCount) {
+                        console.log("updated sections collection (subject classes)")
+                    } else {
+                        console.error("error updating sections collection (subject classes)")
+                    }
+                }
+            }
+
+            if (newUser.adviseeSection && !stopRegistering) {
+
+                console.log("checking adviser... (sections)");
+                const findAdminResult = await sectionsCollection.findOne({"adviser.firstName": newUser.firstName, "adviser.lastName": newUser.lastName}, {section: 1, _id: 0});
+
+                if (findAdminResult) {
+
+                    const whatSection = findAdminResult.section !== newUser.adviseeSection ? "another" : "this";
+                    res.json({ success: false, msg: `You are already an adviser of ${whatSection} section.` });
+                    stopRegistering = true;
+
+                } else {
+
+                    console.log("updating adviser... (sections)");
+                    const updateResult = await sectionsCollection.updateOne({section: newUser.adviseeSection}, {adviser: {_id: adminId, firstName: newUser.firstName, lastName: newUser.lastName}});
+                    if (updateResult.modifiedCount) {
+                        console.log("updated sections collection (adviser)")
+                    } else {
+                        console.error("error updating sections collection (adviser)")
+                    }
+                    
+                }
+
+            }
         }
 
-        const findUserResult = await usersCollection.findOne({"$or": [{email: newUser.email}, {lrn: newUser.lrn}]});
+        const usersCollection = db.collection('users');
+        if (role === "student") {
+            const LRNsCollection = db.collection('LRNs');
+            const findLRNResult = await LRNsCollection.findOne({ _id: newUser.lrn });
 
-        if (findUserResult && !stopRegistering) {
-            res.json({ success: false, msg: "An account is already registered with the inputted LRN/email." });
-            stopRegistering = true;
+            if (!findLRNResult) {
+                res.json({ success: false, msg: "LRN is not registered in the school. If this is a mistake, please inform the school admins." });
+                stopRegistering = true;
+            } else {
+                findQuery = {"$or": [{email: newUser.email}, {lrn: newUser.lrn}]};
+            }
+            
+            const findUserResult = await usersCollection.findOne(findQuery, {_id: 1});
+
+            if (findUserResult && !stopRegistering) {
+                res.json({ success: false, msg: "An account is already registered with the inputted LRN/email." });
+                stopRegistering = true;
+            }
         }
 
         if (!stopRegistering) {
-            console.log("adding user...")
+            console.log("Adding user...")
+
+            if (role !== 'student') {
+                newUser.approved = false;
+                if (role === 'admin') {
+                    newUser._id = adminId;
+                }
+            }
 
             const insertResult = await usersCollection.insertOne(newUser);
             const id = insertResult.insertedId;

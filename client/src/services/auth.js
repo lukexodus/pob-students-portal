@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { DateTime } from "luxon";
 
-export function setLocalStorage(responseObjData) {
+export function storeToken(responseObjData) {
     const expiresDate = DateTime.now().plus({seconds: responseObjData.expiresIn})
 
     localStorage.setItem('token', responseObjData.token);
@@ -14,6 +14,7 @@ export function logout() {
 }
 
 export function isLoggedIn() {
+    if (!localStorage.getItem('token')) { return false; }
     return DateTime.now().valueOf() < getExpiration();
 }
 

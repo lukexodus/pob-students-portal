@@ -1,13 +1,14 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { Route, BrowserRouter, Routes, Link } from 'react-router-dom';
 import axios from "axios";
-import './App.css'
+import { isLoggedIn, isLoggedOut, logout } from "./services/auth"
+import { API_URL } from "./config/config";
 import Auth from "./components/Auth";
 import Layout from "./components/Layout";
 import RequireAuth from './components/RequireAuth';
 import AddLRN from "./components/AddLRN";
-import { isLoggedIn, isLoggedOut, logout } from "./services/auth"
-import { API_URL } from "./config/config";
+import { UserProvider, useUser } from "./components/contexts/UserContext";
+
 
 axios.defaults.baseURL = API_URL;
 
@@ -18,7 +19,6 @@ axios.interceptors.request.use((req) => {
     req.headers['Authorization'] = idToken;
     return req;
   } else {
-    console.log("id token not present");
     return req;
   }
 })
@@ -26,11 +26,12 @@ axios.interceptors.request.use((req) => {
 const App = () => {
   return (
     <div>
+      <UserProvider>
       <BrowserRouter>
         <Routes>
 
-          <Route path='/admin' element={<Layout/>}>
-            <Route path='database/lrn' element={<RequireAuth><AddLRN/></RequireAuth>}>
+          <Route path='/admin' element={<RequireAuth><Layout/></RequireAuth>}>
+            <Route path='database/lrn' element={<AddLRN/>}>
             </Route>
           </Route>
 
@@ -38,14 +39,15 @@ const App = () => {
 
           <Route path="/" element={
           <div>
-            <Link to='/'>Home</Link><br/>
             <Link to='/auth'>Login/Signup</Link><br/>
             <Link to='/admin/database/lrn'>LRNs</Link><br/>
-            Hello World!</div>
-    } />
+            Hello World!
+          </div>
+          } />
         </Routes>
 
       </BrowserRouter>
+      </UserProvider>
     </div>
   )
 }
