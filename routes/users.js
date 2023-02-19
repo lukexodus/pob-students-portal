@@ -48,6 +48,7 @@ router.post('/login', async (req, res, next) => {
 
 router.post('/register', async (req, res, next) => {
     const hashedPassword = await utils.genPassword(req.body.password);
+    console.log("req.body", req.body);
     const role = req.body.role;
 
     const newUser = {
@@ -62,13 +63,15 @@ router.post('/register', async (req, res, next) => {
         newUser.lrn = req.body.lrn;
         newUser.section = req.body.section;
     } else if (role === "admin") {
-        if (newUser.adviseeSection) {
+        if (req.body.adviseeSection) {
             newUser.adviseeSection = req.body.adviseeSection;
         }
         newUser.subjectClasses = req.body.subjectClasses;
     } else if (role === "parent") {
 
     }
+
+    console.log("newUser", newUser);
 
     try {
         const db = await connectToDB();
@@ -120,7 +123,7 @@ router.post('/register', async (req, res, next) => {
                 } else {
 
                     console.log("updating adviser... (sections)");
-                    const updateResult = await sectionsCollection.updateOne({section: newUser.adviseeSection}, {adviser: {_id: adminId, firstName: newUser.firstName, lastName: newUser.lastName}});
+                    const updateResult = await sectionsCollection.updateOne({section: newUser.adviseeSection}, {"$set": {adviser: {_id: adminId, firstName: newUser.firstName, lastName: newUser.lastName}}});
                     if (updateResult.modifiedCount) {
                         console.log("updated sections collection (adviser)")
                     } else {
@@ -161,6 +164,8 @@ router.post('/register', async (req, res, next) => {
                     newUser._id = adminId;
                 }
             }
+
+            console.log("newUser", newUser);
 
             const insertResult = await usersCollection.insertOne(newUser);
             const id = insertResult.insertedId;
