@@ -3,10 +3,13 @@ const passport = require('passport');
 const utils = require('../lib/utils');
 const { sectionsFromEntries } = require('../config/sections');
 const { connectToDB } = require('../config/database');
-const { ObjectId } =  require('mongodb'); 
+const { ObjectId } =  require('mongodb');
+const { reorganizedAll, forceReorganize, isNewSchoolYear } = require('../lib/services');
+
+require('dotenv').config();
 
 
-router.get('/protected', passport.authenticate('non-admin', { session: false }), (req, res, next) => {
+router.get('/protected', passport.authenticate('user', { session: false }), (req, res, next) => {
     res.status(200).json({ success: true, msg: 'You are authorized!' })
 });
 
@@ -79,7 +82,7 @@ router.post('/register', async (req, res, next) => {
 
         if (role === "admin") {
             console.log("checking availability of subject classes...");
-            const sectionsCollection = db.collection('sections');
+            const sectionsCollection = db.collection(`${process.env.SCHOOLYEAR}.sections`);
             for (const section of Object.keys(newUser.subjectClasses)) {
                 const findSubjectClassResult = await sectionsCollection.findOne({"section": section, "subjects.subject": {"$in": [...newUser.subjectClasses[section]]}});
                 if (findSubjectClassResult) {
@@ -217,11 +220,12 @@ router.patch('/requests', passport.authenticate('admin', { session: false }), as
     try {
         const db = await connectToDB();
         const usersCollection = db.collection('users');
-        const sectionsCollection = db.collection('sections');
+        const sectionsCollection = db.collection(`${process.env.SCHOOLYEAR}.sections`);
         const adminId = new ObjectId(req.body._id);
         let stopPatching;
 
-        const adminUser = await usersCollection.findOne({_id: adminId});
+        // const adminUser = await usersCollection.findOne({_id: adminId});
+        const adminUser = req.user;
 
         console.log("checking availability of subject classes...");
         for (const section of Object.keys(adminUser.subjectClasses)) {
@@ -235,11 +239,11 @@ router.patch('/requests', passport.authenticate('admin', { session: false }), as
 
         if (adminUser.adviseeSection && !stopPatching) {
             console.log("checking adviser... (sections)");
-            const findAdminResult = await sectionsCollection.findOne({section: adminUser.adviseeSection}, {_id: 0, adviser: 1});
+            const findSectionResult = await sectionsCollection.findOne({section: adminUser.adviseeSection}, {_id: 0, adviser: 1});
 
-            if (findAdminResult) {
-                if (findAdminResult.adviser) {
-                    res.json({ success: false, msg: `${findAdminResult.adviser.firstName} ${findAdminResult.adviser.lastName} is already the adviser of ${sectionsFromEntries[adminUser.adviseeSection]}. This request cannot be approved.` });
+            if (findSectionResult) {
+                if (findSectionResult.adviser) {
+                    res.json({ success: false, msg: `${findSectionResult.adviser.firstName} ${findSectionResult.adviser.lastName} is already the adviser of ${sectionsFromEntries[adminUser.adviseeSection]}. This request cannot be approved.` });
                     stopPatching = true;
                 }
             }
@@ -255,7 +259,7 @@ router.patch('/requests', passport.authenticate('admin', { session: false }), as
                 for (const subject of adminUser.subjectClasses[section]) {
                     subjectClasses.push({subject: subject, subjectTeacher: {_id: adminId, firstName: adminUser.firstName, lastName: adminUser.lastName}})
                 }
-                const upsertResult = await sectionsCollection.updateOne({section: section}, {'$push': {subjects: {'$each': subjectClasses}}, '$setOnInsert': {achievements: []}}, {upsert: true});
+                const upsertResult = await sectionsCollection.updateOne({section: section}, {gradeLevel: parseInt(section.match(/^\d*/)[0]), '$push': {subjects: {'$each': subjectClasses}}, '$setOnInsert': {achievements: []}}, {upsert: true});
                 if (upsertResult.upsertedCount) {
                     console.log("updated sections collection (subject classes)")
                 } else {
@@ -263,7 +267,7 @@ router.patch('/requests', passport.authenticate('admin', { session: false }), as
                     errorUpdatingSections = true;
                 }
             }
-            
+
             if (adminUser.adviseeSection) {
                 console.log("updating adviser... (sections)");
                 const updateSectionResult = await sectionsCollection.updateOne({section: adminUser.adviseeSection}, {"$set": {adviser: {_id: adminId, firstName: adminUser.firstName, lastName: adminUser.lastName}}});
@@ -299,6 +303,33 @@ router.delete('/requests/:_id', passport.authenticate('admin', { session: false 
         } else {
             res.json({success: false, msg:'An error occured.'})
         }
+    } catch (err) {
+        next(err);
+    }
+});
+
+router.post('/schedule', passport.authenticate('admin', { session: false }), async (req, res, next) => {
+    const user = req.user;
+    const section = req.body.section;
+    const subject = req.body.subject;
+    const schedule = req.body.schedule;
+
+    const authorized = user.subjectClasses?.[section].includes(subject);
+    if (!authorized) {
+        res.json({success: false, msg:'Unauthorized.'});
+        return;
+    }
+
+    try {
+        const db = await connectToDB();
+        const sectionsCollection = db.collection('sections');
+        const updateResult = await sectionsCollection.updateOne({"subjects": {"$elemMatch": {subject: subject}}}, {"$push": {"subjects.$.schedule": schedule}});
+        if (!updateResult.modifiedCount) {
+            res.json({success: false, msg:'Failed to add schedule.'})
+        } else {
+            res.json({success: true, msg:'Schedule added successfully.'})
+        }
+
     } catch (err) {
         next(err);
     }

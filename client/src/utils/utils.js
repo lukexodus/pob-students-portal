@@ -25,3 +25,7 @@ export function validateLRN(LRN) {
       return validationStr;
     }
 }
+
+export function getFromLocalStorage(key) {
+  const value = localStorage.getItem(key);
+}

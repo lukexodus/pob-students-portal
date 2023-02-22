@@ -18,12 +18,12 @@ const options = {
 
 module.exports = (passport) => {
 
-    passport.use("non-admin", new JwtStrategy(options, async (payload, done) => {
+    passport.use("user", new JwtStrategy(options, async (payload, done) => {
         try {
             const db = await connectToDB();
             const usersCollection = db.collection('users');
     
-            const user = await usersCollection.findOne({ _id: new ObjectId(payload.sub) }, { _id: 1 });
+            const user = await usersCollection.findOne({ _id: new ObjectId(payload.sub) });
     
             if (user) {
                 return done(null, user);
@@ -41,7 +41,7 @@ module.exports = (passport) => {
             const db = await connectToDB();
             const usersCollection = db.collection('users');
     
-            const user = await usersCollection.findOne({ _id: new ObjectId(payload.sub) }, { role: 1, approved: 1 });
+            const user = await usersCollection.findOne({ _id: new ObjectId(payload.sub) });
     
             if (user && user.role === "admin" && user.approved === true) {
                 return done(null, user);

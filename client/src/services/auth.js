@@ -23,8 +23,7 @@ export function isLoggedOut() {
 }
 
 export function getExpiration() {
-    const expiration = localStorage.getItem('expires');
-    const expiresAt = JSON.parse(expiration);
+    const expiresAt = JSON.parse(localStorage.getItem('expires'));
     return expiresAt;
 }
 
