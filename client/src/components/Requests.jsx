@@ -14,6 +14,7 @@ const Requests = () => {
             .then(res => {
                 if (res.data.success) {
                     setAccountRequests(res.data.accounts);
+                    console.log(res.data.accounts);
                 } else {
                     setGetRequestsMsg(res.data.msg);
                 }

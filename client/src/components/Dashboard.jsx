@@ -5,14 +5,15 @@ import ScheduleInput from './ScheduleInput';
 
 function Dashboard() {
   const { user } = useUser();
-
+  const userStringified = JSON.stringify(user);
+  
   return (
     <div>
-        <span>{JSON.stringify(user)}</span><br/>
+        {(userStringified !== "null") ? (<><span>{userStringified}</span><br/></>) : ""}
         <Link to='/auth'>Login/Signup</Link><br/>
         <Link to='/admin/database/lrn'>LRNs</Link><br/>
         <Link to='/admin/database/requests'>Requests</Link><br/>
-        <ScheduleInput/>
+        {/* <ScheduleInput/> */}
     </div>
   )
 }

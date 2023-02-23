@@ -4,12 +4,14 @@ import Input from './Input';
 import Button from './Button';
 import Select from './Select';
 import { useForm, processFormState } from './hooks/form-hook'
+import { useUser } from './contexts/UserContext';
 
 const weekdays = [['monday', 'Monday'], ['tuesday', 'Tuesday'], ['wednesday', 'Wednesday'], ['thursday', 'Thursday'], ['friday', 'Friday'], ['saturday', 'Saturday'], ['sunday', 'Sunday']];
 const weekdayText = "Select Weekday";
 
 const ScheduleInput = () => {
     const [validationMsg, setValidationMsg] = useState('');
+    const [user] = useUser();
 
     const [formState, inputHandler] = useForm({
         fromTime: { value: ''},
@@ -31,9 +33,9 @@ const ScheduleInput = () => {
       console.log(formState.inputs);
       setValidationMsg('');
 
-      axios.post('/api/v1/schedule', processFormState(formState))
+      axios.post('/api/v1/schedule', {schedule: processFormState(formState), section: null, subject: null})
         .then(res => {
-          
+          setValidationMsg(res.data.msg);
         })
         .catch(error => {
             console.error(error);
