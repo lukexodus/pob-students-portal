@@ -11,6 +11,7 @@ import LRN from "./components/LRN";
 import Requests from "./components/Requests";
 import Dashboard from './components/Dashboard';
 import Admin from './components/Admin'
+import Nav from './components/Nav';
 
 
 axios.defaults.baseURL = API_URL;
@@ -28,7 +29,9 @@ axios.interceptors.request.use((req) => {
 
 const App = () => {
   return (
-    <div>
+    <>
+    <Nav/>
+    <div className="bg-indigo-600 w-full h-screen">
       <Router>
         <Layout>
         <Routes>
@@ -44,6 +47,7 @@ const App = () => {
         </Layout>
       </Router>
     </div>
+    </>
   )
 }
 
