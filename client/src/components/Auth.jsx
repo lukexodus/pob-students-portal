@@ -221,9 +221,9 @@ const Auth = (props) => {
 
             {!isLoginMode && (
             <>
-            <Input element="input" id="firstName" name="firstName" type="text" label="First Name"
+            <Input element="input" id="firstName" name="firstName" type="text" label="First Name:&nbsp;"
                     onInput={inputHandler} />
-            <Input element="input" id="lastName" name="lastName" type="text" label="Last Name"
+            <Input element="input" id="lastName" name="lastName" type="text" label="Last Name:&nbsp;"
                     onInput={inputHandler} />
             <Select id="role" name="role" label={selectRole} arrayOfData={roles} onSelect={inputHandler} />
             </>
@@ -233,7 +233,7 @@ const Auth = (props) => {
 
             {(!isLoginMode && formState.inputs.role.value === 'student') && (
             <>
-            <Input element="input" id="lrn" name="lrn" type="number" label="LRN"
+            <Input element="input" id="lrn" name="lrn" type="number" label="LRN:&nbsp;"
                     onInput={inputHandler} />
             <Select id="section" name="section" label={selectSection} arrayOfData={sections} onSelect={inputHandler} />
             </>
@@ -253,13 +253,13 @@ const Auth = (props) => {
             )}<br/>
 
             <span>Add Subject Classes</span><br/>
-            I teach
-            <Select variant="secondary" size="small" id="subject" name="subject" label={whatSubject} arrayOfData={subjects} onSelect={midInputHandler} />
-            at
-            <Select id="section" name="section" label={whatSection} arrayOfData={sections} onSelect={midInputHandler} />
+            I teach&nbsp;
+            <Select variant="secondary" size="small" id="subject" name="subject" label={whatSubject} arrayOfData={subjects} onSelect={midInputHandler} />&nbsp;
+            at&nbsp;
+            <Select id="section" name="section" label={whatSection} arrayOfData={sections} onSelect={midInputHandler} />&nbsp;
             <Button variant="secondary" size="small" type="button" onClick={addSubjectClassHandler} >
                 Add
-            </Button>
+            </Button><br/>
             <span>{subjectClassValidationMsg}</span><br/>
             {(Object.keys(formState.inputs.subjectClasses.value).length !== 0) && (
             <>
@@ -294,8 +294,8 @@ const Auth = (props) => {
 
             {/* GLOBAL */}
 
-            <br/><Input id="email" name="email" element="input" type="email" label="E-mail" onInput=  {inputHandler} />
-            <Input id="password" name="password" element="input" type="password" label="Password"
+            <br/><Input id="email" name="email" element="input" type="email" label="E-mail:&nbsp;" onInput={inputHandler} />
+            <Input id="password" name="password" element="input" type="password" label="Password:&nbsp;"
                 onInput={inputHandler} />
             <Button type="submit" size="small">{isLoginMode ? 'LOGIN' : 'SIGNUP'}</Button>
             <Button type="button" variant="secondary" size="small" onClick={switchModeHandler} >

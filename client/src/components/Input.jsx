@@ -1,4 +1,4 @@
-import React, {useReducer, useEffect} from "react";
+import React, {useReducer, useEffect, forwardRef} from "react";
 
 const inputReducer = (state, action) => {
     switch (action.type) {case 'CHANGE':
@@ -7,7 +7,7 @@ const inputReducer = (state, action) => {
     }
 }
 
-const Input = (props) => {
+const Input = (props, ref) => {
     const [inputState, dispatch] = useReducer(inputReducer, {value: ''});
 
     const {id, onInput} = props;
@@ -25,18 +25,17 @@ const Input = (props) => {
     
     const element = props.element === 'input' ? (
         <input id={props.id} name={props.name} type={props.type} placeholder={props.placeholder}
-        onChange={changeHandler} value={inputState.value}
+        onChange={changeHandler} value={inputState.value} ref={props.ref}
         />) : (<textarea id={props.id} name={props.name} rows={props.rows || 3} onChange={changeHandler}
-        value={inputState.value}
+        value={inputState.value} ref={ref}
         />
     );
 
     return (
         <div>
-            <label htmlFor={props.id}> {props.label}</label>:&nbsp;
-            {element}
+            <label htmlFor={props.id}>{props.label}</label>{element}
         </div>
     );
 };
 
-export default Input;
+export default forwardRef(Input);

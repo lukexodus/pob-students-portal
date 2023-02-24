@@ -176,7 +176,11 @@ router.post('/lrn', passport.authenticate('admin', { session: false }), async (r
             res.json({success: false, msg:'An error occured.'})
         }
     } catch (err) {
-        next(err);
+        if (err.code === 11000) {
+            res.json({success: true, msg:'Some of the LRNs inputted are already registered.', LRNs: LRNs})
+        } else {
+            next(err);
+        }
     }
 });
 

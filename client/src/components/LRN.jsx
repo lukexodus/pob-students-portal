@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import axios from "axios";
 import { useForm } from './hooks/form-hook';
 import Input from "./Input";
@@ -24,7 +24,11 @@ const LRN = (props) => {
   const [validationMsg, setvalidationMsg] = useState('')
   const [LRNs, setLRNs] = useState([]);
   const [getLRNMsg, setGetLRNMsg] = useState('');
+  const [postLRNMsg, setPostLRNMsg] = useState('');
   const [loading, setLoading] = useState('loading...');
+  const [postSucess, setPostSuccess] = useState(false);
+
+  const textAreaRef = useRef(null);
 
   useEffect(() => {
     axios.get('/api/v1/users/lrn')
@@ -39,7 +43,7 @@ const LRN = (props) => {
       .catch(error => {
         console.error(error);
       });
-  }, [])
+  }, [postSucess])
 
   const [formState, inputHandler] = useForm({
       LRNs: { value: ''}
@@ -59,7 +63,6 @@ const LRN = (props) => {
           return { _id: Number(lrn) };
         }));
         const stringifiedLRNs = JSON.stringify({ LRNs: objectLRNs });
-        console.log("stringifiedLRNs ", stringifiedLRNs)
 
         axios.post("/api/v1/users/lrn", stringifiedLRNs, {
           headers: {
@@ -67,7 +70,10 @@ const LRN = (props) => {
           }
         })
         .then(res => {
-            console.log("(LRN) res.data ", res.data);
+            console.log("(LRN) res.data", res.data);
+            textAreaRef.current.value = "";
+            setPostLRNMsg(res.data.msg);
+            setPostSuccess(!postSucess);
         })
         .catch(error => {
             console.log("(LRN) An error occured.")
@@ -81,8 +87,10 @@ const LRN = (props) => {
     <h2>Add LRNs</h2>
     <small>Please type one LRN per line.</small><br/>
     <span>{validationMsg}</span>
-    <Input id="LRNs" name="LRNs" element="textarea" label="Add LRNs" onInput={inputHandler} />
-    <button type="submit" onClick={submitHandler}>Add to Database</button>
+    <Input id="LRNs" name="LRNs" element="textarea" onInput={inputHandler} ref={textAreaRef} />
+    <button type="submit" onClick={submitHandler}>Add to Database</button><br/>
+    <span>{postLRNMsg}</span>
+    
     
     <br/><br/>
 
@@ -90,8 +98,8 @@ const LRN = (props) => {
     <span>{getLRNMsg}</span>
     <span>{loading}</span>
     <ul>
-      {LRNs.map((LRN, i) => (
-        <li key={i}>{LRN._id}</li>
+      {LRNs.sort((a,b)=>a._id-b._id).map((LRN, i) => (
+        <li key={i} className="inline-block mr-3">{LRN._id}</li>
       ))}
     </ul>
     </> 
