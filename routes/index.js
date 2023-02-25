@@ -32,4 +32,8 @@ router.post('/schedule', passport.authenticate('admin', { session: false }), asy
     }
 });
 
+router.post('/requirements', passport. authenticate('admin', { session: false }), async (req, res, next) => {
+    
+})
+
 module.exports = router;

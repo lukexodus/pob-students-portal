@@ -222,10 +222,10 @@ const Auth = (props) => {
             {!isLoginMode && (
             <>
             <Input element="input" id="firstName" name="firstName" type="text" label="First Name:&nbsp;"
-                    onInput={inputHandler} />
+                    onInput={inputHandler} /><br/>
             <Input element="input" id="lastName" name="lastName" type="text" label="Last Name:&nbsp;"
-                    onInput={inputHandler} />
-            <Select id="role" name="role" label={selectRole} arrayOfData={roles} onSelect={inputHandler} />
+                    onInput={inputHandler} /><br/>
+            <Select id="role" name="role" label={selectRole} arrayOfData={roles} onSelect={inputHandler} /><br/>
             </>
             )}
 
@@ -234,8 +234,8 @@ const Auth = (props) => {
             {(!isLoginMode && formState.inputs.role.value === 'student') && (
             <>
             <Input element="input" id="lrn" name="lrn" type="number" label="LRN:&nbsp;"
-                    onInput={inputHandler} />
-            <Select id="section" name="section" label={selectSection} arrayOfData={sections} onSelect={inputHandler} />
+                    onInput={inputHandler} /><br/>
+            <Select id="section" name="section" label={selectSection} arrayOfData={sections} onSelect={inputHandler} /><br/>
             </>
             )}
 
@@ -294,9 +294,9 @@ const Auth = (props) => {
 
             {/* GLOBAL */}
 
-            <br/><Input id="email" name="email" element="input" type="email" label="E-mail:&nbsp;" onInput={inputHandler} />
+            <Input id="email" name="email" element="input" type="email" label="E-mail:&nbsp;" onInput={inputHandler} /><br/>
             <Input id="password" name="password" element="input" type="password" label="Password:&nbsp;"
-                onInput={inputHandler} />
+                onInput={inputHandler} /><br/>
             <Button type="submit" size="small">{isLoginMode ? 'LOGIN' : 'SIGNUP'}</Button>
             <Button type="button" variant="secondary" size="small" onClick={switchModeHandler} >
                 SWITCH TO {isLoginMode ? 'SIGNUP' : 'LOGIN'}

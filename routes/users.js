@@ -213,7 +213,7 @@ router.get('/requests', passport.authenticate('admin', { session: false }), asyn
         if (accounts.length !== 0) {
             res.json({success: true, msg:'Account requests fetched.', accounts: accounts})
         } else {
-            res.json({success: false, msg:'No account requests found.'})
+            res.json({success: false, msg:'No pending account requests.'})
         }
     } catch (err) {
         next(err);

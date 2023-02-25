@@ -32,9 +32,9 @@ const Input = (props, ref) => {
     );
 
     return (
-        <div>
+        <span>
             <label htmlFor={props.id}>{props.label}</label>{element}
-        </div>
+        </span>
     );
 };
 
