@@ -5,6 +5,7 @@ const { sectionsFromEntries } = require('../config/sections');
 const { connectToDB } = require('../config/database');
 const { ObjectId } =  require('mongodb');
 const { reorganizedAll, forceReorganize, isNewSchoolYear } = require('../lib/services');
+const { schoolYear } = require('../server');
 
 require('dotenv').config();
 
@@ -82,7 +83,7 @@ router.post('/register', async (req, res, next) => {
 
         if (role === "admin") {
             console.log("checking availability of subject classes...");
-            const sectionsCollection = db.collection(`${process.env.SCHOOLYEAR}.sections`);
+            const sectionsCollection = db.collection(`${schoolYear}.sections`);
             for (const section of Object.keys(newUser.subjectClasses)) {
                 const findSubjectClassResult = await sectionsCollection.findOne({"section": section, "subjects.subject": {"$in": [...newUser.subjectClasses[section]]}});
                 if (findSubjectClassResult) {
@@ -224,7 +225,7 @@ router.patch('/requests', passport.authenticate('admin', { session: false }), as
     try {
         const db = await connectToDB();
         const usersCollection = db.collection('users');
-        const sectionsCollection = db.collection(`${process.env.SCHOOLYEAR}.sections`);
+        const sectionsCollection = db.collection(`${schoolYear}.sections`);
         const adminId = new ObjectId(req.body._id);
 
         const adminUser = await usersCollection.findOne({_id: adminId});

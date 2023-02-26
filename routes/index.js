@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const passport = require('passport');
 const { connectToDB } = require('../config/database');
+const { schoolYear } = require('../server');
 require('dotenv').config();
 
 router.use('/users', require('./users'));
@@ -19,7 +20,7 @@ router.post('/schedule', passport.authenticate('admin', { session: false }), asy
 
     try {
         const db = await connectToDB();
-        const sectionsCollection = db.collection(`${process.env.SCHOOLYEAR}.sections`);
+        const sectionsCollection = db.collection(`${schoolYear}.sections`);
         const updateResult = await sectionsCollection.updateOne({"subjects": {"$elemMatch": {subject: subject}}}, {"$push": {"subjects.$.schedule": schedule}});
         if (!updateResult.modifiedCount) {
             res.json({success: false, msg:'Failed to add schedule.'})
