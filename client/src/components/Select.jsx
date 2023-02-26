@@ -2,7 +2,7 @@ import React, {useReducer, useEffect} from "react";
 import { cls } from '../utils/utils'
 
 const classes = {
-    base: 'focus:outline-none transition ease-in-out duration-300 rounded-md',
+    base: 'focus:outline-none transition ease-in-out duration-300 rounded-md my-1',
     disabled: 'opacity-50 cursor-not-allowed',
     pill: 'rounded-full',
     size: {
@@ -12,7 +12,7 @@ const classes = {
     },
     variant: {
         primary: 'bg-blue-500 hover:bg-blue-800 focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 text-white',
-        secondary: 'bg-gray-200 hover:bg-gray-800 focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50 text-gray-900 hover:text-white',
+        secondary: 'bg-gray-200 hover:hover:bg-blue-500 focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50 text-gray-900 hover:text-white',
         danger: 'bg-red-500 hover:bg-red-800 focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 text-white'
     }
 }

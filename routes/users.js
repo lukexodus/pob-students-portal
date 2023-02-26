@@ -52,6 +52,7 @@ router.post('/login', async (req, res, next) => {
 router.post('/register', async (req, res, next) => {
     const hashedPassword = await utils.genPassword(req.body.password);
     const role = req.body.role;
+    console.log(req.body);
 
     const newUser = {
         firstName: req.body.firstName,
@@ -68,6 +69,7 @@ router.post('/register', async (req, res, next) => {
         if (req.body.adviseeSection) {
             newUser.adviseeSection = req.body.adviseeSection;
         }
+        newUser.nonTeaching = req.body.nonTeaching;
         newUser.subjectClasses = req.body.subjectClasses;
     } else if (role === "parent") {
 
@@ -77,23 +79,21 @@ router.post('/register', async (req, res, next) => {
         const sections = await getSections();
 
         const db = await connectToDB();
-        let stopRegistering = false;
         let findQuery = {email: newUser.email};
         let adminId = null;
 
-        if (role === "admin") {
+        if (role === "admin" && !newUser.nonTeaching) {
             console.log("Checking availability of subject classes...");
             const sectionsCollection = db.collection(`${await getSchoolYear()}.sections`);
             for (const section of Object.keys(newUser.subjectClasses)) {
                 const findSubjectClassResult = await sectionsCollection.findOne({"section": section, "subjects.subject": {"$in": [...newUser.subjectClasses[section]]}});
                 if (findSubjectClassResult) {
                     res.json({ success: false, msg: `A teacher already teaches one of the subjects you inputted at ${sections.find(doc => doc.value === section).name}.` });
-                    stopRegistering = true;
-                    break;
+                    return
                 }
             }
 
-            if (newUser.adviseeSection && !stopRegistering) {
+            if (newUser.adviseeSection) {
 
                 console.log("Checking adviser... (sections)");
                 const findAdminResult = await sectionsCollection.findOne({section: newUser.adviseeSection}, {_id: 0, adviser: 1});
@@ -101,59 +101,54 @@ router.post('/register', async (req, res, next) => {
                 if (findAdminResult) {
                     if (findAdminResult.adviser) {
                         res.json({ success: false, msg: `${findAdminResult.adviser.firstName} ${findAdminResult.adviser.lastName} is already the adviser of ${sections.find(doc => doc.value === newUser.adviseeSection).name}.` });
-                        stopRegistering = true;
+                        return
                     }
 
                 }
             }
         }
 
-        let usersCollection;
-        if (!stopRegistering) {
-            usersCollection = db.collection('users');
-        }
+        usersCollection = db.collection('users');
         if (role === "student") {
             const LRNsCollection = db.collection('LRNs');
             const findLRNResult = await LRNsCollection.findOne({ _id: newUser.lrn });
 
             if (!findLRNResult) {
                 res.json({ success: false, msg: "LRN is not registered in the school. If this is a mistake, please inform the school admins." });
-                stopRegistering = true;
+                return
             } else {
                 findQuery = {"$or": [{email: newUser.email}, {lrn: newUser.lrn}]};
             }
             
             const findUserResult = await usersCollection.findOne(findQuery, {_id: 1});
 
-            if (findUserResult && !stopRegistering) {
+            if (findUserResult) {
                 res.json({ success: false, msg: "An account is already registered with the inputted LRN/email." });
-                stopRegistering = true;
+                return
             }
         }
 
-        if (!stopRegistering) {
-            console.log("Adding user...")
+        console.log("Adding user...")
 
-            if (role !== 'student') {
-                newUser.approved = false;
+        if (role !== 'student') {
+            newUser.approved = false;
+        }
+
+        const insertResult = await usersCollection.insertOne(newUser);
+        const id = insertResult.insertedId;
+
+        if (id) {
+            delete newUser.hash;
+            const jwt = utils.issueJWT({...newUser, _id: id});
+
+            let response = {success: true, role, mode: 'register'};
+            if (role === 'student') {
+                response = {...response, user: {...newUser, _id: id}, token: jwt.token, expiresIn: jwt.expires}
             }
 
-            const insertResult = await usersCollection.insertOne(newUser);
-            const id = insertResult.insertedId;
-
-            if (id) {
-                delete newUser.hash;
-                const jwt = utils.issueJWT({...newUser, _id: id});
-
-                let response = {success: true, role, mode: 'register'};
-                if (role === 'student') {
-                    response = {...response, user: {...newUser, _id: id}, token: jwt.token, expiresIn: jwt.expires}
-                }
-
-                res.status(200).json(response);
-            } else {
-                res.json({ success: false, msg: "An error occured." });
-            }
+            res.status(200).json(response);
+        } else {
+            res.json({ success: false, msg: "An error occured." });
         }
     } catch (err) {
         next(err);
@@ -210,6 +205,9 @@ router.get('/requests', passport.authenticate('admin', { session: false }), asyn
 
         const cursor = usersCollection.find({approved: false});
         const accounts = await cursor.toArray();
+        for (let account of accounts) {
+            delete account.hash;
+        }
 
         if (accounts.length !== 0) {
             res.json({success: true, msg:'Account requests fetched.', accounts: accounts, subjects: await getSubjects(), sections: await getSections()});

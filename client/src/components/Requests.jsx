@@ -17,7 +17,6 @@ const Requests = () => {
                     setAccountRequests(res.data.accounts);
                     setSections(res.data.sections);
                     setSubjects(res.data.subjects);
-                    console.log(res.data.accounts);
                 } else {
                     setGetRequestsMsg(res.data.msg);
                 }
@@ -71,25 +70,38 @@ const Requests = () => {
         <br/>
         <p>{getRequestsMsg}</p>
         <p>{loading}</p>
-        <ul>
+        <ul className="flex flex-row flex-wrap max-w-6xl">
             {accountRequests.sort((a, b) => a.role.localeCompare(b.role)).map((account, i) => (
-                <li key={i}>
-                    <Button variant="primary" size="small" type="button" onClick={() => approveRequest(account._id, account.firstName)} >Approve</Button>
-                    <Button variant="secondary" size="small" type="button" onClick={() => rejectRequest(account._id, account.firstName)} >Reject</Button><br/>
-                    <span>{account.role}</span><br/>
-                    <span>{account.lastName}, {account.firstName}</span><br/>
-                    <span>E-mail: {account.email}</span><br/>
-                    {account.adviseeSection ? (<span>{sections.find(doc => doc.value === account.adviseeSection).name}</span>) : (<span>No Advisee Section</span>) }<br/>
-                    <span><ul>{Object.keys(account.subjectClasses).map((section, j) => (
-                        <li key={j}>
+                <li key={i} className="bg-indigo-500 rounded-lg p-5 flex flex-col justify-between mr-4 mb-4 flex-initial w-72 shadow-md">
+
+                    <div className="flex flex-col space-y-1">
+                    <span className="flex flex-row items-center justify-between space-x-10 mb-2"><span className="uppercase bg-indigo-400 px-2 py-1 rounded-md text-xs">{account.role}</span>
+                    {account.nonTeaching ? (<small>Non-teaching staff</small>) : <small>Teaching staff</small> }</span>
+
+                    <span><b>Name</b>: {account.lastName}, {account.firstName}</span><br/>
+
+                    <span><b>E-mail</b>: {account.email}</span><br/>
+
+                    {!account.nonTeaching && account.adviseeSection ? (<span><b>Advisee Section</b>: {sections.find(doc => doc.value === account.adviseeSection).name}</span>) : (<span className="text-sm font-semibold">No Advisee Section</span>) }<br/>
+
+                    {!account.nonTeaching ? (<><b>Subject Classes:</b><span>
+                    <ul>{Object.keys(account.subjectClasses).map((section, j) => (
+                        <li key={j} className="p-1">
                             {sections.find(doc => doc.value === section).name}
                             <ul>
                                 {account.subjectClasses[section].map((subject, k) => (
-                                    <li key={k}>{subjects.find(doc => doc.value === subject).name}</li>
+                                    <li key={k} className="text-sm">{subjects.find(doc => doc.value === subject).name}</li>
                                 ))}
                             </ul>
                         </li>
-                    ))}</ul></span>
+                    ))}</ul>
+                    </span></>) : '' }
+                    </div>
+
+                    <span className="mt-5">
+                    <Button variant="primary" size="small" type="button" onClick={() => approveRequest(account._id, account.firstName)} >Approve</Button>
+                    <Button variant="secondary" size="small" type="button" onClick={() => rejectRequest(account._id, account.firstName)} >Reject</Button></span>
+
                 </li>
             ))}
         </ul>

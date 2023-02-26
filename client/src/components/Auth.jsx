@@ -39,7 +39,7 @@ const validateForm = (formState, isLoginMode) => {
             }
         }
         else if (
-            formState.role === "admin" &&
+            formState.role === "admin" && !formState.nonTeaching &&
             (!formState.subjectClasses)
         ) {return fieldEmptyMsg;}
     } else {
@@ -62,7 +62,8 @@ const Auth = (props) => {
         section: { value: '' },
         adviseeSection: { value: '' },
         subjectClasses: { value: {} },
-        gradeLevel: { value: '' }
+        gradeLevel: { value: '' },
+        nonTeaching: { value: '' }
     })
 
     const [midDataState, midInputHandler] = useForm({
@@ -82,6 +83,7 @@ const Auth = (props) => {
     const [authRoute, setAuthRoute] = useState(`/api/v1/users/login`);
     const [sections, setSections] = useState([]);
     const [subjects, setSubjects] = useState([]);
+    const [isNonTeaching, setIsNonTeaching] = useState(false);
 
     const location = useLocation();
     let stateDataMsg;
@@ -93,7 +95,6 @@ const Auth = (props) => {
     const gradeLevelHandler = useCallback(inputHandler, [formState.section])
 
     useEffect(() => {
-        console.log("before fetch")
         axios.get('/api/v1/data', {
             params: {dataToFetch: JSON.stringify(['sections', 'subjects'])}
         })
@@ -109,9 +110,6 @@ const Auth = (props) => {
         .catch(err => {
             console.error(err);
         })
-        .finally(() => {
-            console.log("after fetch");
-        })
     }, [])
 
     useEffect(() => {
@@ -124,20 +122,23 @@ const Auth = (props) => {
             setFormData({
                 ...formState.inputs,
                 adviseeSection: { value: '' },
-                subjectClasses: { value: {} }
+                subjectClasses: { value: {} },
+                nonTeaching: { value: '' }
             })
         } else if (role === "admin") {
             setFormData({
                 ...formState.inputs,
                 lrn: { value: 0 },
-                section: { value: '' }
+                section: { value: '' },
+                nonTeaching: { value: isNonTeaching }
             })
         } else if (role === "parent") {
             setFormData({
                 ...formState.inputs,
                 lrn: { value: 0 },
                 adviseeSection: { value: '' },
-                subjectClasses: { value: {} }
+                subjectClasses: { value: {} },
+                nonTeaching: { value: '' }
             })
         }
     }, [formState.inputs.role.value])
@@ -145,6 +146,9 @@ const Auth = (props) => {
     const switchModeHandler = () => {
         setIsLoginMode((prev) => !prev);
         setServerMsg(''); 
+        setFormValidationMsg('');
+        setIsNonTeaching(false);
+        setSubjectClassValidationMsg('');
         if(isLoginMode) {
             setAuthRoute(`/api/v1/users/register`);
         } else {
@@ -158,7 +162,8 @@ const Auth = (props) => {
                 section: { value: '' },
                 adviseeSection: { value: '' },
                 subjectClasses: { value: {} },
-                gradeLevel: { value: '' }
+                gradeLevel: { value: '' },
+                nonTeaching: { value: '' }
             })
         }
     };  
@@ -186,9 +191,14 @@ const Auth = (props) => {
 
     const authSubmitHandler = (event) => {
         event.preventDefault();
+
+        console.log("isNonTeaching", isNonTeaching)
+
         setServerMsg('');
         if (formState.inputs.adviseeSection.value === selectAdviseeSection) {
             formState.inputs.adviseeSection.value = '';
+        } else if (formState.inputs.nonTeaching.value) {
+            formState.inputs.subjectClasses.value = {};
         }
         const processedFormState = processFormState(formState.inputs);
 
@@ -226,7 +236,7 @@ const Auth = (props) => {
             } else {
                 setServerMsg(res.data.msg);
             }
-        })
+    })      
         .catch(error => {
             console.log("(Auth) An error occured.")
             console.error(error);
@@ -234,11 +244,12 @@ const Auth = (props) => {
     }
 
     return ( 
-        <>
-        <h2 className="text-center py-3">{isLoginMode ? 'LOGIN' : 'SIGN UP'}</h2>
-        <span>{stateDataMsg}</span>
-        <span>{serverMsg}</span>
-        <span>{formValidationMsg}</span>
+        <div className="max-w-lg">
+        <h3 className="text-center py-1">{isLoginMode ? 'LOGIN' : 'SIGN UP'}</h3>
+        <div className="text-center">{stateDataMsg}</div>
+        <div className="text-center">{serverMsg}</div>
+        <div className="text-red-300 text-center">{formValidationMsg}</div>
+        <div className="pb-1"></div>
         <form onSubmit={authSubmitHandler}>
             {/* GLOBAL */}
 
@@ -248,7 +259,7 @@ const Auth = (props) => {
                     onInput={inputHandler} />
             <Input element="input" id="lastName" name="lastName" type="text" label="Last Name:&nbsp;"
                     onInput={inputHandler} />
-            <Select id="role" name="role" label={selectRole} arrayOfData={roles} onSelect={inputHandler} />
+            <span className="flex items-center justify-between"><span>{selectRole}:&nbsp;</span><Select id="role" name="role" label={selectRole} arrayOfData={roles} onSelect={inputHandler} /></span>
             </>
             )}
 
@@ -256,9 +267,8 @@ const Auth = (props) => {
 
             {(!isLoginMode && formState.inputs.role.value === 'student') && (
             <>
-            <Input element="input" id="lrn" name="lrn" type="number" label="LRN:&nbsp;"
-                    onInput={inputHandler} />
-            <Select id="section" name="section" label={selectSection} arrayOfData={sections} onSelect={inputHandler} />
+            <span className="flex items-center justify-between"><span>{selectSection}:&nbsp;</span><Select id="section" name="section" label={selectSection} arrayOfData={sections} onSelect={inputHandler} /></span>
+            <Input element="input" id="lrn" name="lrn" type="number" label="LRN:&nbsp;" onInput={inputHandler} />
             </>
             )}
 
@@ -266,47 +276,48 @@ const Auth = (props) => {
 
             {(!isLoginMode && formState.inputs.role.value === 'admin') && (
             <>
+            <br/><hr/>
             <br/>
-            <Select id="adviseeSection" name="adviseeSection" label={selectAdviseeSection} arrayOfData={sections} onSelect={inputHandler} />
+            <span className="flex items-center justify-between"><span>{selectAdviseeSection}:&nbsp;</span><Select id="adviseeSection" name="adviseeSection" label={selectAdviseeSection} arrayOfData={sections} onSelect={inputHandler} disabled={isNonTeaching} /></span>
             {((formState.inputs.adviseeSection.value && formState.inputs.adviseeSection.value !== selectAdviseeSection)) && (
                 <>
-                <span>Advisee Section: {sections.find(doc => doc.value === formState.inputs.adviseeSection.value).name}</span>
-                <br/>
+                <span className={`${isNonTeaching ? "opacity-50" : "" } ml-5 px-4 max-w-md duration-300 py-2 my-3 bg-indigo-500 rounded-lg flex flex-col shadow-sm`}><span className="text-lg border-b border-indigo-300 mb-2 py-1">{sections.find(doc => doc.value === formState.inputs.adviseeSection.value).name}</span><span>Advisee Section</span></span>
                 </>
             )}<br/>
 
             <span>Add Subject Classes</span><br/>
+            <span className="text-center w-full">
             I teach&nbsp;
-            <Select variant="secondary" size="small" id="subject" name="subject" label={whatSubject} arrayOfData={subjects} onSelect={midInputHandler} display="inline-block" />&nbsp;
+            <Select variant="secondary" size="small" id="subject" name="subject" label={whatSubject} arrayOfData={subjects} onSelect={midInputHandler} display="inline-block" disabled={isNonTeaching} />&nbsp;
             at&nbsp;
-            <Select id="section" name="section" label={whatSection} arrayOfData={sections} onSelect={midInputHandler} display="inline-block" />&nbsp;
-            <Button variant="secondary" size="small" type="button" onClick={addSubjectClassHandler} >
+            <Select id="section" name="section" label={whatSection} arrayOfData={sections} onSelect={midInputHandler} display="inline-block" disabled={isNonTeaching} />&nbsp;
+            <Button variant="secondary" size="small" type="button" onClick={addSubjectClassHandler} disabled={isNonTeaching} >
                 Add
-            </Button><br/>
-            <span>{subjectClassValidationMsg}</span><br/>
+            </Button>
+            </span><br/>
+            <div className="text-center w-full text-red-300 pb-2 pt-1 inline-block">{subjectClassValidationMsg}</div><br/>
             {(Object.keys(formState.inputs.subjectClasses.value).length !== 0) && (
             <>
-            <span>Subject Classes:</span>
-            <ul>
+            <span className="mt-2 inline-block">Subject Classes:</span>
+            <ul className={`${isNonTeaching ? "opacity-50" : "" } pl-5 max-w-md duration-300`}>
                 {(Object.keys(formState.inputs.subjectClasses.value).map((section, i) => (
-                    <li key={i}>{sections.find(doc => doc.value === section).name} <Button variant="secondary" size="small" onClick={() => { delete formState.inputs.subjectClasses.value[section]; setRender((prev) => !prev); }}>x</Button>
+                    <li key={i} className="px-4 py-2 my-3 bg-indigo-500 rounded-lg shadow-sm"><span className="flex items-center justify-between mb-2 py-1 border-b border-indigo-300"><span className="text-lg">{sections.find(doc => doc.value === section).name}</span> <Button disabled={isNonTeaching} pill={true} className="hover:hover:bg-red-500" variant="secondary" size="small" onClick={() => { delete formState.inputs.subjectClasses.value[section]; setRender((prev) => !prev); }}>X</Button></span>
                     <ul>
                         {(formState.inputs.subjectClasses.value[section].map((subject, j) => (
-                            <li key={j}>{subjects.find(doc => doc.value === subject).name}</li>
+                            <li key={j} className="inline-block mr-6">{subjects.find(doc => doc.value === subject).name}</li>
                         )))}
                     </ul>
                     </li>
                 ))
                 )}
-            </ul><br/><br/>
+            </ul><br/>
             </>
-            )}
+            )}<Input id="nonTeaching" name="nonTeaching" element="input" type="checkbox" label="&nbsp;Non-teaching staff" labelPosition="right" onInput={inputHandler} width="w-max" checked ={isNonTeaching} onClick={() => { setIsNonTeaching(prev => !prev) } } /><br/><hr/><br/>
             </>
             )}
 
-            {/* PARENT */}
+            {/* PARENT (TODO) */}
 
-            {/* TODO */}
             {/* {(!isLoginMode && formState.inputs.role.value === 'parent') && (
             <>
             <Input element="input" id="lrn" name="lrn" type="text" label="LRN"
@@ -320,12 +331,12 @@ const Auth = (props) => {
             <Input id="email" name="email" element="input" type="email" label="E-mail:&nbsp;" onInput={inputHandler} />
             <Input id="password" name="password" element="input" type="password" label="Password:&nbsp;"
                 onInput={inputHandler} />
-            <Button type="submit" size="small">{isLoginMode ? 'LOGIN' : 'SIGNUP'}</Button>
+            <Button type="submit" size="small" className="mt-3">{isLoginMode ? 'LOGIN' : 'SIGN UP'}</Button>
             <Button type="button" variant="secondary" size="small" onClick={switchModeHandler} >
-                SWITCH TO {isLoginMode ? 'SIGNUP' : 'LOGIN'}
+                SWITCH TO {isLoginMode ? 'SIGN UP' : 'LOGIN'}
             </Button>
             </form>
-        </> 
+        </div> 
     );
 }
 

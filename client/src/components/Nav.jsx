@@ -33,7 +33,7 @@ function Nav({links, cta}) {
           <span className="text-3xl text-indigo-600 mr-3">
           <img src={`${API_URL}/logo.png`} alt="CBNHS Poblacion Logo" className="w-14 h-14 md:h-16 md:w-16"/>
           </span>
-          Poblacion
+          <span>CBNHS Pob</span>
         </div>
         <div className="absolute right-8 top-7 cursor-pointer md:hidden" onClick={() => setOpen(!open)}>
           <MenuBar />

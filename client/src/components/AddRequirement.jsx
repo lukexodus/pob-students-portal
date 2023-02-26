@@ -29,6 +29,7 @@ const AddRequirement = () => {
             setFormMsg(fieldEmptyMsg);
             return;
         }
+
         axios.post("/api/v1/requirements", JSON.stringify(processedFormState), {
             headers: {
                 'Content-Type': 'application/json'
@@ -45,12 +46,12 @@ const AddRequirement = () => {
 
     return (
 
-    <div>
+    <div className="w-max">
         <h3>Add Requirement</h3>
         <form onSubmit={submitHandler}>
             <p>{formMsg}</p>
-            <Input id="requirement" name="requirement" onInput={inputHandler} element="input" label="Requirement:&nbsp;" type="text" />
-            <Input id="details" name="details" onInput={inputHandler} element="input" label="Details:&nbsp;" type="text" placeholder="Optional" />
+            <Input id="requirement" name="requirement" onInput={inputHandler} element="input" label="Requirement:&nbsp;" type="text" width="space-x-12"/>
+            <Input id="details" name="details" onInput={inputHandler} element="textarea" label="Details:&nbsp;" type="text" placeholder="Optional" />
             <span className="flex justify-between w-full"><Input id="deadlineDate" name="deadlineDate" onInput={inputHandler} element="input" label="Deadline:&nbsp;" type="date" display="inline-block" />&nbsp;<Input id="deadlineTime" name="deadlineTime" onInput={inputHandler} element="input" type="time" display="inline-block" width="w-min" /></span><br/>
             <Button type="submit" size="small">Add Requirement</Button>
         </form>

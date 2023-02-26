@@ -13,9 +13,11 @@ const classes = {
 }
 
 const inputReducer = (state, action) => {
-    switch (action.type) {case 'CHANGE':
-        return {...state, value: action.val};
-        default: return state;
+    switch (action.type) {
+        case 'CHANGE':
+            return {...state, value: action.val};
+        default: 
+            return state;
     }
 }
 
@@ -27,26 +29,44 @@ const Input = ({
     disabled = false,
     display = 'block',
     width = 'w-full',
+    labelPosition = 'left',
     ...props
 }, ref) => {
-    const [inputState, dispatch] = useReducer(inputReducer, {value: ''});
+    let defaultValue;
+    switch (props.type) {
+        case "checkbox":
+            defaultValue = props.checked;
+            break
+        case "number":
+            defaultValue = 0;
+            break
+        default:
+            defaultValue = '';
+    }
+    const [inputState, dispatch] = useReducer(inputReducer, {value: defaultValue});
 
-    const {id, onInput} = props;
+    const {id, onInput, checked} = props;
     const {value} = inputState;
 
+    // update the state of this component
+    let onChangeHandler = event => { dispatch( {type: 'CHANGE', val: event.target.value}); }
+
+    if (props.type === 'checkbox') {
+        onChangeHandler = event => { dispatch( {type: 'CHANGE', val: event.target.checked}); }
+    }
+
+    // update the state of the form outside
     useEffect(() => {
         if (props.type === 'number') {
             onInput(id, parseInt(value))
         } else {
             onInput(id, value);
         }
-    }, [id, onInput, value])
-
-    const changeHandler = event => { dispatch( {type: 'CHANGE', val: event.target.value}); }
+    }, [id, onInput, value, checked])
     
     const element = props.element === 'input' ? (
         <input id={props.id} name={props.name} type={props.type} placeholder={props.placeholder}
-        onChange={changeHandler} value={inputState.value} ref={props.ref} disabled={disabled}
+        onChange={onChangeHandler} value={inputState.value} ref={props.ref} disabled={disabled} onClick={props.onClick} checked={props.checked}
         className={cls(`
             ${classes.base}
             ${classes.size[size]}
@@ -55,8 +75,8 @@ const Input = ({
             ${display}
             ${className}
         `)}
-        />) : (<textarea id={props.id} name={props.name} rows={props.rows || 3} onChange={changeHandler}
-        value={inputState.value} ref={ref} disabled={disabled}
+        />) : (<textarea id={props.id} name={props.name} rows={props.rows || 3} placeholder={props.placeholder} onChange={onChangeHandler}
+        value={inputState.value} ref={ref} disabled={disabled} onClick={props.onClick}
         className={cls(`
             ${classes.base}
             ${classes.size[size]}
@@ -68,9 +88,11 @@ const Input = ({
         />
     );
 
+    const label = (<label htmlFor={props.id}>{props.label}</label>);
+
     return (
-        <span className={`${display} ${width} my-1 flex justify-between`}>
-            {props.label ? (<label htmlFor={props.id}>{props.label}</label>) : ''}{element}
+        <span className={`${display} ${width} my-2 items-center flex justify-between`} >
+            {props.label && labelPosition === 'left' ? (label) : ''}{element}{props.label && labelPosition === 'right' ? (label) : ''}
         </span>
     );
 };
