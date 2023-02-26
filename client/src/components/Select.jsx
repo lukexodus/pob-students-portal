@@ -2,7 +2,7 @@ import React, {useReducer, useEffect} from "react";
 import { cls } from '../utils/utils'
 
 const classes = {
-    base: 'focus:outline-none transition ease-in-out duration-300',
+    base: 'focus:outline-none transition ease-in-out duration-300 rounded-md',
     disabled: 'opacity-50 cursor-not-allowed',
     pill: 'rounded-full',
     size: {
@@ -32,6 +32,7 @@ const Select = (
         size = 'small',
         pill,
         disabled = false,
+        display = 'block',
         ...props
     }
 ) => {
@@ -45,13 +46,13 @@ const Select = (
     const changeHandler = event => { dispatch( {type: 'CHANGE', val: event.target.value}); }
 
     let options = props.arrayOfData.map((item, i) =>
-        <option key={i} value={item[0]}>
-            {item[1]}
+        <option key={i} value={item.value}>
+            {item.name}
         </option>
     );
 
     return (
-        <span>
+        <span className={`${display && display === "block" ? "block" : "inline-block"}`}>
             <select id={props.id} name={props.name} onChange={changeHandler} value={selectState.value} 
             disabled={disabled}
             className={cls(`

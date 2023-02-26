@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const passport = require('passport');
 const { connectToDB } = require('../config/database');
-const { schoolYear } = require('../server');
+const { getSchoolYear, getSections, getSubjects } = require('../lib/services');
 require('dotenv').config();
 
 router.use('/users', require('./users'));
@@ -20,7 +20,7 @@ router.post('/schedule', passport.authenticate('admin', { session: false }), asy
 
     try {
         const db = await connectToDB();
-        const sectionsCollection = db.collection(`${schoolYear}.sections`);
+        const sectionsCollection = db.collection(`${await getSchoolYear()}.sections`);
         const updateResult = await sectionsCollection.updateOne({"subjects": {"$elemMatch": {subject: subject}}}, {"$push": {"subjects.$.schedule": schedule}});
         if (!updateResult.modifiedCount) {
             res.json({success: false, msg:'Failed to add schedule.'})
@@ -35,6 +35,43 @@ router.post('/schedule', passport.authenticate('admin', { session: false }), asy
 
 router.post('/requirements', passport. authenticate('admin', { session: false }), async (req, res, next) => {
     
+})
+
+router.get('/sections', async (req, res, next) => {
+    try {
+        res.json({success: true, sections: await getSections()});
+    } catch {
+        res.json({success: false, msg:'An error occured.'})
+    }
+})
+
+router.get('/subjects', async (req, res, next) => {
+    try {
+        res.json({success: true, subjects: await getSubjects()});
+    } catch {
+        res.json({success: false, msg:'An error occured.'})
+    }
+})
+
+router.get('/data', async (req, res, next) => {
+    const dataToFetch = JSON.parse(req.query.dataToFetch);
+    const response = {success: true};
+
+    try {
+        for (const item of dataToFetch) {
+            if (item === "sections") {
+                const sections = await getSections();
+                response.sections = sections;
+            } else if (item === "subjects") {
+                const subjects = await getSubjects();
+                response.subjects = subjects;
+            }
+        }
+    
+        res.json(response);
+    } catch {
+        res.json({success: false, msg:'An error occured.'})
+    }
 })
 
 module.exports = router;

@@ -1,11 +1,9 @@
 const router = require('express').Router();
 const passport = require('passport');
 const utils = require('../lib/utils');
-const { sectionsFromEntries } = require('../config/sections');
 const { connectToDB } = require('../config/database');
 const { ObjectId } =  require('mongodb');
-const { reorganizedAll, forceReorganize, isNewSchoolYear } = require('../lib/services');
-const { schoolYear } = require('../server');
+const { reorganizedAll, forceReorganize, isNewSchoolYear, getSchoolYear, getSections, getSubjects } = require('../lib/services');
 
 require('dotenv').config();
 
@@ -76,18 +74,20 @@ router.post('/register', async (req, res, next) => {
     }
 
     try {
+        const sections = await getSections();
+
         const db = await connectToDB();
         let stopRegistering = false;
         let findQuery = {email: newUser.email};
         let adminId = null;
 
         if (role === "admin") {
-            console.log("checking availability of subject classes...");
-            const sectionsCollection = db.collection(`${schoolYear}.sections`);
+            console.log("Checking availability of subject classes...");
+            const sectionsCollection = db.collection(`${await getSchoolYear()}.sections`);
             for (const section of Object.keys(newUser.subjectClasses)) {
                 const findSubjectClassResult = await sectionsCollection.findOne({"section": section, "subjects.subject": {"$in": [...newUser.subjectClasses[section]]}});
                 if (findSubjectClassResult) {
-                    res.json({ success: false, msg: `A teacher already teaches one of the subjects you inputted at ${sectionsFromEntries[section]}.` });
+                    res.json({ success: false, msg: `A teacher already teaches one of the subjects you inputted at ${sections.find(doc => doc.value === section).name}.` });
                     stopRegistering = true;
                     break;
                 }
@@ -95,12 +95,12 @@ router.post('/register', async (req, res, next) => {
 
             if (newUser.adviseeSection && !stopRegistering) {
 
-                console.log("checking adviser... (sections)");
+                console.log("Checking adviser... (sections)");
                 const findAdminResult = await sectionsCollection.findOne({section: newUser.adviseeSection}, {_id: 0, adviser: 1});
 
                 if (findAdminResult) {
                     if (findAdminResult.adviser) {
-                        res.json({ success: false, msg: `${findAdminResult.adviser.firstName} ${findAdminResult.adviser.lastName} is already the adviser of ${sectionsFromEntries[newUser.adviseeSection]}.` });
+                        res.json({ success: false, msg: `${findAdminResult.adviser.firstName} ${findAdminResult.adviser.lastName} is already the adviser of ${sections.find(doc => doc.value === newUser.adviseeSection).name}.` });
                         stopRegistering = true;
                     }
 
@@ -212,40 +212,43 @@ router.get('/requests', passport.authenticate('admin', { session: false }), asyn
         const accounts = await cursor.toArray();
 
         if (accounts.length !== 0) {
-            res.json({success: true, msg:'Account requests fetched.', accounts: accounts})
+            res.json({success: true, msg:'Account requests fetched.', accounts: accounts, subjects: await getSubjects(), sections: await getSections()});
         } else {
-            res.json({success: false, msg:'No pending account requests.'})
+            res.json({success: false, msg:'No pending account requests.'});
         }
     } catch (err) {
+        console.log(err);
         next(err);
     }
 });
 
 router.patch('/requests', passport.authenticate('admin', { session: false }), async (req, res, next) => {
     try {
+        const sections = await getSections();
+
         const db = await connectToDB();
         const usersCollection = db.collection('users');
-        const sectionsCollection = db.collection(`${schoolYear}.sections`);
+        const sectionsCollection = db.collection(`${await getSchoolYear()}.sections`);
         const adminId = new ObjectId(req.body._id);
 
         const adminUser = await usersCollection.findOne({_id: adminId});
 
-        console.log("checking availability of subject classes...");
+        console.log("Checking availability of subject classes...");
         for (const section of Object.keys(adminUser.subjectClasses)) {
             const findSubjectClassResult = await sectionsCollection.findOne({"section": section, "subjects.subject": {"$in": [...adminUser.subjectClasses[section]]}}, {_id: 1});
             if (findSubjectClassResult) {
-                res.json({ success: false, msg: `A teacher already teaches one of the specified subject at ${sectionsFromEntries[section]}. This request cannot be approved.` });
+                res.json({ success: false, msg: `A teacher already teaches one of the specified subject at ${sections.find(doc => doc.value === section).name}. This request cannot be approved.` });
                 return
             }
         }
 
         if (adminUser.adviseeSection) {
-            console.log("checking adviser... (sections)");
+            console.log("Checking adviser... (sections)");
             const findSectionResult = await sectionsCollection.findOne({section: adminUser.adviseeSection}, {_id: 0, adviser: 1});
 
             if (findSectionResult) {
                 if (findSectionResult.adviser) {
-                    res.json({ success: false, msg: `${findSectionResult.adviser.firstName} ${findSectionResult.adviser.lastName} is already the adviser of ${sectionsFromEntries[adminUser.adviseeSection]}. This request cannot be approved.` });
+                    res.json({ success: false, msg: `${findSectionResult.adviser.firstName} ${findSectionResult.adviser.lastName} is already the adviser of ${sections.find(doc => doc.value === adminUser.adviseeSection).name}. This request cannot be approved.` });
                     return
                 }
             }
@@ -254,7 +257,7 @@ router.patch('/requests', passport.authenticate('admin', { session: false }), as
         let errorUpdatingSections;
         const updateAdminResult = await usersCollection.updateOne({_id: adminId}, {"$set": {approved: true}});
 
-        console.log("updating subject classes... (sections)");
+        console.log("Updating subject classes... (sections)");
         for (const section of Object.keys(adminUser.subjectClasses)) {
             let subjectClasses = [];
             for (const subject of adminUser.subjectClasses[section]) {
@@ -262,26 +265,23 @@ router.patch('/requests', passport.authenticate('admin', { session: false }), as
             }
             const upsertResult = await sectionsCollection.updateOne({section: section}, {"$set": {gradeLevel: parseInt(section.match(/^\d*/)[0])}, '$push': {subjects: {'$each': subjectClasses}}, '$setOnInsert': {achievements: []}}, {upsert: true});
             if (upsertResult.upsertedCount || upsertResult.modifiedCount) {
-                console.log("updated sections collection (subject classes)")
+                console.log("Updated sections collection (subject classes)")
             } else {
-                console.error("error updating sections collection (subject classes)")
+                console.error("Error updating sections collection (subject classes)")
                 errorUpdatingSections = true;
             }
         }
 
         if (adminUser.adviseeSection) {
-            console.log("updating adviser... (sections)");
+            console.log("Updating adviser... (sections)");
             const updateSectionResult = await sectionsCollection.updateOne({section: adminUser.adviseeSection}, {"$set": {adviser: {_id: adminId, firstName: adminUser.firstName, lastName: adminUser.lastName}}});
             if (updateSectionResult.modifiedCount) {
-                console.log("updated sections collection (adviser)")
+                console.log("Updated sections collection (adviser)")
             } else {
-                console.error("error updating sections collection (adviser)")
+                console.error("Error updating sections collection (adviser)")
                 errorUpdatingSections = true;
             }
         }
-
-        console.log("updateAdminResult.modifiedCount", updateAdminResult.modifiedCount);
-        console.log("errorUpdatingSections", errorUpdatingSections)
 
         if (updateAdminResult.modifiedCount && !errorUpdatingSections) {
             res.json({success: true, msg:'Account successfully approved.'})

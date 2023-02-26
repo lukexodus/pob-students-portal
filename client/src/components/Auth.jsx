@@ -2,8 +2,6 @@ import React, { useState, useEffect, useCallback, useContext } from 'react';
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import roles from "../config/roles";
-import { sections } from "../config/sections";
-import { subjects } from "../config/subjects";
 import { storeToken } from "../services/auth"
 import { validateLRN } from "../utils/utils";
 import { useForm, processFormState } from './hooks/form-hook';
@@ -82,6 +80,8 @@ const Auth = (props) => {
     const [render, setRender] = useState(false);
     const [isLoginMode, setIsLoginMode] = useState(true);
     const [authRoute, setAuthRoute] = useState(`/api/v1/users/login`);
+    const [sections, setSections] = useState([]);
+    const [subjects, setSubjects] = useState([]);
 
     const location = useLocation();
     let stateDataMsg;
@@ -91,6 +91,28 @@ const Auth = (props) => {
     }
 
     const gradeLevelHandler = useCallback(inputHandler, [formState.section])
+
+    useEffect(() => {
+        console.log("before fetch")
+        axios.get('/api/v1/data', {
+            params: {dataToFetch: JSON.stringify(['sections', 'subjects'])}
+        })
+        .then(res => {
+            if (res.data.success) {
+                setSections(res.data.sections);
+                setSubjects(res.data.subjects);
+            } else {
+                setServerMsg(res.data.msg);
+            }
+            console.log(res.data);
+        })
+        .catch(err => {
+            console.error(err);
+        })
+        .finally(() => {
+            console.log("after fetch");
+        })
+    }, [])
 
     useEffect(() => {
         gradeLevelHandler("gradeLevel", formState.inputs.section.value.match(/^\d*/)[0])
@@ -213,6 +235,7 @@ const Auth = (props) => {
 
     return ( 
         <>
+        <h2 className="text-center py-3">{isLoginMode ? 'LOGIN' : 'SIGN UP'}</h2>
         <span>{stateDataMsg}</span>
         <span>{serverMsg}</span>
         <span>{formValidationMsg}</span>
@@ -222,10 +245,10 @@ const Auth = (props) => {
             {!isLoginMode && (
             <>
             <Input element="input" id="firstName" name="firstName" type="text" label="First Name:&nbsp;"
-                    onInput={inputHandler} /><br/>
+                    onInput={inputHandler} />
             <Input element="input" id="lastName" name="lastName" type="text" label="Last Name:&nbsp;"
-                    onInput={inputHandler} /><br/>
-            <Select id="role" name="role" label={selectRole} arrayOfData={roles} onSelect={inputHandler} /><br/>
+                    onInput={inputHandler} />
+            <Select id="role" name="role" label={selectRole} arrayOfData={roles} onSelect={inputHandler} />
             </>
             )}
 
@@ -234,8 +257,8 @@ const Auth = (props) => {
             {(!isLoginMode && formState.inputs.role.value === 'student') && (
             <>
             <Input element="input" id="lrn" name="lrn" type="number" label="LRN:&nbsp;"
-                    onInput={inputHandler} /><br/>
-            <Select id="section" name="section" label={selectSection} arrayOfData={sections} onSelect={inputHandler} /><br/>
+                    onInput={inputHandler} />
+            <Select id="section" name="section" label={selectSection} arrayOfData={sections} onSelect={inputHandler} />
             </>
             )}
 
@@ -244,19 +267,19 @@ const Auth = (props) => {
             {(!isLoginMode && formState.inputs.role.value === 'admin') && (
             <>
             <br/>
-            <Select id="adviseeSection" name="adviseeSection" label={selectAdviseeSection} arrayOfData={sections} onSelect={inputHandler} /><br/>
+            <Select id="adviseeSection" name="adviseeSection" label={selectAdviseeSection} arrayOfData={sections} onSelect={inputHandler} />
             {((formState.inputs.adviseeSection.value && formState.inputs.adviseeSection.value !== selectAdviseeSection)) && (
                 <>
-                <span>Advisee Section: {Object.fromEntries(sections)[formState.inputs.adviseeSection.value]}</span>
+                <span>Advisee Section: {sections.find(doc => doc.value === formState.inputs.adviseeSection.value).name}</span>
                 <br/>
                 </>
             )}<br/>
 
             <span>Add Subject Classes</span><br/>
             I teach&nbsp;
-            <Select variant="secondary" size="small" id="subject" name="subject" label={whatSubject} arrayOfData={subjects} onSelect={midInputHandler} />&nbsp;
+            <Select variant="secondary" size="small" id="subject" name="subject" label={whatSubject} arrayOfData={subjects} onSelect={midInputHandler} display="inline-block" />&nbsp;
             at&nbsp;
-            <Select id="section" name="section" label={whatSection} arrayOfData={sections} onSelect={midInputHandler} />&nbsp;
+            <Select id="section" name="section" label={whatSection} arrayOfData={sections} onSelect={midInputHandler} display="inline-block" />&nbsp;
             <Button variant="secondary" size="small" type="button" onClick={addSubjectClassHandler} >
                 Add
             </Button><br/>
@@ -266,10 +289,10 @@ const Auth = (props) => {
             <span>Subject Classes:</span>
             <ul>
                 {(Object.keys(formState.inputs.subjectClasses.value).map((section, i) => (
-                    <li key={i}>{Object.fromEntries(sections)[section]} <Button variant="secondary" size="small" onClick={() => { delete formState.inputs.subjectClasses.value[section]; setRender((prev) => !prev); }}>x</Button>
+                    <li key={i}>{sections.find(doc => doc.value === section).name} <Button variant="secondary" size="small" onClick={() => { delete formState.inputs.subjectClasses.value[section]; setRender((prev) => !prev); }}>x</Button>
                     <ul>
                         {(formState.inputs.subjectClasses.value[section].map((subject, j) => (
-                            <li key={j}>{Object.fromEntries(subjects)[subject]}</li>
+                            <li key={j}>{subjects.find(doc => doc.value === subject).name}</li>
                         )))}
                     </ul>
                     </li>
@@ -294,9 +317,9 @@ const Auth = (props) => {
 
             {/* GLOBAL */}
 
-            <Input id="email" name="email" element="input" type="email" label="E-mail:&nbsp;" onInput={inputHandler} /><br/>
+            <Input id="email" name="email" element="input" type="email" label="E-mail:&nbsp;" onInput={inputHandler} />
             <Input id="password" name="password" element="input" type="password" label="Password:&nbsp;"
-                onInput={inputHandler} /><br/>
+                onInput={inputHandler} />
             <Button type="submit" size="small">{isLoginMode ? 'LOGIN' : 'SIGNUP'}</Button>
             <Button type="button" variant="secondary" size="small" onClick={switchModeHandler} >
                 SWITCH TO {isLoginMode ? 'SIGNUP' : 'LOGIN'}

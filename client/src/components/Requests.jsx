@@ -1,19 +1,22 @@
 import React, { useEffect, useState } from 'react'
 import axios from "axios";
-import { sectionsFromEntries } from '../config/sections'; 
-import { subjectsFromEntries } from '../config/subjects'; 
 import Button from "./Button";
 
 const Requests = () => {
     const [accountRequests, setAccountRequests] = useState([]);
     const [getRequestsMsg, setGetRequestsMsg] = useState('');
     const [loading, setLoading] = useState('loading...');
+    const [sections, setSections] = useState([]);
+    const [subjects, setSubjects] = useState([]);
 
     useEffect(() => {
         axios.get('/api/v1/users/requests')
             .then(res => {
                 if (res.data.success) {
+                    console.log(res.data);
                     setAccountRequests(res.data.accounts);
+                    setSections(res.data.sections);
+                    setSubjects(res.data.subjects);
                     console.log(res.data.accounts);
                 } else {
                     setGetRequestsMsg(res.data.msg);
@@ -66,8 +69,8 @@ const Requests = () => {
         <>
         <h2>Account Requests</h2>
         <br/>
-        <span>{getRequestsMsg}</span>
-        <span>{loading}</span>
+        <p>{getRequestsMsg}</p>
+        <p>{loading}</p>
         <ul>
             {accountRequests.sort((a, b) => a.role.localeCompare(b.role)).map((account, i) => (
                 <li key={i}>
@@ -76,13 +79,13 @@ const Requests = () => {
                     <span>{account.role}</span><br/>
                     <span>{account.lastName}, {account.firstName}</span><br/>
                     <span>E-mail: {account.email}</span><br/>
-                    {account.adviseeSection ? (<span>{sectionsFromEntries[account.adviseeSection]}</span>) : (<span>No Advisee Section</span>) }<br/>
+                    {account.adviseeSection ? (<span>{sections.find(doc => doc.value === account.adviseeSection).name}</span>) : (<span>No Advisee Section</span>) }<br/>
                     <span><ul>{Object.keys(account.subjectClasses).map((section, j) => (
                         <li key={j}>
-                            {sectionsFromEntries[section]}
+                            {sections.find(doc => doc.value === section).name}
                             <ul>
                                 {account.subjectClasses[section].map((subject, k) => (
-                                    <li key={k}>{subjectsFromEntries[subject]}</li>
+                                    <li key={k}>{subjects.find(doc => doc.value === subject).name}</li>
                                 ))}
                             </ul>
                         </li>
