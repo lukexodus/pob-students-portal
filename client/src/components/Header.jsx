@@ -1,13 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import Button from './Button';
 import MenuBar from './MenuBar';
+import Button from './Button';
 import { API_URL } from '../config/config';
+import { useNavigate } from "react-router-dom";
 
-function Nav({links, cta}) {
+function Header({links, loggedIn}) {
   const [open, setOpen] = useState(false);
-
   const [isHidden, setIsHidden] = useState(false);
   const [prevScrollPos, setPrevScrollPos] = useState(0);
+  
+  let navigateURL;
+
+  let navigate = useNavigate();
+
+  if (loggedIn) {
+    navigateURL = '/dashboard';
+  } else {
+    navigateURL = '/auth';
+  }
 
   useEffect(() => {
     function handleScroll() {
@@ -45,8 +55,7 @@ function Nav({links, cta}) {
                 <a href={link.link} className={`text-gray-800 hover:text-gray-400 duration-300 ${open ? 'opacity-100 delay-200' : 'opacity-0 duration-150'} md:opacity-100 `}>{link.name}</a>
               </li>
             ))}
-            {/* <Button className={`md:opacity-100 ${open ? 'opacity-100 delay-200' : 'opacity-0 duration-50'} duration-200`} variant="cta" size="normal" pill={true} >Sign&nbsp;In</Button> */}
-            {cta}
+            <Button className={`md:opacity-100 ${open ? 'opacity-100 delay-150' : 'opacity-0 duration-150'} duration-200`} variant="cta" size="normal" pill={true} onClick={() => {navigate(navigateURL)}} >{ !loggedIn ? 'Sign&nbsp;In' : 'Dashboard' }</Button>;
           </ul>
         </nav>
       </div>
@@ -54,12 +63,11 @@ function Nav({links, cta}) {
   )
 }
 
-Nav.defaultProps = {
+Header.defaultProps = {
   links: [
-    { name: "HOME", link: "/" },
-    { name: "DASHBOARD", link: "/dashboard" },
-    { name: "SECTIONS", link: "/sections" }
+    { name: "ABOUT", link: "/about" },
+    { name: "CONTACT", link: "/contact" }
   ]
 }
 
-export default Nav
+export default Header

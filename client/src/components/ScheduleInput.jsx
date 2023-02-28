@@ -33,7 +33,7 @@ const ScheduleInput = () => {
       console.log(formState.inputs);
       setValidationMsg('');
 
-      axios.post('/api/v1/schedule', {schedule: processFormState(formState), section: null, subject: null})
+      axios.post('/api/v1/schedule', {schedule: processFormState(formState), section: user.class.section, subject: user.class.subject})
         .then(res => {
           setValidationMsg(res.data.msg);
         })

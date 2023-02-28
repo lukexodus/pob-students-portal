@@ -68,19 +68,20 @@ const Requests = () => {
         <h2 className="mb-5">Account Requests</h2>
         <p className="pb-4">{getRequestsMsg}</p>
         <p>{loading}</p>
-        <ul className="flex flex-row flex-wrap max-w-6xl">
+        <ul className="flex flex-row flex-wrap max-w-full">
             {accountRequests.sort((a, b) => a.role.localeCompare(b.role)).map((account, i) => (
-                <li key={i} className="bg-indigo-500 rounded-lg p-5 flex flex-col w-72 justify-between mr-4 mb-4 flex- shadow-md">
+                <li key={i} className="bg-indigo-500 rounded-xl p-5 flex flex-col w-[21rem] justify-between mr-5 mb-5 shadow-md">
 
                     <div className="flex flex-col space-y-1">
                     <span className="flex flex-row items-center justify-between space-x-10 mb-2"><span className="uppercase bg-indigo-400 px-2 py-1 rounded-md text-xs">{account.role}</span>
-                    {account.nonTeaching ? (<small>Non-teaching staff</small>) : <small>Teaching staff</small> }</span>
+                    {!account.role === 'admin' ? ('') : account.nonTeaching ? (<small>Non-teaching staff</small>) : (<small>Teaching staff</small>) }</span>
 
                     <span><b>Name</b>: {account.firstName} {account.lastName}</span><br/>
 
                     <span><b>E-mail</b>: {account.email}</span><br/>
 
-                    {!account.nonTeaching && account.adviseeSection ? (<span><b>Advisee Section</b>: {sections.find(doc => doc.value === account.adviseeSection).name}</span>) : (<span className="font-semibold">No Advisee Section</span>) }<br/>
+
+                    {!account.role === 'admin' ? ('') : account.nonTeaching ? ('') : account.adviseeSection ? (<span><b>Advisee Section</b>: {sections.find(doc => doc.value === account.adviseeSection).name}</span>) : (<span className="font-semibold">No Advisee Section</span>) }<br/>
 
                     {!account.nonTeaching ? (<><b>Subject Classes:</b><span>
                     <ul>{Object.keys(account.subjectClasses).map((section, j) => (

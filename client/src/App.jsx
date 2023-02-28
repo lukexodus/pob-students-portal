@@ -11,6 +11,8 @@ import LRN from "./components/LRN";
 import Requests from "./components/Requests";
 import Dashboard from './components/Dashboard';
 import Admin from './components/Admin'
+import Home from './components/Home';
+import Main from './components/Main';
 
 
 axios.defaults.baseURL = API_URL;
@@ -31,18 +33,19 @@ const App = () => {
     <>
     <div>
       <Router>
-        <Layout>
         <Routes>
-          <Route path='/admin' element={<RequireAuth><RequireAdmin><Admin/></RequireAdmin></RequireAuth>}>
-            <Route path='database/lrn' element={<LRN/>} />
-            <Route path='database/requests' element={<Requests/>} />
+          <Route path='/auth' element={<Layout><Auth/></Layout>}/>
+
+          <Route path='/' element={<Home/>}/>
+
+          <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>}>
+            <Route index element={<Layout><Main/></Layout>}/>
+            <Route path='admin' element={<Layout><RequireAdmin><Admin/></RequireAdmin></Layout>}>
+              <Route path='lrn' element={<LRN/>} />
+              <Route path='requests' element={<Requests/>} />
+            </Route>
           </Route>
-
-          <Route path='/auth' element={<Auth/>}/>
-
-          <Route path="/" element={<Dashboard />} />
         </Routes>
-        </Layout>
       </Router>
     </div>
     </>

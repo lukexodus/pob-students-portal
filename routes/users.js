@@ -267,7 +267,7 @@ router.patch('/requests', passport.authenticate('admin', { session: false }), as
                 for (const subject of useDoc.subjectClasses[section]) {
                     subjectClasses.push({subject: subject, subjectTeacher: {_id: userID, firstName: useDoc.firstName, lastName: useDoc.lastName}})
                 }
-                const upsertResult = await sectionsCollection.updateOne({section: section}, {"$set": {gradeLevel: parseInt(section.match(/^\d*/)[0])}, '$push': {subjects: {'$each': subjectClasses}}, '$setOnInsert': {achievements: []}}, {upsert: true});
+                const upsertResult = await sectionsCollection.updateOne({section: section}, {"$set": {gradeLevel: parseInt(section.match(/^\d+/)[0])}, '$push': {subjects: {'$each': subjectClasses}}, '$setOnInsert': {achievements: []}}, {upsert: true});
                 if (upsertResult.upsertedCount || upsertResult.modifiedCount) {
                     console.log("Updated sections collection (subject classes)")
                 } else {
