@@ -11,10 +11,12 @@ export function storeToken(responseObjData) {
 export function logout() {
     localStorage.removeItem('token');
     localStorage.removeItem('expires');
+    localStorage.removeItem('user');
+    localStorage.removeItem('userHash');
 }
 
 export function isLoggedIn() {
-    if (!localStorage.getItem('token')) { return false; }
+    if (!localStorage.getItem('token') || !getExpiration()) { return false; }
     return DateTime.now().valueOf() < getExpiration();
 }
 

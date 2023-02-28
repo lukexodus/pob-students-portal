@@ -9,7 +9,7 @@ module.exports = {
   theme: {
     extend: {
       screens: {
-        // 'md': {'min': '848px'}
+        'md': {'min': '838px'}
       }
     },
   },
