@@ -6,7 +6,7 @@ require('dotenv').config();
 
 router.use('/users', require('./users'));
 
-router.post('/schedule', passport.authenticate('admin', { session: false }), async (req, res, next) => {
+router.post('/schedule', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), async (req, res, next) => {
     const user = req.user;
     const section = req.body.section;
     const subject = req.body.subject;
@@ -71,6 +71,17 @@ router.get('/data', async (req, res, next) => {
         res.json(response);
     } catch {
         res.json({success: false, msg:'An error occured.'})
+    }
+})
+
+router.get('/user', passport.authenticate('user', { session: false, failureRedirect: '/auth' }), async (req, res, next) => {
+    try {
+        const user = req.user;
+        delete user.hash;
+        res.json({success: true, user: user});
+    } catch (err) {
+        console.log("Error getting user.");
+        res.json({succes: false, msg: "Error getting user."})
     }
 })
 
