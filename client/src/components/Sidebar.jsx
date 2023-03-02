@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useLayoutEffect } from 'react'
-import { API_URL } from '../config/config';
 import MenuBar from './MenuBar';
 import { useUser } from './contexts/UserContext';
 import { useMap } from './contexts/MapContext';
@@ -7,25 +6,26 @@ import { useMap } from './contexts/MapContext';
 import SidebarIcon from './SidebarIcon';
 import SectionIcon from './SectionIcon';
 import SidebarIconFallback from './SidebarIconFallback';
-import SidebarLink from './SidebarLink';
+// import SidebarLink from './SidebarLink';
 
 import { IconContext } from 'react-icons/lib';
 import { MdSpaceDashboard } from 'react-icons/md';
 import { SiGoogleclassroom } from 'react-icons/si';
-import { FaIdCard } from 'react-icons/fa';
+import { FaIdCard, FaUserCircle } from 'react-icons/fa';
+import { BiLogOut } from 'react-icons/bi';
 
-const fallbackIcons = Array(17).fill(null)
+const fallbackIcons = Array(18).fill(null)
 
 const bottomLinks = [
   {
     name: 'Sections',
     link: '/sections',
-    component: <SiGoogleclassroom size={33} />
+    component: <div className="text-indigo-600 hover:text-indigo-400"><SiGoogleclassroom size={33} /></div>
   },
   {
     link: '/report-card',
     name: 'Report Card',
-    component: <FaIdCard size={33}/>
+    component: <div className="text-indigo-600 hover:text-indigo-400"><FaIdCard size={33}/></div>
   }
 ]
 
@@ -35,6 +35,7 @@ function Sidebar({open, toggleSidebar}) {
 
   const [isSidebarIconsReady, setIsSidebarIconsReady] = useState(false);
   const [subjectClassesLinks, setSubjectClassesLinks] = useState([]);
+  const [profilePic, setProfilePic] = useState('sampleProfilePic.png');
 
   // {
   //  link: "/dashboard",
@@ -48,7 +49,7 @@ function Sidebar({open, toggleSidebar}) {
         bottomLinks.push({
           link: '/report-card',
           name: 'Report Card',
-          component: <FaIdCard/>
+          component: <div className="text-indigo-600 hover:text-indigo-400"><FaIdCard/></div>
         })
       }
     }
@@ -76,16 +77,15 @@ function Sidebar({open, toggleSidebar}) {
 
   return (
     <div className={`fixed flex flex-col flex-none h-full bg-gray-100 md:w-72 ${open ? ' w-72' : 'w-14'} transition-all duration-300 overflow-x-hidden text-indigo-600 shadow-sm z-30 overflow-y-auto`}>
-      <IconContext.Provider value={{color: '#4F46E5', ':hover' : {color: "#818CF8"}}}>
       <MenuBar className="w-12 h-12 z-10 absolute right-[0.28rem] top-3 rounded-full md:hidden transition-all duration-300" toggleMenu={() => toggleSidebar()} open={open} />
 
       {isSidebarIconsReady ? <>
       <a href="/" className="flex flex-col flex-none">
       <span className={`flex flex-row items-center p-2 mt-20 md:mt-12 self-start md:self-center ${open ? 'self-center' : ''} opacity-100  transition-all duration-300`}>
       {/* md:p-3 */}
-        <img src={`${API_URL}/logo.png`} alt="CBNHS Poblacion Logo" className={`w-10 h-10 md:w-14 md:h-14 ${open ? 'w-14 h-14' : ''} transition-all duration-300`}/> 
+        <img src={`/logo.png`} alt="CBNHS Poblacion Logo" className={`w-10 h-10 md:w-14 md:h-14 ${open ? 'w-14 h-14' : ''} transition-all duration-300`}/> 
         {/* md:h-12 md:w-12 */}
-        <span className="font-extrabold text-3xl pl-3 tracking-wider lg:tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-sky-400">POBVERSE</span>
+        <span className="font-extrabold text-3xl pl-3 tracking-wider text-transparent bg-clip-text bg-gradient-to-r hover:bg-gradient-to-l from-indigo-600 to-sky-400">POBVERSE</span>
       </span>
       </a>
 
@@ -98,7 +98,7 @@ function Sidebar({open, toggleSidebar}) {
           <div className="mb-3">
             <a href='/dashboard'>
             <span className={`flex items-center justify-center space-x-4 overflow-x-hidden w-max md:ml-5 px-2 ${open ? 'ml-5' : ''} transition-all duration-300`}>
-            <span className="w-10 flex items-center justify-center"><MdSpaceDashboard size={41}/></span>
+            <span className="w-10 flex items-center justify-center"><div className="text-indigo-600 hover:text-indigo-400"><MdSpaceDashboard size={41}/></div></span>
               <span className={`text-xl`}>Dashboard</span>
             </span>
             </a>
@@ -117,7 +117,7 @@ function Sidebar({open, toggleSidebar}) {
           </div>
         </div>
 
-        <div className="pb-6">
+        <div className="">
           <div className={`px-3 md:px-6 py-2 md:py-3 ${open ? 'py-3 px-[1.5rem]' : ''}`}>
             <hr className="border-t-2 rounded-full border-gray-200" />
           </div>
@@ -126,18 +126,41 @@ function Sidebar({open, toggleSidebar}) {
                 <li key={i} className=""><a href={link.link}><span className="flex items-center justify-center space-x-4 overflow-x-hidden w-max"><span className="w-10 flex items-center justify-center">{link.component}</span><span className={`text-xl`}>{link.name}</span></span></a></li>
               ))}
           </ul>
+
+          <div className="py-3"></div>
+
+
+          <div className={`bg-gray-200 w-full flex items-center pl-2 md:pl-6 pr-4 py-5 shadow-lg ${open ? 'pl-[1.5rem]' : ''} transition-all duration-300`}>
+            <div className="rounded-full flex-none">
+                {profilePic ? (
+                  <img className={` rounded-full w-10 h-10 md:w-12 md:h-12 ${open ? 'w-12 h-12' : ''} transition-all duration-300 cursor-pointer shadow-lg border-[0.5px] bg-gray-300`} src={profilePic} alt={user.firstName + " " + user.lastName} />
+                ) : (
+                  <div className="text-indigo-600 hover:text-indigo-400"><FaUserCircle className={`w-10 h-10 md:w-12 md:h-12 ${open ? 'w-12 h-12' : ''} transition-all duration-300 cursor-pointer shadow-lg`} /></div>
+                )}
+            </div>
+            <div className="flex flex-col pl-3 flex-none cursor-pointer">
+              <div className="text-xl font-semibold">{user.firstName} {user.lastName}</div>
+              <div className="text-sm font-light tracking-tight">{user.email}</div>
+            </div>
+            <div className="text-indigo-600 hover:text-indigo-400 flex-auto flex cursor-pointer"><span className="ml-auto p-1"><BiLogOut size={28} /></span></div>
+          </div>
         </div>
+
+
       </div>
       </> : 
         <>
-        <ul className={`mt-24 flex flex-col space-y-3 items-start justify-center md:ml-5 px-2 space-y-3 ${open ? 'ml-5' : ''} transition-all duration-300`}>
+        <div className="flex items-start justify-center md:ml-4 px-2 space-y-3 ${open ? 'ml-4' : ''} transition-all duration-300 animate-puls w-max pt-[5.5rem] md:pt-16">
+          <div className={`h-10 w-10 md:h-14 md:w-14 bg-gray-100 dark:bg-gray-200 rounded-full ${open ? 'h-14 w-14' : ''}`}></div><span className="w-4"></span><div className="h-8 w-40 bg-gray-100 dark:bg-gray-200 rounded-full"></div>
+        </div>
+
+        <ul className={`mt-7 flex flex-col items-start justify-center md:ml-5 px-2 space-y-3 ${open ? 'ml-5' : ''} transition-all duration-300`}>
           {fallbackIcons.map((_, i) => (
             <li key={i} className="flex items-center justify-center space-x-4 overflow-x-hidden w-max"><SidebarIconFallback/></li>
           ))}
         </ul>
         </>
         }
-    </IconContext.Provider>
     </div>
   )
 }

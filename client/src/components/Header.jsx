@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import MenuBar from './MenuBar';
 import Button from './Button';
-import { API_URL } from '../config/config';
 import { useNavigate } from "react-router-dom";
 
 function Header({links, loggedIn}) {
@@ -46,7 +45,7 @@ function Header({links, loggedIn}) {
       <div className="md:flex items-center justify-between py-2 md:py-3 md:px-10 xl:px-4 px-7 max-w-7xl mx-auto">
         <div className="font-bold text-3xl cursor-pointer flex items-center text-indigo-600 z-20">
           <span className="text-3xl text-indigo-600 mr-3">
-          <a href="/"><img src={`${API_URL}/logo.png`} alt="CBNHS Poblacion Logo" className="w-14 h-14 md:h-16 md:w-16"/></a>
+          <a href="/"><img src={`/logo.png`} alt="CBNHS Poblacion Logo" className="w-14 h-14 md:h-16 md:w-16"/></a>
           </span>
           <span className="pl-1 tracking-wide md:tracking-widest"><a href="/" className="font-bold md:font-extrabold text-3xl text-transparent bg-clip-text bg-gradient-to-t hover:bg-gradient-to-r from-indigo-600 to-indigo-400">POBVERSE</a></span>
         </div>
