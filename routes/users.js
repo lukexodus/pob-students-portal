@@ -8,7 +8,7 @@ const { reorganizedAll, forceReorganize, isNewSchoolYear, getSchoolYear, getSect
 require('dotenv').config();
 
 
-router.get('/protected', passport.authenticate('user', { session: false }), (req, res, next) => {
+router.get('/protected', passport.authenticate('user', { session: false, failureRedirect: '/auth' }), (req, res, next) => {
     res.status(200).json({ success: true, msg: 'You are authorized!' })
 });
 
@@ -140,7 +140,7 @@ router.post('/register', async (req, res, next) => {
         if (id) {
             delete newUser.hash;
             const jwt = utils.issueJWT({...newUser, _id: id});
-
+            
             let response = {success: true, role, mode: 'register'};
             if (role === 'student') {
                 response = {...response, user: {...newUser, _id: id}, token: jwt.token, expiresIn: jwt.expires}
@@ -155,7 +155,7 @@ router.post('/register', async (req, res, next) => {
     }
 });
 
-router.post('/lrn', passport.authenticate('admin', { session: false }), async (req, res, next) => {
+router.post('/lrn', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), async (req, res, next) => {
     const LRNs = JSON.parse(req.body.LRNs);
     console.log("LRNs ", LRNs);
 
@@ -180,7 +180,7 @@ router.post('/lrn', passport.authenticate('admin', { session: false }), async (r
     }
 });
 
-router.get('/lrn', passport.authenticate('admin', { session: false }), async (req, res, next) => {
+router.get('/lrn', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), async (req, res, next) => {
     try {
         const db = await connectToDB();
         const LRNsCollection = db.collection('LRNs');
@@ -198,7 +198,7 @@ router.get('/lrn', passport.authenticate('admin', { session: false }), async (re
     }
 });
 
-router.get('/requests', passport.authenticate('admin', { session: false }), async (req, res, next) => {
+router.get('/requests', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), async (req, res, next) => {
     try {
         const db = await connectToDB();
         const usersCollection = db.collection('users');
@@ -220,7 +220,7 @@ router.get('/requests', passport.authenticate('admin', { session: false }), asyn
     }
 });
 
-router.patch('/requests', passport.authenticate('admin', { session: false }), async (req, res, next) => {
+router.patch('/requests', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), async (req, res, next) => {
     try {
         const sections = await getSections();
 
@@ -301,7 +301,7 @@ router.patch('/requests', passport.authenticate('admin', { session: false }), as
     }
 });
 
-router.delete('/requests/:_id', passport.authenticate('admin', { session: false }), async (req, res, next) => {
+router.delete('/requests/:_id', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), async (req, res, next) => {
     try {
         const db = await connectToDB();
         const usersCollection = db.collection('users');

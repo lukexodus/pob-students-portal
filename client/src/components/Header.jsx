@@ -57,10 +57,10 @@ function Header({links, loggedIn}) {
           <ul className={`md:flex md:items-center md:pb-0 pb-7 pt-3 absolute md:static bg-white md:z-auto z-[-1] left-0 w-full md:w-auto md:pl-0 pl-9 transition-all duration-300 ease-in ${open ? "top-16" : "top-[-150px]"} md:opacity-100`}>
             {links.map((link, i) => (
               <li key={i} className="md:ml-7 text-xl md:my-0 my-5">
-                <a href={link.link} className={`hover:text-indigo-400 duration-300 ${open ? 'opacity-100 delay-200' : 'opacity-0 duration-150'} md:opacity-100 font-semibold`}>{link.name}</a>
+                <a href={link.link} className={`hover:text-indigo-400 duration-300 ${open ? 'opacity-100 delay-200' : 'opacity-0 duration-150'} md:opacity-100 font-semibold`} onClick={() => setOpen(false)} >{link.name}</a>
               </li>
             ))}
-            <Button className={`md:opacity-100 ${open ? 'opacity-100 delay-150' : 'opacity-0 duration-150'} duration-200 px-[1.3rem text-lg] tracking-wider`} variant="cta" size="normal" pill={true} onClick={() => {navigate(navigateURL)}} >{ !loggedIn ? 'SIGN IN' : 'DASHBOARD' }</Button>;
+            <Button className={`md:opacity-100 ${open ? 'opacity-100 delay-150' : 'opacity-0 duration-150'} duration-200 px-[1.3rem text-lg] tracking-wider`} variant="cta" size="normal" pill={true} onClick={() => {navigate(navigateURL); setOpen(false); }} >{ !loggedIn ? 'SIGN IN' : 'DASHBOARD' }</Button>;
           </ul>
         </nav>
       </div>

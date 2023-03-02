@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { isLoggedIn, logout } from '../../services/auth';
 import bcrypt from 'bcryptjs';
+import useUpdateEffect from '../hooks/useUpdateEffect';
 
 const UserContext = createContext(null);
 
@@ -17,13 +18,16 @@ export function UserProvider(props) {
       try {
           result = await bcrypt.compare(userObject, hash)
       } catch (err) {
-          throw err
+        logout();
+        throw err
       }
 
       if (result) {
+        console.log("User data is valid.")
         setUser(storedUser);
       } else {
         console.log("User data has been tampered with. Logging out...")
+
         logout();
       }
     }
@@ -35,23 +39,24 @@ export function UserProvider(props) {
     }
   }, []);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     let userStringified;
-    async function storeUserAndHash() {
+    async function storeUserHash() {
       let hash;
       try {
-          hash = await bcrypt.hash(userStringified, 10)
+        hash = await bcrypt.hash(userStringified, 8)
       } catch (err) {
-          throw err
+        logout();
+        throw err
       }
 
       localStorage.setItem('userHash', hash);
-      localStorage.setItem('user', userStringified);
     }
 
     if (user) {
       userStringified = JSON.stringify(user);
-      storeUserAndHash()
+      localStorage.setItem('user', userStringified);
+      storeUserHash()
     }
   }, [user]);
 

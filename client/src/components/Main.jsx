@@ -1,16 +1,23 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import AddRequirement from './AddRequirement';
 import { Link } from 'react-router-dom';
 import { useUser } from "./contexts/UserContext";
 
 const Main = () => {
-    const { user } = useUser();
-    const userStringified = JSON.stringify(user, null, 2);
+  const [ userStringified, setUserStringified ] = useState('');
+
+  const { user } = useUser();
+  useEffect(() => {
+    if (user) {
+      setUserStringified(JSON.stringify(user, null, 2));
+    }
+  }, [user])
 
   return (
     <div>
-        <AddRequirement/><br/><br/>
-      {(userStringified !== "null") ? (<><span>{userStringified}</span><br/></>) : ""}
+      <h1>Main</h1>
+      <AddRequirement/><br/><br/>
+      {userStringified ? (<><span>{userStringified}</span><br/></>) : (<p>loading...</p>)}
       <Link to='/auth'>Login/Signup</Link><br/>
       <Link to='/dashboard/admin/lrn'>LRNs</Link><br/>
       <Link to='/dashboard/admin/requests'>Requests</Link><br/>

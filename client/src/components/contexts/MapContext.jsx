@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { isLoggedIn, logout } from '../../services/auth';
 import bcrypt from 'bcryptjs';
 import axios from 'axios';
+import useUpdateEffect from '../hooks/useUpdateEffect';
 
 const MapContext = createContext(null);
 
@@ -22,6 +23,7 @@ export function MapProvider(props) {
       }
 
       if (result) {
+        console.log("Map data is valid.")
         setMap(storedMap);
       } else {
         console.log("Map data has been tampered with. Fetching data...")
@@ -46,20 +48,18 @@ export function MapProvider(props) {
       }
     }
 
-    // Assuming that the maps are only needed for users
+    // Assuming that the maps are only needed for logged in users
     // Change this if necessary
     if (isLoggedIn()) {
         if (storedMap && hash) {
             checkMapAndHash();
         } else {
             console.log("Map data unavailable. Fetching data...")
-            
             let map = {};
             axios.get('/api/v1/data', {
                 params: {dataToFetch: JSON.stringify(['sections', 'subjects'])}
             })
             .then(res => {
-                console.log(res);
                 if (res.data.success) {
                     map.sections = res.data.sections;
                     map.subjects = res.data.subjects;
@@ -76,29 +76,29 @@ export function MapProvider(props) {
     }
   }, []);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     let mapStringified;
-    async function storeMapAndHash() {
-      let hash;
-      try {
-          hash = await bcrypt.hash(mapStringified, 10)
-      } catch (err) {
-          throw err
-      }
+    async function storeMapHash() {
+        let hash;
+        try {
+            hash = await bcrypt.hash(mapStringified, 8)
+        } catch (err) {
+            throw err
+        }
 
-      localStorage.setItem('mapHash', hash);
-      localStorage.setItem('map', mapStringified);
+        localStorage.setItem('mapHash', hash);
     }
 
     if (map) {
-      mapStringified = JSON.stringify(map);
-      storeMapAndHash()
+        mapStringified = JSON.stringify(map);
+        localStorage.setItem('map', mapStringified);
+        storeMapHash()
     }
   }, [map]);
 
   return (
     <MapContext.Provider value={{ map, setMap }}>
-      {props.children}
+        {props.children}
     </MapContext.Provider>
   );
 }

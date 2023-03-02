@@ -4,14 +4,22 @@ import Input from './Input';
 import Button from './Button';
 import Select from './Select';
 import { useForm, processFormState } from './hooks/form-hook'
-import { useUser } from './contexts/UserContext';
+import { useStateContext } from './contexts/StateContext';
 
 const weekdays = [['monday', 'Monday'], ['tuesday', 'Tuesday'], ['wednesday', 'Wednesday'], ['thursday', 'Thursday'], ['friday', 'Friday'], ['saturday', 'Saturday'], ['sunday', 'Sunday']];
 const weekdayText = "Select Weekday";
 
 const ScheduleInput = () => {
     const [validationMsg, setValidationMsg] = useState('');
-    const [user] = useUser();
+    const [isStateReady, setIsStateReady] = useState(false);
+    const [state, setState] = useState(null);
+
+    const { getConfigPromise } = useStateContext();
+
+    getConfigPromise().then(state => {
+      setState(state);
+      setIsStateReady(true);
+    })
 
     const [formState, inputHandler] = useForm({
         fromTime: { value: ''},
@@ -20,26 +28,30 @@ const ScheduleInput = () => {
     })
 
     const submitSchedule = () => {
-      if (
-          !formState.inputs.fromTime.value ||
-          !formState.inputs.toTime.value ||
-          !formState.inputs.weekday.value ||
-          formState.inputs.weekday.value === weekdayText
-        ) {
-        setValidationMsg('Please input both the "from" time and the "to" time and include the weekdays.')
-        return
+      if (isStateReady) {
+        if (
+            !formState.inputs.fromTime.value ||
+            !formState.inputs.toTime.value ||
+            !formState.inputs.weekday.value ||
+            formState.inputs.weekday.value === weekdayText
+          ) {
+          setValidationMsg('Please input both the "from" time and the "to" time and include the weekdays.')
+          return
+        }
+
+        console.log(formState.inputs);
+        setValidationMsg('');
+
+        axios.post('/api/v1/schedule', {schedule: processFormState(formState), section: state.class.section, subject: state.class.subject})
+          .then(res => {
+            setValidationMsg(res.data.msg);
+          })
+          .catch(error => {
+              console.error(error);
+          });
+      } else {
+        setValidationMsg('Processing user data... Please try again.')
       }
-
-      console.log(formState.inputs);
-      setValidationMsg('');
-
-      axios.post('/api/v1/schedule', {schedule: processFormState(formState), section: user.class.section, subject: user.class.subject})
-        .then(res => {
-          setValidationMsg(res.data.msg);
-        })
-        .catch(error => {
-            console.error(error);
-        });
     }
 
     return (

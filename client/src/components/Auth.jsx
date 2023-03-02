@@ -9,6 +9,7 @@ import Input from "./Input";
 import Select from "./Select";
 import Button from "./Button";
 import { useUser } from './contexts/UserContext'; 
+import { useMap } from './contexts/MapContext';
 
 const whatSubject = "what subject";
 const whatSection = "what section";
@@ -73,7 +74,8 @@ const Auth = (props) => {
 
     const navigate = useNavigate();
 
-    const { user, setUser } = useUser();
+    const { setUser } = useUser();
+    const { setMap } = useMap();
 
     const [serverMsg, setServerMsg] = useState('');
     const [subjectClassValidationMsg, setSubjectClassValidationMsg] = useState('');
@@ -102,6 +104,7 @@ const Auth = (props) => {
             if (res.data.success) {
                 setSections(res.data.sections);
                 setSubjects(res.data.subjects);
+                setMap({subjects: res.data.subjects, sections: res.data.sections})
             } else {
                 setServerMsg(res.data.msg);
             }
