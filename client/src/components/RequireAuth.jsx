@@ -2,7 +2,7 @@ import React from 'react';
 import { Navigate,  useLocation } from "react-router-dom";
 import { isLoggedIn } from "../services/auth";
 
-function RequireAuthe({ children }) {
+function RequireAuth({ children }) {
     const location = useLocation();
   
     return isLoggedIn() ? (
@@ -12,4 +12,4 @@ function RequireAuthe({ children }) {
     );
 }
 
-export default RequireAuthe
+export default RequireAuth

@@ -5,8 +5,8 @@ import useUpdateEffect from '../hooks/useUpdateEffect';
 
 const StateContext = createContext(null);
 
-export function StateProvider(props) {
-  const [state, setStateContext] = useState(null);
+export function StateContextProvider(props) {
+  const [stateContext, setStateContext] = useState(null);
 
   useEffect(() => {
     const stateObject = localStorage.getItem('state');
@@ -52,15 +52,15 @@ export function StateProvider(props) {
       localStorage.setItem('stateHash', hash);
     }
 
-    if (state) {
-      stateStringified = JSON.stringify(state);
+    if (stateContext) {
+      stateStringified = JSON.stringify(stateContext);
       localStorage.setItem('state', stateStringified);
       storeStateHash()
     }
-  }, [state]);
+  }, [stateContext]);
 
   return (
-    <StateContext.Provider value={{ state, setStateContext }}>
+    <StateContext.Provider value={{ stateContext, setStateContext }}>
       {props.children}
     </StateContext.Provider>
   );

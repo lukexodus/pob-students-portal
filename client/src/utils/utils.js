@@ -25,3 +25,10 @@ export function validateLRN(LRN) {
       return validationStr;
     }
 }
+
+export function scrollToTop() {
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth" // you can also set this to "auto" or "instant"
+  });
+}

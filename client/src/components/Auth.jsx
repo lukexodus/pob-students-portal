@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useCallback, useContext } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import roles from "../config/roles";
 import { storeToken } from "../services/auth"
-import { validateLRN } from "../utils/utils";
+import { validateLRN, scrollToTop } from "../utils/utils";
 import { useForm, processFormState } from './hooks/form-hook';
 import Input from "./Input";
 import Select from "./Select";
@@ -71,6 +71,8 @@ const Auth = (props) => {
         subject: { value: whatSubject },
         section: { value: whatSection }
     })
+
+    const formRef = useRef(null);
 
     const navigate = useNavigate();
 
@@ -195,8 +197,6 @@ const Auth = (props) => {
     const authSubmitHandler = (event) => {
         event.preventDefault();
 
-        console.log("isNonTeaching", isNonTeaching)
-
         setServerMsg('');
         if (formState.inputs.adviseeSection.value === selectAdviseeSection) {
             formState.inputs.adviseeSection.value = '';
@@ -210,6 +210,7 @@ const Auth = (props) => {
         const validationStr = validateForm(processedFormState, isLoginMode);
         if (validationStr) {
             setFormValidationMsg(validationStr);
+            scrollToTop()
             return
         } else {
             setFormValidationMsg('');
@@ -234,10 +235,26 @@ const Auth = (props) => {
                         navigate('/');
                     } else {
                         setServerMsg('Account requested. Please ask for the approval of your account from the school admins.');
+                        scrollToTop();
+                        formRef.current.reset();
+                        setFormData({
+                            email: { value: ''},
+                            password: {value: ''},
+                            firstName: {value: ''},
+                            lastName: {value: ''},
+                            role: {value: ''},
+                            LRN: {value: 0},
+                            section: { value: '' },
+                            adviseeSection: { value: '' },
+                            subjectClasses: { value: {} },
+                            gradeLevel: { value: '' },
+                            nonTeaching: { value: '' }
+                        })
                     }
                 }
             } else {
                 setServerMsg(res.data.msg);
+                scrollToTop();
             }
     })      
         .catch(error => {
@@ -253,7 +270,7 @@ const Auth = (props) => {
         <div className="text-center">{serverMsg}</div>
         <div className="text-red-300 text-center">{formValidationMsg}</div>
         <div className="pb-1"></div>
-        <form onSubmit={authSubmitHandler}>
+        <form onSubmit={authSubmitHandler} ref={formRef}>
             {/* GLOBAL */}
 
             {!isLoginMode && (

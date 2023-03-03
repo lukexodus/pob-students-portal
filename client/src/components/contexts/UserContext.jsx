@@ -27,7 +27,6 @@ export function UserProvider(props) {
         setUser(storedUser);
       } else {
         console.log("User data has been tampered with. Logging out...")
-
         logout();
       }
     }

@@ -10,7 +10,6 @@ import Layout from "./components/Layout";
 import LRN from "./components/LRN";
 import Requests from "./components/Requests";
 import Dashboard from './components/Dashboard';
-import Admin from './components/Admin'
 import Home from './components/Home';
 import Main from './components/Main';
 import SubjectClass from './components/SubjectClass';
@@ -42,11 +41,11 @@ const App = () => {
 
           <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>}>
 
-            <Route index element={<Layout yout><Main/></Layout>}/>
+            <Route index element={<Layout><Main/></Layout>}/>
 
             <Route path=":section/:subject?" element={<Layout><SubjectClass/></Layout>}/>
 
-            <Route path='admin' element={<Layout><RequireAdmin><Admin/></RequireAdmin></Layout>}>
+            <Route path='admin' element={<Layout><RequireAdmin><Outlet/></RequireAdmin></Layout>}>
               <Route path='lrn' element={<LRN/>} />
               <Route path='requests' element={<Requests/>} />
             </Route>

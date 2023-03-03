@@ -1,12 +1,13 @@
 import React from 'react'
 import { useParams } from "react-router-dom";
 
-const SubjectClass = ({match}) => {
+const SubjectClass = () => {
     const params = useParams();
+    const section = params.section;
 
   return (
     <div>
-        {JSON.stringify(params)}
+      {section}
     </div>
   )
 }

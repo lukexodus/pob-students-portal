@@ -1,39 +1,29 @@
 import React, { useEffect, useState } from 'react'
-import AddRequirement from './AddRequirement';
-import { Link } from 'react-router-dom';
 import { useUser } from "./contexts/UserContext";
+import { useToast } from './contexts/ToastContext';
 
 const Main = () => {
-  const [ userStringified, setUserStringified ] = useState('');
-
   const { user } = useUser();
-  useEffect(() => {
-    if (user) {
-      setUserStringified(JSON.stringify(user, null, 2));
-    }
-  }, [user])
+  const { setToast } = useToast();
+
+  const linkStyle = "uppercase bg-indigo-400 px-[9px] py-[5px] rounded-md text-xs text-white mr-2 mb-2 inline-block";
 
   return (
-    <div>
-      <h1>Main</h1>
-      <AddRequirement/><br/><br/>
-      {userStringified ? (<><span>{userStringified}</span><br/></>) : (<p>loading...</p>)}
-      <Link to='/auth'>Login/Signup</Link><br/>
-      <Link to='/dashboard/admin/lrn'>LRNs</Link><br/>
-      <Link to='/dashboard/admin/requests'>Requests</Link><br/>
-      {/* <ScheduleInput/> */}
-      <div>
-        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Enim nunc faucibus a pellentesque sit amet porttitor eget. Et egestas quis ipsum suspendisse ultrices gravida dictum fusce. Ullamcorper morbi tincidunt ornare massa eget egestas. Duis convallis convallis tellus id. Est ultricies integer quis auctor elit sed vulputate. Morbi leo urna molestie at elementum. Nunc id cursus metus aliquam. Adipiscing tristique risus nec feugiat in. Sed faucibus turpis in eu. Erat imperdiet sed euismod nisi..</p><br/>
-        <p>Egestas dui id ornare arcu. Feugiat scelerisque varius morbi enim. Semper eget duis at tellus at urna. Sed egestas egestas fringilla phasellus faucibus scelerisque eleifend donec. Ac tortor vitae purus faucibus ornare suspendisse sed nisi. Ut sem viverra aliquet eget sit amet tellus cras adipiscing. Ac tortor dignissim convallis aenean et tortor at risus. Fermentum et sollicitudin ac orci phasellus egestas tellus rutrum. Tristique senectus et netus et. Tortor condimentum lacinia quis vel eros donec ac odio tempor. Vestibulum lectus mauris ultrices eros in cursus turpis massa tincidunt. Nulla facilisi nullam vehicula ipsum a arcu cursus vitae. Arcu dictum varius duis at consectetur lorem donec massa..</p><br/>
-        <p>Eu scelerisque felis imperdiet proin fermentum leo. Erat imperdiet sed euismod nisi porta lorem mollis aliquam. In hac habitasse platea dictumst vestibulum rhoncus. Tempus quam pellentesque nec nam. Lectus nulla at volutpat diam ut venenatis tellus. Vestibulum lorem sed risus ultricies tristique nulla aliquet enim tortor. Enim ut tellus elementum sagittis vitae et leo duis ut. Augue interdum velit euismod in pellentesque massa placerat duis ultricies. Amet consectetur adipiscing elit duis tristique sollicitudin nibh sit amet. Mauris in aliquam sem fringilla. Urna et pharetra pharetra massa massa ultricies mi quis. Donec ultrices tincidunt arcu non sodales neque sodales..</p><br/>
-        <p>Turpis massa tincidunt dui ut ornare lectus sit amet. Arcu bibendum at varius vel pharetra vel turpis nunc. Urna porttitor rhoncus dolor purus non enim praesent elementum. Neque laoreet suspendisse interdum consectetur. Nisl nisi scelerisque eu ultrices vitae auctor. Tellus at urna condimentum mattis pellentesque id. Massa sed elementum tempus egestas. Pharetra pharetra massa massa ultricies. Quis ipsum suspendisse ultrices gravida. Hendrerit gravida rutrum quisque non tellus orci ac auctor augue. Nibh cras pulvinar mattis nunc sed. In nulla posuere sollicitudin aliquam ultrices sagittis orci a scelerisque. Ac turpis egestas sed tempus urna et pharetra pharetra massa. Mauris vitae ultricies leo integer malesuada nunc. Rhoncus est pellentesque elit ullamcorper dignissim cras tincidunt lobortis feugiat..</p><br/>
-        <p>Vulputate eu scelerisque felis imperdiet proin fermentum leo vel orci. Pharetra pharetra massa massa ultricies mi quis hendrerit. Nisi quis eleifend quam adipiscing vitae proin sagittis. Eu lobortis elementum nibh tellus. Ornare lectus sit amet est placerat in egestas erat. Interdum consectetur libero id faucibus nisl tincidunt eget nullam non. Donec pretium vulputate sapien nec sagittis aliquam malesuada bibendum arcu. Lacus suspendisse faucibus interdum posuere lorem. Eget mauris pharetra et ultrices neque ornare aenean euismod. Euismod elementum nisi quis eleifend quam adipiscing vitae proin. Amet mauris commodo quis imperdiet massa tincidunt nunc. Blandit cursus risus at ultrices. Elit sed vulputate mi sit amet. Orci dapibus ultrices in iaculis nunc. Nisl purus in mollis nunc sed. Vestibulum morbi blandit cursus risus.</p><br/>
-        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Enim nunc faucibus a pellentesque sit amet porttitor eget. Et egestas quis ipsum suspendisse ultrices gravida dictum fusce. Ullamcorper morbi tincidunt ornare massa eget egestas. Duis convallis convallis tellus id. Est ultricies integer quis auctor elit sed vulputate. Morbi leo urna molestie at elementum. Nunc id cursus metus aliquam. Adipiscing tristique risus nec feugiat in. Sed faucibus turpis in eu. Erat imperdiet sed euismod nisi..</p><br/>
-        <p>Egestas dui id ornare arcu. Feugiat scelerisque varius morbi enim. Semper eget duis at tellus at urna. Sed egestas egestas fringilla phasellus faucibus scelerisque eleifend donec. Ac tortor vitae purus faucibus ornare suspendisse sed nisi. Ut sem viverra aliquet eget sit amet tellus cras adipiscing. Ac tortor dignissim convallis aenean et tortor at risus. Fermentum et sollicitudin ac orci phasellus egestas tellus rutrum. Tristique senectus et netus et. Tortor condimentum lacinia quis vel eros donec ac odio tempor. Vestibulum lectus mauris ultrices eros in cursus turpis massa tincidunt. Nulla facilisi nullam vehicula ipsum a arcu cursus vitae. Arcu dictum varius duis at consectetur lorem donec massa..</p><br/>
-        <p>Eu scelerisque felis imperdiet proin fermentum leo. Erat imperdiet sed euismod nisi porta lorem mollis aliquam. In hac habitasse platea dictumst vestibulum rhoncus. Tempus quam pellentesque nec nam. Lectus nulla at volutpat diam ut venenatis tellus. Vestibulum lorem sed risus ultricies tristique nulla aliquet enim tortor. Enim ut tellus elementum sagittis vitae et leo duis ut. Augue interdum velit euismod in pellentesque massa placerat duis ultricies. Amet consectetur adipiscing elit duis tristique sollicitudin nibh sit amet. Mauris in aliquam sem fringilla. Urna et pharetra pharetra massa massa ultricies mi quis. Donec ultrices tincidunt arcu non sodales neque sodales..</p><br/>
-        <p>Turpis massa tincidunt dui ut ornare lectus sit amet. Arcu bibendum at varius vel pharetra vel turpis nunc. Urna porttitor rhoncus dolor purus non enim praesent elementum. Neque laoreet suspendisse interdum consectetur. Nisl nisi scelerisque eu ultrices vitae auctor. Tellus at urna condimentum mattis pellentesque id. Massa sed elementum tempus egestas. Pharetra pharetra massa massa ultricies. Quis ipsum suspendisse ultrices gravida. Hendrerit gravida rutrum quisque non tellus orci ac auctor augue. Nibh cras pulvinar mattis nunc sed. In nulla posuere sollicitudin aliquam ultrices sagittis orci a scelerisque. Ac turpis egestas sed tempus urna et pharetra pharetra massa. Mauris vitae ultricies leo integer malesuada nunc. Rhoncus est pellentesque elit ullamcorper dignissim cras tincidunt lobortis feugiat..</p><br/>
-        <p>Vulputate eu scelerisque felis imperdiet proin fermentum leo vel orci. Pharetra pharetra massa massa ultricies mi quis hendrerit. Nisi quis eleifend quam adipiscing vitae proin sagittis. Eu lobortis elementum nibh tellus. Ornare lectus sit amet est placerat in egestas erat. Interdum consectetur libero id faucibus nisl tincidunt eget nullam non. Donec pretium vulputate sapien nec sagittis aliquam malesuada bibendum arcu. Lacus suspendisse faucibus interdum posuere lorem. Eget mauris pharetra et ultrices neque ornare aenean euismod. Euismod elementum nisi quis eleifend quam adipiscing vitae proin. Amet mauris commodo quis imperdiet massa tincidunt nunc. Blandit cursus risus at ultrices. Elit sed vulputate mi sit amet. Orci dapibus ultrices in iaculis nunc. Nisl purus in mollis nunc sed. Vestibulum morbi blandit cursus risus.</p><br/>
+    <div className="flex flex-col items-start">
+      <h1 className="mb-9">Welcome back{user ? `, ${user.firstName}` : ''}!</h1>
+      <div className="w-full'">
+        <h2>Manage</h2>
+        <div className="py-4 flex flex-row flex-wrap">
+          <a href="/"><span className={linkStyle}>Advisee&nbsp;Section</span></a>
+          <a href="/"><span className={linkStyle}>Subject&nbsp;Classes</span></a>
+          <a href="/dashboard/admin/lrn"><span className={linkStyle}>LRNs</span></a>
+          <a href="/dashboard/admin/requests"><span className={linkStyle}>Account&nbsp;Requests</span></a>
+        </div>  
       </div>
+      <button type="button" className="ml-auto -mx-1.5 -my-1.5 bg-gray-200 hover:bg-gray-100 text-gray-400 hover:text-gray-600 rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 inline-flex h-8 w-8" aria-label="Close" onClick={() => setToast({message: "Hello World! How are you?", icon: "check"})}>
+            <span className="sr-only">Close</span>
+            <svg aria-hidden="true" className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd"></path></svg>
+        </button>
     </div>
   )
 }

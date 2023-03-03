@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import axios from "axios";
 import Button from "./Button";
+import { scrollToTop } from '../utils/utils';
+import { useToast } from './contexts/ToastContext';
 
 const Requests = () => {
     const [accountRequests, setAccountRequests] = useState([]);
@@ -8,6 +10,8 @@ const Requests = () => {
     const [loading, setLoading] = useState('loading...');
     const [sections, setSections] = useState([]);
     const [subjects, setSubjects] = useState([]);
+
+    const { setToast } = useToast();
 
     useEffect(() => {
         axios.get('/api/v1/users/requests')
@@ -33,12 +37,19 @@ const Requests = () => {
                 _id: _id, role: role, nonTeaching: nonTeaching
             })
                 .then(res => {
-                    setGetRequestsMsg(res.data.msg);
-                    setLoading('');
-                    setAccountRequests(prevState => {
-                        const updatedRequests = prevState.filter(request => request._id !== _id);
-                        return updatedRequests;
-                    });
+                    if (res.data.success) {
+                        setGetRequestsMsg(res.data.msg);
+                        setLoading('');
+                        scrollToTop();
+                        setAccountRequests(prevState => {
+                            const updatedRequests = prevState.filter(request => request._id !== _id);
+                            return updatedRequests;
+                        });
+                    } else {
+                        setGetRequestsMsg(res.data.msg);
+                        setLoading('');
+                        scrollToTop();
+                    }
                 })
                 .catch(error => {
                     console.error(error);
@@ -52,6 +63,7 @@ const Requests = () => {
                 .then(res => {
                     setGetRequestsMsg(res.data.msg);
                     setLoading('');
+                    scrollToTop();
                     setAccountRequests(prevState => {
                         const updatedRequests = prevState.filter(request => request._id !== _id);
                         return updatedRequests;

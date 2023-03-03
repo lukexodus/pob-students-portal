@@ -33,6 +33,7 @@ router.post('/schedule', passport.authenticate('admin', { session: false, failur
     }
 });
 
+// TODO
 router.post('/requirements', passport. authenticate('admin', { session: false }), async (req, res, next) => {
     
 })

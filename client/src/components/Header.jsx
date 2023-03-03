@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import MenuBar from './MenuBar';
 import Button from './Button';
 import { useNavigate } from "react-router-dom";
+import { isLoggedIn } from '../services/auth';
 
-function Header({links, loggedIn}) {
+function Header({links}) {
   const [open, setOpen] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
   const [prevScrollPos, setPrevScrollPos] = useState(0);
@@ -12,7 +13,7 @@ function Header({links, loggedIn}) {
 
   let navigate = useNavigate();
 
-  if (loggedIn) {
+  if (isLoggedIn()) {
     navigateURL = '/dashboard';
   } else {
     navigateURL = '/auth';
@@ -59,7 +60,7 @@ function Header({links, loggedIn}) {
                 <a href={link.link} className={`hover:text-indigo-400 duration-300 ${open ? 'opacity-100 delay-200' : 'opacity-0 duration-150'} md:opacity-100 font-semibold`} onClick={() => setOpen(false)} >{link.name}</a>
               </li>
             ))}
-            <Button className={`md:opacity-100 ${open ? 'opacity-100 delay-150' : 'opacity-0 duration-150'} duration-200 px-[1.3rem text-lg] tracking-wider`} variant="cta" size="normal" pill={true} onClick={() => {navigate(navigateURL); setOpen(false); }} >{ !loggedIn ? 'SIGN IN' : 'DASHBOARD' }</Button>;
+            <Button className={`md:opacity-100 ${open ? 'opacity-100 delay-150' : 'opacity-0 duration-150'} duration-200 px-[1.3rem text-lg] tracking-wider`} variant="cta" size="normal" pill={true} onClick={() => {navigate(navigateURL); setOpen(false); }} >{ !isLoggedIn() ? 'SIGN IN' : 'DASHBOARD' }</Button>;
           </ul>
         </nav>
       </div>
