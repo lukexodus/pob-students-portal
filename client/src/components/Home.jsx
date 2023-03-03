@@ -16,11 +16,6 @@ const Main = () => {
   return (
     <div>
       <h1>Home</h1>
-      <AddRequirement/><br/><br/>
-      {userStringified ? (<><span>{userStringified}</span><br/></>) : (<p>loading...</p>)}
-      <Link to='/auth'>Login/Signup</Link><br/>
-      <Link to='/dashboard/admin/lrn'>LRNs</Link><br/>
-      <Link to='/dashboard/admin/requests'>Requests</Link><br/>
       {/* <ScheduleInput/> */}
       <div>
         <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Enim nunc faucibus a pellentesque sit amet porttitor eget. Et egestas quis ipsum suspendisse ultrices gravida dictum fusce. Ullamcorper morbi tincidunt ornare massa eget egestas. Duis convallis convallis tellus id. Est ultricies integer quis auctor elit sed vulputate. Morbi leo urna molestie at elementum. Nunc id cursus metus aliquam. Adipiscing tristique risus nec feugiat in. Sed faucibus turpis in eu. Erat imperdiet sed euismod nisi..</p><br/>

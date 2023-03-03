@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import axios from "axios";
 import Button from "./Button";
-import { scrollToTop } from '../utils/utils';
 import { useToast } from './contexts/ToastContext';
 
 const Requests = () => {
@@ -38,17 +37,13 @@ const Requests = () => {
             })
                 .then(res => {
                     if (res.data.success) {
-                        setGetRequestsMsg(res.data.msg);
-                        setLoading('');
-                        scrollToTop();
+                        setToast({message: res.data.msg, icon: "check", lifetime: 10000})
                         setAccountRequests(prevState => {
                             const updatedRequests = prevState.filter(request => request._id !== _id);
                             return updatedRequests;
                         });
                     } else {
-                        setGetRequestsMsg(res.data.msg);
-                        setLoading('');
-                        scrollToTop();
+                        setToast({message: res.data.msg, icon: "cross"})
                     }
                 })
                 .catch(error => {
@@ -61,13 +56,15 @@ const Requests = () => {
         if (confirm(`Are you sure you want to delete ${firstName}'s request?`)) {
             axios.delete(`/api/v1/users/requests/${_id}`)
                 .then(res => {
-                    setGetRequestsMsg(res.data.msg);
-                    setLoading('');
-                    scrollToTop();
-                    setAccountRequests(prevState => {
-                        const updatedRequests = prevState.filter(request => request._id !== _id);
-                        return updatedRequests;
-                    });
+                    if (res.data.success) {
+                        setToast({message: res.data.msg, icon: "check", lifetime: 10000})
+                        setAccountRequests(prevState => {
+                            const updatedRequests = prevState.filter(request => request._id !== _id);
+                            return updatedRequests;
+                        });
+                    } else {
+                        setToast({message: res.data.msg, icon: "cross"})
+                    }
                 })
                 .catch(error => {
                     console.error(error);

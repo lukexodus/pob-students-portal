@@ -232,7 +232,7 @@ const Auth = (props) => {
                     if (res.data.mode === 'login') {
                         storeToken(res.data);
                         setUser(res.data.user);
-                        navigate('/');
+                        navigate('/dashboard');
                     } else {
                         setServerMsg('Account requested. Please ask for the approval of your account from the school admins.');
                         scrollToTop();

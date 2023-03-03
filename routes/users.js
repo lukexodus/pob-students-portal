@@ -291,9 +291,9 @@ router.patch('/requests', passport.authenticate('admin', { session: false, failu
         if (updateAdminResult.modifiedCount && !errorUpdatingSections) {
             console.log("updateAdminResult.modifiedCount", updateAdminResult.modifiedCount);
             console.log("errorUpdatingSections", errorUpdatingSections);
-            res.json({success: true, msg:'Account successfully approved'})
+            res.json({success: true, msg:'Account successfully approved.'})
         } else {
-            res.json({success: false, msg:'An error occured'})
+            res.json({success: false, msg:'An error occured.'})
         }
 
     } catch (err) {
@@ -309,9 +309,9 @@ router.delete('/requests/:_id', passport.authenticate('admin', { session: false,
         const deleteResult = await usersCollection.deleteOne({_id: new ObjectId(req.params._id)});
 
         if (deleteResult.deletedCount) {
-            res.json({success: true, msg:'Account successfully rejected'})
+            res.json({success: true, msg:'Account successfully rejected.'})
         } else {
-            res.json({success: false, msg:'An error occured'})
+            res.json({success: false, msg:'An error occured.'})
         }
     } catch (err) {
         next(err);
