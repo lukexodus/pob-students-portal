@@ -2,9 +2,11 @@ import React from 'react';
 import { Navigate } from "react-router-dom";
 
 function RequireAdmin({ children }) {
-    const user = JSON.parse(localStorage.getItem('user'));
+    const data = JSON.parse(localStorage.getItem('data'));
+
+    console.log("data", data);
   
-    return (user && user.role === 'admin') ? (
+    return (data && data.user.role === 'admin') ? (
       children
     ) : (
       <Navigate to="/auth" replace state={{ path: location.pathname, msg: "User needs to be an admin to access the page." }} />

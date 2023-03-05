@@ -11,8 +11,8 @@ export function storeToken(responseObjData) {
 export function logout() {
     localStorage.removeItem('token');
     localStorage.removeItem('expires');
-    localStorage.removeItem('user');
-    localStorage.removeItem('userHash');
+    localStorage.removeItem('data');
+    localStorage.removeItem('dataHash');
 }
 
 export function isLoggedIn() {

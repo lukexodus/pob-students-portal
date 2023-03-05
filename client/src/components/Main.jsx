@@ -1,28 +1,26 @@
 import React, { useEffect, useState } from 'react'
-import { useUser } from "./contexts/UserContext";
+import { useData } from "./contexts/DataContext";
 import { useToast } from './contexts/ToastContext';
-import { useMap } from './contexts/MapContext';
 import LinkButton from './LinkButton';
 import PageFallback1 from './PageFallback1';
 
 const Main = () => {
   const { setToast } = useToast();
-  const { user } = useUser();
-  const { map } = useMap();
+  const { data } = useData();
 
   const [isLocalDataReady, setIsLocalDataReady] = useState(false);
 
   useEffect(() => {
-    if (user && map) {
+    if (data) {
       setIsLocalDataReady(true);
     }
-  }, [user, map]);
+  }, [data]);
 
   return (
     <>
     {isLocalDataReady ? <>
     <div className="flex flex-col items-start">
-      <h1 className="mb-9">Welcome back{user ? `, ${user.firstName}` : ''}!</h1>
+      <h1 className="mb-9">Welcome back{data ? `, ${data.user.firstName}` : ''}!</h1>
       <div className="w-full'">
         <h2>Manage</h2>
         <div className="py-4 flex flex-row flex-wrap">

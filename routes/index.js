@@ -3,10 +3,11 @@ const passport = require('passport');
 const { connectToDB } = require('../config/database');
 const { getSchoolYear, getSections, getSubjects } = require('../lib/services');
 require('dotenv').config();
+const { syncHandler } = require('../lib/middlewares');
 
 router.use('/users', require('./users'));
 
-router.post('/schedule', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), async (req, res, next) => {
+router.post('/schedule', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
     const user = req.user;
     const section = req.body.section;
     const subject = req.body.subject;
@@ -34,7 +35,7 @@ router.post('/schedule', passport.authenticate('admin', { session: false, failur
 });
 
 // TODO
-router.post('/requirements', passport. authenticate('admin', { session: false }), async (req, res, next) => {
+router.post('/requirements', passport. authenticate('admin', { session: false }), syncHandler, async (req, res, next) => {
     
 })
 
@@ -75,10 +76,11 @@ router.get('/data', async (req, res, next) => {
     }
 })
 
-router.get('/user', passport.authenticate('user', { session: false, failureRedirect: '/auth' }), async (req, res, next) => {
+router.get('/user', passport.authenticate('user', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
     try {
         const user = req.user;
         delete user.hash;
+        delete user.syncRequired;
         res.json({success: true, user: user});
     } catch (err) {
         console.log("Error getting user.");

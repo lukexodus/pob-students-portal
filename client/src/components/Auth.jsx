@@ -3,13 +3,14 @@ import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 import roles from "../config/roles";
 import { storeToken } from "../services/auth"
-import { validateLRN, scrollToTop } from "../utils/utils";
+import { validateLRN } from "../utils/utils";
 import { useForm, processFormState } from './hooks/form-hook';
 import Input from "./Input";
 import Select from "./Select";
 import Button from "./Button";
-import { useUser } from './contexts/UserContext'; 
-import { useMap } from './contexts/MapContext';
+import { useData } from './contexts/DataContext';
+import { useToast } from './contexts/ToastContext';
+import { GiConsoleController } from 'react-icons/gi';
 
 const whatSubject = "what subject";
 const whatSection = "what section";
@@ -76,12 +77,9 @@ const Auth = (props) => {
 
     const navigate = useNavigate();
 
-    const { setUser } = useUser();
-    const { setMap } = useMap();
+    const { setData } = useData();
+    const { setToast } = useToast();
 
-    const [serverMsg, setServerMsg] = useState('');
-    const [subjectClassValidationMsg, setSubjectClassValidationMsg] = useState('');
-    const [formValidationMsg, setFormValidationMsg] = useState('');
     const [render, setRender] = useState(false);
     const [isLoginMode, setIsLoginMode] = useState(true);
     const [authRoute, setAuthRoute] = useState(`/api/v1/users/login`);
@@ -106,9 +104,8 @@ const Auth = (props) => {
             if (res.data.success) {
                 setSections(res.data.sections);
                 setSubjects(res.data.subjects);
-                setMap({subjects: res.data.subjects, sections: res.data.sections})
             } else {
-                setServerMsg(res.data.msg);
+                setToast({message: res.data.msg, icon: 'cross'});
             }
             console.log(res.data);
         })
@@ -150,10 +147,8 @@ const Auth = (props) => {
 
     const switchModeHandler = () => {
         setIsLoginMode((prev) => !prev);
-        setServerMsg(''); 
-        setFormValidationMsg('');
+        setToast(null) ;
         setIsNonTeaching(false);
-        setSubjectClassValidationMsg('');
         if(isLoginMode) {
             setAuthRoute(`/api/v1/users/register`);
         } else {
@@ -177,10 +172,10 @@ const Auth = (props) => {
         const section = midDataState.inputs.section.value;
         const subject = midDataState.inputs.subject.value;
         if ((section === whatSection || !section) || (subject === whatSubject  || !subject)) {
-            setSubjectClassValidationMsg('Please enter both subject and section.');
+            setToast({message: 'Please enter both subject and section.', icon: "cross"});
             return
         } else {
-            setSubjectClassValidationMsg('');
+            setToast(null);
         }
 
         if (!formState.inputs.subjectClasses.value[section]) {
@@ -197,7 +192,6 @@ const Auth = (props) => {
     const authSubmitHandler = (event) => {
         event.preventDefault();
 
-        setServerMsg('');
         if (formState.inputs.adviseeSection.value === selectAdviseeSection) {
             formState.inputs.adviseeSection.value = '';
         } else if (formState.inputs.nonTeaching.value) {
@@ -209,11 +203,10 @@ const Auth = (props) => {
 
         const validationStr = validateForm(processedFormState, isLoginMode);
         if (validationStr) {
-            setFormValidationMsg(validationStr);
-            scrollToTop()
+            setToast({message: validationStr, icon: 'cross'});
             return
         } else {
-            setFormValidationMsg('');
+            setToast(null);
         }
 
         axios.post(authRoute, JSON.stringify(processedFormState), {
@@ -226,35 +219,49 @@ const Auth = (props) => {
             if (res.data.success) {
                 if (res.data.role === 'student') {
                     storeToken(res.data);
-                    setUser(res.data.user);
+                    setData({user: res.data.user, map: res.data.map, subjects: res.data.subjects});
                     navigate('/');
                 } else {
                     if (res.data.mode === 'login') {
                         storeToken(res.data);
-                        setUser(res.data.user);
+                        setData({user: res.data.user, map: res.data.map});
                         navigate('/dashboard');
                     } else {
-                        setServerMsg('Account requested. Please ask for the approval of your account from the school admins.');
-                        scrollToTop();
-                        formRef.current.reset();
-                        setFormData({
-                            email: { value: ''},
-                            password: {value: ''},
-                            firstName: {value: ''},
-                            lastName: {value: ''},
-                            role: {value: ''},
-                            LRN: {value: 0},
-                            section: { value: '' },
-                            adviseeSection: { value: '' },
-                            subjectClasses: { value: {} },
-                            gradeLevel: { value: '' },
-                            nonTeaching: { value: '' }
-                        })
+                        setToast({message: 'Account requested. Please ask for the approval of your account from the school admins.', icon: 'check'});
+                        // formRef.current.reset();
+                        // const textInputs = document.querySelectorAll('input[type="text"]');
+                        // const numInputs = document.querySelectorAll('input[type="number"]');
+                        // const selects = document.querySelectorAll('select');
+
+                        // for (let i = 0; i < textInputs.length; i++) {
+                        //     textInputs[i].value = '';
+                        // }
+
+                        // for (let i = 0; i < numInputs.length; i++) {
+                        //     numInputs[i].value = 0;
+                        // }
+
+
+                        // for (let i = 0; i < selects.length; i++) {
+                        //     selects[i].selectedIndex = 0;
+                        // }
+                        // setFormData({
+                        //     email: { value: ''},
+                        //     password: {value: ''},
+                        //     firstName: {value: ''},
+                        //     lastName: {value: ''},
+                        //     role: {value: ''},
+                        //     LRN: {value: 0},
+                        //     section: { value: '' },
+                        //     adviseeSection: { value: '' },
+                        //     subjectClasses: { value: {} },
+                        //     gradeLevel: { value: '' },
+                        //     nonTeaching: { value: '' } 
+                        // })
                     }
                 }
             } else {
-                setServerMsg(res.data.msg);
-                scrollToTop();
+                setToast({message: res.data.msg, icon: 'cross'});
             }
     })      
         .catch(error => {
@@ -264,11 +271,9 @@ const Auth = (props) => {
     }
 
     return ( 
-        <div className="max-w-lg">
+        <div className="w-full flex items-center justify-center"><div className="max-w-lg min-w-2/3 w-3/4">
         <h3 className="text-center py-1">{isLoginMode ? 'LOGIN' : 'SIGN UP'}</h3>
-        <div className="text-center">{stateDataMsg}</div>
-        <div className="text-center">{serverMsg}</div>
-        <div className="text-red-300 text-center">{formValidationMsg}</div>
+        <div className="text-center text-red-300">{stateDataMsg}</div>
         <div className="pb-1"></div>
         <form onSubmit={authSubmitHandler} ref={formRef}>
             {/* GLOBAL */}
@@ -315,7 +320,6 @@ const Auth = (props) => {
                 Add
             </Button>
             </span><br/>
-            <div className="text-center w-full text-red-300 pb-2 pt-1 inline-block">{subjectClassValidationMsg}</div><br/>
             {(Object.keys(formState.inputs.subjectClasses.value).length !== 0) && (
             <>
             <span className="mt-2 inline-block">Subject Classes:</span>
@@ -356,7 +360,7 @@ const Auth = (props) => {
                 SWITCH TO {isLoginMode ? 'SIGN UP' : 'LOGIN'}
             </Button>
             </form>
-        </div> 
+        </div> </div>
     );
 }
 

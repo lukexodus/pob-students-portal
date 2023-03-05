@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom';
 import MenuBar from './MenuBar';
-import { useUser } from './contexts/UserContext';
-import { useMap } from './contexts/MapContext';
+import { useData } from './contexts/DataContext';
 import { isLoggedIn } from '../services/auth';
 
 import SidebarIcon from './SidebarIcon';
@@ -37,8 +36,7 @@ const bottomLinks = [
 ]
 
 function Sidebar({open, toggleSidebar}) {
-  const { user } = useUser();
-  const { map } = useMap();
+  const { data } = useData();
 
   const navigate = useNavigate();
 
@@ -53,28 +51,25 @@ function Sidebar({open, toggleSidebar}) {
     }
   }, [])
 
+
   useEffect(() => {
-    if (user) {
-      if (user.role !== 'admin') {
+    if (data) {
+        if (data.user.role !== 'admin') {
         bottomLinks.push({
           link: '/report-card',
           name: 'Report Card',
           component: <div className="text-indigo-600 hover:text-indigo-400"><FaIdCard/></div>
         })
       }
-    }
-  }, [user])
 
-  useEffect(() => {
-    let subjectClassesLinksObjects = [];
+      let subjectClassesLinksObjects = [];
 
-    if (user && map) {
-      if (user.role === 'admin') {
-        const sections = Object.keys(user.subjectClasses);
+      if (data.user.role === 'admin') {
+        const sections = Object.keys(data.user.subjectClasses);
         for (let section of sections) {
           const subjectClassLink = {};
-          subjectClassLink.name = map.sections.find(obj => obj.value === section).name;
-          subjectClassLink.component = <SidebarIcon component={<SectionIcon alpha2={map.sections.find(obj => obj.value === section).alpha2}/>} isComponentReady={true} />
+          subjectClassLink.name = data.map.sections.find(obj => obj.value === section).name;
+          subjectClassLink.component = <SidebarIcon component={<SectionIcon alpha2={data.map.sections.find(obj => obj.value === section).alpha2}/>} isComponentReady={true} />
           subjectClassLink.link = `/dashboard/${section}`
           subjectClassesLinksObjects.push(subjectClassLink);
         }
@@ -82,7 +77,7 @@ function Sidebar({open, toggleSidebar}) {
         setIsSidebarIconsReady(true);
       }
     }
-  }, [user, map])
+  }, [data])
 
   return (
     <div className={`fixed flex flex-col flex-none h-full bg-gray-100 md:w-72 ${open ? ' w-72' : 'w-14'} transition-all duration-300 overflow-x-hidden text-indigo-600 shadow-sm z-10 overflow-y-auto`}>
@@ -142,14 +137,14 @@ function Sidebar({open, toggleSidebar}) {
           <div className={`bg-gray-200 w-full flex items-center pl-2 md:pl-6 pr-4 py-5 shadow-lg ${open ? 'pl-[1.5rem]' : ''} transition-all duration-300`}>
             <div className="rounded-full flex-none">
                 {profilePic ? (
-                  <img className={` rounded-full w-10 h-10 md:w-12 md:h-12 ${open ? 'w-12 h-12' : ''} transition-all duration-300 cursor-pointer shadow-lg border-[0.5px] bg-gray-300`} src={profilePic} alt={user.firstName + " " + user.lastName} />
+                  <img className={` rounded-full w-10 h-10 md:w-12 md:h-12 ${open ? 'w-12 h-12' : ''} transition-all duration-300 cursor-pointer shadow-lg border-[0.5px] bg-gray-300`} src={profilePic} alt={data.user.firstName + " " + data.user.lastName} />
                 ) : (
                   <div className="text-indigo-600 hover:text-indigo-400"><FaUserCircle className={`w-10 h-10 md:w-12 md:h-12 ${open ? 'w-12 h-12' : ''} transition-all duration-300 cursor-pointer shadow-lg`} /></div>
                 )}
             </div>
             <div className="flex flex-col pl-3 flex-none cursor-pointer">
-              <div className="text-xl font-semibold">{user.firstName} {user.lastName}</div>
-              <div className="text-sm font-light tracking-tight">{user.email}</div>
+              <div className="text-xl font-semibold">{data.user.firstName} {data.user.lastName}</div>
+              <div className="text-sm font-light tracking-tight">{data.user.email}</div>
             </div>
             <div className="text-indigo-600 hover:text-indigo-400 flex-auto flex cursor-pointer"><span className="ml-auto p-1" onClick={() => {logout(); navigate('/')}}><BiLogOut size={28} /></span></div>
           </div>

@@ -3,18 +3,15 @@ import ReactDOM from 'react-dom/client'
 import App from './App'
 import './index.css'
 
-import { UserProvider } from "./components/contexts/UserContext";
-import { MapProvider } from './components/contexts/MapContext';
+import { DataProvider } from "./components/contexts/DataContext";
 import { ToastProvider } from './components/contexts/ToastContext';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <UserProvider>
-    <MapProvider>
+    <DataProvider>
     <ToastProvider>
-    <App />
+      <App />
     </ToastProvider>
-    </MapProvider>
-    </UserProvider>
+    </DataProvider>
   </React.StrictMode>,
 )

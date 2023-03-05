@@ -4,13 +4,9 @@ const utils = require('../lib/utils');
 const { connectToDB } = require('../config/database');
 const { ObjectId } =  require('mongodb');
 const { reorganizedAll, forceReorganize, isNewSchoolYear, getSchoolYear, getSections, getSubjects } = require('../lib/services');
+const { syncHandler } = require('../lib/middlewares');
 
 require('dotenv').config();
-
-
-router.get('/protected', passport.authenticate('user', { session: false, failureRedirect: '/auth' }), (req, res, next) => {
-    res.status(200).json({ success: true, msg: 'You are authorized!' })
-});
 
 router.post('/login', async (req, res, next) => {
     try {
@@ -21,20 +17,34 @@ router.post('/login', async (req, res, next) => {
 
         if (!user) {
             res.json({ success: false, msg: 'Could not find user.' });
+            return
         } 
         else if (user.role !== 'student' && user.approved === false) {
             res.json({ success: false, msg: 'Account is not yet approved.' });
+            return
         }
         else {
             const isValid = await utils.validPassword(req.body.password, user.hash);
 
             if (isValid) {
                 delete user.hash;
+                delete user.logoutRequired;
                 const jwt = utils.issueJWT(user);
 
                 let response = { success: true, role: user.role, mode: "login" };
+                if (user.role === 'student') {
+                    const sectionsCollection = await db.collection(`${await getSchoolYear()}.sections`);
+                    const sectionDoc = await sectionsCollection.findOne({section: user.section}, {subjects: 1});
+                    if (!sectionDoc) {
+                        console.error("Failed to fetch subjects.")
+                        res.json({ success: false, msg: "An error occured." })
+                        return
+                    }
+                    response = {...response, subjects: sectionDoc.subjects};
+
+                }
                 if (user.role === 'student' || user.approved === true) {
-                    response = {...response,  user,  token: jwt.token, expiresIn: jwt.expires}
+                    response = {...response,  user, map: {sections: await getSections(), subjects: await getSubjects()},  token: jwt.token, expiresIn: jwt.expires}
                 }
 
                 res.status(200).json(response);
@@ -82,9 +92,9 @@ router.post('/register', async (req, res, next) => {
         let findQuery = {email: newUser.email};
         let userID = null;
 
+        const sectionsCollection = db.collection(`${await getSchoolYear()}.sections`);
         if (role === "admin" && !newUser.nonTeaching) {
             console.log("Checking availability of subject classes...");
-            const sectionsCollection = db.collection(`${await getSchoolYear()}.sections`);
             for (const section of Object.keys(newUser.subjectClasses)) {
                 const findSubjectClassResult = await sectionsCollection.findOne({"section": section, "subjects.subject": {"$in": [...newUser.subjectClasses[section]]}});
                 if (findSubjectClassResult) {
@@ -138,12 +148,22 @@ router.post('/register', async (req, res, next) => {
         const id = insertResult.insertedId;
 
         if (id) {
+            if (role === 'student') {
+                const updateResult = await sectionsCollection.updateOne({section: newUser.section}, {"$push": {students: id}});
+                if (!updateResult.modifiedCount) {
+                    console.error("Failed to add student id to section document.");
+                    res.json({ success: false, msg: "An error occured." });
+                    return
+                }
+            }
+
             delete newUser.hash;
+            delete newUser.logoutRequired;
             const jwt = utils.issueJWT({...newUser, _id: id});
             
             let response = {success: true, role, mode: 'register'};
             if (role === 'student') {
-                response = {...response, user: {...newUser, _id: id}, token: jwt.token, expiresIn: jwt.expires}
+                response = {...response, user: {...newUser, _id: id}, map: {sections: await getSections(), subjects: await getSubjects()}, token: jwt.token, expiresIn: jwt.expires}
             }
 
             res.status(200).json(response);
@@ -155,7 +175,7 @@ router.post('/register', async (req, res, next) => {
     }
 });
 
-router.post('/lrn', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), async (req, res, next) => {
+router.post('/lrn', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
     const LRNs = JSON.parse(req.body.LRNs);
     console.log("LRNs ", LRNs);
 
@@ -180,7 +200,7 @@ router.post('/lrn', passport.authenticate('admin', { session: false, failureRedi
     }
 });
 
-router.get('/lrn', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), async (req, res, next) => {
+router.get('/lrn', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
     try {
         const db = await connectToDB();
         const LRNsCollection = db.collection('LRNs');
@@ -198,7 +218,7 @@ router.get('/lrn', passport.authenticate('admin', { session: false, failureRedir
     }
 });
 
-router.get('/requests', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), async (req, res, next) => {
+router.get('/requests', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
     try {
         const db = await connectToDB();
         const usersCollection = db.collection('users');
@@ -207,6 +227,8 @@ router.get('/requests', passport.authenticate('admin', { session: false, failure
         const accounts = await cursor.toArray();
         for (let account of accounts) {
             delete account.hash;
+            delete account.logoutRequired;
+            
         }
 
         if (accounts.length !== 0) {
@@ -220,7 +242,7 @@ router.get('/requests', passport.authenticate('admin', { session: false, failure
     }
 });
 
-router.patch('/requests', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), async (req, res, next) => {
+router.patch('/requests', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
     try {
         const sections = await getSections();
 
@@ -301,7 +323,7 @@ router.patch('/requests', passport.authenticate('admin', { session: false, failu
     }
 });
 
-router.delete('/requests/:_id', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), async (req, res, next) => {
+router.delete('/requests/:_id', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
     try {
         const db = await connectToDB();
         const usersCollection = db.collection('users');

@@ -1,21 +1,22 @@
 import React, { useEffect, useState } from 'react'
 import AddRequirement from './AddRequirement';
 import { Link } from 'react-router-dom';
-import { useUser } from "./contexts/UserContext";
+import { useData } from "./contexts/DataContext";
 
 const Main = () => {
-  const [ userStringified, setUserStringified ] = useState('');
+  const [ dataStringified, setDataStringified ] = useState('');
 
-  const { user } = useUser();
+  const { data } = useData();
   useEffect(() => {
-    if (user) {
-      setUserStringified(JSON.stringify(user, null, 2));
+    if (data) {
+      setDataStringified(JSON.stringify(data, null, 2));
     }
-  }, [user])
+  }, [data])
 
   return (
     <div>
       <h1>Home</h1>
+      <p>{dataStringified ? dataStringified : ''}</p>
       {/* <ScheduleInput/> */}
       <div>
         <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Enim nunc faucibus a pellentesque sit amet porttitor eget. Et egestas quis ipsum suspendisse ultrices gravida dictum fusce. Ullamcorper morbi tincidunt ornare massa eget egestas. Duis convallis convallis tellus id. Est ultricies integer quis auctor elit sed vulputate. Morbi leo urna molestie at elementum. Nunc id cursus metus aliquam. Adipiscing tristique risus nec feugiat in. Sed faucibus turpis in eu. Erat imperdiet sed euismod nisi..</p><br/>
