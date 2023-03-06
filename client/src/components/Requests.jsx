@@ -4,6 +4,8 @@ import Button from "./Button";
 import { useToast } from './contexts/ToastContext';
 import PageFallback1 from './PageFallback1';
 
+import { usePopupModal } from './contexts/PopupModalContext';
+
 const Requests = () => {
     const [accountRequests, setAccountRequests] = useState([]);
     const [sections, setSections] = useState([]);
@@ -11,6 +13,7 @@ const Requests = () => {
     const [isDataReady, setIsDataReady] = useState(false);
 
     const { setToast } = useToast();
+    const { setPopupModal } = usePopupModal();
 
     useEffect(() => {
         axios.get('/api/v1/users/requests')
@@ -31,7 +34,7 @@ const Requests = () => {
     }, [])
 
     const approveRequest = (_id, firstName, role, nonTeaching) => {
-        if (confirm(`Are you sure you want to approve ${firstName}'s request? Upon approval, the user will have access to some school records and the ability to change them.`)) {
+        setPopupModal({message: `Are you sure you want to approve ${firstName}'s request? Upon approval, the user will have access to some school records and the ability to change them.`, handler: () => {
             axios.patch('/api/v1/users/requests', {
                 _id: _id, role: role, nonTeaching: nonTeaching
             })
@@ -49,11 +52,11 @@ const Requests = () => {
                 .catch(error => {
                     console.error(error);
                 });
-        }
+        }})
     }
 
     const rejectRequest = (_id, firstName) => {
-        if (confirm(`Are you sure you want to delete ${firstName}'s request?`)) {
+        setPopupModal({message: `Are you sure you want to delete ${firstName}'s request?`, handler: () => {
             axios.delete(`/api/v1/users/requests/${_id}`)
                 .then(res => {
                     if (res.data.success) {
@@ -69,7 +72,7 @@ const Requests = () => {
                 .catch(error => {
                     console.error(error);
                 });
-        }
+        }})
     }
 
     return (

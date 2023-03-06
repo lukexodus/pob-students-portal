@@ -3,8 +3,6 @@ import { Navigate } from "react-router-dom";
 
 function RequireAdmin({ children }) {
     const data = JSON.parse(localStorage.getItem('data'));
-
-    console.log("data", data);
   
     return (data && (data.user.role === 'admin')) ? (
       children
