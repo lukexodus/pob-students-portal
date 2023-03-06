@@ -175,7 +175,7 @@ router.post('/register', async (req, res, next) => {
     }
 });
 
-router.post('/lrn', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+router.post('/lrn', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
     const LRNs = JSON.parse(req.body.LRNs);
     console.log("LRNs ", LRNs);
 
@@ -200,7 +200,7 @@ router.post('/lrn', passport.authenticate('admin', { session: false, failureRedi
     }
 });
 
-router.get('/lrn', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+router.get('/lrn', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
     try {
         const db = await connectToDB();
         const LRNsCollection = db.collection('LRNs');
@@ -218,7 +218,7 @@ router.get('/lrn', passport.authenticate('admin', { session: false, failureRedir
     }
 });
 
-router.get('/requests', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+router.get('/requests', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
     try {
         const db = await connectToDB();
         const usersCollection = db.collection('users');
@@ -242,7 +242,7 @@ router.get('/requests', passport.authenticate('admin', { session: false, failure
     }
 });
 
-router.patch('/requests', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+router.patch('/requests', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
     try {
         const sections = await getSections();
 
@@ -323,7 +323,7 @@ router.patch('/requests', passport.authenticate('admin', { session: false, failu
     }
 });
 
-router.delete('/requests/:_id', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+router.delete('/requests/:_id', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
     try {
         const db = await connectToDB();
         const usersCollection = db.collection('users');

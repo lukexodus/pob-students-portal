@@ -6,7 +6,7 @@ function RequireAdmin({ children }) {
 
     console.log("data", data);
   
-    return (data && data.user.role === 'admin') ? (
+    return (data && (data.user.role === 'admin')) ? (
       children
     ) : (
       <Navigate to="/auth" replace state={{ path: location.pathname, msg: "User needs to be an admin to access the page." }} />

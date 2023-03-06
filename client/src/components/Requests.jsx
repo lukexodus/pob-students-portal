@@ -2,13 +2,13 @@ import React, { useEffect, useState } from 'react'
 import axios from "axios";
 import Button from "./Button";
 import { useToast } from './contexts/ToastContext';
+import PageFallback1 from './PageFallback1';
 
 const Requests = () => {
     const [accountRequests, setAccountRequests] = useState([]);
-    const [getRequestsMsg, setGetRequestsMsg] = useState('');
-    const [loading, setLoading] = useState('loading...');
     const [sections, setSections] = useState([]);
     const [subjects, setSubjects] = useState([]);
+    const [isDataReady, setIsDataReady] = useState(false);
 
     const { setToast } = useToast();
 
@@ -20,10 +20,10 @@ const Requests = () => {
                     setAccountRequests(res.data.accounts);
                     setSections(res.data.sections);
                     setSubjects(res.data.subjects);
+                    setIsDataReady(true);
                 } else {
-                    setGetRequestsMsg(res.data.msg);
+                    setToast({message: res.data.msg, icon: 'cross'});
                 }
-                setLoading('');
             })
             .catch(error => {
                 console.error(error);
@@ -73,10 +73,10 @@ const Requests = () => {
     }
 
     return (
+    <>
+    {isDataReady ? 
         <>
         <h2 className="mb-5">Account Requests</h2>
-        <p className="pb-4">{getRequestsMsg}</p>
-        <p>{loading}</p>
         <ul className="flex flex-row flex-wrap max-w-full">
             {accountRequests.sort((a, b) => a.role.localeCompare(b.role)).map((account, i) => (
                 <li key={i} className="bg-indigo-500 rounded-xl p-5 flex flex-col w-[21rem] justify-between mr-5 mb-5 shadow-md">
@@ -113,7 +113,10 @@ const Requests = () => {
                 </li>
             ))}
         </ul>
-        </>
+        </> :
+        <PageFallback1/> 
+    }
+    </>
     )
 }
 

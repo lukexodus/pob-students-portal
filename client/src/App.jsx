@@ -6,6 +6,8 @@ import { API_URL } from "./config/config";
 import Auth from "./components/Auth";
 import RequireAuth from './components/RequireAuth';
 import RequireAdmin from './components/RequireAdmin';
+import RequireAdmins from './components/RequireAdmins';
+import RequireSuperadmin from './components/RequireSuperadmin';
 import Layout from "./components/Layout";
 import LRN from "./components/LRN";
 import Requests from "./components/Requests";
@@ -13,6 +15,12 @@ import Dashboard from './components/Dashboard';
 import Home from './components/Home';
 import Main from './components/Main';
 import SubjectClass from './components/SubjectClass';
+import ManageSubjects from './components/ManageSubjects';
+import ManageSections from './components/ManageSections';
+import ManageUsers from './components/ManageUsers';
+import Inventory from './components/Inventory';
+import Sections from './components/Sections';
+import Attendance from './components/Attendance';
 
 
 axios.defaults.baseURL = API_URL;
@@ -43,12 +51,22 @@ const App = () => {
 
             <Route index element={<Layout><Main/></Layout>}/>
 
-            <Route path=":section/:subject?" element={<Layout><SubjectClass/></Layout>}/>
+            <Route path="sections" element={<Layout><Sections/></Layout>}/>
+            <Route path="inventory" element={<Layout><Inventory/></Layout>}/>
+            <Route path="attendance" element={<Layout><Attendance/></Layout>}/>
 
-            <Route path='admin' element={<Layout><RequireAdmin><Outlet/></RequireAdmin></Layout>}>
+            <Route path='admin' element={<Layout><RequireAdmins><Outlet/></RequireAdmins></Layout>}>
               <Route path='lrn' element={<LRN/>} />
               <Route path='requests' element={<Requests/>} />
             </Route>
+
+            <Route path='superadmin' element={<Layout><RequireSuperadmin><Outlet/></RequireSuperadmin></Layout>}>
+              <Route path='sections' element={<ManageSections/>} />
+              <Route path='subjects' element={<ManageSubjects/>} />
+              <Route path='users' element={<ManageUsers/>} />
+            </Route>
+
+            <Route path=":section/:subject?" element={<Layout><SubjectClass/></Layout>}/>
 
           </Route>
 

@@ -72,4 +72,22 @@ module.exports = (passport) => {
         
     }));
 
+    passport.use("admins", new JwtStrategy(options, async (payload, done) => {
+        try {
+            const db = await connectToDB();
+            const usersCollection = db.collection('users');
+    
+            const user = await usersCollection.findOne({ _id: new ObjectId(payload.sub) });
+    
+            if (user && (user.role === "admin" || user.role === "superadmin")) {
+                return done(null, user);
+            } else {
+                return done(null, false);
+            }
+        } catch (err) {
+            done(err, null);
+        }
+        
+    }));
+
 }

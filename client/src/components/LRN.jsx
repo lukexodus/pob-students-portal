@@ -3,6 +3,8 @@ import axios from "axios";
 import { useForm } from './hooks/form-hook';
 import Input from "./Input";
 import { validateLRN } from "../utils/utils";
+import PageFallback1 from './PageFallback1';
+import { useToast } from './contexts/ToastContext';
 
 const validateInput = (LRNsStr) => {
 
@@ -21,12 +23,11 @@ const validateInput = (LRNsStr) => {
 }
   
 const LRN = (props) => {
-  const [validationMsg, setvalidationMsg] = useState('')
   const [LRNs, setLRNs] = useState([]);
-  const [getLRNMsg, setGetLRNMsg] = useState('');
-  const [postLRNMsg, setPostLRNMsg] = useState('');
-  const [loading, setLoading] = useState('loading...');
   const [postSucess, setPostSuccess] = useState(false);
+  const [isDataReady, setIsDataReady] = useState(false);
+
+  const { setToast }  = useToast();
 
   const textAreaRef = useRef(null);
 
@@ -35,10 +36,10 @@ const LRN = (props) => {
       .then(res => {
         if (res.data.success) {
           setLRNs(res.data.LRNs);
+          setIsDataReady(true);
         } else {
-          setGetLRNMsg(res.data.msg);
+          setToast({message: res.data.msg, icon: 'cross'});
         }
-        setLoading('');
       })
       .catch(error => {
         console.error(error);
@@ -55,10 +56,10 @@ const LRN = (props) => {
       const [LRNs, validationStr] = validateInput(formState.inputs.LRNs.value);
       
       if (validationStr) {
-        setvalidationMsg(validationStr)
+        setToast({message: validationStr, icon: 'cross'})
         return
       } else {
-        setvalidationMsg('')
+        setToast(null)
         const objectLRNs = JSON.stringify(LRNs.map((lrn) => {
           return { _id: Number(lrn) };
         }));
@@ -72,7 +73,7 @@ const LRN = (props) => {
         .then(res => {
             console.log("(LRN) res.data", res.data);
             textAreaRef.current.value = "";
-            setPostLRNMsg(res.data.msg);
+            setToast({message: res.data.msg, icon: 'check'});
             setPostSuccess(!postSucess);
         })
         .catch(error => {
@@ -84,24 +85,25 @@ const LRN = (props) => {
 
   return ( 
     <>
-    <h2>Add LRNs</h2>
-    <small>Please type one LRN per line.</small><br/>
-    <span>{validationMsg}</span>
-    <Input id="LRNs" name="LRNs" element="textarea" onInput={inputHandler} ref={textAreaRef} />
-    <button type="submit" onClick={submitHandler}>Add to Database</button><br/>
-    <span>{postLRNMsg}</span>
-    
-    
-    <br/><br/>
+    {isDataReady ? 
+        <>
+        <h2>Add LRNs</h2>
+        <small>Please type one LRN per line.</small><br/>
+        <Input id="LRNs" name="LRNs" element="textarea" onInput={inputHandler} ref={textAreaRef} />
+        <button type="submit" onClick={submitHandler}>Add to Database</button><br/>
+        
+        
+        <br/><br/>
 
-    <h2>LRNs</h2>
-    <span>{getLRNMsg}</span>
-    <span>{loading}</span>
-    <ul>
-      {LRNs.sort((a,b)=>a._id-b._id).map((LRN, i) => (
-        <li key={i} className="inline-block mr-3">{LRN._id}</li>
-      ))}
-    </ul>
+        <h2>LRNs</h2>
+        <ul>
+          {LRNs.sort((a,b)=>a._id-b._id).map((LRN, i) => (
+            <li key={i} className="inline-block mr-3">{LRN._id}</li>
+          ))}
+        </ul>
+        </> :
+        <PageFallback1/> 
+    }
     </> 
   );
 }

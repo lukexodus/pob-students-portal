@@ -14,22 +14,37 @@ import { SiGoogleclassroom } from 'react-icons/si';
 import { FaIdCard, FaUserCircle } from 'react-icons/fa';
 import { BiLogOut } from 'react-icons/bi';
 import { BsFillCalendarCheckFill, BsCalendarXFill } from 'react-icons/bs';
+import { TbNumbers } from 'react-icons/tb'
+import { GoRequestChanges } from 'react-icons/go'
 
 const fallbackIcons = Array(15).fill(null)
+
+const adminLinks = [
+  {
+    name: 'LRNs',
+    link: '/dashboard/admin/lrn',
+    component: <TbNumbers size={34} className="text-indigo-600 hover:text-indigo-400 mx-[3px]" />
+  },
+  {
+    link: '/dashboard/admin/requests',
+    name: 'Requests',
+    component: <GoRequestChanges size={34} className="text-indigo-600 hover:text-indigo-400 mx-[3px]"/>
+  }
+]
 
 const bottomLinks = [
   {
     name: 'Sections',
-    link: '/sections',
+    link: '/dashboard/sections',
     component: <SiGoogleclassroom size={33} className="text-indigo-600 hover:text-indigo-400" />
   },
   {
-    link: '/inventory',
+    link: '/dashboard/inventory',
     name: 'Inventory',
     component: <MdInventory size={39} className="text-indigo-600 hover:text-indigo-400"/>
   },
   {
-    link: '/attendance',
+    link: '/dashboard/attendance',
     name: 'Attendance',
     component: <BsFillCalendarCheckFill size={32} className="text-indigo-600 hover:text-indigo-400"/>
   }
@@ -41,7 +56,7 @@ function Sidebar({open, toggleSidebar}) {
   const navigate = useNavigate();
 
   const [isSidebarIconsReady, setIsSidebarIconsReady] = useState(false);
-  const [subjectClassesLinks, setSubjectClassesLinks] = useState([]);
+  const [iconsLinks, setIconsLinks] = useState([]);
   const [profilePic, setProfilePic] = useState('/sampleProfilePic.png');
 
   useEffect(() => {
@@ -54,11 +69,11 @@ function Sidebar({open, toggleSidebar}) {
 
   useEffect(() => {
     if (data) {
-        if (data.user.role !== 'admin') {
+      if (data.user.role === 'student' || data.user.role === 'parent') {
         bottomLinks.push({
           link: '/report-card',
           name: 'Report Card',
-          component: <div className="text-indigo-600 hover:text-indigo-400"><FaIdCard/></div>
+          component: <FaIdCard className="text-indigo-600 hover:text-indigo-400" size={33}/>
         })
       }
 
@@ -73,7 +88,12 @@ function Sidebar({open, toggleSidebar}) {
           subjectClassLink.link = `/dashboard/${section}`
           subjectClassesLinksObjects.push(subjectClassLink);
         }
-        setSubjectClassesLinks(subjectClassesLinksObjects);
+        setIconsLinks(subjectClassesLinksObjects);
+        setIsSidebarIconsReady(true);
+      }
+
+      if (data.user.role === 'superadmin') {
+        setIconsLinks(adminLinks);
         setIsSidebarIconsReady(true);
       }
     }
@@ -114,8 +134,8 @@ function Sidebar({open, toggleSidebar}) {
 
           <div className={``}>
             <ul className={`flex flex-col items-start justify-between md:ml-5 px-2 space-y-3 ${open ? 'ml-5' : ''} transition-all duration-300`}>
-              {subjectClassesLinks.map((section, i) => (
-                <li key={i} className=""><a href={section.link}><span className="flex items-center justify-center space-x-4 overflow-x-hidden w-max">{section.component}<span className={`text-xl`}>{section.name}</span></span></a></li>
+              {iconsLinks.map((section, i) => (
+                <li key={i} className="flex itemx-center justify-center"><a href={section.link}><span className="flex items-center justify-center space-x-4 overflow-x-hidden w-max">{section.component}<span className={`text-xl`}>{section.name}</span></span></a></li>
               ))}
             </ul>
           </div>
@@ -133,8 +153,7 @@ function Sidebar({open, toggleSidebar}) {
 
           <div className="py-3"></div>
 
-
-          <div className={`bg-gray-200 w-full flex items-center pl-2 md:pl-6 pr-4 py-5 shadow-lg ${open ? 'pl-[1.5rem]' : ''} transition-all duration-300`}>
+          <div className={`bg-gray-200 max-w-full w-full flex items-center pl-2 md:pl-6 pr-4 py-5 shadow-lg ${open ? 'pl-[1.5rem]' : ''} transition-all duration-300`}>
             <div className="rounded-full flex-none">
                 {profilePic ? (
                   <img className={` rounded-full w-10 h-10 md:w-12 md:h-12 ${open ? 'w-12 h-12' : ''} transition-all duration-300 cursor-pointer shadow-lg border-[0.5px] bg-gray-300`} src={profilePic} alt={data.user.firstName + " " + data.user.lastName} />
@@ -142,14 +161,13 @@ function Sidebar({open, toggleSidebar}) {
                   <div className="text-indigo-600 hover:text-indigo-400"><FaUserCircle className={`w-10 h-10 md:w-12 md:h-12 ${open ? 'w-12 h-12' : ''} transition-all duration-300 cursor-pointer shadow-lg`} /></div>
                 )}
             </div>
-            <div className="flex flex-col pl-3 flex-none cursor-pointer">
-              <div className="text-xl font-semibold">{data.user.firstName} {data.user.lastName}</div>
-              <div className="text-sm font-light tracking-tight">{data.user.email}</div>
+            <div className="flex flex-col pl-3 cursor-pointer flex-auto overflow-x-hidden max-w-[152px]">
+              <div className="text-xl font-semibold truncate">{data.user.firstName} {data.user.lastName}</div>
+              <div className="text-sm font-light tracking-tight truncate">{data.user.email}</div>
             </div>
-            <div className="text-indigo-600 hover:text-indigo-400 flex-auto flex cursor-pointer"><span className="ml-auto p-1" onClick={() => {logout(); navigate('/')}}><BiLogOut size={28} /></span></div>
+            <div className="text-indigo-600 hover:text-indigo-400 flex cursor-pointer flex-none"><span className="ml-auto p-1" onClick={() => {logout(); navigate('/')}}><BiLogOut size={28} /></span></div>
           </div>
         </div>
-
 
       </div>
       </> : 
