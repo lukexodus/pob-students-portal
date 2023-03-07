@@ -88,15 +88,4 @@ router.get('/user', passport.authenticate('user', { session: false, failureRedir
     }
 })
 
-router.get('/users', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
-    try {
-        const usersCollection = db.collection('users');
-        const usersList = usersCollection.find({"approved": true}, {"hash": 0, "approved": 0, "logoutRequired": 0})
-        res.json({success: true, users: usersList});
-    } catch (err) {
-        console.log("Error fetching users.");
-        res.json({succes: false, msg: "Error fetching users."})
-    }
-})
-
 module.exports = router;

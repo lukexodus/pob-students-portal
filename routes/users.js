@@ -13,22 +13,20 @@ router.post('/login', async (req, res, next) => {
         const db = await connectToDB();
         const usersCollection = db.collection('users');
 
-        const user = await usersCollection.findOne({email: req.body.email});
+        const user = await usersCollection.findOne({email: req.body.email}, {hash: 0, logoutRequired: 0});
 
         if (!user) {
-            res.json({ success: false, msg: 'Could not find user.' });
+            res.json({ success: false, msg: 'Could not find user' });
             return
         } 
         else if (user.role !== 'student' && user.approved === false) {
-            res.json({ success: false, msg: 'Account is not yet approved.' });
+            res.json({ success: false, msg: 'Account is not yet approved' });
             return
         }
         else {
             const isValid = await utils.validPassword(req.body.password, user.hash);
 
             if (isValid) {
-                delete user.hash;
-                delete user.logoutRequired;
                 const jwt = utils.issueJWT(user);
 
                 let response = { success: true, role: user.role, mode: "login" };
@@ -37,7 +35,7 @@ router.post('/login', async (req, res, next) => {
                     const sectionDoc = await sectionsCollection.findOne({section: user.section}, {subjects: 1});
                     if (!sectionDoc) {
                         console.error("Failed to fetch subjects.")
-                        res.json({ success: false, msg: "An error occured." })
+                        res.json({ success: false, msg: "An error occured" })
                         return
                     }
                     response = {...response, subjects: sectionDoc.subjects};
@@ -50,7 +48,7 @@ router.post('/login', async (req, res, next) => {
                 res.status(200).json(response);
 
             } else {
-                res.json({ success: false, msg: "You entered the wrong password." })
+                res.json({ success: false, msg: "You entered the wrong password" })
             }
         }
 
@@ -98,7 +96,7 @@ router.post('/register', async (req, res, next) => {
             for (const section of Object.keys(newUser.subjectClasses)) {
                 const findSubjectClassResult = await sectionsCollection.findOne({"section": section, "subjects.subject": {"$in": [...newUser.subjectClasses[section]]}});
                 if (findSubjectClassResult) {
-                    res.json({ success: false, msg: `A teacher already teaches one of the subjects you inputted at ${sections.find(doc => doc.value === section).name}.` });
+                    res.json({ success: false, msg: `A teacher already teaches one of the subjects you inputted at ${sections.find(doc => doc.value === section).name}` });
                     return
                 }
             }
@@ -133,7 +131,7 @@ router.post('/register', async (req, res, next) => {
             const findUserResult = await usersCollection.findOne(findQuery, {_id: 1});
 
             if (findUserResult) {
-                res.json({ success: false, msg: "An account is already registered with the inputted LRN/email." });
+                res.json({ success: false, msg: "An account is already registered with the inputted LRN/email" });
                 return
             }
         }
@@ -151,8 +149,8 @@ router.post('/register', async (req, res, next) => {
             if (role === 'student') {
                 const updateResult = await sectionsCollection.updateOne({section: newUser.section}, {"$push": {students: id}});
                 if (!updateResult.modifiedCount) {
-                    console.error("Failed to add student id to section document.");
-                    res.json({ success: false, msg: "An error occured." });
+                    console.error("Failed to add student id to section document");
+                    res.json({ success: false, msg: "An error occured" });
                     return
                 }
             }
@@ -168,7 +166,7 @@ router.post('/register', async (req, res, next) => {
 
             res.status(200).json(response);
         } else {
-            res.json({ success: false, msg: "An error occured." });
+            res.json({ success: false, msg: "An error occured" });
         }
     } catch (err) {
         next(err);
@@ -187,13 +185,13 @@ router.post('/lrn', passport.authenticate('admins', { session: false, failureRed
         const insertedCount = insertResult.insertedCount;
 
         if (insertedCount !== 0) {
-            res.json({success: true, msg:'LRNs added.'})
+            res.json({success: true, msg:'LRNs added'})
         } else {
-            res.json({success: false, msg:'An error occured.'})
+            res.json({success: false, msg:'An error occured'})
         }
     } catch (err) {
         if (err.code === 11000) {
-            res.json({success: true, msg:'Some of the LRNs inputted are already registered.', LRNs: LRNs})
+            res.json({success: true, msg:'Some of the LRNs inputted are already registered', LRNs: LRNs})
         } else {
             next(err);
         }
@@ -209,9 +207,9 @@ router.get('/lrn', passport.authenticate('admins', { session: false, failureRedi
         const LRNs = await cursor.toArray();
 
         if (LRNs.length !== 0) {
-            res.json({success: true, msg:'LRNs fetched.', LRNs: LRNs})
+            res.json({success: true, msg:'LRNs fetched', LRNs: LRNs})
         } else {
-            res.json({success: false, msg:'No LRNs found.'})
+            res.json({success: false, msg:'No LRNs found'})
         }
     } catch (err) {
         next(err);
@@ -223,18 +221,13 @@ router.get('/requests', passport.authenticate('admins', { session: false, failur
         const db = await connectToDB();
         const usersCollection = db.collection('users');
 
-        const cursor = usersCollection.find({approved: false});
+        const cursor = usersCollection.find({approved: false}, {hash: 0, logoutRequired: 0});
         const accounts = await cursor.toArray();
-        for (let account of accounts) {
-            delete account.hash;
-            delete account.logoutRequired;
-            
-        }
 
         if (accounts.length !== 0) {
-            res.json({success: true, msg:'Account requests fetched.', accounts: accounts, subjects: await getSubjects(), sections: await getSections()});
+            res.json({success: true, msg:'Account requests fetched', accounts: accounts});
         } else {
-            res.json({success: false, msg:'No pending account requests.'});
+            res.json({success: false, msg:'No pending account requests', count: 0});
         }
     } catch (err) {
         console.log(err);
@@ -313,9 +306,9 @@ router.patch('/requests', passport.authenticate('admins', { session: false, fail
         if (updateAdminResult.modifiedCount && !errorUpdatingSections) {
             console.log("updateAdminResult.modifiedCount", updateAdminResult.modifiedCount);
             console.log("errorUpdatingSections", errorUpdatingSections);
-            res.json({success: true, msg:'Account successfully approved.'})
+            res.json({success: true, msg:'Account successfully approved'})
         } else {
-            res.json({success: false, msg:'An error occured.'})
+            res.json({success: false, msg:'An error occured'})
         }
 
     } catch (err) {
@@ -331,9 +324,68 @@ router.delete('/requests/:_id', passport.authenticate('admins', { session: false
         const deleteResult = await usersCollection.deleteOne({_id: new ObjectId(req.params._id)});
 
         if (deleteResult.deletedCount) {
-            res.json({success: true, msg:'Account successfully rejected.'})
+            res.json({success: true, msg:'Account successfully rejected'})
         } else {
-            res.json({success: false, msg:'An error occured.'})
+            res.json({success: false, msg:'An error occured'})
+        }
+    } catch (err) {
+        next(err);
+    }
+});
+
+router.get('/users', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+    const category = req.query.category
+
+    try {
+        const db = await connectToDB();
+        const usersCollection = db.collection('users');
+        let query = {"approved": true};
+
+        if (category === 'all') {
+            console.log('all category')
+        } else if (category === 'admin') {
+            query = {...query, role: 'admin'};
+        }
+        else if (category === 'parent') {
+            query = {...query, role: 'parent'};
+        }
+        else if (category === 'student') {
+            query = {role: 'student'};
+        }
+
+        const cursor = usersCollection.find(query, {hash: 0, approved: 0, logoutRequired: 0})
+        const users = await cursor.toArray();
+        const usersList = users.map((user) => {
+            delete user.hash;
+            delete user.approved;
+            delete user.logoutRequired;
+            return user
+        })
+        if (usersList.length !== 0) {
+            res.json({success: true, users: usersList});
+        } else {
+            res.json({success: false, msg:'No users found'})
+        }
+
+    } catch (err) {
+        console.log("Error fetching users.");
+        res.json({succes: false, msg: "Error fetching users"})
+    }
+})
+
+router.delete('/users', passport.authenticate('superadmin', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+    const idsList = req.query.ids;
+
+    try {
+        const db = await connectToDB();
+        const usersCollection = db.collection('users');
+
+        const deleteResult = await usersCollection.deleteMany({_id: {"$in": idsList.map((id => new ObjectId(id)))}});
+
+        if (deleteResult.deletedCount) {
+            res.json({success: true, msg:'Account/s successfully deleted'})
+        } else {
+            res.json({success: false, msg:'An error occured'})
         }
     } catch (err) {
         next(err);
