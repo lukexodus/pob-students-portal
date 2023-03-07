@@ -6,7 +6,11 @@ import ContentFallbackCards1 from './ContentFallbackCards1'
 import { useData } from './contexts/DataContext';
 import axios from 'axios';
 import UserCard from './UserCard';
-import e from 'cors';
+import Table from './Table';
+import Button from './Button';
+
+let usersToBeDeletedIDs = [];
+
 
 const ManageUsers = () => {
     const { setToast } = useToast();
@@ -16,11 +20,14 @@ const ManageUsers = () => {
     const [isAdminUsersReady, setIsAdminUsersReady] = useState(false);
     const [isParentUsersReady, setIsParentUsersReady] = useState(false);
     const [isStudentUsersReady, setIsStudentUsersReady] = useState(false);
+    const [shouldRender, setShouldRender] = useState(false);
 
     const [category, setCategory] = useState('admin');
     const [adminUsers, setAdminUsers] = useState([]);
     const [parentUsers, setParentUsers] = useState([]);
     const [studentUsers, setStudentUsers] = useState([]);
+    const [studentsRows, setStudentsRows] = useState([]);
+    const [usersToBeDeletedLength, setUsersToBeDeletedLength] = useState(0);
 
     const categories = [
         {
@@ -37,6 +44,17 @@ const ManageUsers = () => {
         }
     ]
 
+    const selectHandler = (event, id) => {
+        if (event.target.checked) {
+            usersToBeDeletedIDs.push(id);
+        } else {
+            usersToBeDeletedIDs.splice(usersToBeDeletedIDs.indexOf(id), 1);
+        }
+        console.log("usersToBeDeleted", usersToBeDeletedIDs);
+        setUsersToBeDeletedLength(usersToBeDeletedIDs.length);
+        setShouldRender(!shouldRender);
+    }
+
     useEffect(() => {
         if (data) {
             setIsLocalDataReady(true);
@@ -44,6 +62,8 @@ const ManageUsers = () => {
     }, [data])
 
     useEffect(() => {
+        setUsersToBeDeletedLength(0);
+        usersToBeDeletedIDs = [];
         setToast(null);
         axios.get('/api/v1/users/users' , {
             params: {
@@ -59,7 +79,14 @@ const ManageUsers = () => {
                         setParentUsers(res.data.users)
                         setIsParentUsersReady(true);
                     } else if (category === 'student') {
-                        setStudentUsers(res.data.users)
+                        const usersList = res.data.users;
+                        const studentsList = usersList.map(user => [`${user.firstName} ${user.lastName}`, user.email, data.map.sections.find(section => section.value === user.section).name, user.lrn,
+                        <div class="flex items-center">
+                            <input id="checkbox-table-1" type="checkbox" className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500" onClick={(event) => selectHandler(event, user._id)} />
+                            <label htmlFor="checkbox-table-1" className="sr-only">checkbox</label>
+                        </div>])
+                        setStudentUsers(usersList)
+                        setStudentsRows(studentsList)
                         setIsStudentUsersReady(true);
                     }
                 } else {
@@ -72,6 +99,7 @@ const ManageUsers = () => {
     }, [category])
 
     const deleteUserHandler = (ids) => {
+        console.log("ids", ids)
         let users = [];
         if (category === 'admin') {
             users = adminUsers;
@@ -80,32 +108,42 @@ const ManageUsers = () => {
         } else if (category === 'student') {
             users = studentUsers;
         }
-        console.log("users", users);
-        console.log("ids", ids);
         const usersToBeDeleted = users.filter(user => ids.includes(user._id));
-        const usersToBeDeletedStrings = usersToBeDeleted.map(user => `${user.firstName} ${user.lastName}`)
-        console.log("users to be deleted", usersToBeDeleted);
+        const usersToBeDeletedStrings = usersToBeDeleted.map(user => `${user.firstName} ${user.lastName}`);
         setPopupModal({message: `Are you sure you want to delete these users: ${usersToBeDeletedStrings.join(', ')}?`, variant: 'danger', handler: () => {
-            axios.delete('/api/v1/users/users' , {
-                params: {
-                    ids
+            const params = {ids: JSON.stringify(ids), category};
+
+            if (category === 'student') {
+                const sections = [];
+                for (let id of ids) {
+                    const user = studentUsers.find(userObject => userObject._id === id);
+                    if (!sections.includes(user.section)) {
+                        sections.push(user.section)
+                    }
                 }
+                params.sections = JSON.stringify(sections);
+            }
+            axios.delete('/api/v1/users/users' , {
+                params
             })
                 .then(res => {
                     if (res.data.success) {
                         setToast({message: res.data.msg, icon: 'check'})
-                        let setUsers;
                         if (category === 'admin') {
-                            setUsers = setAdminUsers;
+                            setAdminUsers(prevState => {
+                                const updatedUsersList = prevState.filter(user => ids.find(id=>id!==user._id));
+                                return updatedUsersList;
+                            });
                         } else if (category === 'parent') {
-                            setUsers = setParentUsers;
+                            setParentUsers();
                         } else if (category === 'student') {
-                            setUsers = setStudentUsers;
+                            const LRNs = ids.map(id => studentUsers.find(user => user._id === id).lrn)
+                            console.log("LRNs", LRNs);
+                            console.log("studentsRows", studentsRows);
+                            const studentsRowsCopy = studentsRows;
+                            studentsRowsCopy.splice(studentsRowsCopy.indexOf(studentsRowsCopy.find(row => LRNs.includes(parseInt(row[3])))), 1);
+                            setStudentsRows();
                         }
-                        setUsers(prevState => {
-                            const updatedUsersList = prevState.filter(user => ids.find(id=>id!==user._id));
-                            return updatedUsersList;
-                        });
                     } else {
                         setToast({message: res.data.msg, icon: 'cross'})
                     }
@@ -122,7 +160,7 @@ const ManageUsers = () => {
     {isLocalDataReady ? 
     <div>
         <h1 className="mb-9">Manage Users</h1>
-        <ButtonGroup options={categories} stateHandler={setCategory} state={category} />
+        <div className={`flex justify-between items-center`}><ButtonGroup options={categories} stateHandler={setCategory} state={category} /><Button className={`${category !== 'admin' ? 'block' : 'hidden'}`} variant="danger" size="small" type="button" onClick={() => {deleteUserHandler(usersToBeDeletedIDs)}} disabled={usersToBeDeletedLength === 0} shouldRender={shouldRender}>Delete Selected Users</Button></div>
         <div className="py-3"></div>
         { category === 'admin' ? isAdminUsersReady ?
         <>
@@ -146,7 +184,8 @@ const ManageUsers = () => {
         }
         { category === 'student' ? isStudentUsersReady ?
         <>
-        <p>student</p>
+        <Table headersList={['Name', 'Email', 'Section', 'LRN', 'Select']} itemsList={studentsRows} />
+        {/* {studentsRows.length === 0 ? <p>No student users found.</p> : ''} */}
         </>
         :
         <ContentFallbackCards1/>
@@ -155,7 +194,7 @@ const ManageUsers = () => {
     </div> :
     <>
     <div className="animate-pulse">
-        <div className="ml-5 w-56 h-12 bg-indigo-500 rounded-xl"></div>
+        <div className="ml-5 w-72 h-12 bg-indigo-500 rounded-xl"></div>
         <div className="py-4"></div>
         <div className="ml-5 w-60 h-11 bg-indigo-500 rounded-xl"></div>
         <div className="py-3"></div>

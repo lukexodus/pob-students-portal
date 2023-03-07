@@ -30,6 +30,7 @@ const Button = forwardRef(
             size = 'normal',
             pill,
             disabled = false,
+            shouldRender,
             ...props
         }, ref
     ) => (

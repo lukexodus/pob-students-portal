@@ -5,6 +5,7 @@ import Input from "./Input";
 import { validateLRN } from "../utils/utils";
 import PageFallback1 from './PageFallback1';
 import { useToast } from './contexts/ToastContext';
+import Button from './Button';
 
 const validateInput = (LRNsStr) => {
 
@@ -50,7 +51,7 @@ const LRN = (props) => {
       LRNs: { value: ''}
   })
 
-  const submitHandler = (event) => {
+  const submitHandler = (event, mode) => {
       event.preventDefault();
 
       const [LRNs, validationStr] = validateInput(formState.inputs.LRNs.value);
@@ -65,21 +66,25 @@ const LRN = (props) => {
         }));
         const stringifiedLRNs = JSON.stringify({ LRNs: objectLRNs });
 
-        axios.post("/api/v1/users/lrn", stringifiedLRNs, {
-          headers: {
-              'Content-Type': 'application/json'
-          }
-        })
-        .then(res => {
-            console.log("(LRN) res.data", res.data);
-            textAreaRef.current.value = "";
-            setToast({message: res.data.msg, icon: 'check'});
-            setPostSuccess(!postSucess);
-        })
-        .catch(error => {
-            console.log("(LRN) An error occured.")
-            console.error(error);
-        })
+        if (mode === 'add') {
+          axios.post("/api/v1/users/lrn", stringifiedLRNs, {
+            headers: {
+                'Content-Type': 'application/json'
+            }
+          })
+          .then(res => {
+              console.log("(LRN) res.data", res.data);
+              textAreaRef.current.value = "";
+              setToast({message: res.data.msg, icon: 'check'});
+              setPostSuccess(!postSucess);
+          })
+          .catch(error => {
+              console.log("(LRN) An error occured.")
+              console.error(error);
+          })
+        } else if (mode === 'remove') {
+
+        }
       }
   }
 
@@ -87,15 +92,15 @@ const LRN = (props) => {
     <>
     {isDataReady ? 
         <>
-        <h2>Add LRNs</h2>
+        <h2>LRNs</h2>
         <small>Please type one LRN per line.</small><br/>
         <Input id="LRNs" name="LRNs" element="textarea" onInput={inputHandler} ref={textAreaRef} />
-        <button type="submit" onClick={submitHandler}>Add to Database</button><br/>
+        <Button type="submit" onClick={(event) => submitHandler(event, "add")}>Add</Button><Button type="submit" onClick={(event) => submitHandler(event, "remove")}>Remove</Button><br/>
         
         
         <br/><br/>
 
-        <h2>LRNs</h2>
+        <h2>List</h2>
         <ul>
           {LRNs.sort((a,b)=>a._id-b._id).map((LRN, i) => (
             <li key={i} className="inline-block mr-3">{LRN._id}</li>

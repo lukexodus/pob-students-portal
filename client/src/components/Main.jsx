@@ -31,13 +31,15 @@ const Main = () => {
             <LinkButton link="/dashboard/admin/requests" name="Account&nbsp;Requests"/>
           </div>
         </>
-         : <>
+         : data.user.role === 'superadmin' ? <>
          <h2>Manage</h2>
           <div className="py-4 flex flex-row flex-wrap">
             <LinkButton link="/dashboard/superadmin/sections" name="Sections"/>
             <LinkButton link="/dashboard/superadmin/subjects" name="Subjects"/>
             <LinkButton link="/dashboard/superadmin/users" name="Users"/>
           </div>
+         </> :
+         <>
          </>} 
       </div>
     </div>

@@ -3,7 +3,7 @@ const passport = require('passport');
 const utils = require('../lib/utils');
 const { connectToDB } = require('../config/database');
 const { ObjectId } =  require('mongodb');
-const { reorganizedAll, forceReorganize, isNewSchoolYear, getSchoolYear, getSections, getSubjects } = require('../lib/services');
+const { getSchoolYear, getSections, getSubjects } = require('../lib/services');
 const { syncHandler } = require('../lib/middlewares');
 
 require('dotenv').config();
@@ -147,8 +147,9 @@ router.post('/register', async (req, res, next) => {
 
         if (id) {
             if (role === 'student') {
-                const updateResult = await sectionsCollection.updateOne({section: newUser.section}, {"$push": {students: id}});
-                if (!updateResult.modifiedCount) {
+                const upsertResult = await sectionsCollection.updateOne({section: newUser.section}, {"$push": {students: id}, "$setOnInsert": {gradeLevel: parseInt(newUser.section.match(/^\d+/)[0])}, '$setOnInsert': {achievements: []}}, {upsert: true});
+                console.log(upsertResult);
+                if (!upsertResult.modifiedCount && !upsertResult.upsertedCount) {
                     console.error("Failed to add student id to section document");
                     res.json({ success: false, msg: "An error occured" });
                     return
@@ -374,16 +375,31 @@ router.get('/users', passport.authenticate('admins', { session: false, failureRe
 })
 
 router.delete('/users', passport.authenticate('superadmin', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
-    const idsList = req.query.ids;
+    const idsList = JSON.parse(req.query.ids);
+    const idsListObjectIds = idsList.map((id => new ObjectId(id)))
+    const category = req.query.category;
+    console.log("req.query", req.query);
+    console.log("idsListObjectIds", idsListObjectIds);
 
     try {
         const db = await connectToDB();
         const usersCollection = db.collection('users');
+        if (category === 'student') {
+            const sections = JSON.parse(req.query.sections);
+            const sectionsCollection = db.collection(`${await getSchoolYear()}.sections`);
+            const updateResult = await sectionsCollection.updateMany({"section": {"$in": sections}}, {"$pull": {"students": {"$in": idsListObjectIds}}});
+            console.log("updateResult", updateResult);
+            if (!updateResult.modifiedCount && !updateResult.matchedCount) {
+                console.log("Failed to remove user/s in sections collections")
+                res.json({success: false, msg:'An error occured'});
+                return
+            }
+        }
 
-        const deleteResult = await usersCollection.deleteMany({_id: {"$in": idsList.map((id => new ObjectId(id)))}});
+        const deleteResult = await usersCollection.deleteMany({_id: {"$in": idsListObjectIds}});
 
         if (deleteResult.deletedCount) {
-            res.json({success: true, msg:'Account/s successfully deleted'})
+            res.json({success: true, msg:'Account/s deleted successfully'})
         } else {
             res.json({success: false, msg:'An error occured'})
         }
