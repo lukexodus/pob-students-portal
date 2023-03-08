@@ -174,9 +174,26 @@ router.post('/register', async (req, res, next) => {
     }
 });
 
+router.get('/lrn', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+    try {
+        const db = await connectToDB();
+        const LRNsCollection = db.collection('LRNs');
+
+        const cursor = LRNsCollection.find({});
+        const LRNs = await cursor.toArray();
+
+        if (LRNs.length !== 0) {
+            res.json({success: true, msg:'LRNs fetched', LRNs: LRNs})
+        } else {
+            res.json({success: false, msg:'No LRNs found'})
+        }
+    } catch (err) {
+        next(err);
+    }
+});
+
 router.post('/lrn', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
     const LRNs = JSON.parse(req.body.LRNs);
-    console.log("LRNs ", LRNs);
 
     try {
         const db = await connectToDB();
@@ -199,19 +216,16 @@ router.post('/lrn', passport.authenticate('admins', { session: false, failureRed
     }
 });
 
-router.get('/lrn', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+router.delete('/lrn', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+    const LRNsDocs = JSON.parse(req.query.LRNs);
+    const LRNs = LRNsDocs.map(LRNDoc => LRNDoc._id);
+
     try {
         const db = await connectToDB();
         const LRNsCollection = db.collection('LRNs');
 
-        const cursor = LRNsCollection.find({});
-        const LRNs = await cursor.toArray();
-
-        if (LRNs.length !== 0) {
-            res.json({success: true, msg:'LRNs fetched', LRNs: LRNs})
-        } else {
-            res.json({success: false, msg:'No LRNs found'})
-        }
+        const deleteResult = await LRNsCollection.deleteMany({"_id": {"$in" : LRNs}});
+        res.json({success: true, msg: `${deleteResult.deletedCount} LRNs were deleted.`})
     } catch (err) {
         next(err);
     }
@@ -378,8 +392,6 @@ router.delete('/users', passport.authenticate('superadmin', { session: false, fa
     const idsList = JSON.parse(req.query.ids);
     const idsListObjectIds = idsList.map((id => new ObjectId(id)))
     const category = req.query.category;
-    console.log("req.query", req.query);
-    console.log("idsListObjectIds", idsListObjectIds);
 
     try {
         const db = await connectToDB();
@@ -397,7 +409,6 @@ router.delete('/users', passport.authenticate('superadmin', { session: false, fa
         } else if (category === 'admin') {
             console.log("Removing admins as subject teachers...")
             const updateResult = await sectionsCollection.updateMany({"subjects": {"$elemMatch": {"subjectTeacher._id": {"$in": idsListObjectIds}}}}, {"$pull": {"subjects": {"subjectTeacher._id": {"$in": idsListObjectIds}}}});
-            console.log("updateResult", updateResult);
             if (!updateResult.modifiedCount && !updateResult.matchedCount) {
                 console.log("Failed to remove admins as subject teachers.")
                 res.json({success: false, msg:'An error occured'});
@@ -405,7 +416,6 @@ router.delete('/users', passport.authenticate('superadmin', { session: false, fa
             }
             console.log("Removing admins as advisers...")
             const update2Result = await sectionsCollection.updateMany({"adviser._id": {"$in": idsListObjectIds}}, {"$unset": {adviser: 1}});
-            console.log("update2Result", update2Result);
             if (!update2Result.modifiedCount && !update2Result.matchedCount) {
                 console.log("Failed to remove admins as advisers.")
                 res.json({success: false, msg:'An error occured'});

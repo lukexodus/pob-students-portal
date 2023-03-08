@@ -64,13 +64,26 @@ const LRN = (props) => {
         const objectLRNs = JSON.stringify(LRNs.map((lrn) => {
           return { _id: Number(lrn) };
         }));
-        const stringifiedLRNs = JSON.stringify({ LRNs: objectLRNs });
+        const data = { LRNs: objectLRNs };
 
         if (mode === 'add') {
-          axios.post("/api/v1/users/lrn", stringifiedLRNs, {
+          axios.post("/api/v1/users/lrn", data, {
             headers: {
                 'Content-Type': 'application/json'
             }
+          })
+          .then(res => {
+              textAreaRef.current.value = "";
+              setToast({message: res.data.msg, icon: 'check'});
+              setPostSuccess(!postSucess);
+          })
+          .catch(error => {
+              console.log("(LRN) An error occured.")
+              console.error(error);
+          })
+        } else if (mode === 'remove') {
+          axios.delete("/api/v1/users/lrn", {
+            params: { LRNs: objectLRNs }
           })
           .then(res => {
               console.log("(LRN) res.data", res.data);
@@ -82,8 +95,6 @@ const LRN = (props) => {
               console.log("(LRN) An error occured.")
               console.error(error);
           })
-        } else if (mode === 'remove') {
-
         }
       }
   }

@@ -141,15 +141,11 @@ const ManageUsers = () => {
                             setParentUsers();
                         } else if (category === 'student') {
                             const LRNs = ids.map(id => studentUsers.find(user => user._id === id).lrn)
-                            console.log("LRNs", LRNs);
                             const studentsRowsCopy = studentsRows;
-                            console.log("studentsRowsCopy", studentsRowsCopy);
                             let updatedUsersList = studentUsers.filter(user => !LRNs.includes(user.lrn));
                             for (const LRN of LRNs) {
                                 studentsRowsCopy.splice(studentsRowsCopy.indexOf(studentsRowsCopy.find(row => LRNs.includes(parseInt(row[3])))), 1);
                             }
-                            console.log("studentsRowsCopy after processing", studentsRowsCopy);
-                            console.log("updatedUsersList", updatedUsersList)
                             setStudentsRows(studentsRowsCopy);
                             setStudentUsers(updatedUsersList);
                         }
