@@ -122,7 +122,10 @@ const ManageUsers = () => {
                     }
                 }
                 params.sections = JSON.stringify(sections);
+            } else if (category === 'admin') {
+
             }
+
             axios.delete('/api/v1/users/users' , {
                 params
             })
@@ -139,10 +142,16 @@ const ManageUsers = () => {
                         } else if (category === 'student') {
                             const LRNs = ids.map(id => studentUsers.find(user => user._id === id).lrn)
                             console.log("LRNs", LRNs);
-                            console.log("studentsRows", studentsRows);
                             const studentsRowsCopy = studentsRows;
-                            studentsRowsCopy.splice(studentsRowsCopy.indexOf(studentsRowsCopy.find(row => LRNs.includes(parseInt(row[3])))), 1);
-                            setStudentsRows();
+                            console.log("studentsRowsCopy", studentsRowsCopy);
+                            let updatedUsersList = studentUsers.filter(user => !LRNs.includes(user.lrn));
+                            for (const LRN of LRNs) {
+                                studentsRowsCopy.splice(studentsRowsCopy.indexOf(studentsRowsCopy.find(row => LRNs.includes(parseInt(row[3])))), 1);
+                            }
+                            console.log("studentsRowsCopy after processing", studentsRowsCopy);
+                            console.log("updatedUsersList", updatedUsersList)
+                            setStudentsRows(studentsRowsCopy);
+                            setStudentUsers(updatedUsersList);
                         }
                     } else {
                         setToast({message: res.data.msg, icon: 'cross'})
