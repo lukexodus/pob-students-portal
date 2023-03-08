@@ -107,7 +107,6 @@ const Auth = (props) => {
             } else {
                 setToast({message: res.data.msg, icon: 'cross'});
             }
-            console.log(res.data);
         })
         .catch(err => {
             console.error(err);
@@ -271,7 +270,7 @@ const Auth = (props) => {
     }
 
     return ( 
-        <div className="w-full flex items-center justify-center"><div className="max-w-lg min-w-2/3 w-3/4">
+        <div className="w-full flex items-center justify-center"><div className="max-w-lg min-w-2/3 md:w-4/5 bg-indigo-500 p-8 rounded-3xl shadow-sm">
         <h3 className="text-center py-1">{isLoginMode ? 'LOGIN' : 'SIGN UP'}</h3>
         <div className="text-center text-red-300">{stateDataMsg}</div>
         <div className="pb-1"></div>

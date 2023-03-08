@@ -133,7 +133,7 @@ const ManageUsers = () => {
                     if (res.data.success) {
                         setToast({message: res.data.msg, icon: 'check'})
                         if (category === 'admin') {
-                            setAdminUsers(prevState => {
+                            setAdminUsers(prevState =>  {
                                 const updatedUsersList = prevState.filter(user => ids.find(id=>id!==user._id));
                                 return updatedUsersList;
                             });
@@ -155,6 +155,10 @@ const ManageUsers = () => {
                 })
                 .catch(err => {
                     console.error(err);
+                })
+                .finally(() => {
+                    setUsersToBeDeletedLength(0);
+                    usersToBeDeletedIDs = [];
                 })
         }})
 
@@ -189,8 +193,7 @@ const ManageUsers = () => {
         }
         { category === 'student' ? isStudentUsersReady ?
         <>
-        <Table headersList={['Name', 'Email', 'Section', 'LRN', 'Select']} itemsList={studentsRows} />
-        {/* {studentsRows.length === 0 ? <p>No student users found.</p> : ''} */}
+        {studentsRows.length === 0 ? <p>No student users found.</p> : <Table headersList={['Name', 'Email', 'Section', 'LRN', 'Select']} itemsList={studentsRows} />}
         </>
         :
         <ContentFallbackCards1/>

@@ -31,8 +31,9 @@ router.post('/login', async (req, res, next) => {
 
                 let response = { success: true, role: user.role, mode: "login" };
                 if (user.role === 'student') {
-                    const sectionsCollection = await db.collection(`${await getSchoolYear()}.sections`);
+                    const sectionsCollection = db.collection(`${await getSchoolYear()}.sections`);
                     const sectionDoc = await sectionsCollection.findOne({section: user.section}, {subjects: 1});
+                    console.log('sectionDoc', sectionDoc);
                     if (!sectionDoc) {
                         console.error("Failed to fetch subjects.")
                         res.json({ success: false, msg: "An error occured" })
@@ -144,15 +145,35 @@ router.post('/register', async (req, res, next) => {
         const insertResult = await usersCollection.insertOne(newUser);
         const id = insertResult.insertedId;
 
+        const subjectsCollection = db.collection(`${await getSchoolYear()}.subjects`);
         if (id) {
             if (role === 'student') {
-                console.log("grade level parse:", newUser.section.match(/^\d+/)[0])
                 const upsertResult = await sectionsCollection.updateOne({section: newUser.section}, {"$push": {students: id}, '$setOnInsert': {gradeLevel: parseInt(newUser.section.match(/^\d+/)[0]), achievements: []}}, {upsert: true});
-                console.log(upsertResult);
                 if (!upsertResult.modifiedCount && !upsertResult.upsertedCount) {
                     console.error("Failed to add student id to section document");
                     res.json({ success: false, msg: "An error occured" });
                     return
+                }
+
+                const sectionDoc = await sectionsCollection.findOne({"section": newUser.section})
+                const subjects = sectionDoc.subjects.map(subject => subject.subject);
+                let errorOccured = false;
+                for (let subject of subjects) {
+                    const upsert2Result = await subjectsCollection.updateOne(
+                        { "subject": subject },
+                        { "$push": { "involved": id }, "$setOnInsert": { "subject": subject } },
+                        { upsert: true }
+                    );
+                    console.log("upsert2Result", upsert2Result);
+                    if (!((upsert2Result.matchedCount && upsert2Result.modifiedCount) || upsert2Result.upsertedCount)) {
+                        console.log("Failed to add student user to subjects collection")
+                        res.json({success: false, msg: "An error occured"});
+                        errorOccured = true;
+                        break
+                    }
+                }
+                if (errorOccured) {
+                    return;
                 }
             }
 
