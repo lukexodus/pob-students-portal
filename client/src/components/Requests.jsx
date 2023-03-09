@@ -44,16 +44,28 @@ const Requests = () => {
             });
     }, [])
 
-    const approveRequest = (_id, firstName, role, nonTeaching) => {
-        setPopupModal({message: `Are you sure you want to approve ${firstName}'s request? Upon approval, the user will have access to some school records and the ability to change them.`, handler: () => {
-            axios.patch('/api/v1/users/requests', {
-                _id: _id, role: role, nonTeaching: nonTeaching
-            })
+    const approveRequest = (user) => {
+        setPopupModal({message: `Are you sure you want to approve ${user.firstName}'s request? Upon approval, the user will have access to some school records and the ability to change them.`, handler: () => {
+            const params = { _id: user._id, role: user.role, nonTeaching: user.nonTeaching };
+            if (user.role === 'admin' && !user.nonTeaching) {
+                const subjects = [];
+                const subjectClasses = user.subjectClasses;
+                const sections = Object.keys(subjectClasses);
+                for (const section of sections) {
+                    subjectClasses[section].forEach(subject => {
+                        if (!subjects.includes(subject)) {
+                            subjects.push(subject);
+                        }
+                    });
+                }
+                params.subjects = subjects;
+            }
+            axios.patch('/api/v1/users/requests', params)
                 .then(res => {
                     if (res.data.success) {
                         setToast({message: res.data.msg, icon: "check", lifetime: 10000})
                         setAccountRequests(prevState => {
-                            const updatedRequests = prevState.filter(request => request._id !== _id);
+                            const updatedRequests = prevState.filter(request => request._id !== user._id);
                             return updatedRequests;
                         });
                     } else {
@@ -66,14 +78,14 @@ const Requests = () => {
         }})
     }
 
-    const rejectRequest = (_id, firstName) => {
-        setPopupModal({message: `Are you sure you want to delete ${firstName}'s request?`, handler: () => {
-            axios.delete(`/api/v1/users/requests/${_id}`)
+    const rejectRequest = (user) => {
+        setPopupModal({message: `Are you sure you want to delete ${user.firstName}'s request?`, handler: () => {
+            axios.delete(`/api/v1/users/requests/${user._id}`)
                 .then(res => {
                     if (res.data.success) {
                         setToast({message: res.data.msg, icon: "check", lifetime: 10000})
                         setAccountRequests(prevState => {
-                            const updatedRequests = prevState.filter(request => request._id !== _id);
+                            const updatedRequests = prevState.filter(request => request._id !== user._id);
                             return updatedRequests;
                         });
                     } else {

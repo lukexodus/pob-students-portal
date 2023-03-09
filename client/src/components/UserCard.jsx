@@ -35,8 +35,8 @@ const UserCard = ({account, map, action, primaryHandler, secondaryHandler}) => {
 
         <span className="mt-5">
         {action === 'approve' ?
-        <><Button variant="primary" size="small" type="button" onClick={() => primaryHandler(account._id, account.firstName, account.role, account.nonTeaching)} >Approve</Button>
-        <Button variant="secondary" size="small" type="button" onClick={() => secondaryHandler(account._id, account.firstName)} >Reject</Button></>
+        <><Button variant="primary" size="small" type="button" onClick={() => primaryHandler(account)} >Approve</Button>
+        <Button variant="secondary" size="small" type="button" onClick={() => secondaryHandler(account)} >Reject</Button></>
         : action === 'remove' ? 
         <><Button variant="danger" size="small" type="button" onClick={() => primaryHandler()}>Remove User</Button></>
         : ''}
