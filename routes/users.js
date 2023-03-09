@@ -175,6 +175,8 @@ router.post('/register', async (req, res, next) => {
                 if (errorOccured) {
                     return;
                 }
+            } else if (role === 'admin') {
+
             }
 
             delete newUser.hash;
@@ -418,8 +420,8 @@ router.delete('/users', passport.authenticate('superadmin', { session: false, fa
         const db = await connectToDB();
         const usersCollection = db.collection('users');
         const sectionsCollection = db.collection(`${await getSchoolYear()}.sections`);
+        const subjectsCollection = db.collection(`${await getSchoolYear()}.subjects`);
         if (category === 'student') {
-            console.log("Removing student users from sections collection...")
             const sections = JSON.parse(req.query.sections);
             const updateResult = await sectionsCollection.updateMany({"section": {"$in": sections}}, {"$pull": {"students": {"$in": idsListObjectIds}}});
             if (!updateResult.modifiedCount && !updateResult.matchedCount) {
@@ -427,22 +429,34 @@ router.delete('/users', passport.authenticate('superadmin', { session: false, fa
                 res.json({success: false, msg:'An error occured'});
                 return
             }
+
+            const subjects = [];
+            const cursor = sectionsCollection.find({"section": {"$in": sections}});
+            const sectionObjectsList = await cursor.toArray();
+            for (const sectionObject of sectionObjectsList) {
+                sectionObject.subjects.forEach(subject => {
+                    if (!subjects.includes(subject.subject)) {
+                        subjects.push(subject.subject);
+                    }
+                });
+            }
+            const update2Result = await subjectsCollection.updateMany({"subject": {"$in": subjects}}, {"$pull": {"involved": {"$in": idsListObjectIds}}});
+            if (sectionObjectsList.length === 0 || (!update2Result.matchedCount && !update2Result.modifiedCount)) {
+                res.json({success: true, msg: "Failed to removed student users from the subjects collection"})
+            }
         } else if (category === 'admin') {
-            console.log("Removing admins as subject teachers...")
             const updateResult = await sectionsCollection.updateMany({"subjects": {"$elemMatch": {"subjectTeacher._id": {"$in": idsListObjectIds}}}}, {"$pull": {"subjects": {"subjectTeacher._id": {"$in": idsListObjectIds}}}});
             if (!updateResult.modifiedCount && !updateResult.matchedCount) {
                 console.log("Failed to remove admins as subject teachers.")
                 res.json({success: false, msg:'An error occured'});
                 return
             }
-            console.log("Removing admins as advisers...")
             const update2Result = await sectionsCollection.updateMany({"adviser._id": {"$in": idsListObjectIds}}, {"$unset": {adviser: 1}});
             if (!update2Result.modifiedCount && !update2Result.matchedCount) {
                 console.log("Failed to remove admins as advisers.")
                 res.json({success: false, msg:'An error occured'});
                 return
             }
-            
         }
 
         const deleteResult = await usersCollection.deleteMany({_id: {"$in": idsListObjectIds}});
