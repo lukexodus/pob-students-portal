@@ -13,6 +13,8 @@ export function logout() {
     localStorage.removeItem('expires');
     localStorage.removeItem('data');
     localStorage.removeItem('dataHash');
+    localStorage.removeItem('justSignedIn');
+    localStorage.removeItem("authMessage");
 }
 
 export function isLoggedIn() {

@@ -86,6 +86,7 @@ const Auth = (props) => {
     const [sections, setSections] = useState([]);
     const [subjects, setSubjects] = useState([]);
     const [isNonTeaching, setIsNonTeaching] = useState(false);
+    const [stateDataMsg2, setStateDataMsg2] = useState(null);
 
     const location = useLocation();
     let stateDataMsg;
@@ -97,6 +98,11 @@ const Auth = (props) => {
     const gradeLevelHandler = useCallback(inputHandler, [formState.section])
 
     useEffect(() => {
+        if (localStorage.getItem("authMessage")) {
+            setStateDataMsg2(localStorage.getItem("authMessage"));
+            localStorage.removeItem("authMessage");
+        }
+
         axios.get('/api/v1/data', {
             params: {dataToFetch: JSON.stringify(['sections', 'subjects'])}
         })
@@ -272,6 +278,7 @@ const Auth = (props) => {
     return ( 
         <div className="w-full flex items-center justify-center"><div className="max-w-lg min-w-2/3 md:w-4/5 bg-indigo-500 p-8 rounded-3xl shadow-sm">
         <h3 className="text-center py-1">{isLoginMode ? 'LOGIN' : 'SIGN UP'}</h3>
+        <div className="text-center text-red-300">{stateDataMsg2}</div>
         <div className="text-center text-red-300">{stateDataMsg}</div>
         <div className="pb-1"></div>
         <form onSubmit={authSubmitHandler} ref={formRef}>
@@ -305,7 +312,7 @@ const Auth = (props) => {
             <span className="flex items-center justify-between"><span>{selectAdviseeSection}:&nbsp;</span><Select id="adviseeSection" name="adviseeSection" label={selectAdviseeSection} arrayOfData={sections} onSelect={inputHandler} disabled={isNonTeaching} /></span>
             {((formState.inputs.adviseeSection.value && formState.inputs.adviseeSection.value !== selectAdviseeSection)) && (
                 <>
-                <span className={`${isNonTeaching ? "opacity-50" : "" } ml-5 px-4 max-w-md duration-300 py-2 my-3 bg-indigo-500 rounded-lg flex flex-col shadow-sm`}><span className="text-lg border-b border-indigo-300 mb-2 py-1">{sections.find(doc => doc.value === formState.inputs.adviseeSection.value).name}</span><span>Advisee Section</span></span>
+                <span className={`${isNonTeaching ? "opacity-50" : "" } ml-5 px-4 max-w-md duration-300 py-2 my-3 bg-indigo-400 rounded-lg flex flex-col shadow-md`}><span className="text-lg border-b border-indigo-300 mb-2 py-1">{sections.find(doc => doc.value === formState.inputs.adviseeSection.value).name}</span><span>Advisee Section</span></span>
                 </>
             )}<br/>
 
@@ -324,7 +331,7 @@ const Auth = (props) => {
             <span className="mt-2 inline-block">Subject Classes:</span>
             <ul className={`${isNonTeaching ? "opacity-50" : "" } pl-5 max-w-md duration-300`}>
                 {(Object.keys(formState.inputs.subjectClasses.value).map((section, i) => (
-                    <li key={i} className="px-4 py-2 my-3 bg-indigo-500 rounded-lg shadow-sm"><span className="flex items-center justify-between mb-2 py-1 border-b border-indigo-300"><span className="text-lg">{sections.find(doc => doc.value === section).name}</span> <Button disabled={isNonTeaching} pill={true} className="hover:hover:bg-red-500" variant="secondary" size="small" onClick={() => { delete formState.inputs.subjectClasses.value[section]; setRender((prev) => !prev); }}>X</Button></span>
+                    <li key={i} className="px-4 py-2 my-3 bg-indigo-400 rounded-lg shadow-md"><span className="flex items-center justify-between mb-2 py-1 border-b border-indigo-300"><span className="text-lg">{sections.find(doc => doc.value === section).name}</span> <Button disabled={isNonTeaching} pill={true} className="hover:hover:bg-red-500" variant="secondary" size="small" onClick={() => { delete formState.inputs.subjectClasses.value[section]; setRender((prev) => !prev); }}>X</Button></span>
                     <ul>
                         {(formState.inputs.subjectClasses.value[section].map((subject, j) => (
                             <li key={j} className="inline-block mr-6">{subjects.find(doc => doc.value === subject).name}</li>

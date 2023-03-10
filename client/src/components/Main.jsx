@@ -25,8 +25,8 @@ const Main = () => {
         {data.user.role === "admin" ? <>
           <h2>Manage</h2>
           <div className="py-4 flex flex-row flex-wrap">
-            <LinkButton link="/" name="Advisee&nbsp;Section"/>
-            <LinkButton link="/" name="Subject&nbsp;Classes"/>
+            <LinkButton link="/dashboard/admin/advisee-section" name="Advisee&nbsp;Section"/>
+            <LinkButton link="/dashboard/admin/subject-classes" name="Subject&nbsp;Classes"/>
             <LinkButton link="/dashboard/admin/lrn" name="LRNs"/>
             <LinkButton link="/dashboard/admin/requests" name="Account&nbsp;Requests"/>
           </div>

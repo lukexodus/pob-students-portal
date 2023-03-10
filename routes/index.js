@@ -26,7 +26,7 @@ router.post('/schedule', passport.authenticate('admin', { session: false, failur
         if (!updateResult.modifiedCount) {
             res.json({success: false, msg:'Failed to add schedule.'})
         } else {
-            res.json({success: true, msg:'Schedule updated.'})
+            res.json({success: true, msg:'Schedule updated.', ...res.additionalFields})
         }
 
     } catch (err) {
@@ -41,7 +41,7 @@ router.post('/requirements', passport. authenticate('admin', { session: false })
 
 router.get('/sections', async (req, res, next) => {
     try {
-        res.json({success: true, sections: await getSections()});
+        res.json({success: true, sections: await getSections(), ...res.additionalFields});
     } catch {
         res.json({success: false, msg:'An error occured.'})
     }
@@ -49,7 +49,7 @@ router.get('/sections', async (req, res, next) => {
 
 router.get('/subjects', async (req, res, next) => {
     try {
-        res.json({success: true, subjects: await getSubjects()});
+        res.json({success: true, subjects: await getSubjects(), ...res.additionalFields});
     } catch {
         res.json({success: false, msg:'An error occured.'})
     }
@@ -57,7 +57,7 @@ router.get('/subjects', async (req, res, next) => {
 
 router.get('/data', async (req, res, next) => {
     const dataToFetch = JSON.parse(req.query.dataToFetch);
-    const response = {success: true};
+    const response = {success: true, ...res.additionalFields};
 
     try {
         for (const item of dataToFetch) {
@@ -81,7 +81,7 @@ router.get('/user', passport.authenticate('user', { session: false, failureRedir
         const user = req.user;
         delete user.hash;
         delete user.logoutRequired;
-        res.json({success: true, user: user});
+        res.json({success: true, user: user, ...res.additionalFields});
     } catch (err) {
         console.log("Error getting user.");
         res.json({succes: false, msg: "Error getting user."})

@@ -21,7 +21,8 @@ import ManageUsers from './components/ManageUsers';
 import Inventory from './components/Inventory';
 import Sections from './components/Sections';
 import Attendance from './components/Attendance';
-
+import AdviseeSection from './components/AdviseeSection';
+import SubjectClasses from './components/SubjectClasses';
 
 axios.defaults.baseURL = API_URL;
 
@@ -35,6 +36,30 @@ axios.interceptors.request.use((req) => {
     return req;
   }
 })
+
+axios.interceptors.response.use(
+  (res) => {
+    if (isLoggedIn()) {
+      if (res.data.logoutRequired && res.data.logoutRequired === true) {
+          logout();
+          localStorage.setItem("authMessage", "There has been some school structural changes. Relogin required.");
+          window.location.href = '/auth'
+      } else if (res.data.logoutRequired && res.data.logoutRequired === false) {
+        localStorage.removeItem("authMessage");
+      }
+    }
+    return res
+  },
+  (error) => {
+    if (error.response.status === 404) {
+      console.log('Error: Resource not found');
+    } else if (error.response.status === 500) {
+      console.log('Error: Internal server error');
+    }
+    
+    return Promise.reject(error);
+  }
+);
 
 const App = () => {
   return (
@@ -58,6 +83,8 @@ const App = () => {
             <Route path='admin' element={<Layout><RequireAdmins><Outlet/></RequireAdmins></Layout>}>
               <Route path='lrn' element={<LRN/>} />
               <Route path='requests' element={<Requests/>} />
+              <Route path='advisee-section' element={<AdviseeSection/>} />
+              <Route path='subject-classes' element={<SubjectClasses/>} />
             </Route>
 
             <Route path='superadmin' element={<Layout><RequireSuperadmin><Outlet/></RequireSuperadmin></Layout>}>
