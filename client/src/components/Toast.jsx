@@ -33,7 +33,7 @@ const Toast = ({message, lifetime, icon}) => {
     }, [])
 
   return (
-    <div className={`fixed flex items-center w-max max-w-xs md:max-w-sm xl:max-w-lg p-4 space-x-4 text-gray-600 bg-gray-100 rounded-lg shadow-md bottom-5 right-5 space-x transition-all duration-300 opacity-0 ${animation}` } role="alert">
+    <div className={`fixed flex items-center w-max max-w-xs md:max-w-sm xl:max-w-lg p-4 space-x-4 text-gray-600 bg-gray-100 rounded-lg shadow-md bottom-5 right-5 space-x transition-all duration-300 opacity-0 ${animation} z-50` } role="alert">
 
         {icon ? icons[icon] : ''}
 

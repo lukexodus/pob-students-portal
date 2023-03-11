@@ -82,10 +82,11 @@ function Sidebar({open, toggleSidebar}) {
       if (data.user.role === 'admin') {
         const sections = Object.keys(data.user.subjectClasses);
         for (let section of sections) {
+          const subject = data.user.subjectClasses[section][0]
           const subjectClassLink = {};
           subjectClassLink.name = data.map.sections.find(obj => obj.value === section).name;
           subjectClassLink.component = <SidebarIcon component={<SectionIcon alpha2={data.map.sections.find(obj => obj.value === section).alpha2}/>} isComponentReady={true} />
-          subjectClassLink.link = `/dashboard/${section}`
+          subjectClassLink.link = `/dashboard/${section}/${subject}`
           subjectClassesLinksObjects.push(subjectClassLink);
         }
         setIconsLinks(subjectClassesLinksObjects);

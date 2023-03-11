@@ -4,7 +4,7 @@ import axios from "axios";
 import roles from "../config/roles";
 import { storeToken } from "../services/auth"
 import { validateLRN } from "../utils/utils";
-import { useForm, processFormState } from './hooks/form-hook';
+import { useForm, processFormState } from './hooks/formHook';
 import Input from "./Input";
 import Select from "./Select";
 import Button from "./Button";
