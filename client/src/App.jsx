@@ -93,7 +93,7 @@ const App = () => {
               <Route path='users' element={<ManageUsers/>} />
             </Route>
 
-            <Route path=":section/:subject?" element={<Layout><SubjectClass/></Layout>}/>
+            <Route path=":section/:subject" element={<Layout><SubjectClass/></Layout>}/>
 
           </Route>
 

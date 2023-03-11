@@ -10,7 +10,6 @@ function Dashboard() {
   const [open, setOpen] = useState(false);
   const { popupModal } = usePopupModal();
   const { customModal } = useCustomModal();
-  console.log(customModal)
 
   return (
     <div className="flex flex-row relative">
