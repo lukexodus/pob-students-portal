@@ -6,9 +6,7 @@ const CustomModalContext = createContext();
 export const useCustomModal = () => useContext(CustomModalContext);
 
 export const CustomModalProvider = ({ children }) => {
-  const defaultContent = <AddAnnouncement/>
-
-  const [customModal, setCustomModal] = useState(defaultContent);
+  const [customModal, setCustomModal] = useState(null);
 
   return (
     <CustomModalContext.Provider value={{customModal, setCustomModal}}>

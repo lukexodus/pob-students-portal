@@ -105,8 +105,10 @@ const LRN = (props) => {
         <>
         <h2>LRNs</h2>
         <small>Please type one LRN per line.</small><br/>
-        <Input id="LRNs" name="LRNs" element="textarea" onInput={inputHandler} ref={textAreaRef} />
-        <Button type="submit" onClick={(event) => submitHandler(event, "add")}>Add</Button><Button type="submit" onClick={(event) => submitHandler(event, "remove")}>Remove</Button><br/>
+        <Input id="LRNs" name="LRNs" element="textarea" onInput={inputHandler} ref={textAreaRef} placeholder="100000000001
+100000000002" />
+        <Button size="small" type="submit" onClick={(event) => submitHandler(event, "add")}>Add</Button>
+        <Button size="small" variant="danger" type="submit" onClick={(event) => submitHandler(event, "remove")}>Remove</Button><br/>
         
         
         <br/><br/>

@@ -8,12 +8,16 @@ const classes = {
     size: {
         small: 'px-2 py-1 text-sm',
         normal: 'px-4 py-2',
-        large: 'px-8 py-3 text-lg'
+        large: 'px-8 py-3 text-lg',
+        small2: 'p-2 text-sm',
+        normal2: 'p-[0.625rem] text-sm',
+        large2: 'px-4 py-3 text-base'
     },
     variant: {
         primary: 'bg-blue-500 hover:bg-blue-800 focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50 text-white',
         secondary: 'bg-gray-200 hover:hover:bg-blue-500 focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50 text-gray-900 hover:text-white',     
-        danger: 'bg-red-500 hover:bg-red-800 focus:ring-4 focus:ring-red-500 focus:ring-opacity-50 text-white'
+        danger: 'bg-red-500 hover:bg-red-800 focus:ring-4 focus:ring-red-500 focus:ring-opacity-50 text-white',
+        simple: 'bg-gray-50 border border-gray-300 text-gray-900 focus:ring-blue-500 focus:border-blue-500'
     }
 }
 
@@ -32,7 +36,9 @@ const Select = (
         size = 'small',
         pill,
         disabled = false,
+        width,
         display = 'block',
+        arrayOfData,
         ...props
     }
 ) => {
@@ -45,14 +51,14 @@ const Select = (
 
     const changeHandler = event => { dispatch( {type: 'CHANGE', val: event.target.value}); }
 
-    let options = props.arrayOfData.map((item, i) =>
+    let options = arrayOfData.map((item, i) =>
         <option key={i} value={item.value}>
             {item.name}
         </option>
     );
 
     return (
-        <span className={`${display && display === "block" ? "block" : "inline-block"}`}>
+        <span className={`${display === "block" ? "block" : "inline-block"} ${width ? width : ''}`}>
             <select id={props.id} name={props.name} onChange={changeHandler} value={selectState.value} 
             disabled={disabled}
             className={cls(`

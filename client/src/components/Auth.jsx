@@ -203,7 +203,7 @@ const Auth = (props) => {
             formState.inputs.subjectClasses.value = {};
         }
         const processedFormState = processFormState(formState.inputs);
-
+        console.log("formState", formState);
         console.log("processedFormState ", processedFormState);
 
         const validationStr = validateForm(processedFormState, isLoginMode);
@@ -276,7 +276,7 @@ const Auth = (props) => {
     }
 
     return ( 
-        <div className="w-full flex items-center justify-center"><div className="max-w-lg min-w-2/3 md:w-4/5 bg-indigo-500 p-8 rounded-3xl shadow-sm">
+        <div className="w-full flex items-center justify-center"><div className="max-w-xl w-full xs:w-4/5 min-w-2/3 bg-indigo-500 p-8 rounded-3xl shadow-sm">
         <h3 className="text-center py-1">{isLoginMode ? 'LOGIN' : 'SIGN UP'}</h3>
         <div className="text-center text-red-300">{stateDataMsg2}</div>
         <div className="text-center text-red-300">{stateDataMsg}</div>
@@ -286,9 +286,9 @@ const Auth = (props) => {
 
             {!isLoginMode && (
             <>
-            <Input element="input" id="firstName" name="firstName" type="text" label="First Name:&nbsp;"
+            <Input element="input" id="firstName" name="firstName" type="text" label="First Name:&nbsp;" placeholder="Enter your first name"
                     onInput={inputHandler} />
-            <Input element="input" id="lastName" name="lastName" type="text" label="Last Name:&nbsp;"
+            <Input element="input" id="lastName" name="lastName" type="text" label="Last Name:&nbsp;" placeholder="Enter your last name"
                     onInput={inputHandler} />
             <span className="flex items-center justify-between"><span>{selectRole}:&nbsp;</span><Select id="role" name="role" label={selectRole} arrayOfData={roles} onSelect={inputHandler} /></span>
             </>
@@ -342,7 +342,7 @@ const Auth = (props) => {
                 )}
             </ul><br/>
             </>
-            )}<Input id="nonTeaching" name="nonTeaching" element="input" type="checkbox" label="&nbsp;Non-teaching staff" labelPosition="right" onInput={inputHandler} width="w-max" checked ={isNonTeaching} onClick={() => { setIsNonTeaching(prev => !prev) } } /><br/><hr/><br/>
+            )}<Input id="nonTeaching" name="nonTeaching" element="input" type="checkbox" label="&nbsp;Non-teaching staff" labelPosition="right" onInput={inputHandler} width="w-max" checked ={isNonTeaching} containerClassName="w-max my-2" onClick={() => { setIsNonTeaching(prev => !prev) } } /><br/><hr/><br/>
             </>
             )}
 
@@ -358,8 +358,8 @@ const Auth = (props) => {
 
             {/* GLOBAL */}
 
-            <Input id="email" name="email" element="input" type="email" label="E-mail:&nbsp;" onInput={inputHandler} />
-            <Input id="password" name="password" element="input" type="password" label="Password:&nbsp;"
+            <Input id="email" name="email" element="input" type="email" label="E-mail:&nbsp;" onInput={inputHandler} placeholder="name@company.com"/>
+            <Input id="password" name="password" element="input" type="password" label="Password:&nbsp;" placeholder="••••••••"
                 onInput={inputHandler} />
             <Button type="submit" size="small" className="mt-3">{isLoginMode ? 'LOGIN' : 'SIGN UP'}</Button>
             <Button type="button" variant="secondary" size="small" onClick={switchModeHandler} >

@@ -17,6 +17,10 @@
     --tw-scale-y: .1;
     transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
   }
+
+  .clip-bottom {
+    clip-path: polygon(100% 50%, 0 0, 100% 0, 50% 100%, 0 0)
+  }
 }
 
 :root {
@@ -73,9 +77,9 @@ h5 {
   @apply text-lg font-medium my-2;
 }
 
-button {
+/* button {
   @apply cursor-pointer rounded-md px-2 py-3 font-medium transition-colors duration-200;
-}
+} */
 
 @media (prefers-color-scheme: light) {
   :root {

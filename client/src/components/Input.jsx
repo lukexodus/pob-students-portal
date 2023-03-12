@@ -8,8 +8,13 @@ const classes = {
     size: {
         small: 'px-2 py-1 text-sm',
         normal: 'px-4 py-2',
-        large: 'px-8 py-3 text-lg'
+        large: 'px-8 py-3 text-lg',
+        normalEven: 'p-[0.625rem]'
     },
+    variant: {
+        simple: "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full"
+    },
+    checkbox: "w-4 h-4 border border-gray-300 rounded bg-gray-50 focus:ring-2 focus:ring-blue-300"
 }
 
 const inputReducer = (state, action) => {
@@ -24,38 +29,61 @@ const inputReducer = (state, action) => {
 const Input = ({
     children,
     className,
+    containerClassName = 'block w-full my-2',
     size = 'small',
     pill,
     disabled = false,
-    display = 'block',
-    width = 'w-full',
     labelPosition = 'left',
+    variant,
+    labelStyle,
+    defaultValue,
     ...props
 }, ref) => {
-    let defaultValue;
+    let defaultVal;
     switch (props.type) {
         case "checkbox":
-            defaultValue = props.checked;
+            defaultVal = props.checked;
             break
         case "number":
-            defaultValue = 0;
+            defaultVal = 0;
+            break
+        case "date":
+            if (defaultValue) { defaultVal = defaultValue; }
+            else { defaultVal = ''; }
+            break
+        case "time":
+            if (defaultValue) { defaultVal = defaultValue; }
+            else { defaultVal = ''; }
+            break
+        case "datetime-local":
+            if (defaultValue) { defaultVal = defaultValue; }
+            else { defaultVal = ''; }
+            break
+        case "password":
+            defaultVal = '';
+            break
+        case "textarea":
+            defaultVal = '';
+            break
+        case "text":
+            defaultVal = '';
             break
         default:
             defaultValue = '';
     }
-    const [inputState, dispatch] = useReducer(inputReducer, {value: defaultValue});
+    const [inputState, dispatch] = useReducer(inputReducer, {value: defaultVal});
 
     const {id, onInput, checked} = props;
     const {value} = inputState;
 
-    // update the state of this component
+    // Update the state of this component
     let onChangeHandler = event => { dispatch( {type: 'CHANGE', val: event.target.value}); }
 
     if (props.type === 'checkbox') {
         onChangeHandler = event => { dispatch( {type: 'CHANGE', val: event.target.checked}); }
     }
 
-    // update the state of the form outside
+    // Update the state of the form outside
     useEffect(() => {
         if (props.type === 'number') {
             onInput(id, parseInt(value))
@@ -72,8 +100,9 @@ const Input = ({
             ${classes.size[size]}
             ${pill && classes.pill}
             ${disabled && classes.disabled}
-            ${display}
+            ${classes.variant[variant]}
             ${className}
+            ${props.type === 'checkbox' && classes.checkbox}
         `)}
         />) : (<textarea id={props.id} name={props.name} rows={props.rows || 3} placeholder={props.placeholder} onChange={onChangeHandler}
         value={inputState.value} ref={ref} disabled={disabled} onClick={props.onClick}
@@ -82,16 +111,16 @@ const Input = ({
             ${classes.size[size]}
             ${pill && classes.pill}
             ${disabled && classes.disabled}
-            ${display}
+            ${classes.variant[variant]}
             ${className}
         `)}
         />
     );
 
-    const label = (<label htmlFor={props.id}>{props.label}</label>);
+    const label = (<label htmlFor={props.id} className={labelStyle} >{props.label}</label>);
 
     return (
-        <span className={`${display} ${width} my-2 items-center flex justify-between`} >
+        <span className={`${props.type === 'checkbox' ? 'flex justify-between items-center' : labelStyle ? '' : 'flex justify-between items-center' } ${containerClassName && containerClassName}`} >
             {props.label && labelPosition === 'left' ? (label) : ''}{element}{props.label && labelPosition === 'right' ? (label) : ''}
         </span>
     );

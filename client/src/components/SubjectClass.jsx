@@ -6,12 +6,15 @@ import LinkButton from './LinkButton';
 import PageFallback1 from './PageFallback1';
 import Button from './Button';
 import { IconContext } from 'react-icons/lib';
+import { useCustomModal } from './contexts/CustomModalContext';
+import AddAnnouncement from './AddAnnouncement';
 
 const SubjectClass = () => {
   const params = useParams();
-  const section = params.section;
-  const subject = params.subject;
+  const section = params?.section;
+  const subject = params?.subject;
   const { data } = useData();
+  const { setCustomModal } = useCustomModal();
 
   const navigate = useNavigate();
 
@@ -44,7 +47,7 @@ const SubjectClass = () => {
               <ul className="flex flex-wrap">
                 {subjects.map((subjectItem, i) => (
                   <li key={i}>
-                  <Button variant="transparent" size="smallResponsive" className={`flex items-center space-x-1 ${subjectItem === subject ? 'bg-indigo-800 border-indigo-100' : ''}`} onClick={() => {navigate(`/dashboard/${section}/${subjectItem}`)}} >
+                  <Button variant="transparent" size="smallResponsive" className={`flex items-center space-x-1 ${subjectItem === subject ? 'bg-indigo-100 text-indigo-900' : ''}`} onClick={() => {navigate(`/dashboard/${section}/${subjectItem}`)}} >
                   <span className="fill-white">{subjectIcons[subjectItem]}</span>
                   <span className="">{data.map.subjects.find(subj => subj.value === subjectItem).name}</span>
                   </Button>
@@ -64,7 +67,7 @@ const SubjectClass = () => {
           <h2>Add</h2>
           <div className="py-4 flex flex-row flex-wrap">
             <LinkButton link="/event" name="Event"/>
-            <LinkButton link="/announcement" name="Announcement"/>
+            <LinkButton name="Announcement" onClick={() => {setCustomModal(<AddAnnouncement mode="subjectClass"/>)}}/>
             <LinkButton link="/achievement" name="Achievement"/>
           </div>  
         </div> : <></>}
