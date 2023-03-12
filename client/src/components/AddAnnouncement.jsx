@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useParams, useLocation } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useForm, processFormState } from './hooks/formHook'
 import { useToast } from './contexts/ToastContext'
 import Input from './Input'
@@ -7,6 +7,8 @@ import Button from './Button'
 import Select from './Select'
 import Tooltip from './Tooltip';
 import { useData } from './contexts/DataContext';
+import axios from 'axios';
+import { useCustomModal } from './contexts/CustomModalContext'
 
 const selectScope = "Select Scope";
 
@@ -68,6 +70,8 @@ const AddAnnouncement = ({mode}) => {
     }
 
     const { setToast } = useToast();
+    const { setCustomModal } = useCustomModal();
+
     const [formState, inputHandler, setFormData] = useForm({
         title: { value: ''},
         details: {value: ''},
@@ -98,6 +102,14 @@ const AddAnnouncement = ({mode}) => {
             allFormState = {...processedFormState, ...processedFormState2}
         }
 
+        if (allFormState.scope === 'subjectClass') {
+            allFormState = {...allFormState, section, subject};
+        } else if (allFormState.scope === 'adviseeSection') {
+            allFormState = {...allFormState, section: data.user.adviseeSection};
+        }
+
+        allFormState = {...allFormState, author: data.user._id};
+
         const validationMsg = validateForm(allFormState, indefinite);
         if (validationMsg){
             setToast({message: validationMsg, icon: 'cross'});
@@ -105,12 +117,29 @@ const AddAnnouncement = ({mode}) => {
         }
 
         console.log("allFormState ", allFormState);
+
+        axios.post('/api/v1/announcements', allFormState, {
+            headers: {
+                'Content-Type': 'application/json'
+            }})
+            .then(res => {
+                if (res.data.success) {
+                    setToast({message: res.data.msg, icon: 'check', lifetime: 5000});
+                    setCustomModal(null);
+                } else {
+                    setToast({message: res.data.msg, icon: 'cross'})
+                }
+            })
+            .catch(err => {
+                console.log('(Add Announcement) An error occured.');
+                console.error(err);
+            })
     }
 
   return (
     <>
     <h3 className="mb-4 text-xl font-medium text-gray-900 ">Add Announcement</h3>
-  <form className="space-y-6">
+    <form className="space-y-6">
     <Input element="input" size="normalEven" variant="simple" id="title" name="title" type="text" placeholder="Enter title" label="Title" labelStyle="block mb-2 text-sm font-medium text-gray-900" onInput={inputHandler} required />
 
     <Input element="textarea" size="normalEven" variant="simple" id="details" name="details" type="text" placeholder="Enter details (optional)" label="Details" labelStyle="block mb-2 text-sm font-medium text-gray-900" onInput={inputHandler} />

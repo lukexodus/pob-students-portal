@@ -4,6 +4,8 @@ const { connectToDB } = require('../config/database');
 const { getSchoolYear, getSections, getSubjects } = require('../lib/services');
 require('dotenv').config();
 const { syncHandler } = require('../lib/middlewares');
+const { DateTime } = require("luxon");
+const { ObjectId } = require('mongodb');
 
 router.use('/users', require('./users'));
 
@@ -15,7 +17,7 @@ router.post('/schedule', passport.authenticate('admin', { session: false, failur
 
     const authorized = user.subjectClasses?.[section].includes(subject);
     if (!authorized) {
-        res.json({success: false, msg:'Unauthorized.'});
+        res.json({success: false, msg:'Unauthorized'});
         return;
     }
 
@@ -24,9 +26,9 @@ router.post('/schedule', passport.authenticate('admin', { session: false, failur
         const sectionsCollection = db.collection(`${await getSchoolYear()}.sections`);
         const updateResult = await sectionsCollection.updateOne({"subjects": {"$elemMatch": {subject: subject}}}, {"$push": {"subjects.$.schedule": schedule}});
         if (!updateResult.modifiedCount) {
-            res.json({success: false, msg:'Failed to add schedule.'})
+            res.json({success: false, msg:'Failed to add schedule'})
         } else {
-            res.json({success: true, msg:'Schedule updated.', ...res.additionalFields})
+            res.json({success: true, msg:'Schedule updated', ...res.additionalFields})
         }
 
     } catch (err) {
@@ -43,7 +45,7 @@ router.get('/sections', async (req, res, next) => {
     try {
         res.json({success: true, sections: await getSections(), ...res.additionalFields});
     } catch {
-        res.json({success: false, msg:'An error occured.'})
+        res.json({success: false, msg:'An error occured'})
     }
 })
 
@@ -51,7 +53,7 @@ router.get('/subjects', async (req, res, next) => {
     try {
         res.json({success: true, subjects: await getSubjects(), ...res.additionalFields});
     } catch {
-        res.json({success: false, msg:'An error occured.'})
+        res.json({success: false, msg:'An error occured'})
     }
 })
 
@@ -72,7 +74,7 @@ router.get('/data', async (req, res, next) => {
     
         res.json(response);
     } catch {
-        res.json({success: false, msg:'An error occured.'})
+        res.json({success: false, msg:'An error occured'})
     }
 })
 
@@ -83,8 +85,117 @@ router.get('/user', passport.authenticate('user', { session: false, failureRedir
         delete user.logoutRequired;
         res.json({success: true, user: user, ...res.additionalFields});
     } catch (err) {
-        console.log("Error getting user.");
-        res.json({succes: false, msg: "Error getting user."})
+        console.log("Error getting user");
+        res.json({succes: false, msg: "Error getting user"})
+    }
+})
+
+router.post('/announcements', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+    const { title, details, scope, pin, indefinite, startDateTime, endDateTime, section, subject } = req.body;
+    let { author } = req.body;
+    author = new ObjectId(author)
+
+    const currentDate = new Date()
+
+    let doc = {title, scope, pin, indefinite, author, createdDateTime: currentDate}
+    if (details) {
+        doc = {...doc, details}
+    }
+    if (!indefinite) {
+        const startDate = new Date(startDateTime);
+        const endDate = new Date(endDateTime);
+
+        doc = {...doc, startDateTime: startDate, endDateTime: endDate}
+    }
+    if (scope === 'subjectClass') {
+        doc = {...doc, section, subject}
+    }
+
+    try {
+        const db = await connectToDB();
+        const announcementCollection = db.collection(`${await getSchoolYear()}.announcements`)
+        const insertResult = await announcementCollection.insertOne(doc);
+
+        if (insertResult.insertedId) {
+            res.json({success: true, msg: "Announcement added"})
+        } else {
+            res.json({success: false, msg: "An error occured"})
+        }
+
+    } catch (err) {
+        console.log("Error adding announcement");
+        res.json({succes: false, msg: "Error adding announcement"})
+    }
+})
+
+router.get('/announcements', passport.authenticate('user', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+    const mode = req.query.mode;
+    const role = req.user.role;
+    const section = req.query?.section;
+    const subject = req.query?.subject;
+    let nonTeaching;
+    if (role === 'admin') {
+        nonTeaching = req.user.nonTeaching
+    }
+
+    const currentDate = new Date()
+
+    let effectivityOrQuery = [{indefinite: true}, {"$and": [{startDateTime: {"$lte": currentDate}}, {endDateTime: {"$gte": currentDate}}]}];
+    let scopeInQuery = []
+    if (mode === 'main') {
+        scopeInQuery.push('school')
+        if (role === 'student' || (role === 'admin' && nonTeaching === false)) {
+            scopeInQuery.push('adviseeSection');
+        }
+    } else if (mode === 'subjectClass') {
+        scopeInQuery.push('subjectClass')
+    }
+
+    let query = {"$or": effectivityOrQuery, scope: {"$in": scopeInQuery}}
+    if (mode === 'subjectClass') {
+        query = {...query, section: section, subject: subject}
+    }
+
+    try {
+        const db = await connectToDB();
+        const announcementsCollection = db.collection(`${await getSchoolYear()}.announcements`)
+        const cursor = announcementsCollection.find(query);
+        const announcements = await cursor.toArray();
+
+        if (announcements) {
+            res.json({success: true, msg: "Announcements fetched", announcements})
+        } else {
+            res.json({success: false, msg: "An error occured"})
+        }
+
+    } catch (err) {
+        console.log("Error fetching announcement");
+        console.error(err);
+        res.json({succes: false, msg: "Error fetching announcement"})
+    }
+})
+
+router.delete('/announcements', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+    const _id = req.query._id;
+    const userId = req.user._id
+
+    try {
+        const db = await connectToDB();
+        const announcementsCollection = db.collection(`${await getSchoolYear()}.announcements`)
+        const deleteResult = await announcementsCollection.deleteOne({_id: new ObjectId(_id), author: userId});
+
+        console.log("deleteResult", deleteResult);
+
+        if (deleteResult.deletedCount) {
+            res.json({success: true, msg: "Announcement deleted"})
+        } else {
+            res.json({success: false, msg: "An error occured"})
+        }
+
+    } catch (err) {
+        console.log("Error deleting announcement");
+        console.error(err);
+        res.json({succes: false, msg: "Error deleting announcement"})
     }
 })
 

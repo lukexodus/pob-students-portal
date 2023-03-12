@@ -3,16 +3,37 @@ import { useData } from "./contexts/DataContext";
 import LinkButton from './LinkButton';
 import PageFallback1 from './PageFallback1';
 import { useToast } from './contexts/ToastContext';
-import { MdOutlineAdd } from 'react-icons/md';
 import { useCustomModal } from './contexts/CustomModalContext';
-import AddAnnouncement from './AddAnnouncement';
+import axios from 'axios';
+import Announcements from './Announcements';
 
 const Main = () => {
   const { setToast } = useToast();
   const { data } = useData();
   const { setCustomModal } = useCustomModal();
+  const [announcements, setAnnouncements] = useState([]);
+  const [isAnnouncementsReady, setIsAnnouncementsReady] = useState(false);
 
   const [isLocalDataReady, setIsLocalDataReady] = useState(false);
+
+  useEffect(() => {
+    axios.get('/api/v1/announcements', { params: {
+      mode: "main"
+    } })
+    .then(res => {
+      if (res.data.success) {
+        setAnnouncements(res.data.announcements.sort((a, b) => {return a.pin === b.pin ? 0 : a.pin ? -1 : 1}));
+        setIsAnnouncementsReady(true);
+      } else {
+        setToast({message: "Failed to fetch announcements.", icon: "cross"});
+      }
+    })
+    .catch(err => {
+      console.log("(Fetch announcements) An error occured.")
+      console.error(err);
+    })
+
+  }, [])
 
   useEffect(() => {
     if (data) {
@@ -25,19 +46,19 @@ const Main = () => {
     {isLocalDataReady ? <>
     <div className="flex flex-col items-start">
       <h1 className="mb-9">Welcome back{data ? `, ${data.user.firstName}` : ''}!</h1>
-      <div className="w-full">
+      <div className="w-full flex flex-col space-y-5">
         { data.user.role === "admin" ? data.user.nonTeaching ? <></> : <>
           <div><div><h2>Manage</h2></div>
-          <div className="py-4 flex flex-row flex-wrap">
-            {data.user.adviseeSection ?
-              <LinkButton link="/dashboard/admin/advisee-section" name="Advisee&nbsp;Section"/> : ''
-            }
-            <LinkButton link="/dashboard/admin/subject-classes" name="Subject&nbsp;Classes"/>
-            <LinkButton link="/dashboard/admin/lrn" name="LRNs"/>
-            <LinkButton link="/dashboard/admin/requests" name="Account&nbsp;Requests"/>
+            <div className="py-4 flex flex-row flex-wrap">
+              {data.user.adviseeSection ?
+                <LinkButton link="/dashboard/admin/advisee-section" name="Advisee&nbsp;Section"/> : ''
+              }
+              <LinkButton link="/dashboard/admin/subject-classes" name="Subject&nbsp;Classes"/>
+              <LinkButton link="/dashboard/admin/lrn" name="LRNs"/>
+              <LinkButton link="/dashboard/admin/requests" name="Account&nbsp;Requests"/>
+            </div>
           </div>
-          </div>
-          <div><div className="flex justify-between flex-wrap"><h2 className="pr-16">Announcements</h2><span className="flex items-center hover:underline" onClick={() => {setCustomModal(<AddAnnouncement mode="main"/>)}}><MdOutlineAdd size={20} className="text-white"/><h5>Add Announcement</h5></span></div></div>
+          <Announcements announcements={announcements} isAnnouncementsReady={isAnnouncementsReady} user={data.user} mode="main"/>
         </> 
          : data.user.role === 'superadmin' ? <>
          <h2>Manage</h2>

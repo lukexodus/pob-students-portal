@@ -5,18 +5,43 @@ import { subjectIcons } from '../config/icons';
 import LinkButton from './LinkButton';
 import PageFallback1 from './PageFallback1';
 import Button from './Button';
-import { IconContext } from 'react-icons/lib';
 import { useCustomModal } from './contexts/CustomModalContext';
 import AddAnnouncement from './AddAnnouncement';
+import { useToast } from './contexts/ToastContext';
+import Announcements from './Announcements';
+import axios from 'axios';
 
 const SubjectClass = () => {
   const params = useParams();
   const section = params?.section;
-  const subject = params?.subject;
+  const subject = params?.subject
+  const { setToast } = useToast();;
   const { data } = useData();
   const { setCustomModal } = useCustomModal();
+  const [announcements, setAnnouncements] = useState([]);
+  const [isAnnouncementsReady, setIsAnnouncementsReady] = useState(false);
+  const [navigated, setNavigated] = useState(false);
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    axios.get('/api/v1/announcements', { params: {
+      mode: "subjectClass", section, subject
+    } })
+    .then(res => {
+      if (res.data.success) {
+        setAnnouncements(res.data.announcements.sort((a, b) => {return a.pin === b.pin ? 0 : a.pin ? -1 : 1}));
+        setIsAnnouncementsReady(true);
+      } else {
+        setToast({message: "Failed to fetch announcements.", icon: "cross"});
+      }
+    })
+    .catch(err => {
+      console.log("(Fetch announcements) An error occured.")
+      console.error(err);
+    })
+
+  }, [navigated])
 
   const [isLocalDataReady, setIsLocalDataReady] = useState(false);
   const [subjects, setSubjects] = useState([]);
@@ -43,18 +68,16 @@ const SubjectClass = () => {
 
           
             {data.user.role === 'admin' ? (
-              <IconContext.Provider value={{ className: '', color: '' }}>
               <ul className="flex flex-wrap">
                 {subjects.map((subjectItem, i) => (
                   <li key={i}>
-                  <Button variant="transparent" size="smallResponsive" className={`flex items-center space-x-1 ${subjectItem === subject ? 'bg-indigo-100 text-indigo-900' : ''}`} onClick={() => {navigate(`/dashboard/${section}/${subjectItem}`)}} >
+                  <Button variant="transparent" size="smallResponsive" className={`flex items-center space-x-1 ${subjectItem === subject ? 'bg-indigo-100 text-indigo-900' : ''}`} onClick={() => {navigate(`/dashboard/${section}/${subjectItem}`); setNavigated(prev => !prev)}} >
                   <span className="fill-white">{subjectIcons[subjectItem]}</span>
                   <span className="">{data.map.subjects.find(subj => subj.value === subjectItem).name}</span>
                   </Button>
                   </li>
                 ))}
               </ul>
-              </IconContext.Provider>
             ) : (
               <></>
             )}
@@ -69,7 +92,8 @@ const SubjectClass = () => {
             <LinkButton link="/event" name="Event"/>
             <LinkButton name="Announcement" onClick={() => {setCustomModal(<AddAnnouncement mode="subjectClass"/>)}}/>
             <LinkButton link="/achievement" name="Achievement"/>
-          </div>  
+          </div>
+          <Announcements announcements={announcements} isAnnouncementsReady={isAnnouncementsReady} user={data.user} mode="main"/>
         </div> : <></>}
       </div>
 
