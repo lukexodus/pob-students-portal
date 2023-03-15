@@ -51,7 +51,7 @@ const SubjectClass = () => {
       if (data.user.role === 'admin') {
         setSubjects(data.user.subjectClasses[section]);
       } else if (data.user.role === 'student') {
-
+        setSubjects([subject]);    
       }
       setIsLocalDataReady(true);
     }
@@ -67,20 +67,20 @@ const SubjectClass = () => {
           <div className="inline-flex rounded-md shadow-sm" role="group">
 
           
-            {data.user.role === 'admin' ? (
+            {data.user.role === 'admin' || data.user.role === 'student' ? 
               <ul className="flex flex-wrap">
                 {subjects.map((subjectItem, i) => (
                   <li key={i}>
-                  <Button variant="transparent" size="smallResponsive" className={`flex items-center space-x-1 ${subjectItem === subject ? 'bg-indigo-100 text-indigo-900' : ''}`} onClick={() => {navigate(`/dashboard/${section}/${subjectItem}`); setNavigated(prev => !prev)}} >
-                  <span className="fill-white">{subjectIcons[subjectItem]}</span>
+                  <Button variant="transparent" size="smallResponsive" className={`flex items-center space-x-1 ${subjectItem === subject ? 'bg-indigo-100 text-indigo-900 fill-current' : ''}`} onClick={() => {navigate(`/dashboard/${section}/${subjectItem}`); setNavigated(prev => !prev)}} >
+                  <span className={``}>{subjectIcons[subjectItem]}</span>
                   <span className="">{data.map.subjects.find(subj => subj.value === subjectItem).name}</span>
                   </Button>
                   </li>
                 ))}
               </ul>
-            ) : (
+           : 
               <></>
-            )}
+            }
 
           </div>
 
@@ -94,7 +94,10 @@ const SubjectClass = () => {
             <LinkButton link="/achievement" name="Achievement"/>
           </div>
           <Announcements announcements={announcements} isAnnouncementsReady={isAnnouncementsReady} user={data.user} mode="main"/>
-        </div> : <></>}
+        </div> : data.user.role === 'student' ? 
+        <><Announcements announcements={announcements} isAnnouncementsReady={isAnnouncementsReady} user={data.user} mode="main"/></>
+         : 
+        <></>}
       </div>
 
       </> :

@@ -207,6 +207,7 @@ const Auth = (props) => {
         console.log("processedFormState ", processedFormState);
 
         const validationStr = validateForm(processedFormState, isLoginMode);
+        console.log("validationStr", validationStr);
         if (validationStr) {
             setToast({message: validationStr, icon: 'cross'});
             return

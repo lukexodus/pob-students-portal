@@ -325,19 +325,31 @@ router.patch('/requests', passport.authenticate('admins', { session: false, fail
             if (errorOccured) {
                 return;
             }
-            const logoutRequiredUserIds = new Set();
-            const cursor = sectionsCollection.find({"section": {"$in": Object.keys(userDoc.subjectClasses)}}, {students: 1});
-            const sectionsDocs = await cursor.toArray();
-            for (let sectionDoc of sectionsDocs) {
-                sectionDoc.students.forEach(id => {
-                    logoutRequiredUserIds.add(id);
-                })
-            }
-            const updateResult = await usersCollection.updateMany({"_id": {"$in": Array.from(logoutRequiredUserIds)}}, {"$set": {"logoutRequired": true}});
-            if (!updateResult.matchedCount && !updateResult.modifiedCount) {
-                console.log("Failed to add logout requirement to users");
-                res.json({success: false, msg: "An error occured"});
-                return
+
+            if (role === 'admin') {
+                const logoutRequiredUserIds = new Set();
+                const cursor = sectionsCollection.find({"section": {"$in": Object.keys(userDoc.subjectClasses)}}, {students: 1});
+                const sectionsDocs = await cursor.toArray();
+
+                console.log("sectionsDocs", sectionsDocs);
+
+                for (let sectionDoc of sectionsDocs) {
+                    sectionDoc.students.forEach(id => {
+                        logoutRequiredUserIds.add(id);
+                    })
+                }
+
+                console.log("logoutRequiredUserIds", Array.from(logoutRequiredUserIds));
+
+                const updateResult = await usersCollection.updateMany({"_id": {"$in": Array.from(logoutRequiredUserIds)}}, {"$set": {"logoutRequired": true}});
+
+                console.log("updateResult", updateResult);
+
+                if (!updateResult.matchedCount && !updateResult.modifiedCount) {
+                    console.log("Failed to add logout requirement to users");
+                    res.json({success: false, msg: "An error occured"});
+                    return
+                }
             }
 
             for (const section of Object.keys(userDoc.subjectClasses)) {

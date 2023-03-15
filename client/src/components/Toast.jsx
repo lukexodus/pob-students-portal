@@ -24,6 +24,7 @@ const Toast = ({message, lifetime, icon}) => {
     const [animation, setAnimation] = useState('')
 
     useEffect(() => {
+        console.log("Toast showing...")
         setAnimation('opacity-100');
         if (lifetime) {
             setTimeout(() => {

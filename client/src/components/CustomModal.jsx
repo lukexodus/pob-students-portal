@@ -2,7 +2,7 @@ import React from 'react'
 import { useCustomModal } from './contexts/CustomModalContext'
 import { useToast } from './contexts/ToastContext';
 
-const CustomPopupModal = ({children}) => {
+const CustomModal = ({children}) => {
     const { setCustomModal } = useCustomModal();
     const { setToast } = useToast();
 
@@ -24,4 +24,4 @@ const CustomPopupModal = ({children}) => {
   )
 }
 
-export default CustomPopupModal
+export default CustomModal
