@@ -13,6 +13,7 @@ const Main = () => {
   const { setCustomModal } = useCustomModal();
   const [announcements, setAnnouncements] = useState([]);
   const [isAnnouncementsReady, setIsAnnouncementsReady] = useState(false);
+  const [refetch, setRefetch] = useState(false);
 
   const [isLocalDataReady, setIsLocalDataReady] = useState(false);
 
@@ -33,7 +34,7 @@ const Main = () => {
       console.error(err);
     })
 
-  }, [])
+  }, [refetch])
 
   useEffect(() => {
     if (data) {
@@ -58,18 +59,23 @@ const Main = () => {
               <LinkButton link="/dashboard/admin/requests" name="Account&nbsp;Requests"/>
             </div>
           </div>
-          <Announcements announcements={announcements} isAnnouncementsReady={isAnnouncementsReady} user={data.user} mode="main"/>
+          <Announcements announcements={announcements} isAnnouncementsReady={isAnnouncementsReady} user={data.user} mode="main" setAnnouncements={setAnnouncements} setRefetch={setRefetch}/>
         </> 
          : data.user.role === 'superadmin' ? <>
-         <h2>Manage</h2>
+         <div><div><h2>Manage</h2></div>
           <div className="py-4 flex flex-row flex-wrap">
             <LinkButton link="/dashboard/superadmin/sections" name="Sections"/>
             <LinkButton link="/dashboard/superadmin/subjects" name="Subjects"/>
             <LinkButton link="/dashboard/superadmin/users" name="Users"/>
           </div>
+          </div>
+          <Announcements announcements={announcements} isAnnouncementsReady={isAnnouncementsReady} user={data.user} mode="main" setAnnouncements={setAnnouncements} setRefetch={setRefetch}/>
          </> :
-         <>
-         </>
+         <>{data.user.role === 'student' ? <>
+            <Announcements announcements={announcements} isAnnouncementsReady={isAnnouncementsReady} user={data.user} mode="main" setAnnouncements={setAnnouncements} setRefetch={setRefetch}/>
+         </> : <>
+
+         </>}</>
          } 
       </div>
     </div>

@@ -225,7 +225,7 @@ const Auth = (props) => {
                 if (res.data.role === 'student') {
                     storeToken(res.data);
                     setData({user: res.data.user, map: res.data.map, subjects: res.data.subjects});
-                    navigate('/');
+                    navigate('/dashboard');
                 } else {
                     if (res.data.mode === 'login') {
                         storeToken(res.data);

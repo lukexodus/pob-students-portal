@@ -17,16 +17,31 @@ export const subjectIcons = {
   'environmental_science': <MdNaturePeople/>,
   'research': <GiArchiveResearch/>,
   'ict': <TbDevices2 />,
-
   'filipino': <PhilippineFlag className="w-4 h-4 fill-white"/>,
-
   'ap': <FaGlobeAsia/>,
-
-  'mapeh': 
-  <MAPEH className="w-4 h-4 fill-white" />,
-
+  'mapeh':  <MAPEH className="w-4 h-4 fill-white" />,
   'esp': <Diversity className="w-4 h-4 fill-white"/>,
+  'tle': <MdMapsHomeWork/>,
+  'add-on': <MdLibraryAdd/>,
+  'major': <MdCenterFocusStrong/>,
+  'biotechnology': <MdBiotech/>,
+  'electronics': <BsCpuFill/>,
+}
 
+const customIconContainerClassName = "flex items-center justify-center pl-[1.5px] pr-[2.5px]"
+const customIconClassName = "w-9 h-9 fill-indigo-600 hover:fill-indigo-400"
+
+export const subjectIconsForSidebar = {
+  'mathematics': <TbMathSymbols/>,
+  'english': <RiEnglishInput/>,
+  'science': <GiMaterialsScience/>,
+  'environmental_science': <MdNaturePeople/>,
+  'research': <GiArchiveResearch/>,
+  'ict': <TbDevices2 />,
+  'filipino': <span className={customIconContainerClassName}><PhilippineFlag className={customIconClassName}/></span>,
+  'ap': <FaGlobeAsia/>,
+  'mapeh':  <span className={customIconContainerClassName}><MAPEH className={customIconClassName} /></span>,
+  'esp': <span className={customIconContainerClassName}><Diversity className={customIconClassName}/></span>,
   'tle': <MdMapsHomeWork/>,
   'add-on': <MdLibraryAdd/>,
   'major': <MdCenterFocusStrong/>,

@@ -16,6 +16,10 @@ import { BiLogOut } from 'react-icons/bi';
 import { BsFillCalendarCheckFill, BsCalendarXFill } from 'react-icons/bs';
 import { TbNumbers } from 'react-icons/tb'
 import { GoRequestChanges } from 'react-icons/go'
+import { IconContext } from 'react-icons/lib';
+
+
+import { subjectIconsForSidebar } from '../config/icons';
 
 const fallbackIcons = Array(15).fill(null)
 
@@ -71,7 +75,7 @@ function Sidebar({open, toggleSidebar}) {
     if (data) {
       if (data.user.role === 'student' || data.user.role === 'parent') {
         bottomLinks.push({
-          link: '/report-card',
+          link: '/dashboard/report-card',
           name: 'Report Card',
           component: <FaIdCard className="text-indigo-600 hover:text-indigo-400" size={33}/>
         })
@@ -93,8 +97,17 @@ function Sidebar({open, toggleSidebar}) {
         setIsSidebarIconsReady(true);
       }
 
-      if (data.user.role === 'superadmin') {
+      else if (data.user.role === 'superadmin') {
         setIconsLinks(adminLinks);
+        setIsSidebarIconsReady(true);
+      }
+
+      else if (data.user.role === 'student') {
+        let studentIcons = [];
+        for (const subjectObj of data.subjects) {
+          studentIcons.push({link: `/dashboard/${data.user.section}/${subjectObj.subject}`, name: data.map.subjects.find(subjectItem => subjectItem.value === subjectObj.subject).name, component: subjectIconsForSidebar[subjectObj.subject]})
+        }
+        setIconsLinks(studentIcons);
         setIsSidebarIconsReady(true);
       }
     }
@@ -118,8 +131,8 @@ function Sidebar({open, toggleSidebar}) {
         <hr className="border-t-2 rounded-full border-gray-200 shadow-lg" />
       </div>
 
-      <div className="flex flex-col flex-auto justify-between">
-        <div>
+      <div className="h-max flex flex-col flex-auto justify-between">
+        <div className="flex-auto overflow-y-auto overflow-x-hidden max-h-[505px]">
           <div className="mb-3">
             <a href='/dashboard'>
             <span className={`flex items-center justify-center space-x-4 overflow-x-hidden w-max md:ml-5 px-2 ${open ? 'ml-5' : ''} transition-all duration-300`}>
@@ -133,12 +146,19 @@ function Sidebar({open, toggleSidebar}) {
 
           {/* py-2 md:py-3 ${open ? 'py-3' : ''} */}
 
-          <div className={``}>
-            <ul className={`flex flex-col items-start justify-between md:ml-5 px-2 space-y-3 ${open ? 'ml-5' : ''} transition-all duration-300`}>
+          <div className={`flex-none`}>
+            {data.user.role === 'student' ? <IconContext.Provider value={{ className: "w-10 h-10 text-indigo-600 hover:text-indigo-400" }}><ul className={`flex flex-col items-start justify-between md:ml-5 px-2 space-y-3 ${open ? 'ml-5' : ''} transition-all duration-300`}>
               {iconsLinks.map((section, i) => (
                 <li key={i} className="flex itemx-center justify-center"><a href={section.link}><span className="flex items-center justify-center space-x-4 overflow-x-hidden w-max">{section.component}<span className={`text-xl`}>{section.name}</span></span></a></li>
               ))}
-            </ul>
+            </ul></IconContext.Provider> : 
+            <ul className={`flex flex-col items-start justify-between md:ml-5 px-2 space-y-3 ${open ? 'ml-5' : ''} transition-all duration-300`}>
+            {iconsLinks.map((section, i) => (
+              <li key={i} className="flex itemx-center justify-center"><a href={section.link}><span className="flex items-center justify-center space-x-4 overflow-x-hidden w-max">{section.component}<span className={`text-xl`}>{section.name}</span></span></a></li>
+            ))}
+          </ul>
+            }
+            
           </div>
         </div>
 

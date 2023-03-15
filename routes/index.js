@@ -131,6 +131,7 @@ router.post('/announcements', passport.authenticate('admins', { session: false, 
 router.get('/announcements', passport.authenticate('user', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
     const mode = req.query.mode;
     const role = req.user.role;
+    const userSection = req.user.section;
     const section = req.query?.section;
     const subject = req.query?.subject;
     let nonTeaching;
@@ -142,17 +143,15 @@ router.get('/announcements', passport.authenticate('user', { session: false, fai
 
     let effectivityOrQuery = [{indefinite: true}, {"$and": [{startDateTime: {"$lte": currentDate}}, {endDateTime: {"$gte": currentDate}}]}];
     let scopeInQuery = []
+    let query = {"$or": effectivityOrQuery, scope: {"$in": scopeInQuery}}
     if (mode === 'main') {
         scopeInQuery.push('school')
         if (role === 'student' || (role === 'admin' && nonTeaching === false)) {
             scopeInQuery.push('adviseeSection');
+            query = {"$or" : [{"$or": effectivityOrQuery, scope: 'school'}, {"$or": effectivityOrQuery, scope: 'adviseeSection', section: userSection}]}
         }
     } else if (mode === 'subjectClass') {
         scopeInQuery.push('subjectClass')
-    }
-
-    let query = {"$or": effectivityOrQuery, scope: {"$in": scopeInQuery}}
-    if (mode === 'subjectClass') {
         query = {...query, section: section, subject: subject}
     }
 

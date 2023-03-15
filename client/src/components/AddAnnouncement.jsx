@@ -28,7 +28,7 @@ const validateForm = (formState, indefinite) => {
     return '';
 }
 
-const AddAnnouncement = ({mode}) => {
+const AddAnnouncement = ({mode, ...props}) => {
     const date = new Date();
     date.setHours(date.getHours() + 8);
 
@@ -126,6 +126,7 @@ const AddAnnouncement = ({mode}) => {
                 if (res.data.success) {
                     setToast({message: res.data.msg, icon: 'check', lifetime: 5000});
                     setCustomModal(null);
+                    props.setRefetch(prev => !prev);
                 } else {
                     setToast({message: res.data.msg, icon: 'cross'})
                 }
@@ -158,7 +159,7 @@ const AddAnnouncement = ({mode}) => {
         </div>
 
         <div className="flex items-center flex-wrap">
-            <Input id="indefinite" name="indefinite" element="input" type="checkbox" label="Indefinite" labelStyle="ml-2 text-sm font-medium text-gray-900" containerClassName="w-min inline-block" labelPosition="right" onInput={inputHandler} checked ={indefinite} onClick={() => { setIndefinite(prev => !prev) } } />
+            <Input id="indefinite" name="indefinite" element="input" type="checkbox" label="Always Show" labelStyle="ml-2 text-sm font-medium text-gray-900" containerClassName="w-max inline-block" labelPosition="right" onInput={inputHandler} checked ={indefinite} onClick={() => { setIndefinite(prev => !prev) } } />
 
             <Tooltip size={25} message="Always show announcement (unless deleted)."/>
         </div>

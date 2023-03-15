@@ -23,6 +23,7 @@ import Sections from './components/Sections';
 import Attendance from './components/Attendance';
 import AdviseeSection from './components/AdviseeSection';
 import SubjectClasses from './components/SubjectClasses';
+import ReportCard from './components/ReportCard';
 
 axios.defaults.baseURL = API_URL;
 
@@ -79,6 +80,7 @@ const App = () => {
             <Route path="sections" element={<Layout><Sections/></Layout>}/>
             <Route path="inventory" element={<Layout><Inventory/></Layout>}/>
             <Route path="attendance" element={<Layout><Attendance/></Layout>}/>
+            <Route path="report-card" element={<Layout><ReportCard/></Layout>}/>
 
             <Route path='admin' element={<Layout><RequireAdmins><Outlet/></RequireAdmins></Layout>}>
               <Route path='lrn' element={<LRN/>} />
