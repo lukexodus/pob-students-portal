@@ -4,8 +4,8 @@ const { generateCode } = require("./lib/utils");
 async function generateAlpha2s() {
     const db = await connectToDB();
     const variablesCollection = db.collection('variables');
-    const sectionsDocs = await variablesCollection.findOne({ "name": "sections" }, { _id: 0, value: 1 });
-    const sections = sectionsDocs.value;
+    const sectionsDoc = await variablesCollection.findOne({ "name": "sections" }, {projection: { _id: 0, value: 1 }});
+    const sections = sectionsDoc.value;
     const sectionValues = sections.map(doc => doc.value);
     for (let sectionValue of sectionValues) {
         const code = await generateCode(sectionValue);

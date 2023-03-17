@@ -16,6 +16,16 @@ const Requirements = ({requirements, isRequirementsReady, user, ...props}) => {
           <MdOutlineAdd size={20} className="text-white"/>
           <h5>Add Requirement</h5></span> : <></>}
       </div>
+
+      {isRequirementsReady ? requirements.length !== 0 ?
+      <div className="flex flex-col space-y-3">
+        <ul className={`flex flex-col space-y-2`}>
+        {requirements.map((requirement, i) => (
+          <li key={i} className="w-full">{requirement}</li>
+        ))}
+        </ul>
+      </div> : <span>No Requirements</span>
+      : <span>Loading...</span>}
     </div>
   )
 }

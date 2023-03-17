@@ -269,7 +269,7 @@ const Auth = (props) => {
             } else {
                 setToast({message: res.data.msg, icon: 'cross'});
             }
-    })      
+    })
         .catch(error => {
             console.log("(Auth) An error occured.")
             console.error(error);

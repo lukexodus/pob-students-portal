@@ -46,7 +46,7 @@ const Main = () => {
     <>
     {isLocalDataReady ? <>
     <div className="flex flex-col items-start">
-      <h1 className="mb-9">Welcome back{data ? `, ${data.user.firstName}` : ''}!</h1>
+      <h1 className="mb-9">Welcome back{data ? `, ` : '!'}{data ? <span className="text-transparent bg-clip-text bg-gradient-to-l from-purple-200 to-sky-200">{data.user.firstName}!</span> : ''}</h1>
       <div className="w-full flex flex-col space-y-5">
         { data.user.role === "admin" ? data.user.nonTeaching ? <></> : <>
           <div><div><h2>Manage</h2></div>

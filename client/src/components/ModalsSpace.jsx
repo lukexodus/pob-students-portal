@@ -12,7 +12,7 @@ const ModalsSpace = ({children}) => {
     const { toast } = useToast();
 
   return (
-    <div>
+    <div className="bg-indigo-600 min-h-screen h-full">
         {children}
         {popupModal ? <PopupModal {...popupModal}/> : ''}
         {customModal ? <CustomModal>{customModal}</CustomModal> : ''}

@@ -15,7 +15,7 @@ const Table = ({headersList, itemsList, state, stateHandler}) => {
             {itemsList.map((rowItem, i) => {
                 let rowBackground;
                 if (i % 2 !== 0) {
-                    rowBackground = "bg-blue-500";
+                    rowBackground = "bg-blue-500";  
                 } else {
                     rowBackground = "bg-blue-400";
                 }

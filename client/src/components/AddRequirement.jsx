@@ -44,23 +44,23 @@ const AddRequirement = (props) => {
         const finalFormState = JSON.stringify(processedFormState);
         console.log("finalFormState", finalFormState);
 
-        // axios.post("/api/v1/requirements", finalFormState, {
-        //     headers: {
-        //         'Content-Type': 'application/json'
-        //     }
-        // })
-        //     .then(res => {
-        //         if (res.data.success) {
-        //             setToast({message: res.data.msg, icon: 'check', lifetime: 5000});
-        //             setCustomModal(null);
-        //             props.setRefetch(prev => !prev);
-        //         } else {
-        //             setToast({message: res.data.msg, icon: 'cross'})
-        //         }
-        //     })
-        //     .catch(err => {
-        //         console.error(err);
-        //     })
+        axios.post("/api/v1/requirements", finalFormState, {
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+            .then(res => {
+                if (res.data.success) {
+                    setToast({message: res.data.msg, icon: 'check', lifetime: 5000});
+                    setCustomModal(null);
+                    props.setRefetch(prev => !prev);
+                } else {
+                    setToast({message: res.data.msg, icon: 'cross'})
+                }
+            })
+            .catch(err => {
+                console.error(err);
+            })
 
     }
 

@@ -34,7 +34,7 @@ router.post('/login', async (req, res, next) => {
                 let response = { success: true, role: user.role, mode: "login" };
                 if (user.role === 'student') {
                     const sectionsCollection = db.collection(`${await getSchoolYear()}.sections`);
-                    const sectionDoc = await sectionsCollection.findOne({section: user.section}, {subjects: 1});
+                    const sectionDoc = await sectionsCollection.findOne({section: user.section}, {projection: {subjects: 1, _id: 0}});
                     if (!sectionDoc) {
                         console.error("Failed to fetch subjects.")
                         res.json({ success: false, msg: "An error occured" })
@@ -100,7 +100,7 @@ router.post('/register', async (req, res, next) => {
         if (role === "admin" && !newUser.nonTeaching) {
             console.log("Checking availability of subject classes...");
             for (const section of Object.keys(newUser.subjectClasses)) {
-                const findSubjectClassResult = await sectionsCollection.findOne({"section": section, "subjects.subject": {"$in": [...newUser.subjectClasses[section]]}});
+                const findSubjectClassResult = await sectionsCollection.findOne({"section": section, "subjects.subject": {"$in": [...newUser.subjectClasses[section]]}}, {projection: {_id: 1}});
                 if (findSubjectClassResult) {
                     res.json({ success: false, msg: `A teacher already teaches one of the subjects you inputted at ${sections.find(doc => doc.value === section).name}` });
                     return
@@ -110,7 +110,7 @@ router.post('/register', async (req, res, next) => {
             if (newUser.adviseeSection) {
 
                 console.log("Checking adviser... (sections)");
-                const findAdminResult = await sectionsCollection.findOne({section: newUser.adviseeSection}, {_id: 0, adviser: 1});
+                const findAdminResult = await sectionsCollection.findOne({section: newUser.adviseeSection}, {projection: {_id: 0, adviser: 1}});
 
                 if (findAdminResult) {
                     if (findAdminResult.adviser) {
@@ -124,7 +124,7 @@ router.post('/register', async (req, res, next) => {
         const usersCollection = db.collection('users');
         if (role === "student") {
             const LRNsCollection = db.collection('LRNs');
-            const findLRNResult = await LRNsCollection.findOne({ _id: newUser.lrn });
+            const findLRNResult = await LRNsCollection.findOne({ _id: newUser.lrn }, {projection: {_id: 1}});
 
             if (!findLRNResult) {
                 res.json({ success: false, msg: "LRN is not registered in the school. If this is a mistake, please inform the school admins." });
@@ -133,7 +133,7 @@ router.post('/register', async (req, res, next) => {
                 findQuery = {"$or": [{email: newUser.email}, {lrn: newUser.lrn}]};
             }
 
-            const findUserResult = await usersCollection.findOne(findQuery, {_id: 1});
+            const findUserResult = await usersCollection.findOne(findQuery, {projection: {_id: 1}});
 
             if (findUserResult) {
                 res.json({ success: false, msg: "An account is already registered with the inputted LRN/email" });
@@ -154,25 +154,24 @@ router.post('/register', async (req, res, next) => {
         if (id) {
             let subjectsList = []
             if (role === 'student') {
-                const upsertResult = await sectionsCollection.updateOne({section: newUser.section}, {"$addToSet": {students: id}, '$setOnInsert': {gradeLevel: parseInt(newUser.section.match(/^\d+/)[0]), achievements: [], subjects: []}}, {upsert: true});
+                const upsertResult = await sectionsCollection.updateOne({section: newUser.section}, {"$push": {students: id}, '$setOnInsert': {gradeLevel: parseInt(newUser.section.match(/^\d+/)[0]), achievements: [], subjects: []}}, {upsert: true});
                 if (!upsertResult.modifiedCount && !upsertResult.upsertedCount) {
                     console.error("Failed to add student id to section document");
                     res.json({ success: false, msg: "An error occured" });
                     return
                 }
 
-                const sectionDoc = await sectionsCollection.findOne({"section": newUser.section})
+                const sectionDoc = await sectionsCollection.findOne({"section": newUser.section}, {projection: {subjects: 1, _id: 0}})
                 subjectsList = sectionDoc.subjects;
                 const subjects = sectionDoc.subjects.map(subject => subject.subject);
                 let errorOccured = false;
-                for (let subject of subjects) {
+                for (const subject of subjects) {
                     const upsert2Result = await subjectsCollection.updateOne(
                         { "subject": subject },
-                        { "$addToSet": { "involved": id }, "$setOnInsert": { "subject": subject } },
+                        { "$push": { "involved": id }, "$setOnInsert": { "subject": subject } },
                         { upsert: true }
                     );
-                    console.log("upsert2Result", upsert2Result);
-                    if (!((upsert2Result.matchedCount && upsert2Result.modifiedCount) || upsert2Result.upsertedCount)) {
+                    if (!((upsert2Result.modifiedCount) || upsert2Result.upsertedCount)) {
                         console.log("Failed to add student user to subjects collection")
                         res.json({success: false, msg: "An error occured"});
                         errorOccured = true;
@@ -181,6 +180,13 @@ router.post('/register', async (req, res, next) => {
                 }
                 if (errorOccured) {
                     return;
+                }
+                for (const subject of subjects) {
+                    const requirementsCollection = await db.collection(`${await getSchoolYear()}.${newUser.section}.${subject}.requirements`);
+                    const updateResult = await requirementsCollection.updateMany({}, {"$push": {"statusReport": {_id: id, firstName: newUser.firstName, lastName: newUser.lastName, passed: false, confirmedPassed: false}}})
+                    if (!updateResult.modifiedCount) {
+                        console.log(`Student not added to requirements in ${subject}`)
+                    }
                 }
             }
 
@@ -264,7 +270,7 @@ router.get('/requests', passport.authenticate('admins', { session: false, failur
         const db = await connectToDB();
         const usersCollection = db.collection('users');
 
-        const cursor = usersCollection.find({approved: false}, {hash: 0, logoutRequired: 0});
+        const cursor = usersCollection.find({approved: false}, {projection: {hash: 0, logoutRequired: 0}});
         const accounts = await cursor.toArray();
 
         if (accounts.length !== 0) {
@@ -294,7 +300,7 @@ router.patch('/requests', passport.authenticate('admins', { session: false, fail
 
         if (role === 'admin' && !nonTeaching) {
             for (const section of Object.keys(userDoc.subjectClasses)) {
-                const findSubjectClassResult = await sectionsCollection.findOne({"section": section, "subjects.subject": {"$in": [...userDoc.subjectClasses[section]]}}, {_id: 1});
+                const findSubjectClassResult = await sectionsCollection.findOne({"section": section, "subjects.subject": {"$in": [...userDoc.subjectClasses[section]]}}, {projection: {_id: 1}});
                 if (findSubjectClassResult) {
                     res.json({ success: false, msg: `A teacher already teaches one of the specified subject at ${sections.find(doc => doc.value === section).name}. This request cannot be approved.` });
                     return
@@ -302,7 +308,7 @@ router.patch('/requests', passport.authenticate('admins', { session: false, fail
             }
 
             if (userDoc.adviseeSection) {
-                const adviseeSectionObject = await sectionsCollection.findOne({section: userDoc.adviseeSection}, {_id: 0, adviser: 1},);
+                const adviseeSectionObject = await sectionsCollection.findOne({section: userDoc.adviseeSection}, {projection: {_id: 0, adviser: 1}});
 
                 if (adviseeSectionObject.adviser) {
                     res.json({ success: false, msg: `${adviseeSectionObject.adviser.firstName} ${adviseeSectionObject.adviser.lastName} is already the adviser of ${sections.find(doc => doc.value === userDoc.adviseeSection).name}. This request cannot be approved.` });
@@ -315,7 +321,7 @@ router.patch('/requests', passport.authenticate('admins', { session: false, fail
             for (let subject of subjects) {
                 const addToSubjectsResult = await subjectsCollection.updateOne(
                     { "subject": subject },
-                    { "$addToSet": { "involved": userID }, "$setOnInsert": { "subject": subject } },
+                    { "$push": { "involved": userID }, "$setOnInsert": { "subject": subject } },
                     { upsert: true }
                 );
                 if (!addToSubjectsResult.modifiedCount || !addToSubjectsResult.upsertedCount) {
@@ -332,7 +338,7 @@ router.patch('/requests', passport.authenticate('admins', { session: false, fail
             // Updates logoutRequired fields of involved users
             const logoutRequiredUserIds = new Set();
             const involvedUserIds = new Set();
-            const cursor = sectionsCollection.find({"section": {"$in": Object.keys(userDoc.subjectClasses)}}, {students: 1});
+            const cursor = sectionsCollection.find({"section": {"$in": Object.keys(userDoc.subjectClasses)}}, {projection: {students: 1}});
             const sectionsDocs = await cursor.toArray();
 
             for (let sectionDoc of sectionsDocs) {
@@ -344,7 +350,7 @@ router.patch('/requests', passport.authenticate('admins', { session: false, fail
 
             const addToSubjects2Result = await subjectsCollection.updateMany(
                 { "subject": {"$in": subjects} },
-                { "$push": { "involved": Array.from(involvedUserIds) }}
+                { "$push": { "involved": {"$each": Array.from(involvedUserIds)} }}
             );
 
             if (!addToSubjects2Result.modifiedCount) {
@@ -378,7 +384,7 @@ router.patch('/requests', passport.authenticate('admins', { session: false, fail
                 for (const subject of userDoc.subjectClasses[section]) {
                     subjectClasses.push({subject: subject, subjectTeacher: {_id: userID, firstName: userDoc.firstName, lastName: userDoc.lastName}})
                 }
-                const upsertResult = await sectionsCollection.updateOne({section: section}, {"$set": {gradeLevel: parseInt(section.match(/^\d+/)[0])}, '$addToSet': {subjects: {'$each': subjectClasses}}, '$setOnInsert': {achievements: []}}, {upsert: true});
+                const upsertResult = await sectionsCollection.updateOne({section: section}, {"$set": {gradeLevel: parseInt(section.match(/^\d+/)[0])}, '$push': {subjects: {'$each': subjectClasses}}, '$setOnInsert': {achievements: []}}, {upsert: true});
                 if (!(upsertResult.upsertedCount || upsertResult.modifiedCount)) {
                     console.error("Error updating sections collection (subject classes)")
                     res.json({success: false, msg:'An error occured'})
@@ -437,14 +443,8 @@ router.get('/users', passport.authenticate('admins', { session: false, failureRe
             query = {role: 'student'};
         }
 
-        const cursor = usersCollection.find(query, {hash: 0, approved: 0, logoutRequired: 0})
-        const users = await cursor.toArray();
-        const usersList = users.map((user) => {
-            delete user.hash;
-            delete user.approved;
-            delete user.logoutRequired;
-            return user
-        })
+        const cursor = usersCollection.find(query, {projection: {hash: 0, approved: 0, logoutRequired: 0}})
+        const usersList = await cursor.toArray();
         if (usersList.length !== 0) {
             res.json({success: true, users: usersList});
         } else {
@@ -478,7 +478,7 @@ router.delete('/users', passport.authenticate('superadmin', { session: false, fa
             }
 
             const subjects = [];
-            const cursor = sectionsCollection.find({"section": {"$in": sections}}, {subjects: 1, _id: 0});
+            const cursor = sectionsCollection.find({"section": {"$in": sections}}, {projection: {subjects: 1, _id: 0}});
             const sectionObjectsList = await cursor.toArray();
             for (const sectionObject of sectionObjectsList) {
                 sectionObject.subjects.forEach(subject => {

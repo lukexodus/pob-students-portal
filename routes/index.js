@@ -4,7 +4,6 @@ const { connectToDB } = require('../config/database');
 const { getSchoolYear, getSections, getSubjects } = require('../lib/services');
 require('dotenv').config();
 const { syncHandler } = require('../lib/middlewares');
-const { DateTime } = require("luxon");
 const { ObjectId } = require('mongodb');
 
 router.use('/users', require('./users'));
@@ -36,10 +35,6 @@ router.post('/schedule', passport.authenticate('admin', { session: false, failur
     }
 });
 
-// TODO
-router.post('/requirements', passport. authenticate('admin', { session: false }), syncHandler, async (req, res, next) => {
-    
-})
 
 router.get('/sections', async (req, res, next) => {
     try {
@@ -199,22 +194,41 @@ router.delete('/announcements', passport.authenticate('admins', { session: false
 })
 
 router.post('/requirements', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
-    const { requirement, details, deadlineDateTime, announceDateTime } = req.body;
+    const { requirement, details, deadlineDateTime, announceDateTime, section, subject } = req.body;
+
+    const doc = { requirement, deadlineDateTime: new Date(deadlineDateTime), announceDateTime: new Date(announceDateTime) }
+    if (details) {
+        doc.details = details;
+    }
 
     try {
         const db = await connectToDB();
-        const requirementsCollection = db.collection(`${await getSchoolYear()}.requirements`)
-        const insertResult = await announcementCollection.insertOne(doc);
+        const sectionsCollection = db.collection(`${await getSchoolYear()}.sections`);
+        const sectionDoc = await sectionsCollection.findOne({section: section}, {projection: {students: 1, _id: 0}});
+
+        const usersCollection = db.collection('users');
+        const cursor = usersCollection.find(
+            { "_id": { "$in": sectionDoc.students } },
+            { projection: { firstName: 1, lastName: 1, _id: 1 } }
+          )
+        const students = await cursor.toArray()
+        const studentsWithInitialScores = students.map(student => { return {...student, passed: false, confirmedPassed: false} })
+
+        doc.statusReport = studentsWithInitialScores;
+        
+        const requirementsCollection = db.collection(`${await getSchoolYear()}.${section}.${subject}.requirements`)
+        const insertResult = await requirementsCollection.insertOne(doc);
+
 
         if (insertResult.insertedId) {
-            res.json({success: true, msg: "Announcement added"})
+            res.json({success: true, msg: "Requirement added"})
         } else {
             res.json({success: false, msg: "An error occured"})
         }
 
     } catch (err) {
-        console.log("Error adding announcement");
-        res.json({succes: false, msg: "Error adding announcement"})
+        console.log("Error adding requirement");
+        res.json({succes: false, msg: "Error adding requirement"})
     }
 })
 

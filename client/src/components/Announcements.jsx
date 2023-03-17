@@ -24,8 +24,8 @@ const Announcements = ({announcements, isAnnouncementsReady, user, mode, ...prop
         ))}
         </ul>
         <p className="text-center hover:underline" onClick={() => {setAnnouncementsSeeAll(!announcementsSeeAll)}}>{announcementsSeeAll ? 'See less' : 'See all'}</p>
-      </div> : <>No Announcements</>
-      : 'loading...'}
+      </div> : <span>No Announcements</span>
+      : <span>Loading...</span>}
     </div>
   )
 }

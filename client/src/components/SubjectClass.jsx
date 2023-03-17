@@ -66,7 +66,7 @@ const SubjectClass = () => {
     {isLocalDataReady ? <>
       <div className="flex flex-col space-y-6">
         <div className="flex flex-col items-center">
-          <h1 className="uppercase">{section}</h1>
+          <h1 className="uppercase text-transparent bg-clip-text bg-gradient-to-l from-purple-200 to-sky-200">{section}</h1>
 
           <div className="inline-flex rounded-md shadow-sm" role="group">
 
@@ -106,6 +106,7 @@ const SubjectClass = () => {
         data.user.role === 'student' ? 
         <>
           <Announcements announcements={announcements} isAnnouncementsReady={isAnnouncementsReady} user={data.user} mode="subjectClass" setRefetch={setRefetch} params={params} />
+          <Requirements requirements={requirements} isRequirementsReady={isRequirementsReady} user={data.user} params={params} />
         </>
          : 
         <></>}

@@ -65,7 +65,6 @@ axios.interceptors.response.use(
 const App = () => {
   return (
     <>
-    <div>
       <Router>
         <ModalsSpace>
           <Routes>
@@ -102,7 +101,6 @@ const App = () => {
           </Routes>
         </ModalsSpace>
       </Router>
-    </div>
     </>
   )
 }
