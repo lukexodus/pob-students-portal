@@ -67,7 +67,7 @@ const Announcement = ({announcement, user, ...props}) => {
   return (
     <div className="relative group">
       {announcement.pin ? <BsPinAngleFill className="absolute right-2 top-0"/> : <></>}
-      {announcement.author === user._id ? <span className=" absolute top-2 left-3 invisible group-hover:visible bg-indigo-600 p-2 rounded"><MdDeleteForever className="w-10 h-10 text-red-300 hover:text-red-500" onClick={() => {setPopupModal({message: "Are you sure you want to delete this announcement", variant: "danger", primary: "Delete", handler: () => {deleteAnnouncementHandler(announcement._id)}})}} /></span> : <></>}
+      {announcement.author === user._id ? <span className=" absolute top-2 left-3 invisible group-hover:visible bg-indigo-600 p-2 rounded"><MdDeleteForever className="w-10 h-10 text-red-300 hover:text-red-500" onClick={() => {setPopupModal({message: "Are you sure you want to delete this announcement?", variant: "danger", primary: "Delete", handler: () => {deleteAnnouncementHandler(announcement._id)}})}} /></span> : <></>}
       <div className="w-full flex flex-row py-3 px-4 divide-x-[1px] divide-opacity-10">
         <span className="flex flex-col justify-start items-start pr-5 text-sm whitespace-nowrap w-max">
           <span className="">{isToday ? 'Today': formattedDate.substr(0, 6) }</span>

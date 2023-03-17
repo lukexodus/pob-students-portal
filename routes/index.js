@@ -24,11 +24,11 @@ router.post('/schedule', passport.authenticate('admin', { session: false, failur
     try {
         const db = await connectToDB();
         const sectionsCollection = db.collection(`${await getSchoolYear()}.sections`);
-        const updateResult = await sectionsCollection.updateOne({"subjects": {"$elemMatch": {subject: subject}}}, {"$push": {"subjects.$.schedule": schedule}});
+        const updateResult = await sectionsCollection.updateOne({"subjects": {"$elemMatch": {subject: subject}}}, {"$addToSet": {"subjects.$.schedule": schedule}});
         if (!updateResult.modifiedCount) {
             res.json({success: false, msg:'Failed to add schedule'})
         } else {
-            res.json({success: true, msg:'Schedule updated', ...res.additionalFields})
+            res.json({success: true, msg:'Schedule updated'})
         }
 
     } catch (err) {
@@ -43,7 +43,7 @@ router.post('/requirements', passport. authenticate('admin', { session: false })
 
 router.get('/sections', async (req, res, next) => {
     try {
-        res.json({success: true, sections: await getSections(), ...res.additionalFields});
+        res.json({success: true, sections: await getSections()});
     } catch {
         res.json({success: false, msg:'An error occured'})
     }
@@ -51,7 +51,7 @@ router.get('/sections', async (req, res, next) => {
 
 router.get('/subjects', async (req, res, next) => {
     try {
-        res.json({success: true, subjects: await getSubjects(), ...res.additionalFields});
+        res.json({success: true, subjects: await getSubjects()});
     } catch {
         res.json({success: false, msg:'An error occured'})
     }
@@ -59,7 +59,7 @@ router.get('/subjects', async (req, res, next) => {
 
 router.get('/data', async (req, res, next) => {
     const dataToFetch = JSON.parse(req.query.dataToFetch);
-    const response = {success: true, ...res.additionalFields};
+    const response = {success: true};
 
     try {
         for (const item of dataToFetch) {
@@ -83,7 +83,7 @@ router.get('/user', passport.authenticate('user', { session: false, failureRedir
         const user = req.user;
         delete user.hash;
         delete user.logoutRequired;
-        res.json({success: true, user: user, ...res.additionalFields});
+        res.json({success: true, user: user});
     } catch (err) {
         console.log("Error getting user");
         res.json({succes: false, msg: "Error getting user"})

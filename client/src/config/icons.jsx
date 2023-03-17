@@ -6,9 +6,9 @@ import { BsCpuFill } from 'react-icons/bs';
 import { TbDevices2 } from 'react-icons/tb';
 import { FaGlobeAsia } from 'react-icons/fa';
 
-import PhilippineFlag from '../components/icons/PhilippineFlag';
-import MAPEH from '../components/icons/MAPEH';
-import Diversity from '../components/icons/Diversity';
+import PhilippineFlag from '../components/svgs/PhilippineFlag';
+import MAPEH from '../components/svgs/MAPEH';
+import Diversity from '../components/svgs/Diversity';
 
 export const subjectIcons = {
   'mathematics': <TbMathSymbols/>,

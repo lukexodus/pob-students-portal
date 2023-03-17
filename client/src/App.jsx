@@ -25,6 +25,7 @@ import AdviseeSection from './components/AdviseeSection';
 import SubjectClasses from './components/SubjectClasses';
 import ReportCard from './components/ReportCard';
 import ModalsSpace from './components/ModalsSpace';
+import Profile from './components/Profile';
 
 axios.defaults.baseURL = API_URL;
 
@@ -46,7 +47,7 @@ axios.interceptors.response.use(
           logout();
           localStorage.setItem("authMessage", "There has been some school structural changes. Relogin required.");
           window.location.href = '/auth'
-      } else if (res.data.logoutRequired && res.data.logoutRequired === false) {
+      } else {
         localStorage.removeItem("authMessage");
       }
     }
@@ -83,6 +84,7 @@ const App = () => {
               <Route path="inventory" element={<Layout><Inventory/></Layout>}/>
               <Route path="attendance" element={<Layout><Attendance/></Layout>}/>
               <Route path="report-card" element={<Layout><ReportCard/></Layout>}/>
+              <Route path="profile" element={<Layout><Profile/></Layout>}/>
 
               <Route path='admin' element={<Layout><RequireAdmins><Outlet/></RequireAdmins></Layout>}>
                 <Route path='lrn' element={<LRN/>} />

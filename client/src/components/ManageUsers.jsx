@@ -9,8 +9,22 @@ import UserCard from './UserCard';
 import Table from './Table';
 import Button from './Button';
 
-let usersToBeDeletedIDs = [];
+let usersToBeDeletedDocs = [];
 
+const categories = [
+    {
+        name: "Admins",
+        value: "admin",
+    },
+    {
+        name: "Parents",
+        value: "parent",
+    },
+    {
+        name: "Students",
+        value: "student",
+    }
+]
 
 const ManageUsers = () => {
     const { setToast } = useToast();
@@ -29,29 +43,13 @@ const ManageUsers = () => {
     const [studentsRows, setStudentsRows] = useState([]);
     const [usersToBeDeletedLength, setUsersToBeDeletedLength] = useState(0);
 
-    const categories = [
-        {
-            name: "Admins",
-            value: "admin",
-        },
-        {
-            name: "Parents",
-            value: "parent",
-        },
-        {
-            name: "Students",
-            value: "student",
-        }
-    ]
-
-    const selectHandler = (event, id) => {
+    const selectHandler = (event, userObject) => {
         if (event.target.checked) {
-            usersToBeDeletedIDs.push(id);
+            usersToBeDeletedDocs.push(userObject);
         } else {
-            usersToBeDeletedIDs.splice(usersToBeDeletedIDs.indexOf(id), 1);
+            usersToBeDeletedDocs.splice(usersToBeDeletedDocs.indexOf(userObject), 1);
         }
-        console.log("usersToBeDeleted", usersToBeDeletedIDs);
-        setUsersToBeDeletedLength(usersToBeDeletedIDs.length);
+        setUsersToBeDeletedLength(usersToBeDeletedDocs.length);
         setShouldRender(!shouldRender);
     }
 
@@ -63,7 +61,7 @@ const ManageUsers = () => {
 
     useEffect(() => {
         setUsersToBeDeletedLength(0);
-        usersToBeDeletedIDs = [];
+        usersToBeDeletedDocs = [];
         setToast(null);
         axios.get('/api/v1/users/users' , {
             params: {
@@ -82,7 +80,7 @@ const ManageUsers = () => {
                         const usersList = res.data.users;
                         const studentsList = usersList.map(user => [`${user.firstName} ${user.lastName}`, user.email, data.map.sections.find(section => section.value === user.section).name, user.lrn,
                         <div class="flex items-center">
-                            <input id="checkbox-table-1" type="checkbox" className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500" onClick={(event) => selectHandler(event, user._id)} />
+                            <input id="checkbox-table-1" type="checkbox" className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500" onClick={(event) => selectHandler(event, user)} />
                             <label htmlFor="checkbox-table-1" className="sr-only">checkbox</label>
                         </div>])
                         setStudentUsers(usersList)
@@ -98,8 +96,8 @@ const ManageUsers = () => {
             })
     }, [category])
 
-    const deleteUserHandler = (ids) => {
-        console.log("ids", ids)
+    const deleteUserHandler = (usersDocs) => {
+        const ids = usersDocs.map(userObject => userObject._id);
         let users = [];
         if (category === 'admin') {
             users = adminUsers;
@@ -111,7 +109,7 @@ const ManageUsers = () => {
         const usersToBeDeleted = users.filter(user => ids.includes(user._id));
         const usersToBeDeletedStrings = usersToBeDeleted.map(user => `${user.firstName} ${user.lastName}`);
         setPopupModal({message: `Are you sure you want to delete these users: ${usersToBeDeletedStrings.join(', ')}?`, variant: 'danger', handler: () => {
-            const params = {ids: JSON.stringify(ids), category};
+            const params = {category};
 
             if (category === 'student') {
                 const sections = [];
@@ -122,8 +120,9 @@ const ManageUsers = () => {
                     }
                 }
                 params.sections = JSON.stringify(sections);
+                params.ids = JSON.stringify(ids)
             } else if (category === 'admin') {
-
+                params.usersDocs = JSON.stringify(usersDocs);
             }
 
             axios.delete('/api/v1/users/users' , {
@@ -158,7 +157,7 @@ const ManageUsers = () => {
                 })
                 .finally(() => {
                     setUsersToBeDeletedLength(0);
-                    usersToBeDeletedIDs = [];
+                    usersToBeDeletedDocs = [];
                 })
         }})
 
@@ -169,13 +168,16 @@ const ManageUsers = () => {
     {isLocalDataReady ? 
     <div>
         <h1 className="mb-9">Manage Users</h1>
-        <div className={`flex justify-between items-center`}><ButtonGroup options={categories} stateHandler={setCategory} state={category} /><Button className={`${category !== 'admin' ? 'block' : 'hidden'}`} variant="danger" size="small" type="button" onClick={() => {deleteUserHandler(usersToBeDeletedIDs)}} disabled={usersToBeDeletedLength === 0} shouldRender={shouldRender}>Delete Selected Users</Button></div>
+        <div className={`flex justify-between items-center`}>
+            <ButtonGroup options={categories} stateHandler={setCategory} state={category} />
+            <Button className={`${category !== 'admin' ? 'block' : 'hidden'}`} variant="danger" size="small" type="button" onClick={() => {deleteUserHandler(usersToBeDeletedDocs)}} disabled={usersToBeDeletedLength === 0} shouldRender={shouldRender}>Delete Selected Users</Button>
+        </div>
         <div className="py-3"></div>
         { category === 'admin' ? isAdminUsersReady ?
         <>
         <ul className="flex flex-row flex-wrap max-w-full">
         {adminUsers.map((user, i) => (
-            <li key={i} className="w-[21rem] mr-5 mb-5"><UserCard account={user} map={data.map} action='remove' primaryHandler={() => {deleteUserHandler([user._id])}} /></li>
+            <li key={i} className="w-[21rem] mr-5 mb-5"><UserCard account={user} map={data.map} action='remove' primaryHandler={() => {deleteUserHandler([user])}} /></li>
         ))}
         </ul>
         </>

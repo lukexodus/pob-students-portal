@@ -54,6 +54,8 @@ const bottomLinks = [
   }
 ]
 
+let reportCardLinkAdded = false;
+
 function Sidebar({open, toggleSidebar}) {
   const { data } = useData();
 
@@ -70,15 +72,18 @@ function Sidebar({open, toggleSidebar}) {
     }
   }, [])
 
-
   useEffect(() => {
     if (data) {
       if (data.user.role === 'student' || data.user.role === 'parent') {
-        bottomLinks.push({
-          link: '/dashboard/report-card',
-          name: 'Report Card',
-          component: <FaIdCard className="text-indigo-600 hover:text-indigo-400" size={33}/>
-        })
+        if (!reportCardLinkAdded) 
+        {
+          bottomLinks.push({
+            link: '/dashboard/report-card',
+            name: 'Report Card',
+            component: <FaIdCard className="text-indigo-600 hover:text-indigo-400" size={33}/>
+          });
+          reportCardLinkAdded = true
+        }
       }
 
       let subjectClassesLinksObjects = [];
@@ -131,7 +136,7 @@ function Sidebar({open, toggleSidebar}) {
         <hr className="border-t-2 rounded-full border-gray-200 shadow-lg" />
       </div>
 
-      <div className="h-max flex flex-col flex-auto justify-between">
+      <div className="h-max flex flex-col flex-auto justify-between overflow-y-auto">
         <div className="flex-auto overflow-y-auto overflow-x-hidden max-h-[505px]">
           <div className="mb-3">
             <a href='/dashboard'>
@@ -176,15 +181,19 @@ function Sidebar({open, toggleSidebar}) {
 
           <div className={`bg-gray-200 max-w-full w-full flex items-center pl-2 md:pl-6 pr-4 py-5 shadow-lg ${open ? 'pl-[1.5rem]' : ''} transition-all duration-300`}>
             <div className="rounded-full flex-none">
+              <a href="/dashboard/profile">
                 {profilePic ? (
                   <img className={` rounded-full w-10 h-10 md:w-12 md:h-12 ${open ? 'w-12 h-12' : ''} transition-all duration-300 cursor-pointer shadow-lg border-[0.5px] bg-gray-300`} src={profilePic} alt={data.user.firstName + " " + data.user.lastName} />
                 ) : (
                   <div className="text-indigo-600 hover:text-indigo-400"><FaUserCircle className={`w-10 h-10 md:w-12 md:h-12 ${open ? 'w-12 h-12' : ''} transition-all duration-300 cursor-pointer shadow-lg`} /></div>
                 )}
+                </a>
             </div>
             <div className="flex flex-col pl-3 cursor-pointer flex-auto overflow-x-hidden max-w-[152px]">
-              <div className="text-xl font-semibold truncate">{data.user.firstName} {data.user.lastName}</div>
-              <div className="text-sm font-light tracking-tight truncate">{data.user.email}</div>
+              <a href="/dashboard/profile">
+                <div className="text-xl font-semibold truncate">{data.user.firstName} {data.user.lastName}</div>
+                <div className="text-sm font-light tracking-tight truncate">{data.user.email}</div>
+              </a>
             </div>
             <div className="text-indigo-600 hover:text-indigo-400 flex cursor-pointer flex-none"><span className="ml-auto p-1" onClick={() => {logout(); navigate('/')}}><BiLogOut size={28} /></span></div>
           </div>
