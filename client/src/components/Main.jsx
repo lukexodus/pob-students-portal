@@ -51,12 +51,8 @@ const Main = () => {
         { data.user.role === "admin" ? data.user.nonTeaching ? <></> : <>
           <div><div><h2>Manage</h2></div>
             <div className="py-4 flex flex-row flex-wrap">
-              {data.user.adviseeSection ?
-                <LinkButton link="/dashboard/admin/advisee-section" name="Advisee&nbsp;Section"/> : ''
-              }
-              <LinkButton link="/dashboard/admin/subject-classes" name="Subject&nbsp;Classes"/>
-              <LinkButton link="/dashboard/admin/lrn" name="LRNs"/>
               <LinkButton link="/dashboard/admin/requests" name="Account&nbsp;Requests"/>
+              <LinkButton link="/dashboard/admin/lrn" name="LRNs"/>
             </div>
           </div>
           <Announcements announcements={announcements} isAnnouncementsReady={isAnnouncementsReady} user={data.user} mode="main" setAnnouncements={setAnnouncements} setRefetch={setRefetch}/>

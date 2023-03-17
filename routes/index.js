@@ -198,4 +198,24 @@ router.delete('/announcements', passport.authenticate('admins', { session: false
     }
 })
 
+router.post('/requirements', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+    const { requirement, details, deadlineDateTime, announceDateTime } = req.body;
+
+    try {
+        const db = await connectToDB();
+        const requirementsCollection = db.collection(`${await getSchoolYear()}.requirements`)
+        const insertResult = await announcementCollection.insertOne(doc);
+
+        if (insertResult.insertedId) {
+            res.json({success: true, msg: "Announcement added"})
+        } else {
+            res.json({success: false, msg: "An error occured"})
+        }
+
+    } catch (err) {
+        console.log("Error adding announcement");
+        res.json({succes: false, msg: "Error adding announcement"})
+    }
+})
+
 module.exports = router;

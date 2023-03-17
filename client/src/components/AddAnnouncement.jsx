@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import { useParams } from "react-router-dom";
 import { useForm, processFormState } from './hooks/formHook'
 import { useToast } from './contexts/ToastContext'
 import Input from './Input'
@@ -42,7 +41,7 @@ const AddAnnouncement = ({mode, ...props}) => {
     const [indefinite, setIndefinite] = useState(false);
     const { data } = useData();
 
-    const params = useParams();
+    const params = props.params
     const section = params?.section;
     const subject = params?.subject;
 

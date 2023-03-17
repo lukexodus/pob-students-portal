@@ -21,8 +21,6 @@ import ManageUsers from './components/ManageUsers';
 import Inventory from './components/Inventory';
 import Sections from './components/Sections';
 import Attendance from './components/Attendance';
-import AdviseeSection from './components/AdviseeSection';
-import SubjectClasses from './components/SubjectClasses';
 import ReportCard from './components/ReportCard';
 import ModalsSpace from './components/ModalsSpace';
 import Profile from './components/Profile';
@@ -89,8 +87,6 @@ const App = () => {
               <Route path='admin' element={<Layout><RequireAdmins><Outlet/></RequireAdmins></Layout>}>
                 <Route path='lrn' element={<LRN/>} />
                 <Route path='requests' element={<Requests/>} />
-                <Route path='advisee-section' element={<AdviseeSection/>} />
-                <Route path='subject-classes' element={<SubjectClasses/>} />
               </Route>
 
               <Route path='superadmin' element={<Layout><RequireSuperadmin><Outlet/></RequireSuperadmin></Layout>}>

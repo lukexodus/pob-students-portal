@@ -6,10 +6,11 @@ import LinkButton from './LinkButton';
 import PageFallback1 from './PageFallback1';
 import Button from './Button';
 import { useCustomModal } from './contexts/CustomModalContext';
-import AddAnnouncement from './AddAnnouncement';
 import { useToast } from './contexts/ToastContext';
 import Announcements from './Announcements';
-import axios from 'axios';
+import Requirements from './Requirements';
+import axios from 'axios'
+
 
 const SubjectClass = () => {
   const params = useParams();
@@ -20,7 +21,10 @@ const SubjectClass = () => {
   const { setCustomModal } = useCustomModal();
   const [announcements, setAnnouncements] = useState([]);
   const [isAnnouncementsReady, setIsAnnouncementsReady] = useState(false);
+  const [requirements, setRequirements] = useState([]);
+  const [isRequirementsReady, setIsRequirementsReady] = useState(false);
   const [navigated, setNavigated] = useState(false);
+  const [refetch, setRefetch] = useState(false);
 
   const navigate = useNavigate();
 
@@ -41,7 +45,7 @@ const SubjectClass = () => {
       console.error(err);
     })
 
-  }, [navigated])
+  }, [refetch, navigated])
 
   const [isLocalDataReady, setIsLocalDataReady] = useState(false);
   const [subjects, setSubjects] = useState([]);
@@ -86,16 +90,23 @@ const SubjectClass = () => {
 
         </div>
 
-        {data.user.role === 'admin' ? <div className="w-full'">
+        {data.user.role === 'admin' ? 
+        <div className="w-full flex flex-col space-y-10">
+          <div>
           <h2>Add</h2>
-          <div className="py-4 flex flex-row flex-wrap">
+          <div className="pt-3 flex flex-row flex-wrap">
             <LinkButton link="/event" name="Event"/>
-            <LinkButton name="Announcement" onClick={() => {setCustomModal(<AddAnnouncement mode="subjectClass"/>)}}/>
             <LinkButton link="/achievement" name="Achievement"/>
           </div>
-          <Announcements announcements={announcements} isAnnouncementsReady={isAnnouncementsReady} user={data.user} mode="main"/>
-        </div> : data.user.role === 'student' ? 
-        <><Announcements announcements={announcements} isAnnouncementsReady={isAnnouncementsReady} user={data.user} mode="main"/></>
+          </div>
+          <Announcements announcements={announcements} isAnnouncementsReady={isAnnouncementsReady} user={data.user} mode="subjectClass" setRefetch={setRefetch} params={params} />
+          <Requirements requirements={requirements} isRequirementsReady={isRequirementsReady} user={data.user} params={params} />
+        </div> 
+        : 
+        data.user.role === 'student' ? 
+        <>
+          <Announcements announcements={announcements} isAnnouncementsReady={isAnnouncementsReady} user={data.user} mode="subjectClass" setRefetch={setRefetch} params={params} />
+        </>
          : 
         <></>}
       </div>

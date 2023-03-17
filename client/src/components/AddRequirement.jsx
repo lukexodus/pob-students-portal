@@ -3,59 +3,80 @@ import { useForm, processFormState } from './hooks/formHook'
 import Input from './Input'
 import Button from './Button'
 import axios from "axios";
+import { useCustomModal } from './contexts/CustomModalContext'
+import { useToast } from './contexts/ToastContext'
 
 const fieldEmptyMsg = 'Some of the required fields are empty.';
 
-const AddRequirement = () => {
+const AddRequirement = (props) => {
     const [formState, inputHandler] = useForm({
-        requirement: { value: '' },
+        requirement: { value: '' }, 
         details: { value: '' },
-        deadlineDate: { value: '' },
-        deadlineTime: { value: '' }
+        deadlineDateTime: { value: '' }
     })
 
-    const [formMsg, setFormMsg] = useState('');
+    const { setToast } = useToast();
+    const { setCustomModal } = useCustomModal();
+
+    const params = props.params
+    const section = params?.section;
+    const subject = params?.subject;
 
     const submitHandler = (event) => {
         event.preventDefault();
-        const processedFormState = processFormState(formState);
-        console.log(processedFormState);
+        let processedFormState = processFormState(formState.inputs);
+
+        console.log("processedFormState", processedFormState)
 
         if (
-            !processFormState.requirement ||
-            !processFormState.deadlineDate ||
-            !processFormState.deadlineTime
+            !processedFormState.requirement ||
+            !processedFormState.deadlineDateTime
         ) {
-            setFormMsg(fieldEmptyMsg);
+            setToast({message: fieldEmptyMsg, icon: 'cross'});
             return;
+        } else {
+            setToast(null);
         }
 
-        axios.post("/api/v1/requirements", JSON.stringify(processedFormState), {
-            headers: {
-                'Content-Type': 'application/json'
-            }
-        })
-            .then(res => {
-                setFormMsg(res.data.msg);
-            })
-            .catch(err => {
-                console.error(err);
-            })
+        const now = new Date();
+        const nowDateString = now.toISOString().slice(0, 16);
+        processedFormState = { ...processedFormState, announceDateTime: nowDateString, section, subject }
+        const finalFormState = JSON.stringify(processedFormState);
+        console.log("finalFormState", finalFormState);
+
+        // axios.post("/api/v1/requirements", finalFormState, {
+        //     headers: {
+        //         'Content-Type': 'application/json'
+        //     }
+        // })
+        //     .then(res => {
+        //         if (res.data.success) {
+        //             setToast({message: res.data.msg, icon: 'check', lifetime: 5000});
+        //             setCustomModal(null);
+        //             props.setRefetch(prev => !prev);
+        //         } else {
+        //             setToast({message: res.data.msg, icon: 'cross'})
+        //         }
+        //     })
+        //     .catch(err => {
+        //         console.error(err);
+        //     })
 
     }
 
     return (
 
-    <div className="w-max">
-        <h3>Add Requirement</h3>
-        <form onSubmit={submitHandler}>
-            <p>{formMsg}</p>
-            <Input id="requirement" name="requirement" onInput={inputHandler} element="input" label="Requirement:&nbsp;" type="text" width="space-x-12"/>
-            <Input id="details" name="details" onInput={inputHandler} element="textarea" label="Details:&nbsp;" type="text" placeholder="Optional" />
-            <span className="flex justify-between w-full"><Input id="deadlineDate" name="deadlineDate" onInput={inputHandler} element="input" label="Deadline:&nbsp;" type="date" display="inline-block" />&nbsp;<Input id="deadlineTime" name="deadlineTime" onInput={inputHandler} element="input" type="time" display="inline-block" width="w-min" /></span><br/>
-            <Button type="submit" size="small">Add Requirement</Button>
+    <>
+        <h3 className="mb-4 text-xl font-medium text-gray-900 ">Add Requirement</h3>
+        <form onSubmit={submitHandler} className="space-y-6">
+            <Input labelStyle="block mb-2 text-sm font-medium text-gray-900" size="normalEven" variant="simple" id="requirement" name="requirement" onInput={inputHandler} element="input" label="Requirement" placeholder="Enter requirement" type="text"/>
+            <Input labelStyle="block mb-2 text-sm font-medium text-gray-900" size="normalEven" variant="simple" id="details" name="details" onInput={inputHandler} element="textarea" label="Details" type="text" placeholder="Enter details (optional)" />
+            <span className="flex justify-between w-full">
+                <Input labelStyle="block mb-2 text-sm font-medium text-gray-900" size="normalEven" variant="simple" label="Deadline" id="deadlineDateTime" name="deadlineDateTime" onInput={inputHandler} element="input" type="datetime-local" className="w-min"/>
+            </span><br/>
+            <Button variant="blue" className="w-full" onClick={(event) => {submitHandler(event)}}>Add Requirement</Button>
         </form>
-    </div>
+    </>
 
     )
 }

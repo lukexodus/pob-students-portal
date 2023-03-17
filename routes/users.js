@@ -313,13 +313,12 @@ router.patch('/requests', passport.authenticate('admins', { session: false, fail
             let errorOccured = false;
             const subjectsCollection = db.collection(`${await getSchoolYear()}.subjects`);
             for (let subject of subjects) {
-                const subjectDoc = await subjectsCollection.updateOne(
+                const addToSubjectsResult = await subjectsCollection.updateOne(
                     { "subject": subject },
                     { "$addToSet": { "involved": userID }, "$setOnInsert": { "subject": subject } },
                     { upsert: true }
                 );
-                console.log("subjectDoc", subjectDoc);
-                if (!subjectDoc) {
+                if (!addToSubjectsResult.modifiedCount || !addToSubjectsResult.upsertedCount) {
                     console.log("Failed to add admin user to subjects collection")
                     res.json({success: false, msg: "An error occured"});
                     errorOccured = true;
@@ -332,13 +331,26 @@ router.patch('/requests', passport.authenticate('admins', { session: false, fail
 
             // Updates logoutRequired fields of involved users
             const logoutRequiredUserIds = new Set();
+            const involvedUserIds = new Set();
             const cursor = sectionsCollection.find({"section": {"$in": Object.keys(userDoc.subjectClasses)}}, {students: 1});
             const sectionsDocs = await cursor.toArray();
 
             for (let sectionDoc of sectionsDocs) {
                 for (let id of sectionDoc.students) {
                     logoutRequiredUserIds.add(id);
+                    involvedUserIds.add(id);
                 }
+            }
+
+            const addToSubjects2Result = await subjectsCollection.updateMany(
+                { "subject": {"$in": subjects} },
+                { "$push": { "involved": Array.from(involvedUserIds) }}
+            );
+
+            if (!addToSubjects2Result.modifiedCount) {
+                console.log("Failed to add involved users to subjects collection")
+                res.json({success: false, msg: "An error occured"});
+                return
             }
 
             if (userDoc.adviseeSection) {
