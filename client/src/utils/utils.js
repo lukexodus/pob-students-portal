@@ -32,3 +32,7 @@ export function scrollToTop() {
     behavior: "smooth" // you can also set this to "auto" or "instant"
   });
 }
+
+export function generateCode(name) {
+  return name.substr(0, 2).toUpperCase();
+}

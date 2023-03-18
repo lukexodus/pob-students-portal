@@ -78,11 +78,9 @@ const ManageUsers = () => {
                         setIsParentUsersReady(true);
                     } else if (category === 'student') {
                         const usersList = res.data.users;
-                        const studentsList = usersList.map(user => [`${user.firstName} ${user.lastName}`, user.email, data.map.sections.find(section => section.value === user.section).name, user.lrn,
-                        <div class="flex items-center">
-                            <input id="checkbox-table-1" type="checkbox" className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500" onClick={(event) => selectHandler(event, user)} />
-                            <label htmlFor="checkbox-table-1" className="sr-only">checkbox</label>
-                        </div>])
+                        const studentsList = usersList.map(user => [
+                                <input id="checkbox-table-1" type="checkbox" className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500" onClick={(event) => selectHandler(event, user)} />,
+                        `${user.firstName} ${user.lastName}`, user.email, data.map.sections.find(section => section.value === user.section).name, user.lrn])
                         setStudentUsers(usersList)
                         setStudentsRows(studentsList)
                         setIsStudentUsersReady(true);
@@ -112,15 +110,17 @@ const ManageUsers = () => {
             const params = {category};
 
             if (category === 'student') {
-                const sections = [];
+                const sectionsTabulation = {};
                 for (let id of ids) {
                     const user = studentUsers.find(userObject => userObject._id === id);
-                    if (!sections.includes(user.section)) {
-                        sections.push(user.section)
+                    if ((typeof sectionsTabulation[user.section]) === 'undefined') {
+                        sectionsTabulation[user.section] = [user._id];
+                    } else {
+                        sectionsTabulation[user.section].push(user._id)
                     }
                 }
-                params.sections = JSON.stringify(sections);
-                params.ids = JSON.stringify(ids)
+                params.sectionsTabulation = JSON.stringify(sectionsTabulation);
+                params.ids = JSON.stringify(ids);
             } else if (category === 'admin') {
                 params.usersDocs = JSON.stringify(usersDocs);
             }
@@ -195,7 +195,7 @@ const ManageUsers = () => {
         }
         { category === 'student' ? isStudentUsersReady ?
         <>
-        {studentsRows.length === 0 ? <p>No student users found.</p> : <Table headersList={['Name', 'Email', 'Section', 'LRN', 'Select']} itemsList={studentsRows} />}
+        {studentsRows.length === 0 ? <p>No student users found.</p> : <Table headersList={['Select', 'Name', 'Email', 'Section', 'LRN']} itemsList={studentsRows} />}
         </>
         :
         <ContentFallbackCards1/>

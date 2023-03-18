@@ -5,6 +5,7 @@ const { connectToDB } = require('../config/database');
 const { ObjectId } =  require('mongodb');
 const { getSchoolYear, getSections, getSubjects } = require('../lib/services');
 const { syncHandler } = require('../lib/middlewares');
+const { generateCode } = require('../lib/utils');
 
 require('dotenv').config();
 
@@ -65,7 +66,6 @@ router.post('/login', async (req, res, next) => {
 router.post('/register', async (req, res, next) => {
     const hashedPassword = await utils.genPassword(req.body.password);
     const role = req.body.role;
-    console.log(req.body);
 
     const newUser = {
         firstName: req.body.firstName,
@@ -73,7 +73,8 @@ router.post('/register', async (req, res, next) => {
         role: role,
         email: req.body.email,
         hash: hashedPassword,
-        logoutRequired: false
+        logoutRequired: false,
+        alpha2: generateCode(req.body.firstName)
     }
 
     if (role === "student") {
@@ -469,7 +470,12 @@ router.delete('/users', passport.authenticate('superadmin', { session: false, fa
         if (category === 'student') {
             const idsList = JSON.parse(req.query.ids);
             targetObjectIdsList = idsList.map((id => new ObjectId(id)))
-            const sections = JSON.parse(req.query.sections);
+            const sectionsTabulationIds = JSON.parse(req.query.sectionsTabulation);
+            const sections = Object.keys(sectionsTabulationIds);
+            const sectionsTabulationObjectIds = {};
+            for (const section of sections) {
+                sectionsTabulationObjectIds[section] = sectionsTabulationIds[section].map(idString => new ObjectId(idString));
+            }
             const updateResult = await sectionsCollection.updateMany({"section": {"$in": sections}}, {"$pull": {"students": {"$in": targetObjectIdsList}}});
             if (!updateResult.modifiedCount && !updateResult.matchedCount) {
                 console.log("Failed to remove user/s from sections collections")
@@ -478,7 +484,8 @@ router.delete('/users', passport.authenticate('superadmin', { session: false, fa
             }
 
             const subjects = [];
-            const cursor = sectionsCollection.find({"section": {"$in": sections}}, {projection: {subjects: 1, _id: 0}});
+            const cursor = sectionsCollection.find({"section": {"$in": sections}}, {projection: {subjects: 1, section: 1, _id: 0}});
+            const sectionsTabulationSubjects = {};
             const sectionObjectsList = await cursor.toArray();
             for (const sectionObject of sectionObjectsList) {
                 sectionObject.subjects.forEach(subject => {
@@ -486,12 +493,34 @@ router.delete('/users', passport.authenticate('superadmin', { session: false, fa
                         subjects.push(subject.subject);
                     }
                 });
+
+                sectionsTabulationSubjects[sectionObject.section] = sectionObject.subjects.map(subjectObj => subjectObj.subject)
             }
+            console.log("sectionsTabulationSubjects", sectionsTabulationSubjects);
             const update2Result = await subjectsCollection.updateMany({"subject": {"$in": subjects}}, {"$pull": {"involved": {"$in": targetObjectIdsList}}});
             // if (sectionObjectsList.length === 0) {
             //     res.json({success: false, msg: "Failed to removed student users from the subjects collection"})
             //     return
             // }
+
+            let noStudentsRemovedFromRequirements = true;
+            for (const section of sections) {
+                for (const subject of sectionsTabulationSubjects[section]) {
+                    const requirementsCollection = await db.collection(`${await getSchoolYear()}.${section}.${subject}.requirements`);
+                    const objectIds = sectionsTabulationObjectIds[section];
+                    const updateResult = await requirementsCollection.updateMany(
+                        {"statusReport": {"$elemMatch": {"_id": {"$in": objectIds}}}}, 
+                        {"$pull": {"statusReport": {"_id": {"$in": objectIds}}}}
+                    )
+                    if (updateResult.modifiedCount) {
+                        noStudentsRemovedFromRequirements = false;
+                    }
+                }
+            }
+
+            if (noStudentsRemovedFromRequirements) {
+                console.log("No students removed from the requirements")
+            }
         } else if (category === 'admin') {
             const involvedObjectIdsList = [];
             const sections = [];

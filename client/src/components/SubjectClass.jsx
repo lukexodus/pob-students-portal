@@ -10,6 +10,7 @@ import { useToast } from './contexts/ToastContext';
 import Announcements from './Announcements';
 import Requirements from './Requirements';
 import axios from 'axios'
+import RequirementAdmin from './RequirementAdmin';
 
 
 const SubjectClass = () => {
