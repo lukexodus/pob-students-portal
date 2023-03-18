@@ -130,7 +130,7 @@ const ManageUsers = () => {
             })
                 .then(res => {
                     if (res.data.success) {
-                        setToast({message: res.data.msg, icon: 'check'})
+                        setToast({message: res.data.msg, icon: 'check', lifetime: 10000})
                         if (category === 'admin') {
                             setAdminUsers(prevState =>  {
                                 const updatedUsersList = prevState.filter(user => ids.find(id=>id!==user._id));

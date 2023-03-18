@@ -162,7 +162,8 @@ router.post('/register', async (req, res, next) => {
                     return
                 }
 
-                const sectionDoc = await sectionsCollection.findOne({"section": newUser.section}, {projection: {subjects: 1, _id: 0}})
+                const findAndUpdateResult = await sectionsCollection.findOneAndUpdate({"section": newUser.section}, {"$inc": {"studentsNum": 1}}, {projection: {subjects: 1, _id: 0}});
+                const sectionDoc = findAndUpdateResult.value;
                 subjectsList = sectionDoc.subjects;
                 const subjects = sectionDoc.subjects.map(subject => subject.subject);
                 let errorOccured = false;
