@@ -276,63 +276,70 @@ const Auth = (props) => {
         })
     }
 
+    const inputClassName="w-7/12 min-w-min max-w-32 font-light text-xs"
+
     return ( 
-        <div className="w-full flex items-center justify-center"><div className="max-w-xl w-full xs:w-4/5 min-w-2/3 bg-indigo-500 p-8 rounded-3xl shadow-sm">
-        <h3 className="text-center py-1">{isLoginMode ? 'LOGIN' : 'SIGN UP'}</h3>
+        <div className="w-full flex items-center justify-center"><div className="max-w-xl w-full xs:w-4/5 min-w-2/3 bg-white text-sm text-gray-900 p-8 rounded-xl shadow-sm">
+        <h2 className="text-center pt-1 pb-3 md:pb-4 text-transparent bg-clip-text bg-gradient-to-l from-purple-600 to-sky-500 text-2xl md:text-3xl">{isLoginMode ? 'LOGIN' : 'SIGN UP'}</h2>
         <div className="text-center text-red-300">{stateDataMsg2}</div>
         <div className="text-center text-red-300">{stateDataMsg}</div>
         <div className="pb-1"></div>
-        <form onSubmit={authSubmitHandler} ref={formRef}>
+        <form onSubmit={authSubmitHandler} ref={formRef} className="flex flex-col space-y-1">
             {/* GLOBAL */}
 
             {!isLoginMode && (
             <>
-            <Input element="input" id="firstName" name="firstName" type="text" label="First Name:&nbsp;" placeholder="Enter your first name"
-                    onInput={inputHandler} />
+            <Input element="input" id="firstName" name="firstName" type="text" label="First Name:&nbsp;" placeholder="Enter your first name" 
+                    onInput={inputHandler} size="normalEven" variant="simple" className={inputClassName} />
             <Input element="input" id="lastName" name="lastName" type="text" label="Last Name:&nbsp;" placeholder="Enter your last name"
-                    onInput={inputHandler} />
-            <span className="flex items-center justify-between"><span>{selectRole}:&nbsp;</span><Select id="role" name="role" label={selectRole} arrayOfData={roles} onSelect={inputHandler} /></span>
+                    onInput={inputHandler} size="normalEven" variant="simple" className={inputClassName} />
+            <div><span className="flex items-center justify-between"><span>{selectRole}:&nbsp;</span><Select id="role" name="role" label={selectRole} arrayOfData={roles} onSelect={inputHandler} className="w-auto" display="inline-block" variant="simple" size="normal2" /></span></div>
             </>
             )}
 
             {/* STUDENT */}
 
             {(!isLoginMode && formState.inputs.role.value === 'student') && (
-            <>
-            <span className="flex items-center justify-between"><span>{selectSection}:&nbsp;</span><Select id="section" name="section" label={selectSection} arrayOfData={sections} onSelect={inputHandler} /></span>
-            <Input element="input" id="lrn" name="lrn" type="number" label="LRN:&nbsp;" onInput={inputHandler} />
-            </>
+            <div><span className="flex items-center justify-between"><span>{selectSection}:&nbsp;</span><Select id="section" name="section" label={selectSection} arrayOfData={sections} onSelect={inputHandler} className="w-auto" display="inline-block" variant="simple" size="normal2" /></span>
+            <Input element="input" id="lrn" name="lrn" type="number" label="LRN:&nbsp;" onInput={inputHandler} size="normalEven" variant="simple" className={inputClassName} />
+            </div>
             )}
 
             {/* ADMIN */}
 
             {(!isLoginMode && formState.inputs.role.value === 'admin') && (
             <>
-            <br/><hr/>
-            <br/>
-            <span className="flex items-center justify-between"><span>{selectAdviseeSection}:&nbsp;</span><Select id="adviseeSection" name="adviseeSection" label={selectAdviseeSection} arrayOfData={sections} onSelect={inputHandler} disabled={isNonTeaching} /></span>
+            <div className="py-3"><hr/></div>
+            <div className="flex items-center justify-between"><span className="">{selectAdviseeSection}:&nbsp;</span><Select id="adviseeSection" name="adviseeSection" label={selectAdviseeSection} arrayOfData={sections} onSelect={inputHandler} disabled={isNonTeaching} className="w-auto" display="inline-block" variant="simple" size="normal2" /></div>
             {((formState.inputs.adviseeSection.value && formState.inputs.adviseeSection.value !== selectAdviseeSection)) && (
                 <>
-                <span className={`${isNonTeaching ? "opacity-50" : "" } ml-5 px-4 max-w-md duration-300 py-2 my-3 bg-indigo-400 rounded-lg flex flex-col shadow-md`}><span className="text-lg border-b border-indigo-300 mb-2 py-1">{sections.find(doc => doc.value === formState.inputs.adviseeSection.value).name}</span><span>Advisee Section</span></span>
+                <div className="py-1"></div>
+                <span className={`${isNonTeaching ? "opacity-50" : "" } ml-5 px-4 max-w-md duration-300 py-2 my-3 bg-indigo-100 rounded-lg flex flex-col shadow-sm`}>
+                    <span className="text-lg border-b border-indigo-300 mb-2 py-1">{sections.find(doc => doc.value === formState.inputs.adviseeSection.value).name}</span>
+                    <span>Advisee Section</span>
+                </span>
+                
                 </>
-            )}<br/>
-
-            <span>Add Subject Classes</span><br/>
+            )}
+            <div className="py-2"></div>
+            <div><span className="">Add Subject Classes</span><br/>
             <span className="text-center w-full">
-            I teach&nbsp;
-            <Select variant="secondary" size="small" id="subject" name="subject" label={whatSubject} arrayOfData={subjects} onSelect={midInputHandler} display="inline-block" disabled={isNonTeaching} />&nbsp;
-            at&nbsp;
-            <Select id="section" name="section" label={whatSection} arrayOfData={sections} onSelect={midInputHandler} display="inline-block" disabled={isNonTeaching} />&nbsp;
-            <Button variant="secondary" size="small" type="button" onClick={addSubjectClassHandler} disabled={isNonTeaching} >
-                Add
-            </Button>
-            </span><br/>
+                <small className="text-xs text-gray-700">I teach&nbsp;</small>
+                <Select  id="subject" name="subject" label={whatSubject} arrayOfData={subjects} onSelect={midInputHandler} display="inline-block" disabled={isNonTeaching} className="w-auto mx-1" variant="simple" size="small" />&nbsp;
+                <small className="text-xs text-gray-700">at&nbsp;</small>
+                <Select id="section" name="section" label={whatSection} arrayOfData={sections} onSelect={midInputHandler} display="inline-block" disabled={isNonTeaching} className="w-autoo mx-1"  variant="simple" size="small" />&nbsp;
+                <Button variant="secondary" size="small" type="button" onClick={addSubjectClassHandler} disabled={isNonTeaching} >
+                    Add
+                </Button>
+            </span>
+            </div>
             {(Object.keys(formState.inputs.subjectClasses.value).length !== 0) && (
             <>
+            <div className="py-2"></div>
             <span className="mt-2 inline-block">Subject Classes:</span>
             <ul className={`${isNonTeaching ? "opacity-50" : "" } pl-5 max-w-md duration-300`}>
                 {(Object.keys(formState.inputs.subjectClasses.value).map((section, i) => (
-                    <li key={i} className="px-4 py-2 my-3 bg-indigo-400 rounded-lg shadow-md"><span className="flex items-center justify-between mb-2 py-1 border-b border-indigo-300"><span className="text-lg">{sections.find(doc => doc.value === section).name}</span> <Button disabled={isNonTeaching} pill={true} className="hover:hover:bg-red-500" variant="secondary" size="small" onClick={() => { delete formState.inputs.subjectClasses.value[section]; setRender((prev) => !prev); }}>X</Button></span>
+                    <li key={i} className="px-4 py-2 my-3 bg-indigo-100 rounded-lg shadow-md"><span className="flex items-center justify-between mb-2 py-1 border-b border-indigo-300"><span className="text-lg">{sections.find(doc => doc.value === section).name}</span> <Button disabled={isNonTeaching} pill={true} className="hover:hover:bg-red-500" variant="secondary" size="small" onClick={() => { delete formState.inputs.subjectClasses.value[section]; setRender((prev) => !prev); }}>X</Button></span>
                     <ul>
                         {(formState.inputs.subjectClasses.value[section].map((subject, j) => (
                             <li key={j} className="inline-block mr-6">{subjects.find(doc => doc.value === subject).name}</li>
@@ -341,9 +348,11 @@ const Auth = (props) => {
                     </li>
                 ))
                 )}
-            </ul><br/>
+            </ul>
             </>
-            )}<Input id="nonTeaching" name="nonTeaching" element="input" type="checkbox" label="&nbsp;Non-teaching staff" labelPosition="right" onInput={inputHandler} width="w-max" checked ={isNonTeaching} containerClassName="w-max my-2" onClick={() => { setIsNonTeaching(prev => !prev) } } /><br/><hr/><br/>
+            )}<div className="py-3"></div>
+            <Input id="nonTeaching" name="nonTeaching" element="input" type="checkbox" label="&nbsp;Non-teaching staff" labelPosition="right" onInput={inputHandler} width="w-max" checked ={isNonTeaching} containerClassName="w-max my-2" onClick={() => { setIsNonTeaching(prev => !prev) } } />
+            <div className="py-3"><hr/></div>
             </>
             )}
 
@@ -359,13 +368,14 @@ const Auth = (props) => {
 
             {/* GLOBAL */}
 
-            <Input id="email" name="email" element="input" type="email" label="E-mail:&nbsp;" onInput={inputHandler} placeholder="name@company.com"/>
+            <Input id="email" name="email" element="input" type="email" label="E-mail:&nbsp;" onInput={inputHandler} placeholder="name@provider.com" size="normalEven" variant="simple" className={inputClassName} />
             <Input id="password" name="password" element="input" type="password" label="Password:&nbsp;" placeholder="••••••••"
-                onInput={inputHandler} />
-            <Button type="submit" size="small" className="mt-3">{isLoginMode ? 'LOGIN' : 'SIGN UP'}</Button>
-            <Button type="button" variant="secondary" size="small" onClick={switchModeHandler} >
-                SWITCH TO {isLoginMode ? 'SIGN UP' : 'LOGIN'}
-            </Button>
+                onInput={inputHandler} size="normalEven" variant="simple" className={`${inputClassName} mt-2`} />
+            <div className="pt-4"><Button type="submit" variant="primary">{isLoginMode ? 'LOGIN' : 'SIGN UP'}</Button>
+                <Button type="button" variant="secondary" onClick={switchModeHandler} >
+                    SWITCH TO {isLoginMode ? 'SIGN UP' : 'LOGIN'}
+                </Button>
+            </div>
             </form>
         </div> </div>
     );

@@ -13,11 +13,11 @@ const classes = {
     },
     variant: {
         primary: 'bg-blue-500 hover:bg-blue-600 focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50 text-white',
-        secondary: 'bg-gray-200 hover:bg-blue-500 focus:ring-4 focus:ring-indigo-500 focus:ring-opacity-50 text-gray-900 hover:text-white ',
+        secondary: 'text-white bg-indigo-400 hover:bg-blue-600 focus:ring-4 focus:ring-indigo-200 focus:ring-opacity-50 hover:text-white ',
         danger: 'bg-red-500 hover:bg-red-800 focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 text-white',
         cta: 'bg-gradient-to-r hover:bg-gradient-to-l from-indigo-600 to-sky-400 text-white py-2 px-6 md:ml-8 hover:bg-indigo-400 duration-500',
         transparent: 'border hover:bg-indigo-100 hover:text-indigo-900',
-        blue: "text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300"
+        blue: "text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300",
     }
 }
 

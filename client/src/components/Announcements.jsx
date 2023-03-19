@@ -3,18 +3,20 @@ import Announcement from './Announcement';
 import AddAnnouncement from './AddAnnouncement';
 import { MdOutlineAdd } from 'react-icons/md';
 import { useCustomModal } from './contexts/CustomModalContext';
+import Spinner from './Spinner';
 
 const Announcements = ({announcements, isAnnouncementsReady, user, mode, ...props}) => {
     const { setCustomModal } = useCustomModal();
     const [announcementsSeeAll, setAnnouncementsSeeAll] = useState(false);
 
   return (
-    <div className={`flex flex-col space-y-2 ${props.className && props.className}`}>
+    <div className={`flex flex-col space-y-2 ${props.className && props.className} rounded-lg border-indigo-300 border-opacity-50 border-2 p-5 lg:p-6 xl:p-8 shadow-lg `}>
       <div className="flex justify-between flex-wrap">
         <h2 className="pr-16">Announcements</h2>
         {user.role === "admin" || user.role === "superadmin" ? <span className="flex items-center hover:underline" onClick={() => {setCustomModal(<AddAnnouncement mode={mode} setRefetch={props.setRefetch} params={props.params}/>)}}>
           <MdOutlineAdd size={20} className="text-white"/>
-          <h5>Add Announcement</h5></span> : <></>}
+          <h5>Add Announcement</h5>
+        </span> : <></>}
       </div>
       {isAnnouncementsReady ? announcements.length !== 0 ?
       <div className="flex flex-col space-y-3">
@@ -25,7 +27,7 @@ const Announcements = ({announcements, isAnnouncementsReady, user, mode, ...prop
         </ul>
         <p className="text-center hover:underline" onClick={() => {setAnnouncementsSeeAll(!announcementsSeeAll)}}>{announcementsSeeAll ? 'See less' : 'See all'}</p>
       </div> : <span>No Announcements</span>
-      : <span>Loading...</span>}
+      : <Spinner/>}
     </div>
   )
 }

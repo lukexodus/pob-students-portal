@@ -184,7 +184,7 @@ router.post('/register', async (req, res, next) => {
                     return;
                 }
                 for (const subject of subjects) {
-                    const requirementsCollection = await db.collection(`${await getSchoolYear()}.${newUser.section}.${subject}.requirements`);
+                    const requirementsCollection = db.collection(`${await getSchoolYear()}.${newUser.section}.${subject}.requirements`);
                     const updateResult = await requirementsCollection.updateMany({}, {"$push": {"statusReport": {_id: id, firstName: newUser.firstName, lastName: newUser.lastName, passed: false, confirmedPassed: false}}})
                     if (!updateResult.modifiedCount) {
                         console.log(`Student not added to requirements in ${subject}`)
@@ -507,7 +507,7 @@ router.delete('/users', passport.authenticate('superadmin', { session: false, fa
             let noStudentsRemovedFromRequirements = true;
             for (const section of sections) {
                 for (const subject of sectionsTabulationSubjects[section]) {
-                    const requirementsCollection = await db.collection(`${await getSchoolYear()}.${section}.${subject}.requirements`);
+                    const requirementsCollection = db.collection(`${await getSchoolYear()}.${section}.${subject}.requirements`);
                     const objectIds = sectionsTabulationObjectIds[section];
                     const updateResult = await requirementsCollection.updateMany(
                         {"statusReport": {"$elemMatch": {"_id": {"$in": objectIds}}}}, 
@@ -524,32 +524,17 @@ router.delete('/users', passport.authenticate('superadmin', { session: false, fa
             }
         } else if (category === 'admin') {
             const involvedObjectIdsList = [];
-            const sections = [];
-            const subjects = [];
+            const sectionsTabulationSubjects = JSON.parse(req.query.sectionsTabulation);
+            const sections = Object.keys(sectionsTabulationSubjects);
+            const subjects = JSON.parse(req.query.subjects);
             const usersDocs = JSON.parse(req.query.usersDocs);
-            let someAreAdvisers = false;
+            const someAreAdvisers = JSON.parse(req.query.someAreAdvisers);
 
             for (let userDoc of usersDocs) {
                 const objectId = new ObjectId(userDoc._id);
 
                 targetObjectIdsList.push(objectId)
                 involvedObjectIdsList.push(objectId)
-
-                if (!userDoc.nonTeaching) {
-                    if (userDoc.adviseeSection) {
-                        someAreAdvisers= true;
-                    }
-                    for (const section of Object.keys(userDoc.subjectClasses)) {    
-                        if (!sections.includes(section)) {
-                            sections.push(section)
-                        }
-                        for (const subject of userDoc.subjectClasses[section]) {
-                            if (!subjects.includes(subject)) {
-                                subjects.push(subject)
-                            }
-                        }
-                    }
-                }
             }
 
             if (someAreAdvisers) {
@@ -591,6 +576,18 @@ router.delete('/users', passport.authenticate('superadmin', { session: false, fa
                     console.log("Failed to require logout from involved users")
                     res.json({success: false, msg: 'An error occured'})
                     return
+                }
+
+                for (const section of Object.keys(sectionsTabulationSubjects)) {
+                    for (const subject of sectionsTabulationSubjects[section]) {
+                        const requirementsCollection = db.collection(`${await getSchoolYear()}.${section}.${subject}.requirements`);
+                        const dropResult = await requirementsCollection.drop();
+                        if (!dropResult) {
+                            console.log("Failed to remove requirements")
+                            res.json({success: false, msg: 'An error occured'})
+                            return
+                        }
+                    }
                 }
             }
         }

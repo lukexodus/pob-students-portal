@@ -11,6 +11,6 @@ module.exports = {
         'md': {'min': '838px'}
       }
     },
-  },
-  plugins: [],
+    plugins: [],
+  }
 }

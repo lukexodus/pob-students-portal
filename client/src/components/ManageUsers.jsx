@@ -111,18 +111,50 @@ const ManageUsers = () => {
 
             if (category === 'student') {
                 const sectionsTabulation = {};
-                for (let id of ids) {
-                    const user = studentUsers.find(userObject => userObject._id === id);
-                    if ((typeof sectionsTabulation[user.section]) === 'undefined') {
-                        sectionsTabulation[user.section] = [user._id];
+                for (let userDoc of usersDocs) {
+                    if ((typeof sectionsTabulation[userDoc.section]) === 'undefined') {
+                        sectionsTabulation[userDoc.section] = [userDoc._id];
                     } else {
-                        sectionsTabulation[user.section].push(user._id)
+                        sectionsTabulation[userDoc.section].push(userDoc._id)
                     }
                 }
                 params.sectionsTabulation = JSON.stringify(sectionsTabulation);
                 params.ids = JSON.stringify(ids);
             } else if (category === 'admin') {
-                params.usersDocs = JSON.stringify(usersDocs);
+                const sectionsTabulation = {};
+                const subjects = [];
+                let someAreAdvisers = false;
+                for (let userDoc of usersDocs) {
+                    if (!userDoc.nonTeaching) {
+                        if (userDoc.adviseeSection) {
+                            someAreAdvisers= true;
+                        }
+                    }
+                    for (const section of Object.keys(userDoc.subjectClasses)) {
+                        for (const subject of userDoc.subjectClasses[section]) {
+                            if (!subjects.includes(subject)) {
+                                subjects.push(subject)
+                            }
+                            if ((typeof sectionsTabulation[section]) === 'undefined') {
+                                sectionsTabulation[section] = [subject];
+                            } else {
+                                if (!sectionsTabulation[section].includes(subject)) {
+                                    sectionsTabulation[userDoc.section].push(subject)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                params.sectionsTabulation = JSON.stringify(sectionsTabulation);
+                params.someAreAdvisers = JSON.stringify(someAreAdvisers);
+                params.subjects = JSON.stringify(subjects);
+                params.usersDocs = JSON.stringify(usersDocs.map(userDoc => {
+                    delete userDoc.firstName;
+                    delete userDoc.lastName;
+                    delete userDoc.email;
+                    return userDoc
+                }));
             }
 
             axios.delete('/api/v1/users/users' , {

@@ -4,7 +4,7 @@ const { connectToDB } = require('../config/database');
 const { getSchoolYear, getSections, getSubjects } = require('../lib/services');
 require('dotenv').config();
 const { syncHandler } = require('../lib/middlewares');
-const { ObjectId } = require('mongodb');
+const { ObjectId, CURSOR_FLAGS } = require('mongodb');
 
 router.use('/users', require('./users'));
 
@@ -178,8 +178,6 @@ router.delete('/announcements', passport.authenticate('admins', { session: false
         const announcementsCollection = db.collection(`${await getSchoolYear()}.announcements`)
         const deleteResult = await announcementsCollection.deleteOne({_id: new ObjectId(_id), author: userId});
 
-        console.log("deleteResult", deleteResult);
-
         if (deleteResult.deletedCount) {
             res.json({success: true, msg: "Announcement deleted"})
         } else {
@@ -196,7 +194,7 @@ router.delete('/announcements', passport.authenticate('admins', { session: false
 router.post('/requirements', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
     const { requirement, details, deadlineDateTime, announceDateTime, section, subject } = req.body;
 
-    const doc = { requirement, deadlineDateTime: new Date(deadlineDateTime), announceDateTime: new Date(announceDateTime) }
+    const doc = { requirement, deadlineDateTime: new Date(deadlineDateTime), announceDateTime: new Date(announceDateTime), passedNum: 0 }
     if (details) {
         doc.details = details;
     }
@@ -210,7 +208,7 @@ router.post('/requirements', passport.authenticate('admin', { session: false, fa
         const cursor = usersCollection.find(
             { "_id": { "$in": sectionDoc.students } },
             { projection: { firstName: 1, lastName: 1, _id: 1 } }
-          )
+        )
         const students = await cursor.toArray()
         const studentsWithInitialScores = students.map(student => { return {...student, passed: false, confirmedPassed: false} })
 
@@ -229,6 +227,64 @@ router.post('/requirements', passport.authenticate('admin', { session: false, fa
     } catch (err) {
         console.log("Error adding requirement");
         res.json({succes: false, msg: "Error adding requirement"})
+    }
+})
+
+router.get('/requirements', passport.authenticate('user', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+    const mode = req.query?.mode;
+    const subject = req.query.subject;
+    const section = req.query.section;
+    const user = req.user;
+    const requirementId = req.query.requirementId
+    const status = req.query.status;
+
+    console.log("status", status);
+
+    try {
+        const db = await connectToDB();
+        const requirementsCollection = db.collection(`${await getSchoolYear()}.${section}.${subject}.requirements`);
+        const sectionsCollection = db.collection(`${await getSchoolYear()}.sections`);
+        const sectionDoc = await sectionsCollection.findOne({section: section}, {studentsNum: 1, _id: 0});
+        const studentsNum = sectionDoc.studentsNum;
+
+        let projection = {};
+        let query = {}
+        if (user.role === 'admin' && !user.nonTeaching) {
+            if (mode === 'previewAll') {
+                projection.statusReport = 0;
+                if (status === 'incomplete') {
+                    query = {passedNum: {"$ne": studentsNum}};
+                } else if (status === 'completed') {
+                    query = {passedNum: studentsNum};
+                }
+            } else if (mode === 'statusReport') {
+                projection.statusReport = 1;
+                projection._id = 0;
+                query._id = new ObjectId(requirementId);
+            } else if (mode === 'fullFetchOne') {
+                query._id = new ObjectId(requirementId);
+            }
+        } else if (user.role === 'student') {
+            if (status === 'unfinished') {
+                query.statusReport = {"$elemMatch": {"_id": req.user._id, confirmedPassed: false}};
+            } else if (status === 'finished') {
+                query.statusReport = {"$elemMatch": {"_id": req.user._id, confirmedPassed: true}};
+            }
+            projection = {"statusReport.$": 1, requirement: 1, deadlineDateTime: 1, announceDateTime: 1, passedNum: 1, details: 1}
+        }
+
+        const cursor = requirementsCollection.find(query, {projection: projection});
+        const requirements = await cursor.toArray();
+
+        if (cursor && requirements) {
+            res.json({success: true, msg: "Requirements fetched", requirements, studentsNum});
+        } else {
+            res.json({success: false, msg: "An error occured"});
+        }
+
+    } catch (err) {
+        console.log("Error fetching requirements");
+        res.json({succes: false, msg: "Error fetching requirements"})
     }
 })
 

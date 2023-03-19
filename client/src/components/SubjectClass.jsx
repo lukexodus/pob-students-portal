@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, useNavigate } from "react-router-dom";
+import useUpdateEffect from './hooks/useUpdateEffect'
 import { useData } from './contexts/DataContext';
 import { subjectIcons } from '../config/icons';
 import LinkButton from './LinkButton';
@@ -10,22 +11,29 @@ import { useToast } from './contexts/ToastContext';
 import Announcements from './Announcements';
 import Requirements from './Requirements';
 import axios from 'axios'
-import RequirementAdmin from './RequirementAdmin';
-
 
 const SubjectClass = () => {
   const params = useParams();
   const section = params?.section;
-  const subject = params?.subject
+  const subject = params?.subject;
+
   const { setToast } = useToast();;
   const { data } = useData();
   const { setCustomModal } = useCustomModal();
+
   const [announcements, setAnnouncements] = useState([]);
   const [isAnnouncementsReady, setIsAnnouncementsReady] = useState(false);
+
   const [requirements, setRequirements] = useState([]);
   const [isRequirementsReady, setIsRequirementsReady] = useState(false);
+  const [studentsNum, setStudentsNum] = useState(40);
+  const [requirementsTab, setRequirementsTab] = useState('');
+  const [unifinishedIncompleteReqs, setUnfinishedIncompleteReqs] = useState(null);
+  const [finishedCompletedReqs, setFinishedIncompleteReqs] = useState(null);
+
   const [navigated, setNavigated] = useState(false);
-  const [refetch, setRefetch] = useState(false);
+  const [announcementsRefetch, setAnnouncementsRefetch] = useState(false);
+  const [requirementsRefetch, setRequirementsRefetch] = useState(false);
 
   const navigate = useNavigate();
 
@@ -45,8 +53,53 @@ const SubjectClass = () => {
       console.log("(Fetch announcements) An error occured.")
       console.error(err);
     })
+  }, [navigated, announcementsRefetch])
 
-  }, [refetch, navigated])
+
+  useEffect(() => {
+    if (data) {
+      if (data.user.role === 'admin') {
+        setRequirementsTab('incomplete');
+      } else if (data.user.role === 'student') {
+        setRequirementsTab('unfinished');
+      }
+    }
+  }, [data])
+
+
+  useEffect(() => {
+    if (data && requirementsTab) {
+      if ((requirementsTab === 'incomplete' || requirementsTab === 'unfinished') && unifinishedIncompleteReqs) {
+        setRequirements(unifinishedIncompleteReqs);
+        return
+      } else if ((requirementsTab === 'completed' || requirementsTab === 'finished') && finishedCompletedReqs) {
+        setRequirements(finishedCompletedReqs);
+        return
+      }
+      axios.get('/api/v1/requirements', { params: {
+        mode: "previewAll", section, subject, status: requirementsTab
+      } })
+      .then(res => {
+        if (res.data.success) {
+          if (requirementsTab === 'incomplete' || requirementsTab === 'unfinished') {
+            setUnfinishedIncompleteReqs(res.data.requirements)
+          } else if (requirementsTab === 'completed' || requirementsTab === 'finished') {
+            setFinishedIncompleteReqs(res.data.requirements)
+          }
+          setRequirements(res.data.requirements);
+          setStudentsNum(res.data.studentsNum);
+          setIsRequirementsReady(true);
+        } else {
+          setToast({message: "Failed to fetch requirements.", icon: "cross"});
+        }
+      })
+      .catch(err => {
+        console.log("(Fetch announcements) An error occured.")
+        console.error(err);
+      })
+    }
+  }, [requirementsRefetch, requirementsTab, navigated, data])
+
 
   const [isLocalDataReady, setIsLocalDataReady] = useState(false);
   const [subjects, setSubjects] = useState([]);
@@ -92,7 +145,7 @@ const SubjectClass = () => {
         </div>
 
         {data.user.role === 'admin' ? 
-        <div className="w-full flex flex-col space-y-10">
+        <div className="w-full flex flex-col space-y-6 lg:space-y-7">
           <div>
           <h2>Add</h2>
           <div className="pt-3 flex flex-row flex-wrap">
@@ -100,14 +153,14 @@ const SubjectClass = () => {
             <LinkButton link="/achievement" name="Achievement"/>
           </div>
           </div>
-          <Announcements announcements={announcements} isAnnouncementsReady={isAnnouncementsReady} user={data.user} mode="subjectClass" setRefetch={setRefetch} params={params} />
-          <Requirements requirements={requirements} isRequirementsReady={isRequirementsReady} user={data.user} params={params} />
+          <Announcements announcements={announcements} isAnnouncementsReady={isAnnouncementsReady} user={data.user} mode="subjectClass" setRefetch={setAnnouncementsRefetch} params={params} />
+          <Requirements requirements={requirements} isRequirementsReady={isRequirementsReady} user={data.user} params={params} studentsNum={studentsNum} setRefetch={setRequirementsRefetch} defaultTab={requirementsTab} tab={requirementsTab} setTab={setRequirementsTab} />
         </div> 
         : 
         data.user.role === 'student' ? 
         <>
-          <Announcements announcements={announcements} isAnnouncementsReady={isAnnouncementsReady} user={data.user} mode="subjectClass" setRefetch={setRefetch} params={params} />
-          <Requirements requirements={requirements} isRequirementsReady={isRequirementsReady} user={data.user} params={params} />
+          <Announcements announcements={announcements} isAnnouncementsReady={isAnnouncementsReady} user={data.user} mode="subjectClass" setRefetch={setAnnouncementsRefetch} params={params} />
+          <Requirements requirements={requirements} isRequirementsReady={isRequirementsReady} user={data.user} params={params} studentsNum={studentsNum} setRefetch={setRequirementsRefetch} defaultTab={requirementsTab} tab={requirementsTab} setTab={setRequirementsTab} />
         </>
          : 
         <></>}
