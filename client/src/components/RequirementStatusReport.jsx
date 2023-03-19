@@ -63,7 +63,7 @@ const RequirementStatusReport = ({ requirement, params, setIsStatusReportOpen, s
       .then(res => {
         if (res.data.success) {
           setToast({ message: res.data.msg, icon: 'check', lifetime: 7000 })
-          setRefetchStatusReport(!refetchStatusReport);
+          setIsStatusReportOpen(false);
           setRefetch(prev => !prev);
         } else {
           setToast({ message: res.data.msg, icon: 'cross' })
@@ -76,6 +76,25 @@ const RequirementStatusReport = ({ requirement, params, setIsStatusReportOpen, s
         setusersToBeUpdatedIdsLength(0);
         usersToBeUpdatedIds = [];
         setIsRequirementStatusReportReady(true);
+      })
+  }
+
+  const deleteRequirementHandler = (id) => {
+    axios.delete('/api/v1/requirements', {
+      params: { requirementId: id, section, subject }
+    })
+      .then(res => {
+        if (res.data.success) {
+          setToast({ message: "Requirement deleted successfully", icon: 'check', lifetime: 5000 });
+          setIsStatusReportOpen(false);
+          setRefetch(prev => !prev);
+        } else {
+          setToast({ message: "An error occured", icon: 'cross' });
+        }
+      })
+      .catch(err => {
+        console.log("(Delete requirement) An error occured");
+        console.error(err);
       })
   }
 
@@ -99,9 +118,6 @@ const RequirementStatusReport = ({ requirement, params, setIsStatusReportOpen, s
 
       <div className="flex flex-col space-y-3">{isRequirementStatusReportReady ?
         <>
-          <div className="flex justify-end">
-            <Button className="" variant="danger" size="small" type="button" onClick={() => { setAsPassedHandler(usersToBeUpdatedIds) }} disabled={usersToBeUpdatedIdsLength === 0} shouldRender={shouldRender}>Set as passed</Button>
-          </div>
           <Table headersList={['Name', 'Status', 'Select']} itemsList={
             requirementDoc.statusReport.map(studentStatusObj => {
               const lastCell = studentStatusObj.passed && studentStatusObj.confirmedPassed ?
@@ -115,6 +131,10 @@ const RequirementStatusReport = ({ requirement, params, setIsStatusReportOpen, s
               ]
             })
           } />
+          <div className="flex justify-between">
+            <Button variant="danger" size="small" type="button" onClick={() => { deleteRequirementHandler(requirement._id) }} shouldRender={shouldRender}>Delete Requirement</Button>
+            <Button className="" variant="primary" size="small" type="button" onClick={() => { setAsPassedHandler(usersToBeUpdatedIds) }} disabled={usersToBeUpdatedIdsLength === 0} shouldRender={shouldRender}>Set as passed</Button>
+          </div>
         </>
         :
         <Spinner />}</div>

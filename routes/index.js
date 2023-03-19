@@ -319,9 +319,9 @@ router.patch('/requirements', passport.authenticate('user', { session: false, fa
 
             if (updateResult.modifiedCount) {
                 res.json({success: true, msg: "Requirement updated"})
-                const updateResult2 = await requirementsCollection.updateOne({_id: requirementObjectId}, {"$inc": {"passedNum" : updateResult.modifiedCount}})
+                const updateResult2 = await requirementsCollection.updateOne({_id: requirementObjectId}, {"$inc": {"passedNum" : userObjectIds.length}})
                 if (!updateResult2.modifiedCount) {
-                    console.log(`Failed to update passedNum (number of students updated: ${updateResult.modifiedCount})`)
+                    console.log(`Failed to update passedNum (number of students (to be) updated: ${userObjectIds.length})`)
                     res.json({success: false, msg: "An error occured"})
                 }
             } else {
@@ -332,6 +332,30 @@ router.patch('/requirements', passport.authenticate('user', { session: false, fa
     } catch (err) {
         console.log("Error updating requirement");
         res.json({succes: false, msg: "Error updating requirement"})
+    }
+})
+
+router.delete('/requirements', passport.authenticate('admin', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+    const { subject, section, requirementId } = req.query;
+    console.log("req.query", req.query);
+
+    try {
+        const db = await connectToDB();
+
+        const requirementsCollection = db.collection(`${await getSchoolYear()}.${section}.${subject}.requirements`);
+        const deleteResult = await requirementsCollection.deleteOne({_id: new ObjectId(requirementId)});
+
+        console.log("deleteResult", deleteResult);
+
+        if (deleteResult.deletedCount) {
+            res.json({success: true, msg: "Requirement deleted"})
+        } else {
+            res.json({success: false, msg: "An error occured"})
+        }
+
+    } catch (err) {
+        console.log("Error deleting requirement");
+        res.json({succes: false, msg: "Error deleting requirement"})
     }
 })
 
