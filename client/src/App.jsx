@@ -42,9 +42,9 @@ axios.interceptors.response.use(
   (res) => {
     if (isLoggedIn()) {
       if (res.data.logoutRequired && res.data.logoutRequired === true) {
-          logout();
-          localStorage.setItem("authMessage", "There has been some school structural changes. Relogin required.");
-          window.location.href = '/auth'
+        logout();
+        localStorage.setItem("authMessage", "There has been some school structural changes. Relogin required.");
+        window.location.href = '/auth'
       } else {
         localStorage.removeItem("authMessage");
       }
@@ -57,7 +57,7 @@ axios.interceptors.response.use(
     } else if (error.response.status === 500) {
       console.log('Error: Internal server error');
     }
-    
+
     return Promise.reject(error);
   }
 );
@@ -69,32 +69,32 @@ const App = () => {
         <ModalsSpace>
           <Routes>
 
-            <Route path='/auth' element={<Layout><Auth/></Layout>}/>
+            <Route path='/auth' element={<Layout><Auth /></Layout>} />
 
-            <Route path='/' element={<Layout><Home/></Layout>}/>
+            <Route path='/' element={<Layout><Home /></Layout>} />
 
             <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>}>
 
-              <Route index element={<Layout><Main/></Layout>}/>
+              <Route index element={<Layout><Main /></Layout>} />
 
-              <Route path="sections" element={<Layout><Sections/></Layout>}/>
-              <Route path="inventory" element={<Layout><Inventory/></Layout>}/>
-              <Route path="attendance" element={<Layout><Attendance/></Layout>}/>
-              <Route path="report-card" element={<Layout><ReportCard/></Layout>}/>
-              <Route path="profile" element={<Layout><Profile/></Layout>}/>
+              <Route path="sections" element={<Layout><Sections /></Layout>} />
+              <Route path="inventory" element={<Layout><Inventory /></Layout>} />
+              <Route path="attendance" element={<Layout><Attendance /></Layout>} />
+              <Route path="report-card" element={<Layout><ReportCard /></Layout>} />
+              <Route path="profile" element={<Layout><Profile /></Layout>} />
 
-              <Route path='admin' element={<Layout><RequireAdmins><Outlet/></RequireAdmins></Layout>}>
-                <Route path='lrn' element={<LRN/>} />
-                <Route path='requests' element={<Requests/>} />
+              <Route path='admin' element={<Layout><RequireAdmins><Outlet /></RequireAdmins></Layout>}>
+                <Route path='lrn' element={<LRN />} />
+                <Route path='requests' element={<Requests />} />
               </Route>
 
-              <Route path='superadmin' element={<Layout><RequireSuperadmin><Outlet/></RequireSuperadmin></Layout>}>
-                <Route path='sections' element={<ManageSections/>} />
-                <Route path='subjects' element={<ManageSubjects/>} />
-                <Route path='users' element={<ManageUsers/>} />
+              <Route path='superadmin' element={<Layout><RequireSuperadmin><Outlet /></RequireSuperadmin></Layout>}>
+                <Route path='sections' element={<ManageSections />} />
+                <Route path='subjects' element={<ManageSubjects />} />
+                <Route path='users' element={<ManageUsers />} />
               </Route>
 
-              <Route path=":section/:subject" element={<Layout><SubjectClass/></Layout>}/>
+              <Route path=":section/:subject" element={<Layout><SubjectClass /></Layout>} />
 
             </Route>
 

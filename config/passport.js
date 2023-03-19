@@ -36,6 +36,60 @@ module.exports = (passport) => {
         
     }));
 
+    passport.use("student", new JwtStrategy(options, async (payload, done) => {
+        try {
+            const db = await connectToDB();
+            const usersCollection = db.collection('users');
+    
+            const user = await usersCollection.findOne({ _id: new ObjectId(payload.sub) });
+    
+            if (user && user.role === "student") {
+                return done(null, user);
+            } else {
+                return done(null, false);
+            }
+        } catch (err) {
+            done(err, null);
+        }
+        
+    }));
+
+    passport.use("member", new JwtStrategy(options, async (payload, done) => {
+        try {
+            const db = await connectToDB();
+            const usersCollection = db.collection('users');
+    
+            const user = await usersCollection.findOne({ _id: new ObjectId(payload.sub) });
+    
+            if (user && (user.role === "student" || user.role === "admin")) {
+                return done(null, user);
+            } else {
+                return done(null, false);
+            }
+        } catch (err) {
+            done(err, null);
+        }
+        
+    }));
+
+    passport.use("parent", new JwtStrategy(options, async (payload, done) => {
+        try {
+            const db = await connectToDB();
+            const usersCollection = db.collection('users');
+    
+            const user = await usersCollection.findOne({ _id: new ObjectId(payload.sub) });
+    
+            if (user && user.role === "parent") {
+                return done(null, user);
+            } else {
+                return done(null, false);
+            }
+        } catch (err) {
+            done(err, null);
+        }
+        
+    }));
+
     passport.use("admin", new JwtStrategy(options, async (payload, done) => {
         try {
             const db = await connectToDB();

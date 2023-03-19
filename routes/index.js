@@ -258,12 +258,15 @@ router.get('/requirements', passport.authenticate('user', { session: false, fail
                     query = {passedNum: studentsNum};
                 }
             } else if (mode === 'statusReport') {
-                projection.statusReport = 1;
-                projection._id = 0;
-                query._id = new ObjectId(requirementId);
-            } else if (mode === 'fullFetchOne') {
-                query._id = new ObjectId(requirementId);
+                const requirementDoc = await requirementsCollection.findOne({_id: new ObjectId(requirementId)}, {projection: {statusReport: 1, _id: 0}});
+
+                if (requirementDoc) {
+                    res.json({success: true, msg: "Requirement fetched", requirementDoc});
+                } else {
+                    res.json({success: false, msg: "An error occured"});
+                }
             }
+
         } else if (user.role === 'student') {
             if (status === 'unfinished') {
                 query.statusReport = {"$elemMatch": {"_id": req.user._id, confirmedPassed: false}};
@@ -273,18 +276,62 @@ router.get('/requirements', passport.authenticate('user', { session: false, fail
             projection = {"statusReport.$": 1, requirement: 1, deadlineDateTime: 1, announceDateTime: 1, passedNum: 1, details: 1}
         }
 
-        const cursor = requirementsCollection.find(query, {projection: projection});
-        const requirements = await cursor.toArray();
+        if ((user.role === 'admin' && !user.nonTeaching && mode === 'previewAll') || user.role === 'student') {
+            const cursor = requirementsCollection.find(query, {projection: projection});
+            const requirements = await cursor.toArray();
 
-        if (cursor && requirements) {
-            res.json({success: true, msg: "Requirements fetched", requirements, studentsNum});
-        } else {
-            res.json({success: false, msg: "An error occured"});
+            if (cursor && requirements) {
+                res.json({success: true, msg: "Requirements fetched", requirements, studentsNum});
+            } else {
+                res.json({success: false, msg: "An error occured"});
+            }
         }
 
     } catch (err) {
         console.log("Error fetching requirements");
         res.json({succes: false, msg: "Error fetching requirements"})
+    }
+})
+
+router.patch('/requirements', passport.authenticate('user', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+    const { requirementId, userId, userIds, mode, subject, section } = req.body;
+
+    try {
+        const db = await connectToDB();
+
+        const requirementsCollection = db.collection(`${await getSchoolYear()}.${section}.${subject}.requirements`)
+        const requirementObjectId = new ObjectId(requirementId);
+
+        if (mode === 'setAsPassed') {
+            const userObjectId = new ObjectId(userId);
+
+            const updateResult = await requirementsCollection.updateOne({_id: requirementObjectId, statusReport: {"$elemMatch": {"_id": userObjectId}}}, {"$set": {"statusReport.$.passed": true}});
+
+            if (updateResult.modifiedCount) {
+                res.json({success: true, msg: "Requirement updated"})
+            } else {
+                res.json({success: false, msg: "An error occured"})
+            }
+        } else if (mode === 'confirmAsPassed') {
+            const userObjectIds = userIds.map(userId => new ObjectId(userId));
+
+            const updateResult = await requirementsCollection.updateOne({_id: requirementObjectId}, {"$set": {"statusReport.$[elem].passed": true, "statusReport.$[elem].confirmedPassed": true}}, {"arrayFilters": [{"elem._id": {"$in": userObjectIds}}]});
+
+            if (updateResult.modifiedCount) {
+                res.json({success: true, msg: "Requirement updated"})
+                const updateResult2 = await requirementsCollection.updateOne({_id: requirementObjectId}, {"$inc": {"passedNum" : updateResult.modifiedCount}})
+                if (!updateResult2.modifiedCount) {
+                    console.log(`Failed to update passedNum (number of students updated: ${updateResult.modifiedCount})`)
+                    res.json({success: false, msg: "An error occured"})
+                }
+            } else {
+                res.json({success: false, msg: "An error occured"})
+            }
+        }
+
+    } catch (err) {
+        console.log("Error updating requirement");
+        res.json({succes: false, msg: "Error updating requirement"})
     }
 })
 
