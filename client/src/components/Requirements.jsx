@@ -7,6 +7,8 @@ import RequirementStudent from './RequirementStudent';
 import Spinner from './Spinner';
 import ButtonGroup from './ButtonGroup';
 
+import { BsCardChecklist } from 'react-icons/bs'
+
 const RequirementStatusReport = lazy(() => import("./RequirementStatusReport"));
 
 const adminTabs = [
@@ -46,7 +48,7 @@ const Requirements = ({ requirements, isRequirementsReady, user, studentsNum, ta
   return (
     <div className={`flex flex-col space-y-2 ${props.className && props.className} border-indigo-300 border-opacity-50 border-2 p-5 lg:p-6 xl:p-8 shadow-lg rounded-lg`}>
       <div className="flex justify-between flex-wrap">
-        <h2 className="pr-32">Requirements</h2>
+        <h2 className="pr-32 flex items-center"><span className="mr-3"><BsCardChecklist /></span><span>Requirements</span></h2>
         {user.role === "admin" && !user.nonTeaching ? <span className="flex items-center hover:underline" onClick={() => { setCustomModal(<AddRequirement setRefetch={setRefetch} params={params} setIsStatusReportOpen={setIsStatusReportOpen} />) }}>
           <MdOutlineAdd size={20} className="text-white" />
           <h5 className="my-0">Add Requirement</h5>

@@ -14,7 +14,6 @@ const RequirementStatusReport = ({ requirement, params, setIsStatusReportOpen, s
   const [isRequirementStatusReportReady, setIsRequirementStatusReportReady] = useState(false);
   const [shouldRender, setShouldRender] = useState(false);
   const [usersToBeUpdatedIdsLength, setusersToBeUpdatedIdsLength] = useState(0);
-  const [refetchStatusReport, setRefetchStatusReport] = useState(false);
 
   const options = { month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric' };
   const deadlineDateTime = new Date(requirement.deadlineDateTime)
@@ -52,7 +51,7 @@ const RequirementStatusReport = ({ requirement, params, setIsStatusReportOpen, s
         console.log("(Fetch requirement status report) An error occured.")
         console.error(err);
       })
-  }, [refetchStatusReport])
+  }, [])
 
   const setAsPassedHandler = (userIds) => {
     setIsRequirementStatusReportReady(false);

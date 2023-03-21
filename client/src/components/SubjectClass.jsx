@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import useUpdateEffect from './hooks/useUpdateEffect'
 import { useData } from './contexts/DataContext';
 import { subjectIcons } from '../config/icons';

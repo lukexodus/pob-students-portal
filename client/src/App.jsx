@@ -1,61 +1,74 @@
-import React from 'react';
-import { Route, BrowserRouter as Router, Routes, Outlet } from 'react-router-dom';
+import React, { lazy, Suspense } from "react";
+import {
+  Route,
+  BrowserRouter as Router,
+  Routes,
+  Outlet,
+} from "react-router-dom";
 import axios from "axios";
-import { isLoggedIn, isLoggedOut, logout } from "./services/auth"
+import { isLoggedIn, isLoggedOut, logout } from "./services/auth";
 import { API_URL } from "./config/config";
 import Auth from "./components/Auth";
-import RequireAuth from './components/RequireAuth';
-import RequireAdmin from './components/RequireAdmin';
-import RequireAdmins from './components/RequireAdmins';
-import RequireSuperadmin from './components/RequireSuperadmin';
+import RequireAuth from "./components/RequireAuth";
+import RequireAdmin from "./components/RequireAdmin";
+import RequireAdmins from "./components/RequireAdmins";
+import RequireSuperadmin from "./components/RequireSuperadmin";
 import Layout from "./components/Layout";
-import LRN from "./components/LRN";
-import Requests from "./components/Requests";
-import Dashboard from './components/Dashboard';
-import Home from './components/Home';
-import Main from './components/Main';
-import SubjectClass from './components/SubjectClass';
-import ManageSubjects from './components/ManageSubjects';
-import ManageSections from './components/ManageSections';
-import ManageUsers from './components/ManageUsers';
-import Inventory from './components/Inventory';
-import Sections from './components/Sections';
-import Attendance from './components/Attendance';
-import ReportCard from './components/ReportCard';
-import ModalsSpace from './components/ModalsSpace';
-import Profile from './components/Profile';
+import Dashboard from "./components/Dashboard";
+import ModalsSpace from "./components/ModalsSpace";
+import Loading from "./components/Loading";
+import PageFallback1 from "./components/PageFallback1";
+
+const LRN = lazy(() => import("./components/LRN"));
+const Requests = lazy(() => import("./components/Requests"));
+const Home = lazy(() => import("./components/Home"));
+const SubjectClass = lazy(() => import("./components/SubjectClass"));
+const ManageSubjects = lazy(() => import("./components/ManageSubjects"));
+const ManageSections = lazy(() => import("./components/ManageSections"));
+const ManageUsers = lazy(() => import("./components/ManageUsers"));
+const Inventory = lazy(() => import("./components/Inventory"));
+const Sections = lazy(() => import("./components/Sections"));
+const Attendance = lazy(() => import("./components/Attendance"));
+const ReportCard = lazy(() => import("./components/ReportCard"));
+const Profile = lazy(() => import("./components/Profile"));
+const Main = lazy(() => import("./components/Main"));
 
 axios.defaults.baseURL = API_URL;
 
 axios.interceptors.request.use((req) => {
-  if (isLoggedOut()) { logout(); }
-  const idToken = localStorage.getItem('token');
+  if (isLoggedOut()) {
+    logout();
+  }
+  const idToken = localStorage.getItem("token");
   if (isLoggedIn()) {
-    req.headers['Authorization'] = idToken;
+    req.headers["Authorization"] = idToken;
     return req;
   } else {
     return req;
   }
-})
+});
 
 axios.interceptors.response.use(
   (res) => {
     if (isLoggedIn()) {
       if (res.data.logoutRequired && res.data.logoutRequired === true) {
         logout();
-        localStorage.setItem("authMessage", "There has been some school structural changes. Relogin required.");
-        window.location.href = '/auth'
+        localStorage.setItem(
+          "authMessage",
+          "There has been some school structural changes. Relogin required."
+        );
+        window.location.href = "/auth";
       } else {
         localStorage.removeItem("authMessage");
       }
     }
-    return res
+    return res;
   },
   (error) => {
     if (error.response.status === 404) {
-      console.log('Error: Resource not found');
+      console.log("Error: Resource not found");
     } else if (error.response.status === 500) {
-      console.log('Error: Internal server error');
+      console.log("Error: Internal server error");
     }
 
     return Promise.reject(error);
@@ -68,41 +81,147 @@ const App = () => {
       <Router>
         <ModalsSpace>
           <Routes>
+            <Route
+              path="/auth"
+              element={
+                <Layout>
+                  <Suspense fallback={<Loading />}>
+                    <Auth />
+                  </Suspense>
+                </Layout>
+              }
+            />
 
-            <Route path='/auth' element={<Layout><Auth /></Layout>} />
+            <Route
+              path="/"
+              element={
+                <Layout>
+                  <Suspense fallback={<Loading />}>
+                    <Home />
+                  </Suspense>
+                </Layout>
+              }
+            />
 
-            <Route path='/' element={<Layout><Home /></Layout>} />
+            <Route
+              path="/dashboard"
+              element={
+                <RequireAuth>
+                  <Dashboard />
+                </RequireAuth>
+              }
+            >
+              <Route
+                index
+                element={
+                  <Layout>
+                    <Suspense fallback={<PageFallback1 />}>
+                      <Main />
+                    </Suspense>
+                  </Layout>
+                }
+              />
 
-            <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>}>
+              <Route
+                path="sections"
+                element={
+                  <Layout>
+                    <Suspense fallback={<Loading />}>
+                      <Sections />
+                    </Suspense>
+                  </Layout>
+                }
+              />
+              <Route
+                path="inventory"
+                element={
+                  <Layout>
+                    <Suspense fallback={<Loading />}>
+                      <Inventory />
+                    </Suspense>
+                  </Layout>
+                }
+              />
+              <Route
+                path="attendance"
+                element={
+                  <Layout>
+                    <Suspense fallback={<Loading />}>
+                      <Attendance />
+                    </Suspense>
+                  </Layout>
+                }
+              />
+              <Route
+                path="report-card"
+                element={
+                  <Layout>
+                    <Suspense fallback={<Loading />}>
+                      <ReportCard />
+                    </Suspense>
+                  </Layout>
+                }
+              />
+              <Route
+                path="profile"
+                element={
+                  <Layout>
+                    <Suspense fallback={<Loading />}>
+                      <Profile />
+                    </Suspense>
+                  </Layout>
+                }
+              />
 
-              <Route index element={<Layout><Main /></Layout>} />
-
-              <Route path="sections" element={<Layout><Sections /></Layout>} />
-              <Route path="inventory" element={<Layout><Inventory /></Layout>} />
-              <Route path="attendance" element={<Layout><Attendance /></Layout>} />
-              <Route path="report-card" element={<Layout><ReportCard /></Layout>} />
-              <Route path="profile" element={<Layout><Profile /></Layout>} />
-
-              <Route path='admin' element={<Layout><RequireAdmins><Outlet /></RequireAdmins></Layout>}>
-                <Route path='lrn' element={<LRN />} />
-                <Route path='requests' element={<Requests />} />
+              <Route
+                path="admin"
+                element={
+                  <Layout>
+                    <Suspense fallback={<Loading />}>
+                      <RequireAdmins>
+                        <Outlet />
+                      </RequireAdmins>
+                    </Suspense>
+                  </Layout>
+                }
+              >
+                <Route path="lrn" element={<LRN />} />
+                <Route path="requests" element={<Requests />} />
               </Route>
 
-              <Route path='superadmin' element={<Layout><RequireSuperadmin><Outlet /></RequireSuperadmin></Layout>}>
-                <Route path='sections' element={<ManageSections />} />
-                <Route path='subjects' element={<ManageSubjects />} />
-                <Route path='users' element={<ManageUsers />} />
+              <Route
+                path="superadmin"
+                element={
+                  <Layout>
+                    <Suspense fallback={<Loading />}>
+                      <RequireSuperadmin>
+                        <Outlet />
+                      </RequireSuperadmin>
+                    </Suspense>
+                  </Layout>
+                }
+              >
+                <Route path="sections" element={<ManageSections />} />
+                <Route path="subjects" element={<ManageSubjects />} />
+                <Route path="users" element={<ManageUsers />} />
               </Route>
 
-              <Route path=":section/:subject" element={<Layout><SubjectClass /></Layout>} />
-
+              <Route
+                path=":section/:subject"
+                element={
+                  <Layout>
+                    <Suspense fallback={<PageFallback1 />}>
+                      <SubjectClass />
+                    </Suspense>
+                  </Layout>
+                }
+              />
             </Route>
-
           </Routes>
         </ModalsSpace>
       </Router>
     </>
-  )
-}
+  );
+};
 
-export default App
+export default App;
