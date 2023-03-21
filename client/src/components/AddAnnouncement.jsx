@@ -177,7 +177,7 @@ const AddAnnouncement = ({ mode, ...props }) => {
         <div className="flex items-center flex-wrap">
           <Select
             id="scope"
-            role="scope"
+            name="scope"
             arrayOfData={scopes}
             onSelect={inputHandler}
             label={selectScope}

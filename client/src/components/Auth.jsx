@@ -305,7 +305,7 @@ const Auth = (props) => {
       });
   };
 
-  const inputClassName = "w-6/12 min-w-min max-w-32 font-light text-xs";
+  const inputClassName = "w-1/2 min-w-min max-w-32 font-light text-xs";
 
   return (
     <div className="w-full flex items-center justify-center">
@@ -447,7 +447,7 @@ const Auth = (props) => {
                 )}
               <div className="py-2"></div>
               <div>
-                <span className="">Add Subject Classes</span>
+                <span className="">Add Subject Classes:</span>
                 <br />
                 <span className="text-center w-full">
                   <small className="text-xs text-gray-700">I teach&nbsp;</small>

@@ -1,100 +1,132 @@
-import React, {useReducer, useEffect, forwardRef} from "react";
-import { cls } from '../utils/utils'
+import React, { useReducer, useEffect, forwardRef } from "react";
+import { cls } from "../utils/utils";
 
 const classes = {
-    base: 'focus:outline-none transition ease-in-out duration-300 rounded-md bg-gray-200 text-gray-900',
-    disabled: 'opacity-50 cursor-not-allowed',
-    pill: 'rounded-full',
-    size: {
-        small: 'px-2 py-1 text-sm',
-        normal: 'px-4 py-2',
-        large: 'px-8 py-3 text-lg',
-        normalEven: 'p-[0.625rem]'
-    },
-    variant: {
-        simple: "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full"
-    },
-    checkbox: "w-4 h-4 border border-gray-300 rounded bg-gray-50 focus:ring-2 focus:ring-blue-300"
-}
+  base: "focus:outline-none transition ease-in-out duration-300 rounded-md bg-gray-200 text-gray-900",
+  disabled: "opacity-50 cursor-not-allowed",
+  pill: "rounded-full",
+  size: {
+    small: "px-2 py-1 text-sm",
+    normal: "px-4 py-2",
+    large: "px-8 py-3 text-lg",
+    normalEven: "p-[0.625rem]",
+  },
+  variant: {
+    simple:
+      "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full",
+  },
+  checkbox:
+    "w-4 h-4 border border-gray-300 rounded bg-gray-50 focus:ring-2 focus:ring-blue-300",
+};
 
 const inputReducer = (state, action) => {
-    switch (action.type) {
-        case 'CHANGE':
-            return {...state, value: action.val};
-        default: 
-            return state;
-    }
-}
+  switch (action.type) {
+    case "CHANGE":
+      return { ...state, value: action.val };
+    default:
+      return state;
+  }
+};
 
-const Input = ({
+const Input = (
+  {
     children,
     className,
-    containerClassName = 'block w-full my-2',
-    size = 'small',
+    containerClassName = "block w-full my-2",
+    size = "small",
     pill,
     disabled = false,
-    labelPosition = 'left',
+    labelPosition = "left",
     variant,
     labelStyle,
     defaultValue,
     ...props
-}, ref) => {
-    let defaultVal;
+  },
+  ref
+) => {
+  let defaultVal = defaultValue;
+  if (!defaultValue) {
     switch (props.type) {
-        case "checkbox":
-            defaultVal = props.checked;
-            break
-        case "number":
-            defaultVal = 0;
-            break
-        case "date":
-            if (defaultValue) { defaultVal = defaultValue; }
-            else { defaultVal = ''; }
-            break
-        case "time":
-            if (defaultValue) { defaultVal = defaultValue; }
-            else { defaultVal = ''; }
-            break
-        case "datetime-local":
-            if (defaultValue) { defaultVal = defaultValue; }
-            else { defaultVal = ''; }
-            break
-        case "password":
-            defaultVal = '';
-            break
-        case "textarea":
-            defaultVal = '';
-            break
-        case "text":
-            defaultVal = '';
-            break
-        default:
-            defaultValue = '';
-    }
-    const [inputState, dispatch] = useReducer(inputReducer, {value: defaultVal});
-
-    const {id, onInput, checked} = props;
-    const {value} = inputState;
-
-    // Update the state of this component
-    let onChangeHandler = event => { dispatch( {type: 'CHANGE', val: event.target.value}); }
-
-    if (props.type === 'checkbox') {
-        onChangeHandler = event => { dispatch( {type: 'CHANGE', val: event.target.checked}); }
-    }
-
-    // Update the state of the form outside
-    useEffect(() => {
-        if (props.type === 'number') {
-            onInput(id, parseInt(value))
+      case "checkbox":
+        defaultVal = props.checked;
+        break;
+      case "number":
+        defaultVal = 0;
+        break;
+      case "date":
+        if (defaultValue) {
+          defaultVal = defaultValue;
         } else {
-            onInput(id, value);
+          defaultVal = "";
         }
-    }, [id, onInput, value, checked])
-    
-    const element = props.element === 'input' ? (
-        <input id={props.id} name={props.name} type={props.type} placeholder={props.placeholder}
-        onChange={onChangeHandler} value={inputState.value} ref={props.ref} disabled={disabled} onClick={props.onClick} checked={props.checked}
+        break;
+      case "time":
+        if (defaultValue) {
+          defaultVal = defaultValue;
+        } else {
+          defaultVal = "";
+        }
+        break;
+      case "datetime-local":
+        if (defaultValue) {
+          defaultVal = defaultValue;
+        } else {
+          defaultVal = "";
+        }
+        break;
+      case "password":
+        defaultVal = "";
+        break;
+      case "textarea":
+        defaultVal = "";
+        break;
+      case "text":
+        defaultVal = "";
+        break;
+      default:
+        defaultValue = "";
+    }
+  }
+  const [inputState, dispatch] = useReducer(inputReducer, {
+    value: defaultVal,
+  });
+
+  const { id, onInput, checked } = props;
+  const { value } = inputState;
+
+  // Update the state of this component
+  let onChangeHandler = (event) => {
+    dispatch({ type: "CHANGE", val: event.target.value });
+  };
+
+  if (props.type === "checkbox") {
+    onChangeHandler = (event) => {
+      dispatch({ type: "CHANGE", val: event.target.checked });
+    };
+  }
+
+  // Update the state of the form outside
+  useEffect(() => {
+    if (props.type === "number") {
+      onInput(id, parseInt(value));
+    } else {
+      onInput(id, value);
+    }
+  }, [id, onInput, value, checked]);
+
+  const element =
+    props.element === "input" ? (
+      <input
+        id={props.id}
+        name={props.name}
+        type={props.type}
+        placeholder={props.placeholder}
+        onChange={onChangeHandler}
+        value={inputState.value}
+        ref={props.ref}
+        disabled={disabled}
+        onClick={props.onClick}
+        checked={props.checked}
         className={cls(`
             ${classes.base}
             ${classes.size[size]}
@@ -102,10 +134,20 @@ const Input = ({
             ${disabled && classes.disabled}
             ${classes.variant[variant]}
             ${className}
-            ${props.type === 'checkbox' && classes.checkbox}
+            ${props.type === "checkbox" && classes.checkbox}
         `)}
-        />) : (<textarea id={props.id} name={props.name} rows={props.rows || 3} placeholder={props.placeholder} onChange={onChangeHandler}
-        value={inputState.value} ref={ref} disabled={disabled} onClick={props.onClick}
+      />
+    ) : (
+      <textarea
+        id={props.id}
+        name={props.name}
+        rows={props.rows || 3}
+        placeholder={props.placeholder}
+        onChange={onChangeHandler}
+        value={inputState.value}
+        ref={ref}
+        disabled={disabled}
+        onClick={props.onClick}
         className={cls(`
             ${classes.base}
             ${classes.size[size]}
@@ -114,16 +156,30 @@ const Input = ({
             ${classes.variant[variant]}
             ${className}
         `)}
-        />
+      />
     );
 
-    const label = (<label htmlFor={props.id} className={labelStyle} >{props.label}</label>);
+  const label = (
+    <label htmlFor={props.id} className={labelStyle}>
+      {props.label}
+    </label>
+  );
 
-    return (
-        <span className={`${props.type === 'checkbox' ? 'flex justify-between items-center' : labelStyle ? '' : 'flex justify-between items-center' } ${containerClassName && containerClassName}`} >
-            {props.label && labelPosition === 'left' ? (label) : ''}{element}{props.label && labelPosition === 'right' ? (label) : ''}
-        </span>
-    );
+  return (
+    <span
+      className={`${
+        props.type === "checkbox"
+          ? "flex justify-between items-center"
+          : labelStyle
+          ? ""
+          : "flex justify-between items-center"
+      } ${containerClassName && containerClassName}`}
+    >
+      {props.label && labelPosition === "left" ? label : ""}
+      {element}
+      {props.label && labelPosition === "right" ? label : ""}
+    </span>
+  );
 };
 
 export default forwardRef(Input);

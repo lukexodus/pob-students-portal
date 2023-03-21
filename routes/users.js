@@ -1,609 +1,893 @@
-const router = require('express').Router();
-const passport = require('passport');
-const utils = require('../lib/utils');
-const { connectToDB } = require('../config/database');
-const { ObjectId } =  require('mongodb');
-const { getSchoolYear, getSections, getSubjects } = require('../lib/services');
-const { syncHandler } = require('../lib/middlewares');
-const { generateCode } = require('../lib/utils');
+const router = require("express").Router();
+const passport = require("passport");
+const utils = require("../lib/utils");
+const { connectToDB } = require("../config/database");
+const { ObjectId } = require("mongodb");
+const { getSchoolYear, getSections, getSubjects } = require("../lib/services");
+const { syncHandler } = require("../lib/middlewares");
+const { generateCode } = require("../lib/utils");
 
-require('dotenv').config();
+require("dotenv").config();
 
-router.post('/login', async (req, res, next) => {
-    try {
-        const db = await connectToDB();
-        const usersCollection = db.collection('users');
+router.post("/login", async (req, res, next) => {
+  try {
+    const db = await connectToDB();
+    const usersCollection = db.collection("users");
 
-        const userResult = await usersCollection.findOneAndUpdate({email: req.body.email}, {"$set": {"logoutRequired": false}}, {returnNewDocument: true});
-        const user = userResult.value
+    const userResult = await usersCollection.findOneAndUpdate(
+      { email: req.body.email },
+      { $set: { logoutRequired: false } },
+      { returnNewDocument: true }
+    );
+    const user = userResult.value;
 
-        if (!user) {
-            res.json({ success: false, msg: 'Could not find user' });
-            return
-        }
-        else if (user.role !== 'student' && user.approved === false) {
-            res.json({ success: false, msg: 'Account is not yet approved' });
-            return
-        }
-        else {
-            const isValid = await utils.validPassword(req.body.password, user.hash);
-            delete user.logoutRequired;
+    if (!user) {
+      res.json({ success: false, msg: "Could not find user" });
+      return;
+    } else if (user.role !== "student" && user.approved === false) {
+      res.json({ success: false, msg: "Account is not yet approved" });
+      return;
+    } else {
+      const isValid = await utils.validPassword(req.body.password, user.hash);
+      delete user.logoutRequired;
 
-            if (isValid) {
-                const jwt = utils.issueJWT(user);
+      if (isValid) {
+        const jwt = utils.issueJWT(user);
 
-                let response = { success: true, role: user.role, mode: "login" };
-                if (user.role === 'student') {
-                    const sectionsCollection = db.collection(`${await getSchoolYear()}.sections`);
-                    const sectionDoc = await sectionsCollection.findOne({section: user.section}, {projection: {subjects: 1, _id: 0}});
-                    if (!sectionDoc) {
-                        console.error("Failed to fetch subjects.")
-                        res.json({ success: false, msg: "An error occured" })
-                        return
-                    }
-                    let subjectsList = []
-                    if (sectionDoc.subjects) {
-                        subjectsList = sectionDoc.subjects;
-                    }
-                    response = {...response, subjects: subjectsList};
-                }
-                if (user.role === 'student' || user.approved === true) {
-                    response = {...response,  user, map: {sections: await getSections(), subjects: await getSubjects()},  token: jwt.token, expiresIn: jwt.expires}
-                }
+        let response = { success: true, role: user.role, mode: "login" };
+        if (user.role === "student") {
+          const sectionsCollection = db.collection(
+            `${await getSchoolYear()}.sections`
+          );
+          const sectionDoc = await sectionsCollection.findOne(
+            { section: user.section },
+            { projection: { subjects: 1, _id: 0 } }
+          );
 
-                res.status(200).json(response);
-
-            } else {
-                res.json({ success: false, msg: "You entered the wrong password" })
-            }
-        }
-
-    } catch (err) {
-        next(err);
-    }
-});
-
-router.post('/register', async (req, res, next) => {
-    const hashedPassword = await utils.genPassword(req.body.password);
-    const role = req.body.role;
-
-    const newUser = {
-        firstName: req.body.firstName,
-        lastName: req.body.lastName,
-        role: role,
-        email: req.body.email,
-        hash: hashedPassword,
-        logoutRequired: false,
-        alpha2: generateCode(req.body.firstName)
-    }
-
-    if (role === "student") {
-        newUser.lrn = req.body.lrn;
-        newUser.section = req.body.section;
-    } else if (role === "admin") {
-        if (req.body.adviseeSection) {
-            newUser.adviseeSection = req.body.adviseeSection;
-        }
-        newUser.nonTeaching = req.body.nonTeaching;
-        newUser.subjectClasses = req.body.subjectClasses;
-    } else if (role === "parent") {
-
-    }
-
-    try {
-        const sections = await getSections();
-
-        const db = await connectToDB();
-        let findQuery = {email: newUser.email};
-        let userID = null;
-
-        const sectionsCollection = db.collection(`${await getSchoolYear()}.sections`);
-        if (role === "admin" && !newUser.nonTeaching) {
-            console.log("Checking availability of subject classes...");
-            for (const section of Object.keys(newUser.subjectClasses)) {
-                const findSubjectClassResult = await sectionsCollection.findOne({"section": section, "subjects.subject": {"$in": [...newUser.subjectClasses[section]]}}, {projection: {_id: 1}});
-                if (findSubjectClassResult) {
-                    res.json({ success: false, msg: `A teacher already teaches one of the subjects you inputted at ${sections.find(doc => doc.value === section).name}` });
-                    return
-                }
-            }
-
-            if (newUser.adviseeSection) {
-
-                console.log("Checking adviser... (sections)");
-                const findAdminResult = await sectionsCollection.findOne({section: newUser.adviseeSection}, {projection: {_id: 0, adviser: 1}});
-
-                if (findAdminResult) {
-                    if (findAdminResult.adviser) {
-                        res.json({ success: false, msg: `${findAdminResult.adviser.firstName} ${findAdminResult.adviser.lastName} is already the adviser of ${sections.find(doc => doc.value === newUser.adviseeSection).name}.` });
-                        return
-                    }
-                }
-            }
-        }
-
-        const usersCollection = db.collection('users');
-        if (role === "student") {
-            const LRNsCollection = db.collection('LRNs');
-            const findLRNResult = await LRNsCollection.findOne({ _id: newUser.lrn }, {projection: {_id: 1}});
-
-            if (!findLRNResult) {
-                res.json({ success: false, msg: "LRN is not registered in the school. If this is a mistake, please inform the school admins." });
-                return
-            } else {
-                findQuery = {"$or": [{email: newUser.email}, {lrn: newUser.lrn}]};
-            }
-
-            const findUserResult = await usersCollection.findOne(findQuery, {projection: {_id: 1}});
-
-            if (findUserResult) {
-                res.json({ success: false, msg: "An account is already registered with the inputted LRN/email" });
-                return
-            }
-        }
-
-        console.log("Adding user...")
-
-        if (role !== 'student') {
-            newUser.approved = false;
-        }
-
-        const insertResult = await usersCollection.insertOne(newUser);
-        const id = insertResult.insertedId;
-
-        const subjectsCollection = db.collection(`${await getSchoolYear()}.subjects`);
-        if (id) {
-            let subjectsList = []
-            if (role === 'student') {
-                const upsertResult = await sectionsCollection.updateOne({section: newUser.section}, {"$push": {students: id}, '$setOnInsert': {gradeLevel: parseInt(newUser.section.match(/^\d+/)[0]), achievements: [], subjects: []}}, {upsert: true});
-                if (!upsertResult.modifiedCount && !upsertResult.upsertedCount) {
-                    console.error("Failed to add student id to section document");
-                    res.json({ success: false, msg: "An error occured" });
-                    return
-                }
-
-                const findAndUpdateResult = await sectionsCollection.findOneAndUpdate({"section": newUser.section}, {"$inc": {"studentsNum": 1}}, {projection: {subjects: 1, _id: 0}});
-                const sectionDoc = findAndUpdateResult.value;
-                subjectsList = sectionDoc.subjects;
-                const subjects = sectionDoc.subjects.map(subject => subject.subject);
-                let errorOccured = false;
-                for (const subject of subjects) {
-                    const upsert2Result = await subjectsCollection.updateOne(
-                        { "subject": subject },
-                        { "$push": { "involved": id }, "$setOnInsert": { "subject": subject } },
-                        { upsert: true }
-                    );
-                    if (!((upsert2Result.modifiedCount) || upsert2Result.upsertedCount)) {
-                        console.log("Failed to add student user to subjects collection")
-                        res.json({success: false, msg: "An error occured"});
-                        errorOccured = true;
-                        break
-                    }
-                }
-                if (errorOccured) {
-                    return;
-                }
-                for (const subject of subjects) {
-                    const requirementsCollection = db.collection(`${await getSchoolYear()}.${newUser.section}.${subject}.requirements`);
-                    const updateResult = await requirementsCollection.updateMany({}, {"$push": {"statusReport": {_id: id, firstName: newUser.firstName, lastName: newUser.lastName, passed: false, confirmedPassed: false}}})
-                    if (!updateResult.modifiedCount) {
-                        console.log(`Student not added to requirements in ${subject}`)
-                    }
-                }
-            }
-
-            delete newUser.hash;
-            delete newUser.logoutRequired;
-            const jwt = utils.issueJWT({...newUser, _id: id});
-            
-            let response = {success: true, role, mode: 'register'};
-            if (role === 'student') {
-                response = {...response, user: {...newUser, _id: id}, map: {sections: await getSections(), subjects: await getSubjects()}, token: jwt.token, expiresIn: jwt.expires, subjects: subjectsList}
-            }
-
-            res.status(200).json(response);
-        } else {
+          if (!sectionDoc) {
+            console.error("Failed to fetch subjects.");
             res.json({ success: false, msg: "An error occured" });
+            return;
+          }
+          let subjectsList = [];
+          if (sectionDoc.subjects) {
+            subjectsList = sectionDoc.subjects;
+          }
+          response = { ...response, subjects: subjectsList };
         }
-    } catch (err) {
-        next(err);
+        if (user.role === "student" || user.approved === true) {
+          response = {
+            ...response,
+            user,
+            map: {
+              sections: await getSections(),
+              subjects: await getSubjects(),
+            },
+            token: jwt.token,
+            expiresIn: jwt.expires,
+          };
+        }
+
+        res.status(200).json(response);
+      } else {
+        res.json({ success: false, msg: "You entered the wrong password" });
+      }
     }
+  } catch (err) {
+    next(err);
+  }
 });
 
-router.get('/lrn', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+router.post("/register", async (req, res, next) => {
+  const hashedPassword = await utils.genPassword(req.body.password);
+  const role = req.body.role;
+
+  const newUser = {
+    firstName: req.body.firstName,
+    lastName: req.body.lastName,
+    role: role,
+    email: req.body.email,
+    hash: hashedPassword,
+    logoutRequired: false,
+    alpha2: generateCode(req.body.firstName),
+  };
+
+  if (role === "student") {
+    newUser.lrn = req.body.lrn;
+    newUser.section = req.body.section;
+  } else if (role === "admin") {
+    if (req.body.adviseeSection) {
+      newUser.adviseeSection = req.body.adviseeSection;
+    }
+    newUser.nonTeaching = req.body.nonTeaching;
+    newUser.subjectClasses = req.body.subjectClasses;
+  } else if (role === "parent") {
+  }
+
+  try {
+    const sections = await getSections();
+
+    const db = await connectToDB();
+    let findQuery = { email: newUser.email };
+    let userID = null;
+
+    const sectionsCollection = db.collection(
+      `${await getSchoolYear()}.sections`
+    );
+    if (role === "admin" && !newUser.nonTeaching) {
+      console.log("Checking availability of subject classes...");
+      for (const section of Object.keys(newUser.subjectClasses)) {
+        const findSubjectClassResult = await sectionsCollection.findOne(
+          {
+            section: section,
+            "subjects.subject": { $in: [...newUser.subjectClasses[section]] },
+          },
+          { projection: { _id: 1 } }
+        );
+        if (findSubjectClassResult) {
+          res.json({
+            success: false,
+            msg: `A teacher already teaches one of the subjects you inputted at ${
+              sections.find((doc) => doc.value === section).name
+            }`,
+          });
+          return;
+        }
+      }
+
+      if (newUser.adviseeSection) {
+        console.log("Checking adviser... (sections)");
+        const findAdminResult = await sectionsCollection.findOne(
+          { section: newUser.adviseeSection },
+          { projection: { _id: 0, adviser: 1 } }
+        );
+
+        if (findAdminResult) {
+          if (findAdminResult.adviser) {
+            res.json({
+              success: false,
+              msg: `${findAdminResult.adviser.firstName} ${
+                findAdminResult.adviser.lastName
+              } is already the adviser of ${
+                sections.find((doc) => doc.value === newUser.adviseeSection)
+                  .name
+              }.`,
+            });
+            return;
+          }
+        }
+      }
+    }
+
+    const usersCollection = db.collection("users");
+    if (role === "student") {
+      const LRNsCollection = db.collection("LRNs");
+      const findLRNResult = await LRNsCollection.findOne(
+        { _id: newUser.lrn },
+        { projection: { _id: 1 } }
+      );
+
+      if (!findLRNResult) {
+        res.json({
+          success: false,
+          msg: "LRN is not registered in the school. If this is a mistake, please inform the school admins.",
+        });
+        return;
+      } else {
+        findQuery = { $or: [{ email: newUser.email }, { lrn: newUser.lrn }] };
+      }
+
+      const findUserResult = await usersCollection.findOne(findQuery, {
+        projection: { _id: 1 },
+      });
+
+      if (findUserResult) {
+        res.json({
+          success: false,
+          msg: "An account is already registered with the inputted LRN/email",
+        });
+        return;
+      }
+    }
+
+    console.log("Adding user...");
+
+    if (role !== "student") {
+      newUser.approved = false;
+    }
+
+    const insertResult = await usersCollection.insertOne(newUser);
+    const id = insertResult.insertedId;
+
+    const subjectsCollection = db.collection(
+      `${await getSchoolYear()}.subjects`
+    );
+    if (id) {
+      let subjectsList = [];
+      if (role === "student") {
+        const upsertResult = await sectionsCollection.updateOne(
+          { section: newUser.section },
+          {
+            $push: { students: id },
+            $setOnInsert: {
+              gradeLevel: parseInt(newUser.section.match(/^\d+/)[0]),
+              achievements: [],
+              subjects: [],
+            },
+          },
+          { upsert: true }
+        );
+        if (!upsertResult.modifiedCount && !upsertResult.upsertedCount) {
+          console.error("Failed to add student id to section document");
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
+
+        const findAndUpdateResult = await sectionsCollection.findOneAndUpdate(
+          { section: newUser.section },
+          { $inc: { studentsNum: 1 } },
+          { projection: { subjects: 1, _id: 0 } }
+        );
+        const sectionDoc = findAndUpdateResult.value;
+        subjectsList = sectionDoc.subjects;
+        const subjects = sectionDoc.subjects.map((subject) => subject.subject);
+        let errorOccured = false;
+        for (const subject of subjects) {
+          const upsert2Result = await subjectsCollection.updateOne(
+            { subject: subject },
+            { $push: { involved: id }, $setOnInsert: { subject: subject } },
+            { upsert: true }
+          );
+          if (!(upsert2Result.modifiedCount || upsert2Result.upsertedCount)) {
+            console.log("Failed to add student user to subjects collection");
+            res.json({ success: false, msg: "An error occured" });
+            errorOccured = true;
+            break;
+          }
+        }
+        if (errorOccured) {
+          return;
+        }
+        for (const subject of subjects) {
+          const requirementsCollection = db.collection(
+            `${await getSchoolYear()}.${
+              newUser.section
+            }.${subject}.requirements`
+          );
+          const updateResult = await requirementsCollection.updateMany(
+            {},
+            {
+              $push: {
+                statusReport: {
+                  _id: id,
+                  firstName: newUser.firstName,
+                  lastName: newUser.lastName,
+                  passed: false,
+                  confirmedPassed: false,
+                },
+              },
+            }
+          );
+          if (!updateResult.modifiedCount) {
+            console.log(`Student not added to requirements in ${subject}`);
+          }
+        }
+      }
+
+      delete newUser.hash;
+      delete newUser.logoutRequired;
+      const jwt = utils.issueJWT({ ...newUser, _id: id });
+
+      let response = { success: true, role, mode: "register" };
+      if (role === "student") {
+        response = {
+          ...response,
+          user: { ...newUser, _id: id },
+          map: { sections: await getSections(), subjects: await getSubjects() },
+          token: jwt.token,
+          expiresIn: jwt.expires,
+          subjects: subjectsList,
+        };
+      }
+
+      res.status(200).json(response);
+    } else {
+      res.json({ success: false, msg: "An error occured" });
+    }
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get(
+  "/lrn",
+  passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
     try {
-        const db = await connectToDB();
-        const LRNsCollection = db.collection('LRNs');
+      const db = await connectToDB();
+      const LRNsCollection = db.collection("LRNs");
 
-        const cursor = LRNsCollection.find({});
-        const LRNs = await cursor.toArray();
+      const cursor = LRNsCollection.find({});
+      const LRNs = await cursor.toArray();
 
-        if (LRNs.length !== 0) {
-            res.json({success: true, msg:'LRNs fetched', LRNs: LRNs})
-        } else {
-            res.json({success: false, msg:'No LRNs found'})
-        }
+      if (LRNs.length !== 0) {
+        res.json({ success: true, msg: "LRNs fetched", LRNs: LRNs });
+      } else {
+        res.json({ success: false, msg: "No LRNs found" });
+      }
     } catch (err) {
-        next(err);
+      next(err);
     }
-});
+  }
+);
 
-router.post('/lrn', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+router.post(
+  "/lrn",
+  passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
     const LRNs = JSON.parse(req.body.LRNs);
 
     try {
-        const db = await connectToDB();
-        const LRNsCollection = db.collection('LRNs');
+      const db = await connectToDB();
+      const LRNsCollection = db.collection("LRNs");
 
-        const insertResult = await LRNsCollection.insertMany(LRNs, { "ordered": false });
-        const insertedCount = insertResult.insertedCount;
+      const insertResult = await LRNsCollection.insertMany(LRNs, {
+        ordered: false,
+      });
+      const insertedCount = insertResult.insertedCount;
 
-        if (insertedCount !== 0) {
-            res.json({success: true, msg:'LRNs added'})
-        } else {
-            res.json({success: false, msg:'An error occured'})
-        }
+      if (insertedCount !== 0) {
+        res.json({ success: true, msg: "LRNs added" });
+      } else {
+        res.json({ success: false, msg: "An error occured" });
+      }
     } catch (err) {
-        if (err.code === 11000) {
-            res.json({success: true, msg:'Some of the LRNs inputted are already registered', LRNs: LRNs})
-        } else {
-            next(err);
-        }
+      if (err.code === 11000) {
+        res.json({
+          success: true,
+          msg: "Some of the LRNs inputted are already registered",
+          LRNs: LRNs,
+        });
+      } else {
+        next(err);
+      }
     }
-});
+  }
+);
 
-router.delete('/lrn', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+router.delete(
+  "/lrn",
+  passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
     const LRNsDocs = JSON.parse(req.query.LRNs);
-    const LRNs = LRNsDocs.map(LRNDoc => LRNDoc._id);
+    const LRNs = LRNsDocs.map((LRNDoc) => LRNDoc._id);
 
     try {
-        const db = await connectToDB();
-        const LRNsCollection = db.collection('LRNs');
+      const db = await connectToDB();
+      const LRNsCollection = db.collection("LRNs");
 
-        const deleteResult = await LRNsCollection.deleteMany({"_id": {"$in" : LRNs}});
-        res.json({success: true, msg: `${deleteResult.deletedCount} LRNs were deleted.`})
+      const deleteResult = await LRNsCollection.deleteMany({
+        _id: { $in: LRNs },
+      });
+      res.json({
+        success: true,
+        msg: `${deleteResult.deletedCount} LRNs were deleted.`,
+      });
     } catch (err) {
-        next(err);
+      next(err);
     }
-});
+  }
+);
 
-router.get('/requests', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+router.get(
+  "/requests",
+  passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
     try {
-        const db = await connectToDB();
-        const usersCollection = db.collection('users');
+      const db = await connectToDB();
+      const usersCollection = db.collection("users");
 
-        const cursor = usersCollection.find({approved: false}, {projection: {hash: 0, logoutRequired: 0}});
-        const accounts = await cursor.toArray();
+      const cursor = usersCollection.find(
+        { approved: false },
+        { projection: { hash: 0, logoutRequired: 0 } }
+      );
+      const accounts = await cursor.toArray();
 
-        if (accounts.length !== 0) {
-            res.json({success: true, msg:'Account requests fetched', accounts: accounts});
-        } else {
-            res.json({success: false, msg:'No pending account requests', count: 0});
+      if (accounts.length !== 0) {
+        res.json({
+          success: true,
+          msg: "Account requests fetched",
+          accounts: accounts,
+        });
+      } else {
+        res.json({
+          success: false,
+          msg: "No pending account requests",
+          count: 0,
+        });
+      }
+    } catch (err) {
+      console.log(err);
+      next(err);
+    }
+  }
+);
+
+router.patch(
+  "/requests",
+  passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
+    try {
+      const sections = await getSections();
+
+      const db = await connectToDB();
+      const usersCollection = db.collection("users");
+      const sectionsCollection = db.collection(
+        `${await getSchoolYear()}.sections`
+      );
+      const userID = new ObjectId(req.body._id);
+      const role = req.body.role;
+      const nonTeaching = req.body.nonTeaching;
+      const subjects = req.body?.subjects;
+
+      const userDoc = await usersCollection.findOne({ _id: userID });
+
+      if (role === "admin" && !nonTeaching) {
+        for (const section of Object.keys(userDoc.subjectClasses)) {
+          const findSubjectClassResult = await sectionsCollection.findOne(
+            {
+              section: section,
+              "subjects.subject": { $in: [...userDoc.subjectClasses[section]] },
+            },
+            { projection: { _id: 1 } }
+          );
+          if (findSubjectClassResult) {
+            res.json({
+              success: false,
+              msg: `A teacher already teaches one of the specified subject at ${
+                sections.find((doc) => doc.value === section).name
+              }. This request cannot be approved.`,
+            });
+            return;
+          }
         }
-    } catch (err) {
-        console.log(err);
-        next(err);
-    }
-});
 
-router.patch('/requests', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
-    try {
-        const sections = await getSections();
+        if (userDoc.adviseeSection) {
+          const adviseeSectionObject = await sectionsCollection.findOne(
+            { section: userDoc.adviseeSection },
+            { projection: { _id: 0, adviser: 1 } }
+          );
 
-        const db = await connectToDB();
-        const usersCollection = db.collection('users');
-        const sectionsCollection = db.collection(`${await getSchoolYear()}.sections`);
-        const userID = new ObjectId(req.body._id);
-        const role = req.body.role;
-        const nonTeaching = req.body.nonTeaching;
-        const subjects = req.body?.subjects;
+          if (adviseeSectionObject.adviser) {
+            res.json({
+              success: false,
+              msg: `${adviseeSectionObject.adviser.firstName} ${
+                adviseeSectionObject.adviser.lastName
+              } is already the adviser of ${
+                sections.find((doc) => doc.value === userDoc.adviseeSection)
+                  .name
+              }. This request cannot be approved.`,
+            });
+            return;
+          }
+        }
 
-        const userDoc = await usersCollection.findOne({_id: userID});
+        let errorOccured = false;
+        const subjectsCollection = db.collection(
+          `${await getSchoolYear()}.subjects`
+        );
+        for (let subject of subjects) {
+          const addToSubjectsResult = await subjectsCollection.updateOne(
+            { subject: subject },
+            { $push: { involved: userID }, $setOnInsert: { subject: subject } },
+            { upsert: true }
+          );
+          if (
+            !addToSubjectsResult.modifiedCount ||
+            !addToSubjectsResult.upsertedCount
+          ) {
+            console.log("Failed to add admin user to subjects collection");
+            res.json({ success: false, msg: "An error occured" });
+            errorOccured = true;
+            break;
+          }
+        }
+        if (errorOccured) {
+          return;
+        }
 
-        if (role === 'admin' && !nonTeaching) {
-            for (const section of Object.keys(userDoc.subjectClasses)) {
-                const findSubjectClassResult = await sectionsCollection.findOne({"section": section, "subjects.subject": {"$in": [...userDoc.subjectClasses[section]]}}, {projection: {_id: 1}});
-                if (findSubjectClassResult) {
-                    res.json({ success: false, msg: `A teacher already teaches one of the specified subject at ${sections.find(doc => doc.value === section).name}. This request cannot be approved.` });
-                    return
-                }
-            }
+        // Updates logoutRequired fields of involved users
+        const logoutRequiredUserIds = new Set();
+        const involvedUserIds = new Set();
+        const cursor = sectionsCollection.find(
+          { section: { $in: Object.keys(userDoc.subjectClasses) } },
+          { projection: { students: 1 } }
+        );
+        const sectionsDocs = await cursor.toArray();
 
-            if (userDoc.adviseeSection) {
-                const adviseeSectionObject = await sectionsCollection.findOne({section: userDoc.adviseeSection}, {projection: {_id: 0, adviser: 1}});
+        for (let sectionDoc of sectionsDocs) {
+          for (let id of sectionDoc.students) {
+            logoutRequiredUserIds.add(id);
+            involvedUserIds.add(id);
+          }
+        }
 
-                if (adviseeSectionObject.adviser) {
-                    res.json({ success: false, msg: `${adviseeSectionObject.adviser.firstName} ${adviseeSectionObject.adviser.lastName} is already the adviser of ${sections.find(doc => doc.value === userDoc.adviseeSection).name}. This request cannot be approved.` });
-                    return
-                }
-            }
+        const addToSubjects2Result = await subjectsCollection.updateMany(
+          { subject: { $in: subjects } },
+          { $push: { involved: { $each: Array.from(involvedUserIds) } } }
+        );
 
-            let errorOccured = false;
-            const subjectsCollection = db.collection(`${await getSchoolYear()}.subjects`);
-            for (let subject of subjects) {
-                const addToSubjectsResult = await subjectsCollection.updateOne(
-                    { "subject": subject },
-                    { "$push": { "involved": userID }, "$setOnInsert": { "subject": subject } },
-                    { upsert: true }
-                );
-                if (!addToSubjectsResult.modifiedCount || !addToSubjectsResult.upsertedCount) {
-                    console.log("Failed to add admin user to subjects collection")
-                    res.json({success: false, msg: "An error occured"});
-                    errorOccured = true;
-                    break
-                }
-            }
-            if (errorOccured) {
-                return;
-            }
+        if (!addToSubjects2Result.modifiedCount) {
+          console.log("Failed to add involved users to subjects collection");
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
 
-            // Updates logoutRequired fields of involved users
-            const logoutRequiredUserIds = new Set();
-            const involvedUserIds = new Set();
-            const cursor = sectionsCollection.find({"section": {"$in": Object.keys(userDoc.subjectClasses)}}, {projection: {students: 1}});
-            const sectionsDocs = await cursor.toArray();
-
-            for (let sectionDoc of sectionsDocs) {
-                for (let id of sectionDoc.students) {
-                    logoutRequiredUserIds.add(id);
-                    involvedUserIds.add(id);
-                }
-            }
-
-            const addToSubjects2Result = await subjectsCollection.updateMany(
-                { "subject": {"$in": subjects} },
-                { "$push": { "involved": {"$each": Array.from(involvedUserIds)} }}
+        if (userDoc.adviseeSection) {
+          const findAndUpdateSectionResult =
+            await sectionsCollection.findOneAndUpdate(
+              { section: userDoc.adviseeSection },
+              {
+                $set: {
+                  adviser: {
+                    _id: userID,
+                    firstName: userDoc.firstName,
+                    lastName: userDoc.lastName,
+                  },
+                },
+              },
+              { returnNewDocument: true, projection: { _id: 0, students: 1 } }
             );
+          const adviseeSectionObject = findAndUpdateSectionResult.value;
+          if (!adviseeSectionObject) {
+            console.error("Error updating sections collection (adviser)");
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
 
-            if (!addToSubjects2Result.modifiedCount) {
-                console.log("Failed to add involved users to subjects collection")
-                res.json({success: false, msg: "An error occured"});
-                return
-            }
-
-            if (userDoc.adviseeSection) {
-                const findAndUpdateSectionResult = await sectionsCollection.findOneAndUpdate({section: userDoc.adviseeSection}, {"$set": {adviser: {_id: userID, firstName: userDoc.firstName, lastName: userDoc.lastName}}}, {returnNewDocument: true, projection: {_id: 0, students: 1}});
-                const adviseeSectionObject = findAndUpdateSectionResult.value
-                if (!adviseeSectionObject) {
-                    console.error("Error updating sections collection (adviser)")
-                    res.json({success: false, msg:'An error occured'})
-                    return
-                }
-
-                for (let id of adviseeSectionObject.students) {
-                    logoutRequiredUserIds.add(id);
-                }
-            }
-
-            const updateResult = await usersCollection.updateMany({"_id": {"$in": Array.from(logoutRequiredUserIds)}}, {"$set": {"logoutRequired": true}});
-
-            if (!updateResult.matchedCount && !updateResult.modifiedCount) {
-                console.log("No users involved in the subjects and in the section");
-            }
-
-            for (const section of Object.keys(userDoc.subjectClasses)) {
-                let subjectClasses = [];
-                for (const subject of userDoc.subjectClasses[section]) {
-                    subjectClasses.push({subject: subject, subjectTeacher: {_id: userID, firstName: userDoc.firstName, lastName: userDoc.lastName}})
-                }
-                const upsertResult = await sectionsCollection.updateOne({section: section}, {"$set": {gradeLevel: parseInt(section.match(/^\d+/)[0])}, '$push': {subjects: {'$each': subjectClasses}}, '$setOnInsert': {achievements: []}}, {upsert: true});
-                if (!(upsertResult.upsertedCount || upsertResult.modifiedCount)) {
-                    console.error("Error updating sections collection (subject classes)")
-                    res.json({success: false, msg:'An error occured'})
-                    return
-                }
-            }
+          for (let id of adviseeSectionObject.students) {
+            logoutRequiredUserIds.add(id);
+          }
         }
 
-        const updateAdminResult = await usersCollection.updateOne({_id: userID}, {"$set": {approved: true}});
+        const updateResult = await usersCollection.updateMany(
+          { _id: { $in: Array.from(logoutRequiredUserIds) } },
+          { $set: { logoutRequired: true } }
+        );
 
-        if (updateAdminResult.modifiedCount) {
-            res.json({success: true, msg:'Account successfully approved'})
-        } else {
-            res.json({success: false, msg:'An error occured'})
+        if (!updateResult.matchedCount && !updateResult.modifiedCount) {
+          console.log("No users involved in the subjects and in the section");
         }
 
+        for (const section of Object.keys(userDoc.subjectClasses)) {
+          let subjectClasses = [];
+          for (const subject of userDoc.subjectClasses[section]) {
+            subjectClasses.push({
+              subject: subject,
+              subjectTeacher: {
+                _id: userID,
+                firstName: userDoc.firstName,
+                lastName: userDoc.lastName,
+              },
+            });
+          }
+          const upsertResult = await sectionsCollection.updateOne(
+            { section: section },
+            {
+              $set: { gradeLevel: parseInt(section.match(/^\d+/)[0]) },
+              $push: { subjects: { $each: subjectClasses } },
+              $setOnInsert: { achievements: [] },
+            },
+            { upsert: true }
+          );
+          if (!(upsertResult.upsertedCount || upsertResult.modifiedCount)) {
+            console.error(
+              "Error updating sections collection (subject classes)"
+            );
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
+        }
+      }
+
+      const updateAdminResult = await usersCollection.updateOne(
+        { _id: userID },
+        { $set: { approved: true } }
+      );
+
+      if (updateAdminResult.modifiedCount) {
+        res.json({ success: true, msg: "Account successfully approved" });
+      } else {
+        res.json({ success: false, msg: "An error occured" });
+      }
     } catch (err) {
-        next(err);
+      next(err);
     }
-});
+  }
+);
 
-router.delete('/requests/:_id', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+router.delete(
+  "/requests/:_id",
+  passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
     try {
-        const db = await connectToDB();
-        const usersCollection = db.collection('users');
+      const db = await connectToDB();
+      const usersCollection = db.collection("users");
 
-        const deleteResult = await usersCollection.deleteOne({_id: new ObjectId(req.params._id)});
+      const deleteResult = await usersCollection.deleteOne({
+        _id: new ObjectId(req.params._id),
+      });
 
-        if (deleteResult.deletedCount) {
-            res.json({success: true, msg:'Account successfully rejected'})
-        } else {
-            res.json({success: false, msg:'An error occured'})
-        }
+      if (deleteResult.deletedCount) {
+        res.json({ success: true, msg: "Account successfully rejected" });
+      } else {
+        res.json({ success: false, msg: "An error occured" });
+      }
     } catch (err) {
-        next(err);
+      next(err);
     }
-});
+  }
+);
 
-router.get('/users', passport.authenticate('admins', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
-    const category = req.query.category
+router.get(
+  "/users",
+  passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
+    const category = req.query.category;
+    const mode = req.query.mode;
 
     try {
-        const db = await connectToDB();
-        const usersCollection = db.collection('users');
-        let query = {"approved": true};
+      const db = await connectToDB();
+      const usersCollection = db.collection("users");
+      let query = { approved: true };
 
-        if (category === 'all') {
-            console.log('all category')
-        } else if (category === 'admin') {
-            query = {...query, role: 'admin'};
-        }
-        else if (category === 'parent') {
-            query = {...query, role: 'parent'};
-        }
-        else if (category === 'student') {
-            query = {role: 'student'};
-        }
+      if (category === "all") {
+        console.log("all category");
+      } else if (category === "admin") {
+        query = { ...query, role: "admin" };
+      } else if (category === "parent") {
+        query = { ...query, role: "parent" };
+      } else if (category === "student") {
+        query = { role: "student" };
+      }
 
-        const cursor = usersCollection.find(query, {projection: {hash: 0, approved: 0, logoutRequired: 0}})
-        const usersList = await cursor.toArray();
-        if (usersList.length !== 0) {
-            res.json({success: true, users: usersList});
-        } else {
-            res.json({success: false, msg:'No users found'})
-        }
+      let projection;
+      if (mode && mode === "inventory") {
+        projection = {
+          firstName: 1,
+          lastName: 1,
+          _id: 1,
+        };
+      } else {
+        projection = { hash: 0, approved: 0, logoutRequired: 0 };
+      }
 
+      const cursor = usersCollection.find(query, { projection: projection });
+      const usersList = await cursor.toArray();
+
+      if (usersList.length !== 0) {
+        res.json({ success: true, users: usersList });
+      } else {
+        res.json({ success: false, msg: "No users found" });
+      }
     } catch (err) {
-        console.log("Error fetching users.");
-        res.json({succes: false, msg: "Error fetching users"})
+      console.log("Error fetching users.");
+      console.error(err);
+      res.json({ succes: false, msg: "Error fetching users" });
     }
-})
+  }
+);
 
-router.delete('/users', passport.authenticate('superadmin', { session: false, failureRedirect: '/auth' }), syncHandler, async (req, res, next) => {
+router.delete(
+  "/users",
+  passport.authenticate("superadmin", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
+  syncHandler,
+  async (req, res, next) => {
     const category = req.query.category;
     let targetObjectIdsList = [];
 
     try {
-        const db = await connectToDB();
-        const usersCollection = db.collection('users');
-        const sectionsCollection = db.collection(`${await getSchoolYear()}.sections`);
-        const subjectsCollection = db.collection(`${await getSchoolYear()}.subjects`);
-        if (category === 'student') {
-            const idsList = JSON.parse(req.query.ids);
-            targetObjectIdsList = idsList.map((id => new ObjectId(id)))
-            const sectionsTabulationIds = JSON.parse(req.query.sectionsTabulation);
-            const sections = Object.keys(sectionsTabulationIds);
-            const sectionsTabulationObjectIds = {};
-            for (const section of sections) {
-                sectionsTabulationObjectIds[section] = sectionsTabulationIds[section].map(idString => new ObjectId(idString));
-            }
-            const updateResult = await sectionsCollection.updateMany({"section": {"$in": sections}}, {"$pull": {"students": {"$in": targetObjectIdsList}}});
-            if (!updateResult.modifiedCount && !updateResult.matchedCount) {
-                console.log("Failed to remove user/s from sections collections")
-                res.json({success: false, msg:'An error occured'});
-                return
-            }
-
-            const subjects = [];
-            const cursor = sectionsCollection.find({"section": {"$in": sections}}, {projection: {subjects: 1, section: 1, _id: 0}});
-            const sectionsTabulationSubjects = {};
-            const sectionObjectsList = await cursor.toArray();
-            for (const sectionObject of sectionObjectsList) {
-                sectionObject.subjects.forEach(subject => {
-                    if (!subjects.includes(subject.subject)) {
-                        subjects.push(subject.subject);
-                    }
-                });
-
-                sectionsTabulationSubjects[sectionObject.section] = sectionObject.subjects.map(subjectObj => subjectObj.subject)
-            }
-            console.log("sectionsTabulationSubjects", sectionsTabulationSubjects);
-            const update2Result = await subjectsCollection.updateMany({"subject": {"$in": subjects}}, {"$pull": {"involved": {"$in": targetObjectIdsList}}});
-            // if (sectionObjectsList.length === 0) {
-            //     res.json({success: false, msg: "Failed to removed student users from the subjects collection"})
-            //     return
-            // }
-
-            let noStudentsRemovedFromRequirements = true;
-            for (const section of sections) {
-                for (const subject of sectionsTabulationSubjects[section]) {
-                    const requirementsCollection = db.collection(`${await getSchoolYear()}.${section}.${subject}.requirements`);
-                    const objectIds = sectionsTabulationObjectIds[section];
-                    const updateResult = await requirementsCollection.updateMany(
-                        {"statusReport": {"$elemMatch": {"_id": {"$in": objectIds}}}}, 
-                        {"$pull": {"statusReport": {"_id": {"$in": objectIds}}}}
-                    )
-                    if (updateResult.modifiedCount) {
-                        noStudentsRemovedFromRequirements = false;
-                    }
-                }
-            }
-
-            if (noStudentsRemovedFromRequirements) {
-                console.log("No students removed from the requirements")
-            }
-        } else if (category === 'admin') {
-            const involvedObjectIdsList = [];
-            const sectionsTabulationSubjects = JSON.parse(req.query.sectionsTabulation);
-            const sections = Object.keys(sectionsTabulationSubjects);
-            const subjects = JSON.parse(req.query.subjects);
-            const usersDocs = JSON.parse(req.query.usersDocs);
-            const someAreAdvisers = JSON.parse(req.query.someAreAdvisers);
-
-            for (let userDoc of usersDocs) {
-                const objectId = new ObjectId(userDoc._id);
-
-                targetObjectIdsList.push(objectId)
-                involvedObjectIdsList.push(objectId)
-            }
-
-            if (someAreAdvisers) {
-                const update2Result = await sectionsCollection.updateMany({"adviser._id": {"$in": targetObjectIdsList}}, {"$unset": {adviser: 1}});
-                if (!update2Result.matchedCount && !update2Result.modifiedCount) {
-                    console.log("Failed to remove admins as advisers")
-                    res.json({success: false, msg:'An error occured'});
-                    return
-                }
-            }
-
-            if (subjects.length !== 0) {
-                const updateResult = await sectionsCollection.updateMany({"subjects": {"$elemMatch": {"subjectTeacher._id": {"$in": targetObjectIdsList}}}}, {"$pull": {"subjects": {"subjectTeacher._id": {"$in": targetObjectIdsList}}}});
-                if (!updateResult.matchedCount && !updateResult.modifiedCount) {
-                    console.log("Failed to remove admins as subject teachers")
-                    res.json({success: false, msg:'An error occured'});
-                    return
-                }
-
-                const cursor = sectionsCollection.find({"section": {"$in": sections}})
-                const sectionsObjects = await cursor.toArray();
-                for (let sectionObject of sectionsObjects) {
-                    for (const objectId of sectionObject.students) {
-                        if (!involvedObjectIdsList.includes(objectId)) {
-                            involvedObjectIdsList.push(objectId)
-                        }
-                    }
-                }
-
-                const update3Result = await subjectsCollection.updateMany({"subject": {"$in": subjects}}, {"$pull": {"involved": {"$in": involvedObjectIdsList}}});
-                if (!update3Result.matchedCount && !update3Result.modifiedCount) {
-                    console.log("Failed to remove involved users from subjects collection")
-                    res.json({success: false, msg: 'An error occured'})
-                    return
-                }
-
-                const update4Result = await usersCollection.updateMany({"_id": {"$in": involvedObjectIdsList}}, {"$set": {"logoutRequired": true}})
-                if (!update4Result.matchedCount && !update4Result.modifiedCount) {
-                    console.log("Failed to require logout from involved users")
-                    res.json({success: false, msg: 'An error occured'})
-                    return
-                }
-
-                for (const section of Object.keys(sectionsTabulationSubjects)) {
-                    for (const subject of sectionsTabulationSubjects[section]) {
-                        const requirementsCollection = db.collection(`${await getSchoolYear()}.${section}.${subject}.requirements`);
-                        const dropResult = await requirementsCollection.drop();
-                        if (!dropResult) {
-                            console.log("Failed to remove requirements")
-                            res.json({success: false, msg: 'An error occured'})
-                            return
-                        }
-                    }
-                }
-            }
+      const db = await connectToDB();
+      const usersCollection = db.collection("users");
+      const sectionsCollection = db.collection(
+        `${await getSchoolYear()}.sections`
+      );
+      const subjectsCollection = db.collection(
+        `${await getSchoolYear()}.subjects`
+      );
+      if (category === "student") {
+        const idsList = JSON.parse(req.query.ids);
+        targetObjectIdsList = idsList.map((id) => new ObjectId(id));
+        const sectionsTabulationIds = JSON.parse(req.query.sectionsTabulation);
+        const sections = Object.keys(sectionsTabulationIds);
+        const sectionsTabulationObjectIds = {};
+        for (const section of sections) {
+          sectionsTabulationObjectIds[section] = sectionsTabulationIds[
+            section
+          ].map((idString) => new ObjectId(idString));
+        }
+        const updateResult = await sectionsCollection.updateMany(
+          { section: { $in: sections } },
+          { $pull: { students: { $in: targetObjectIdsList } } }
+        );
+        if (!updateResult.modifiedCount && !updateResult.matchedCount) {
+          console.log("Failed to remove user/s from sections collections");
+          res.json({ success: false, msg: "An error occured" });
+          return;
         }
 
-        const deleteResult = await usersCollection.deleteMany({_id: {"$in": targetObjectIdsList}});
+        const subjects = [];
+        const cursor = sectionsCollection.find(
+          { section: { $in: sections } },
+          { projection: { subjects: 1, section: 1, _id: 0 } }
+        );
+        const sectionsTabulationSubjects = {};
+        const sectionObjectsList = await cursor.toArray();
+        for (const sectionObject of sectionObjectsList) {
+          sectionObject.subjects.forEach((subject) => {
+            if (!subjects.includes(subject.subject)) {
+              subjects.push(subject.subject);
+            }
+          });
 
-        if (deleteResult.deletedCount) {
-            res.json({success: true, msg:'Account/s deleted successfully'})
-        } else {
-            res.json({success: false, msg:'An error occured'})
+          sectionsTabulationSubjects[sectionObject.section] =
+            sectionObject.subjects.map((subjectObj) => subjectObj.subject);
         }
+        console.log("sectionsTabulationSubjects", sectionsTabulationSubjects);
+        const update2Result = await subjectsCollection.updateMany(
+          { subject: { $in: subjects } },
+          { $pull: { involved: { $in: targetObjectIdsList } } }
+        );
+        // if (sectionObjectsList.length === 0) {
+        //     res.json({success: false, msg: "Failed to removed student users from the subjects collection"})
+        //     return
+        // }
+
+        let noStudentsRemovedFromRequirements = true;
+        for (const section of sections) {
+          for (const subject of sectionsTabulationSubjects[section]) {
+            const requirementsCollection = db.collection(
+              `${await getSchoolYear()}.${section}.${subject}.requirements`
+            );
+            const objectIds = sectionsTabulationObjectIds[section];
+            const updateResult = await requirementsCollection.updateMany(
+              { statusReport: { $elemMatch: { _id: { $in: objectIds } } } },
+              { $pull: { statusReport: { _id: { $in: objectIds } } } }
+            );
+            if (updateResult.modifiedCount) {
+              noStudentsRemovedFromRequirements = false;
+            }
+          }
+        }
+
+        if (noStudentsRemovedFromRequirements) {
+          console.log("No students removed from the requirements");
+        }
+      } else if (category === "admin") {
+        const involvedObjectIdsList = [];
+        const sectionsTabulationSubjects = JSON.parse(
+          req.query.sectionsTabulation
+        );
+        const sections = Object.keys(sectionsTabulationSubjects);
+        const subjects = JSON.parse(req.query.subjects);
+        const usersDocs = JSON.parse(req.query.usersDocs);
+        const someAreAdvisers = JSON.parse(req.query.someAreAdvisers);
+
+        for (let userDoc of usersDocs) {
+          const objectId = new ObjectId(userDoc._id);
+
+          targetObjectIdsList.push(objectId);
+          involvedObjectIdsList.push(objectId);
+        }
+
+        if (someAreAdvisers) {
+          const update2Result = await sectionsCollection.updateMany(
+            { "adviser._id": { $in: targetObjectIdsList } },
+            { $unset: { adviser: 1 } }
+          );
+          if (!update2Result.matchedCount && !update2Result.modifiedCount) {
+            console.log("Failed to remove admins as advisers");
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
+        }
+
+        if (subjects.length !== 0) {
+          const updateResult = await sectionsCollection.updateMany(
+            {
+              subjects: {
+                $elemMatch: {
+                  "subjectTeacher._id": { $in: targetObjectIdsList },
+                },
+              },
+            },
+            {
+              $pull: {
+                subjects: {
+                  "subjectTeacher._id": { $in: targetObjectIdsList },
+                },
+              },
+            }
+          );
+          if (!updateResult.matchedCount && !updateResult.modifiedCount) {
+            console.log("Failed to remove admins as subject teachers");
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
+
+          const cursor = sectionsCollection.find({
+            section: { $in: sections },
+          });
+          const sectionsObjects = await cursor.toArray();
+          for (let sectionObject of sectionsObjects) {
+            for (const objectId of sectionObject.students) {
+              if (!involvedObjectIdsList.includes(objectId)) {
+                involvedObjectIdsList.push(objectId);
+              }
+            }
+          }
+
+          const update3Result = await subjectsCollection.updateMany(
+            { subject: { $in: subjects } },
+            { $pull: { involved: { $in: involvedObjectIdsList } } }
+          );
+          if (!update3Result.matchedCount && !update3Result.modifiedCount) {
+            console.log(
+              "Failed to remove involved users from subjects collection"
+            );
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
+
+          const update4Result = await usersCollection.updateMany(
+            { _id: { $in: involvedObjectIdsList } },
+            { $set: { logoutRequired: true } }
+          );
+          if (!update4Result.matchedCount && !update4Result.modifiedCount) {
+            console.log("Failed to require logout from involved users");
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
+
+          for (const section of Object.keys(sectionsTabulationSubjects)) {
+            for (const subject of sectionsTabulationSubjects[section]) {
+              const requirementsCollection = db.collection(
+                `${await getSchoolYear()}.${section}.${subject}.requirements`
+              );
+              const dropResult = await requirementsCollection.drop();
+              if (!dropResult) {
+                console.log("Failed to remove requirements");
+                res.json({ success: false, msg: "An error occured" });
+                return;
+              }
+            }
+          }
+        }
+      }
+
+      const deleteResult = await usersCollection.deleteMany({
+        _id: { $in: targetObjectIdsList },
+      });
+
+      if (deleteResult.deletedCount) {
+        res.json({ success: true, msg: "Account/s deleted successfully" });
+      } else {
+        res.json({ success: false, msg: "An error occured" });
+      }
     } catch (err) {
-        next(err);
+      next(err);
     }
-});
-
+  }
+);
 
 module.exports = router;
-

@@ -12,12 +12,12 @@ import { MdInventory2 } from "react-icons/md";
 
 const options = [
   {
-    name: "Scan",
-    value: "scan",
-  },
-  {
     name: "Inventory List",
     value: "inventoryList",
+  },
+  {
+    name: "Scan",
+    value: "scan",
   },
 ];
 
@@ -25,7 +25,7 @@ let borrowRequestsTabAdded = false;
 
 const Sections = () => {
   const { setToast } = useToast();
-  const [tab, setTab] = useState("scan");
+  const [tab, setTab] = useState("inventoryList");
 
   const { data } = useData();
   const [isLocalDataReady, setIsLocalDataReady] = useState(false);
@@ -50,16 +50,13 @@ const Sections = () => {
     <>
       {isLocalDataReady ? (
         <div className="flex flex-col space-y-10">
-          <div>
+          <div className="flex flex-col space-y-1">
             <h1 className="flex">
               <span className="mr-3 my-0 py-0">
                 <MdInventory2 />
               </span>
               <span>Inventory</span>
             </h1>
-          </div>
-          <div className="flex flex-col space-y-3">
-            <h2>Mode</h2>
             <ButtonGroup options={options} stateHandler={setTab} state={tab} />
           </div>
           {tab === "scan" ? <Scan /> : ""}
