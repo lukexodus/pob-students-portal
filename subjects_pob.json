@@ -1,0 +1,62 @@
+[
+    {
+        "value": "mathematics",
+        "name": "Mathematics"
+    },
+    {
+        "value": "english",
+        "name": "English"
+    },
+    {
+        "value": "science",
+        "name": "Science"
+    },
+    {
+        "value": "environmental_science",
+        "name": "Environmental Science"
+    },
+    {
+        "value": "research",
+        "name": "Research"
+    },
+    {
+        "value": "ict",
+        "name": "ICT"
+    },
+    {
+        "value": "filipino",
+        "name": "Filipino"
+    },
+    {
+        "value": "ap",
+        "name": "AP"
+    },
+    {
+        "value": "mapeh",
+        "name": "MAPEH"
+    },
+    {
+        "value": "esp",
+        "name": "ESP"
+    },
+    {
+        "value": "tle",
+        "name": "TLE"
+    },
+    {
+        "value": "add-on",
+        "name": "ADD ON"
+    },
+    {
+        "value": "major",
+        "name": "Major"
+    },
+    {
+        "value": "biotechnology",
+        "name": "Biotechnology"
+    },
+    {
+        "value": "electronics",
+        "name": "Electronics"
+    }
+]

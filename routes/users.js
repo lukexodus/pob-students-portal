@@ -238,7 +238,7 @@ router.post("/register", async (req, res, next) => {
             { $push: { involved: id }, $setOnInsert: { subject: subject } },
             { upsert: true }
           );
-          if (!(upsert2Result.modifiedCount || upsert2Result.upsertedCount)) {
+          if (!upsert2Result.modifiedCount && !upsert2Result.upsertedCount) {
             console.log("Failed to add student user to subjects collection");
             res.json({ success: false, msg: "An error occured" });
             errorOccured = true;
@@ -463,7 +463,7 @@ router.patch(
             { projection: { _id: 0, adviser: 1 } }
           );
 
-          if (adviseeSectionObject.adviser) {
+          if (adviseeSectionObject?.adviser) {
             res.json({
               success: false,
               msg: `${adviseeSectionObject.adviser.firstName} ${
@@ -488,7 +488,7 @@ router.patch(
             { upsert: true }
           );
           if (
-            !addToSubjectsResult.modifiedCount ||
+            !addToSubjectsResult.modifiedCount &&
             !addToSubjectsResult.upsertedCount
           ) {
             console.log("Failed to add admin user to subjects collection");
@@ -511,9 +511,11 @@ router.patch(
         const sectionsDocs = await cursor.toArray();
 
         for (let sectionDoc of sectionsDocs) {
-          for (let id of sectionDoc.students) {
-            logoutRequiredUserIds.add(id);
-            involvedUserIds.add(id);
+          if (sectionDoc.students) {
+            for (let id of sectionDoc.students) {
+              logoutRequiredUserIds.add(id);
+              involvedUserIds.add(id);
+            }
           }
         }
 
@@ -522,8 +524,10 @@ router.patch(
           { $push: { involved: { $each: Array.from(involvedUserIds) } } }
         );
 
-        if (!addToSubjects2Result.modifiedCount) {
-          console.log("Failed to add involved users to subjects collection");
+        if (!addToSubjects2Result.matchedCount) {
+          console.log(
+            "Failed to add involved users to subjects collection (subject docs not initialized)"
+          );
           res.json({ success: false, msg: "An error occured" });
           return;
         }
@@ -541,17 +545,33 @@ router.patch(
                   },
                 },
               },
-              { returnNewDocument: true, projection: { _id: 0, students: 1 } }
+              {
+                upsert: true,
+                returnNewDocument: true,
+                projection: { _id: 0, students: 1 },
+              }
             );
-          const adviseeSectionObject = findAndUpdateSectionResult.value;
-          if (!adviseeSectionObject) {
+          let adviseeSectionObject = findAndUpdateSectionResult.value;
+          if (
+            findAndUpdateSectionResult.lastErrorObject.updatedExisting &&
+            !adviseeSectionObject
+          ) {
             console.error("Error updating sections collection (adviser)");
             res.json({ success: false, msg: "An error occured" });
             return;
           }
 
-          for (let id of adviseeSectionObject.students) {
-            logoutRequiredUserIds.add(id);
+          if (findAndUpdateSectionResult.lastErrorObject.upserted) {
+            adviseeSectionObject = await sectionsCollection.findOne(
+              { section: userDoc.adviseeSection },
+              { projection: { students: 1 } }
+            );
+          }
+
+          if (adviseeSectionObject.students) {
+            for (let id of adviseeSectionObject.students) {
+              logoutRequiredUserIds.add(id);
+            }
           }
         }
 
@@ -585,7 +605,8 @@ router.patch(
             },
             { upsert: true }
           );
-          if (!(upsertResult.upsertedCount || upsertResult.modifiedCount)) {
+
+          if (!upsertResult.upsertedCount && !upsertResult.modifiedCount) {
             console.error(
               "Error updating sections collection (subject classes)"
             );

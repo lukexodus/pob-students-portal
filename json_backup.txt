@@ -1,0 +1,70 @@
+[
+    {
+        "value": "earthScience",
+        "name": "Earth Science"
+    },
+    {
+        "value": "philosophy",
+        "name": "Philosophy"
+    },
+    {
+        "value": "generalMathematics",
+        "name": "Gen. Math"
+    },
+    {
+        "value": "komunikasyonAtPananaliksik",
+        "name": "Komunikasyon at Pananaliksik sa Wika at Kulturang Pilipino"
+    },
+    {
+        "value": "precalculus",
+        "name": "Precalculus"
+    },
+    {
+        "value": "oralCommunication",
+        "name": "Oral Communication"
+    },
+    {
+        "value": "generalChemistry1",
+        "name": "Gen. Chemistry I"
+    },
+    {
+        "value": "empowermentTechnologies",
+        "name": "Empowerment Technologies"
+    },
+    {
+        "value": "pe",
+        "name": "Physical Education"
+    },
+    {
+        "value": "pr1",
+        "name": "Practical Research I"
+    },
+    {
+        "value": "basicCalculus",
+        "name": "Basic Calculus"
+    },
+    {
+        "value": "probabilityAndStatistics",
+        "name": "Probability & Statistics"
+    },
+    {
+        "value": "personalityDevelopment",
+        "name": "Personality Development"
+    },
+    {
+        "value": "drrr",
+        "name": "DRRR"
+    },
+    {
+        "value": "pagbasaAtPagsusuriNgTeksto",
+        "name": "Pagbasa at Pagsusuri ng Iba't Ibang Teksto Tungo sa Pananaliksik"
+    },
+    {
+        "value": "generalChemistry2",
+        "name": "Gen. Chemistry II"
+    },
+    {
+        "value": "readingAndWriting",
+        "name": "Reading & Writing"
+    }
+]

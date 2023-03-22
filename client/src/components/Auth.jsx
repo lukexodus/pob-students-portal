@@ -309,7 +309,7 @@ const Auth = (props) => {
 
   return (
     <div className="w-full flex items-center justify-center">
-      <div className="max-w-xl w-full xs:w-4/5 min-w-2/3 bg-white text-sm text-gray-900 p-8 rounded-xl shadow-sm">
+      <div className="max-w-xl w-full  bg-white text-sm text-gray-900 p-8 rounded-xl shadow-sm xs:w-4/5 min-w-2/3">
         <h2 className="text-center pt-1 pb-3 md:pb-4 text-transparent bg-clip-text bg-gradient-to-l from-purple-600 to-sky-500 text-2xl md:text-3xl">
           {isLoginMode ? "LOGIN" : "SIGN UP"}
         </h2>

@@ -78,7 +78,7 @@ async function addCategories() {
 
   console.log("upsertResult", upsertResult);
 
-  if (!upsertResult.modifiedCount || !upsertResult.upsertedCount) {
+  if (!upsertResult.modifiedCount && !upsertResult.upsertedCount) {
     console.log("No document upserted");
   } else {
     console.log("Categories added");

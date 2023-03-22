@@ -579,4 +579,27 @@ router.get(
   }
 );
 
+router.post(
+  "/inventory",
+  passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
+    const { title } = req.body;
+
+    try {
+      const db = await connectToDB();
+      const inventoryCollection = db.collection("inventory");
+
+      if (insertResult.insertedId) {
+        res.json({ success: true, msg: "Item added" });
+      } else {
+        res.json({ success: false, msg: "An error occured" });
+      }
+    } catch (err) {
+      console.log("Error adding item");
+      res.json({ succes: false, msg: "Error adding item" });
+    }
+  }
+);
+
 module.exports = router;

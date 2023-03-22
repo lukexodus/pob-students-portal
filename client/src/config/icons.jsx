@@ -1,50 +1,159 @@
-import { TbMathSymbols } from 'react-icons/tb'
-import { RiEnglishInput } from 'react-icons/ri';
-import { GiMaterialsScience, GiArchiveResearch } from 'react-icons/gi';
-import { MdNaturePeople, MdBiotech, MdMapsHomeWork, MdLibraryAdd, MdCenterFocusStrong } from 'react-icons/md';
-import { BsCpuFill } from 'react-icons/bs';
-import { TbDevices2 } from 'react-icons/tb';
-import { FaGlobeAsia } from 'react-icons/fa';
+import {
+  GiEarthSpit,
+  GiThink,
+  GiPublicSpeaker,
+  GiArchiveResearch,
+  GiStrong,
+  GiRead,
+  GiBookshelf,
+  GiSellCard,
+  GiBuyCard,
+} from "react-icons/gi";
+import {
+  TbMathSymbols,
+  TbMathFunction,
+  TbDevices2,
+  TbMathMin,
+  TbBusinessplan,
+  TbShoppingCartDiscount,
+} from "react-icons/tb";
+import { BiAtom, BiStats } from "react-icons/bi";
+import { FaDumbbell, FaMoneyBillWave } from "react-icons/fa";
+import { IoIosPeople, IoIosPaper } from "react-icons/io";
+import { HiBeaker } from "react-icons/hi";
+import {
+  RiBallPenFill,
+  RiEnglishInput,
+  RiPhoneFindFill,
+  RiQuillPenFill,
+} from "react-icons/ri";
+import { BsTsunami } from "react-icons/bs";
+import {
+  MdHealthAndSafety,
+  MdMapsHomeWork,
+  MdNaturePeople,
+} from "react-icons/md";
+import { GoLaw } from "react-icons/go";
+import { GrMultimedia } from "react-icons/gr";
+import {
+  GiOrganigram,
+  GiReceiveMoney,
+  GiMicroscope,
+  GiDna1,
+  GiMolecule,
+} from "react-icons/gi";
+import { SiMoleculer } from "react-icons/si";
+import { VscSymbolOperator, VscCircuitBoard } from "react-icons/vsc";
 
-import PhilippineFlag from '../components/svgs/PhilippineFlag';
-import MAPEH from '../components/svgs/MAPEH';
-import Diversity from '../components/svgs/Diversity';
+import PhilippineFlag from "../components/svgs/PhilippineFlag";
+import CPAR from "../components/svgs/CPAR";
+
+// MdLandslide
+// IoStatsChart
+// TbMathPiDivide2
 
 export const subjectIcons = {
-  'mathematics': <TbMathSymbols/>,
-  'english': <RiEnglishInput/>,
-  'science': <GiMaterialsScience/>,
-  'environmental_science': <MdNaturePeople/>,
-  'research': <GiArchiveResearch/>,
-  'ict': <TbDevices2 />,
-  'filipino': <PhilippineFlag className="w-4 h-4 fill-current"/>,
-  'ap': <FaGlobeAsia/>,
-  'mapeh':  <MAPEH className="w-4 h-4 fill-current" />,
-  'esp': <Diversity className="w-4 h-4 fill-current"/>,
-  'tle': <MdMapsHomeWork/>,
-  'add-on': <MdLibraryAdd/>,
-  'major': <MdCenterFocusStrong/>,
-  'biotechnology': <MdBiotech/>,
-  'electronics': <BsCpuFill/>,
-}
+  earthScience: <GiEarthSpit />,
+  philosophy: <GiThink />,
+  generalMathematics: <TbMathSymbols />,
+  komunikasyonAtPananaliksik: (
+    <PhilippineFlag className="w-4 h-4 fill-current" />
+  ),
+  precalculus: <TbMathMin />,
+  oralCommunication: <GiPublicSpeaker />,
+  generalChemistry1: <BiAtom />,
+  empowermentTechnologies: <TbDevices2 />,
+  pe: <FaDumbbell />,
+  pr1: <GiArchiveResearch />,
+  basicCalculus: <TbMathFunction />,
+  probabilityAndStatistics: <BiStats />,
+  personalityDevelopment: <GiStrong />,
+  drrr: <BsTsunami />,
+  pagbasaAtPagsusuriNgTeksto: <GiRead />,
+  generalChemistry2: <HiBeaker />,
+  readingAndWriting: <RiBallPenFill />,
 
-const customIconContainerClassName = "flex items-center justify-center pl-[1.5px] pr-[2.5px]"
-const customIconClassName = "w-9 h-9 fill-indigo-600 hover:fill-indigo-400"
+  entrepreneurship: <TbBusinessplan />,
+  researchProject: <RiPhoneFindFill />,
+  peAndHealth: <MdHealthAndSafety />,
+  "21stCenturyLiterature": <GiBookshelf />,
+  pagsulatSaFilipinoSaPilingLarang: <RiQuillPenFill />,
+  businessSimulation: <MdMapsHomeWork />,
+  businessEthicsAndSocialResponsibility: <GoLaw />,
+  businessFinance: <FaMoneyBillWave />,
+  principlesOfMarketing: <TbShoppingCartDiscount />,
+  fundamentalsOfABM1: <GiSellCard />,
+  fundamentalsOfABM2: <GiBuyCard />,
+  cpar: <CPAR className="w-4 h-4 fill-current" />,
+  mil: <GrMultimedia />,
+  ucsp: <IoIosPeople />,
+  pr2: <IoIosPaper />,
+  englishForAcademicAndProfessionalPurposes: <RiEnglishInput />,
+  organizationAndManagement: <GiOrganigram />,
+  businessMathematics: <VscSymbolOperator />,
+  earthAndLifeScience: <MdNaturePeople />,
+  appliedEconomics: <GiReceiveMoney />,
+  physicalScience: <SiMoleculer />,
+  generalBiology1: <GiMicroscope />,
+  generalBiology2: <GiDna1 />,
+  generalPhysics1: <GiMolecule />,
+  generalPhysics2: <VscCircuitBoard />,
+};
+
+const customIconContainerClassName =
+  "flex items-center justify-center pl-[1.5px] pr-[2.5px]";
+const customIconClassName = "w-9 h-9 fill-indigo-600 hover:fill-indigo-400";
 
 export const subjectIconsForSidebar = {
-  'mathematics': <TbMathSymbols/>,
-  'english': <RiEnglishInput/>,
-  'science': <GiMaterialsScience/>,
-  'environmental_science': <MdNaturePeople/>,
-  'research': <GiArchiveResearch/>,
-  'ict': <TbDevices2 />,
-  'filipino': <span className={customIconContainerClassName}><PhilippineFlag className={customIconClassName}/></span>,
-  'ap': <FaGlobeAsia/>,
-  'mapeh':  <span className={customIconContainerClassName}><MAPEH className={customIconClassName} /></span>,
-  'esp': <span className={customIconContainerClassName}><Diversity className={customIconClassName}/></span>,
-  'tle': <MdMapsHomeWork/>,
-  'add-on': <MdLibraryAdd/>,
-  'major': <MdCenterFocusStrong/>,
-  'biotechnology': <MdBiotech/>,
-  'electronics': <BsCpuFill/>,
-}
+  earthScience: <GiEarthSpit />,
+  philosophy: <GiThink />,
+  generalMathematics: <TbMathSymbols />,
+  komunikasyonAtPananaliksik: (
+    <span className={customIconContainerClassName}>
+      <PhilippineFlag className={customIconClassName} />
+    </span>
+  ),
+  precalculus: <TbMathMin />,
+  oralCommunication: <GiPublicSpeaker />,
+  generalChemistry1: <BiAtom />,
+  empowermentTechnologies: <TbDevices2 />,
+  pe: <FaDumbbell />,
+  pr1: <GiArchiveResearch />,
+  basicCalculus: <TbMathFunction />,
+  probabilityAndStatistics: <BiStats />,
+  personalityDevelopment: <GiStrong />,
+  drrr: <BsTsunami />,
+  pagbasaAtPagsusuriNgTeksto: <GiRead />,
+  generalChemistry2: <HiBeaker />,
+  readingAndWriting: <RiBallPenFill />,
+
+  entrepreneurship: <TbBusinessplan />,
+  researchProject: <RiPhoneFindFill />,
+  peAndHealth: <MdHealthAndSafety />,
+  "21stCenturyLiterature": <GiBookshelf />,
+  pagsulatSaFilipinoSaPilingLarang: <RiQuillPenFill />,
+  businessSimulation: <MdMapsHomeWork />,
+  businessEthicsAndSocialResponsibility: <GoLaw />,
+  businessFinance: <FaMoneyBillWave />,
+  principlesOfMarketing: <TbShoppingCartDiscount />,
+  fundamentalsOfABM1: <GiSellCard />,
+  fundamentalsOfABM2: <GiBuyCard />,
+  cpar: (
+    <span className={customIconContainerClassName}>
+      <CPAR className={customIconClassName} />
+    </span>
+  ),
+  mil: <GrMultimedia />,
+  ucsp: <IoIosPeople />,
+  pr2: <IoIosPaper />,
+  englishForAcademicAndProfessionalPurposes: <RiEnglishInput />,
+  organizationAndManagement: <GiOrganigram />,
+  businessMathematics: <VscSymbolOperator />,
+  earthAndLifeScience: <MdNaturePeople />,
+  appliedEconomics: <GiReceiveMoney />,
+  physicalScience: <SiMoleculer />,
+  generalBiology1: <GiMicroscope />,
+  generalBiology2: <GiDna1 />,
+  generalPhysics1: <GiMolecule />,
+  generalPhysics2: <VscCircuitBoard />,
+};
