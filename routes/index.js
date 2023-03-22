@@ -5,6 +5,9 @@ const { getSchoolYear, getSections, getSubjects } = require("../lib/services");
 require("dotenv").config();
 const { syncHandler } = require("../lib/middlewares");
 const { ObjectId, CURSOR_FLAGS } = require("mongodb");
+const qr = require("qr-image");
+const fs = require("fs");
+const path = require("path");
 
 router.use("/users", require("./users"));
 
@@ -584,19 +587,38 @@ router.post(
   passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
   syncHandler,
   async (req, res, next) => {
-    const { title } = req.body;
+    const { item, category, personInCharge, placeToFind, totalItemsNum } =
+      req.body;
+    let doc = {
+      item,
+      category,
+      personInCharge,
+      placeToFind,
+      totalItemsNum,
+      borrowedItemsNum: 0,
+      borrowers: [],
+    };
 
     try {
       const db = await connectToDB();
       const inventoryCollection = db.collection("inventory");
+      const insertResult = await inventoryCollection.insertOne(doc);
 
-      if (insertResult.insertedId) {
+      const id = insertResult.insertedId;
+      if (id) {
+        const qrSvg = qr.image(String(id), { type: "svg" });
+        qrSvg.pipe(
+          fs.createWriteStream(
+            path.resolve(`./client/public/qrcodes/${String(id)}.svg`)
+          )
+        );
         res.json({ success: true, msg: "Item added" });
       } else {
         res.json({ success: false, msg: "An error occured" });
       }
     } catch (err) {
       console.log("Error adding item");
+      console.error(err);
       res.json({ succes: false, msg: "Error adding item" });
     }
   }

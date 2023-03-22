@@ -261,7 +261,7 @@ const Auth = (props) => {
             } else {
               setToast({
                 message:
-                  "Account requested. Please ask for the approval of your account from the school admins.",
+                  "Account requested. Please ask for the approval of your account from the school admins",
                 icon: "check",
               });
               // formRef.current.reset();
@@ -305,7 +305,7 @@ const Auth = (props) => {
       });
   };
 
-  const inputClassName = "w-1/2 min-w-min max-w-32 font-light text-xs";
+  const inputClassName = "max-w-xs font-light text-xs";
 
   return (
     <div className="w-full flex items-center justify-center">

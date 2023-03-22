@@ -239,18 +239,18 @@ function Sidebar({ open, toggleSidebar }) {
                   >
                     <ul
                       className={`flex flex-col items-start justify-between md:ml-5 px-2 space-y-3 ${
-                        open ? "ml-5" : ""
-                      } transition-all duration-300`}
+                        open ? "ml-5 overflow-x-auto" : ""
+                      } transition-all duration-300 md:overflow-x-auto`}
                     >
-                      {iconsLinks.map((section, i) => (
+                      {iconsLinks.map((subject, i) => (
                         <li
                           key={i}
-                          className="flex itemx-center justify-center truncate"
+                          className="flex itemx-center justify-center"
                         >
-                          <a href={section.link}>
-                            <span className="flex items-center justify-center space-x-4 overflow-x-hidden w-max truncate">
-                              {section.component}
-                              <span className={`text-xl`}>{section.name}</span>
+                          <a href={subject.link} className="">
+                            <span className="flex items-center justify-center space-x-4 w-max">
+                              {subject.component}
+                              <span className={`text-xl `}>{subject.name}</span>
                             </span>
                           </a>
                         </li>
@@ -260,16 +260,13 @@ function Sidebar({ open, toggleSidebar }) {
                 ) : (
                   <ul
                     className={`flex flex-col items-start justify-between md:ml-5 px-2 space-y-3 ${
-                      open ? "ml-5" : ""
-                    } transition-all duration-300`}
+                      open ? "ml-5 overflow-x-auto" : ""
+                    } transition-all duration-300 md:overflow-x-auto`}
                   >
                     {iconsLinks.map((section, i) => (
-                      <li
-                        key={i}
-                        className="flex itemx-center justify-center truncate"
-                      >
+                      <li key={i} className="flex itemx-center justify-center">
                         <a href={section.link}>
-                          <span className="flex items-center justify-center space-x-4 overflow-x-hidden w-max truncate">
+                          <span className="flex items-center justify-center space-x-4 overflow-x-hidden w-max">
                             {section.component}
                             <span className={`text-xl`}>{section.name}</span>
                           </span>

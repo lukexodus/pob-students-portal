@@ -1,129 +1,159 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
-import { useForm } from './hooks/formHook';
+import { useForm } from "./hooks/formHook";
 import Input from "./Input";
 import { validateLRN } from "../utils/utils";
-import PageFallback1 from './PageFallback1';
-import { useToast } from './contexts/ToastContext';
-import Button from './Button';
+import { useToast } from "./contexts/ToastContext";
+import Button from "./Button";
 
 const validateInput = (LRNsStr) => {
+  let validationStr = "";
 
-  let validationStr = '';
-
-  const LRNs = LRNsStr.split('\n')
+  const LRNs = LRNsStr.split("\n");
 
   for (let i = 0; i < LRNs.length; i++) {
     validationStr = validateLRN(LRNs[i]);
-    if (validationStr) { break; }
+    if (validationStr) {
+      break;
+    }
   }
 
-  if (validationStr) { return [null, validationStr]; }
-  return [LRNs, ''];
+  if (validationStr) {
+    return [null, validationStr];
+  }
+  return [LRNs, ""];
+};
 
-}
-  
 const LRN = (props) => {
   const [LRNs, setLRNs] = useState([]);
   const [postSucess, setPostSuccess] = useState(false);
   const [isDataReady, setIsDataReady] = useState(false);
 
-  const { setToast }  = useToast();
+  const { setToast } = useToast();
 
   const textAreaRef = useRef(null);
 
   useEffect(() => {
-    axios.get('/api/v1/users/lrn')
-      .then(res => {
+    axios
+      .get("/api/v1/users/lrn")
+      .then((res) => {
         if (res.data.success) {
           setLRNs(res.data.LRNs);
           setIsDataReady(true);
         } else {
-          setToast({message: res.data.msg, icon: 'cross'});
         }
       })
-      .catch(error => {
+      .catch((error) => {
         console.error(error);
       });
-  }, [postSucess])
+  }, [postSucess]);
 
   const [formState, inputHandler] = useForm({
-      LRNs: { value: ''}
-  })
+    LRNs: { value: "" },
+  });
 
   const submitHandler = (event, mode) => {
-      event.preventDefault();
+    event.preventDefault();
 
-      const [LRNs, validationStr] = validateInput(formState.inputs.LRNs.value);
-      
-      if (validationStr) {
-        setToast({message: validationStr, icon: 'cross'})
-        return
-      } else {
-        setToast(null)
-        const objectLRNs = JSON.stringify(LRNs.map((lrn) => {
+    const [LRNs, validationStr] = validateInput(formState.inputs.LRNs.value);
+
+    if (validationStr) {
+      setToast({ message: validationStr, icon: "cross" });
+      return;
+    } else {
+      setToast(null);
+      const objectLRNs = JSON.stringify(
+        LRNs.map((lrn) => {
           return { _id: Number(lrn) };
-        }));
-        const data = { LRNs: objectLRNs };
+        })
+      );
+      const data = { LRNs: objectLRNs };
 
-        if (mode === 'add') {
-          axios.post("/api/v1/users/lrn", data, {
+      if (mode === "add") {
+        axios
+          .post("/api/v1/users/lrn", data, {
             headers: {
-                'Content-Type': 'application/json'
-            }
+              "Content-Type": "application/json",
+            },
           })
-          .then(res => {
-              textAreaRef.current.value = "";
-              setToast({message: res.data.msg, icon: 'check'});
-              setPostSuccess(!postSucess);
+          .then((res) => {
+            textAreaRef.current.value = "";
+            setToast({ message: res.data.msg, icon: "check" });
+            setPostSuccess(!postSucess);
           })
-          .catch(error => {
-              console.log("(LRN) An error occured.")
-              console.error(error);
+          .catch((error) => {
+            console.log("(LRN) An error occured.");
+            console.error(error);
+          });
+      } else if (mode === "remove") {
+        axios
+          .delete("/api/v1/users/lrn", {
+            params: { LRNs: objectLRNs },
           })
-        } else if (mode === 'remove') {
-          axios.delete("/api/v1/users/lrn", {
-            params: { LRNs: objectLRNs }
+          .then((res) => {
+            console.log("(LRN) res.data", res.data);
+            textAreaRef.current.value = "";
+            setToast({ message: res.data.msg, icon: "check" });
+            setPostSuccess(!postSucess);
           })
-          .then(res => {
-              console.log("(LRN) res.data", res.data);
-              textAreaRef.current.value = "";
-              setToast({message: res.data.msg, icon: 'check'});
-              setPostSuccess(!postSucess);
-          })
-          .catch(error => {
-              console.log("(LRN) An error occured.")
-              console.error(error);
-          })
-        }
+          .catch((error) => {
+            console.log("(LRN) An error occured.");
+            console.error(error);
+          });
       }
-  }
+    }
+  };
 
-  return ( 
+  return (
     <>
-    {isDataReady ? 
-        <>
+      <>
         <h2>LRNs</h2>
-        <small>Please type one LRN per line.</small><br/>
-        <Input id="LRNs" name="LRNs" element="textarea" onInput={inputHandler} ref={textAreaRef} placeholder="100000000001
-100000000002" />
-        <Button size="small" type="submit" onClick={(event) => submitHandler(event, "add")}>Add</Button>
-        <Button size="small" variant="danger" type="submit" onClick={(event) => submitHandler(event, "remove")}>Remove</Button><br/>
-        
-        
-        <br/><br/>
+        <small>Please type one LRN per line.</small>
+        <br />
+        <Input
+          id="LRNs"
+          name="LRNs"
+          element="textarea"
+          onInput={inputHandler}
+          ref={textAreaRef}
+          placeholder="100000000001
+100000000002"
+        />
+        <Button
+          size="small"
+          type="submit"
+          onClick={(event) => submitHandler(event, "add")}
+        >
+          Add
+        </Button>
+        <Button
+          size="small"
+          variant="danger"
+          type="submit"
+          onClick={(event) => submitHandler(event, "remove")}
+        >
+          Remove
+        </Button>
+        <br />
+
+        <br />
+        <br />
 
         <h2>List</h2>
-        <ul>
-          {LRNs.sort((a,b)=>a._id-b._id).map((LRN, i) => (
-            <li key={i} className="inline-block mr-3">{LRN._id}</li>
-          ))}
-        </ul>
-        </> :
-        <PageFallback1/> 
-    }
-    </> 
+        {isDataReady ? (
+          <ul>
+            {LRNs.sort((a, b) => a._id - b._id).map((LRN, i) => (
+              <li key={i} className="inline-block mr-3">
+                {LRN._id}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          "No LRNs registered"
+        )}
+      </>
+    </>
   );
-}
+};
 
 export default LRN;

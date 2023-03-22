@@ -4,7 +4,6 @@ import { useToast } from "./contexts/ToastContext";
 import Input from "./Input";
 import Button from "./Button";
 import Select from "./Select";
-import Tooltip from "./Tooltip";
 import { useData } from "./contexts/DataContext";
 import axios from "axios";
 import { useCustomModal } from "./contexts/CustomModalContext";
@@ -21,9 +20,13 @@ const validateForm = (formState) => {
     !formState.personInCharge ||
     !formState.placeToFind ||
     !formState.category ||
+    formState.category === selectCategory ||
     !formState.totalItemsNum
   ) {
     return fieldEmptyMsg;
+  }
+  if (parseInt(formState.totalItemsNum) < 0) {
+    return "Total number cannot be a negative value";
   }
 };
 
@@ -141,7 +144,7 @@ const AddItem = () => {
     console.log("placeDoc", placeDoc);
     if (placeDoc === selectPerson || !placeDoc) {
       setToast({
-        message: "Please select a person",
+        message: "Please select a place",
         icon: "cross",
       });
       return;
@@ -182,6 +185,25 @@ const AddItem = () => {
     } else {
       setToast(null);
     }
+
+    axios
+      .post("/api/v1/inventory", JSON.stringify(processedFormState), {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+      .then((res) => {
+        if (res.data.success) {
+          setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
+          setCustomModal(null);
+        } else {
+          setToast({ message: res.data.msg, icon: "cross" });
+        }
+      })
+      .catch((err) => {
+        console.log("Failed to add item");
+        console.error(err);
+      });
   };
 
   return (

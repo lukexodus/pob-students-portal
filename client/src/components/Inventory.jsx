@@ -7,6 +7,7 @@ import { useData } from "./contexts/DataContext";
 import Scan from "./Scan";
 import BorrowRequests from "./BorrowRequests";
 import InventoryList from "./InventoryList";
+import BorrowedItems from "./BorrowedItems";
 
 import { MdInventory2 } from "react-icons/md";
 
@@ -18,6 +19,10 @@ const options = [
   {
     name: "Scan",
     value: "scan",
+  },
+  {
+    name: "Borrowed Items",
+    value: "borrowedItems",
   },
 ];
 
@@ -62,6 +67,7 @@ const Sections = () => {
           {tab === "scan" ? <Scan /> : ""}
           {tab === "borrowRequests" ? <BorrowRequests /> : ""}
           {tab === "inventoryList" ? <InventoryList /> : ""}
+          {tab === "borrowedItems" ? <BorrowedItems /> : ""}
         </div>
       ) : (
         <PageFallback1 />
