@@ -631,7 +631,6 @@ router.get(
   async (req, res, next) => {
     const mode = req.query.mode;
     const category = req.query?.category;
-    console.log(req.query);
 
     try {
       const db = await connectToDB();
@@ -672,6 +671,44 @@ router.get(
       console.log("Error fetching items");
       console.error(err);
       res.json({ succes: false, msg: "Error fetching items" });
+    }
+  }
+);
+
+router.delete(
+  "/inventory",
+  passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
+    const _id = req.query.id;
+
+    try {
+      const db = await connectToDB();
+      const inventoryCollection = db.collection("inventory");
+      const deleteResult = await inventoryCollection.deleteOne({
+        _id: new ObjectId(_id),
+      });
+
+      console.log("deleteResult", deleteResult);
+
+      if (deleteResult.deletedCount) {
+        res.json({ success: true, msg: "Item deleted" });
+        fs.unlink(
+          path.resolve(`./client/public/qrcodes/${String(_id)}.svg`),
+          (err) => {
+            if (err) {
+              console.error(err);
+              return;
+            }
+          }
+        );
+      } else {
+        res.json({ success: false, msg: "An error occured" });
+      }
+    } catch (err) {
+      console.log("Error deleting item");
+      console.error(err);
+      res.json({ succes: false, msg: "Error deleting item" });
     }
   }
 );

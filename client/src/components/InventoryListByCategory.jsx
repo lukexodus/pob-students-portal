@@ -71,7 +71,12 @@ const InventoryListByCategory = ({
             ) : (
               inventoryItems.map((item, i) => (
                 <li key={i} className="w-full 2xl:w-1/2">
-                  <InventoryItem item={item} />
+                  <InventoryItem
+                    item={item}
+                    inventoryItems={inventoryItems}
+                    setInventoryItems={setInventoryItems}
+                    setRefetch={setRefetch}
+                  />
                 </li>
               ))
             )}

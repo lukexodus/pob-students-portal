@@ -4,10 +4,23 @@ import CircularProgress from "./CircularProgress";
 import { MdLocationPin, MdOutlinePersonPinCircle } from "react-icons/md";
 import { GoRequestChanges } from "react-icons/go";
 import { useData } from "./contexts/DataContext";
+import { usePopupModal } from "./contexts/PopupModalContext";
+import { useToast } from "./contexts/ToastContext";
+import axios from "axios";
 
-const InventoryItem = ({ item, ...props }) => {
+import { MdDeleteForever } from "react-icons/md";
+
+const InventoryItem = ({
+  item,
+  inventoryItems,
+  setInventoryItems,
+  setRefetch,
+  ...props
+}) => {
   const { setCustomModal } = useCustomModal();
   const { data } = useData();
+  const { setPopupModal } = usePopupModal();
+  const { setToast } = useToast();
 
   const borrowers = [];
   if (item.borrowers.length !== 0) {
@@ -18,8 +31,52 @@ const InventoryItem = ({ item, ...props }) => {
     }
   }
 
+  const deleteItemHandler = (id) => {
+    console.log("id", id);
+    axios
+      .delete("/api/v1/inventory", {
+        params: { id },
+      })
+      .then((res) => {
+        if (res.data.success) {
+          setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
+          setInventoryItems(
+            inventoryItems.filter((itemObj) => itemObj._id !== id)
+          );
+          setRefetch((prev) => !prev);
+        } else {
+          setToast({ message: res.data.msg, icon: "cross" });
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+        console.log("Failed to delete inventory item");
+      });
+  };
+
   return (
-    <div className="bg-[#5355e0] shadow-lg  rounded-lg px-4 py-5 2xl:mr-4 2xl:mb-4 flex">
+    <div className="bg-[#5355e0] shadow-lg  rounded-lg px-4 py-5 2xl:mr-4 2xl:mb-4 flex relative group">
+      {Boolean(
+        item.personInCharge.find((personObj) => personObj._id === data.user._id)
+      ) && (
+        <span
+          className={`bg-[#5355e0] absolute top-8 right-1 invisible group-hover:visible px-3 py-4 rounded z-10`}
+        >
+          <MdDeleteForever
+            className="w-10 h-10 text-red-300 hover:text-red-500"
+            onClick={() => {
+              setPopupModal({
+                message: "Are you sure you want to delete this item?",
+                variant: "danger",
+                primary: "Delete",
+                handler: () => {
+                  deleteItemHandler(item._id);
+                },
+              });
+            }}
+          />
+        </span>
+      )}
       <span className="flex-none">
         <img
           src={`/qrcodes/${item._id}.svg`}
