@@ -10,13 +10,7 @@ import axios from "axios";
 
 import { MdDeleteForever } from "react-icons/md";
 
-const InventoryItem = ({
-  item,
-  inventoryItems,
-  setInventoryItems,
-  setRefetch,
-  ...props
-}) => {
+const InventoryItem = ({ item, ...props }) => {
   const { setCustomModal } = useCustomModal();
   const { data } = useData();
   const { setPopupModal } = usePopupModal();
@@ -40,10 +34,10 @@ const InventoryItem = ({
       .then((res) => {
         if (res.data.success) {
           setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
-          setInventoryItems(
-            inventoryItems.filter((itemObj) => itemObj._id !== id)
+          props.setInventoryItems(
+            props.inventoryItems.filter((itemObj) => itemObj._id !== id)
           );
-          setRefetch((prev) => !prev);
+          props.setRefetch((prev) => !prev);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }

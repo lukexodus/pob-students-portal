@@ -631,12 +631,22 @@ router.get(
   async (req, res, next) => {
     const mode = req.query.mode;
     const category = req.query?.category;
+    const _id = req.query?._id;
 
     try {
       const db = await connectToDB();
       const inventoryCollection = db.collection("inventory");
 
-      if (mode === "all") {
+      if (mode === "one") {
+        const inventoryItem = await inventoryCollection.findOne({
+          _id: new ObjectId(_id),
+        });
+        if (inventoryItem) {
+          res.json({ success: true, inventoryItem });
+        } else {
+          res.json({ success: false, msg: "Item not found" });
+        }
+      } else if (mode === "all") {
         const cursor = inventoryCollection.find({});
         const inventoryItems = await cursor.toArray();
         if (inventoryItems.length === 0) {

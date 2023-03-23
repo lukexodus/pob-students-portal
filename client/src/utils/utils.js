@@ -36,3 +36,7 @@ export function scrollToTop() {
 export function generateCode(name) {
   return name.substr(0, 2).toUpperCase();
 }
+
+export function sanitizeString(str) {
+  return str.replace(/[^a-zA-Z0-9]/g, "");
+}
