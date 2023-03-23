@@ -30,7 +30,7 @@ const validateForm = (formState) => {
   }
 };
 
-const AddItem = () => {
+const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
   const { data } = useData();
   const { setToast } = useToast();
   const { setCustomModal } = useCustomModal();
@@ -142,7 +142,7 @@ const AddItem = () => {
     const placeValue = formStateMid.inputs.placeValue.value;
     const placeDoc = places.find((place) => place.value === placeValue);
     console.log("placeDoc", placeDoc);
-    if (placeDoc === selectPerson || !placeDoc) {
+    if (!placeDoc || placeDoc.value === selectPerson) {
       setToast({
         message: "Please select a place",
         icon: "cross",
@@ -186,6 +186,10 @@ const AddItem = () => {
       setToast(null);
     }
 
+    processedFormState.placeToFind = processedFormState.placeToFind.map(
+      (placeDoc) => placeDoc.value
+    );
+
     axios
       .post("/api/v1/inventory", JSON.stringify(processedFormState), {
         headers: {
@@ -196,6 +200,7 @@ const AddItem = () => {
         if (res.data.success) {
           setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
           setCustomModal(null);
+          setInInventoryListByCategoryMode(false);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }

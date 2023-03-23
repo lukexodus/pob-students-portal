@@ -17,7 +17,7 @@ const options = [
     value: "inventoryList",
   },
   {
-    name: "Scan",
+    name: "Scan QR Code",
     value: "scan",
   },
   {

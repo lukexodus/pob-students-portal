@@ -3,7 +3,13 @@ const passport = require("passport");
 const utils = require("../lib/utils");
 const { connectToDB } = require("../config/database");
 const { ObjectId } = require("mongodb");
-const { getSchoolYear, getSections, getSubjects } = require("../lib/services");
+const {
+  getSchoolYear,
+  getSections,
+  getSubjects,
+  getCategories,
+  getPlaces,
+} = require("../lib/services");
 const { syncHandler } = require("../lib/middlewares");
 const { generateCode } = require("../lib/utils");
 
@@ -62,6 +68,8 @@ router.post("/login", async (req, res, next) => {
             map: {
               sections: await getSections(),
               subjects: await getSubjects(),
+              categories: await getCategories(),
+              places: await getPlaces(),
             },
             token: jwt.token,
             expiresIn: jwt.expires,
@@ -283,7 +291,12 @@ router.post("/register", async (req, res, next) => {
         response = {
           ...response,
           user: { ...newUser, _id: id },
-          map: { sections: await getSections(), subjects: await getSubjects() },
+          map: {
+            sections: await getSections(),
+            subjects: await getSubjects(),
+            categories: await getCategories(),
+            places: await getPlaces(),
+          },
           token: jwt.token,
           expiresIn: jwt.expires,
           subjects: subjectsList,

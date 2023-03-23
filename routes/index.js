@@ -624,4 +624,56 @@ router.post(
   }
 );
 
+router.get(
+  "/inventory",
+  passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
+    const mode = req.query.mode;
+    const category = req.query?.category;
+    console.log(req.query);
+
+    try {
+      const db = await connectToDB();
+      const inventoryCollection = db.collection("inventory");
+
+      if (mode === "all") {
+        const cursor = inventoryCollection.find({});
+        const inventoryItems = await cursor.toArray();
+        if (inventoryItems.length === 0) {
+          console.log("No inventory items found");
+        }
+        res.json({ success: true, inventoryItems });
+      } else if (mode === "category") {
+        const cursor = inventoryCollection.find({ category: category });
+        const inventoryItems = await cursor.toArray();
+        res.json({ success: true, inventoryItems });
+      } else if (mode === "borrowed") {
+        const cursor = inventoryCollection.find({
+          borrowers: { $elemMatch: { _id: req.user._id } },
+        });
+        const inventoryItems = await cursor.toArray();
+        if (inventoryItems.length === 0) {
+          console.log("No inventory items found");
+        }
+        res.json({ success: true, inventoryItems });
+      } else if (mode === "requests") {
+        const cursor = inventoryCollection.find({
+          personInCharge: { $elemMatch: { _id: req.user._id } },
+          borrowedItemsNum: { $ne: 0 },
+        });
+        const inventoryItems = await cursor.toArray();
+        if (inventoryItems.length === 0) {
+          console.log("No inventory items found");
+        }
+        res.json({ success: true, inventoryItems });
+      }
+    } catch (err) {
+      console.log("Error fetching items");
+      console.error(err);
+      res.json({ succes: false, msg: "Error fetching items" });
+    }
+  }
+);
+
 module.exports = router;
