@@ -76,6 +76,9 @@ const InventoryListByCategory = ({
                     inventoryItems={inventoryItems}
                     setInventoryItems={setInventoryItems}
                     setRefetch={setRefetch}
+                    setInInventoryListByCategoryMode={
+                      setInInventoryListByCategoryMode
+                    }
                   />
                 </li>
               ))

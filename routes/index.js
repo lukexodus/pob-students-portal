@@ -1,7 +1,13 @@
 const router = require("express").Router();
 const passport = require("passport");
 const { connectToDB } = require("../config/database");
-const { getSchoolYear, getSections, getSubjects } = require("../lib/services");
+const {
+  getSchoolYear,
+  getSections,
+  getSubjects,
+  getCategories,
+  getPlaces,
+} = require("../lib/services");
 require("dotenv").config();
 const { syncHandler } = require("../lib/middlewares");
 const { ObjectId, CURSOR_FLAGS } = require("mongodb");
@@ -75,6 +81,12 @@ router.get("/data", async (req, res, next) => {
       } else if (item === "subjects") {
         const subjects = await getSubjects();
         response.subjects = subjects;
+      } else if (item === "places") {
+        const places = await getPlaces();
+        response.places = places;
+      } else if (item === "categories") {
+        const categories = await getCategories();
+        response.categories = categories;
       }
     }
 
@@ -530,58 +542,6 @@ router.delete(
   }
 );
 
-router.get(
-  "/categories",
-  passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
-  syncHandler,
-  async (req, res, next) => {
-    try {
-      const db = await connectToDB();
-      const variablesCollection = db.collection("variables");
-      const categoriesVarDoc = await variablesCollection.findOne(
-        { name: "categories" },
-        { projection: { value: 1 } }
-      );
-      const categories = categoriesVarDoc.value;
-
-      if (categories.length !== 0) {
-        res.json({ success: true, categories: categories });
-      } else {
-        res.json({ success: false, msg: "No categories found" });
-      }
-    } catch (err) {
-      console.log("Error fetching categories.");
-      res.json({ succes: false, msg: "Error fetching categories" });
-    }
-  }
-);
-
-router.get(
-  "/places",
-  passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
-  syncHandler,
-  async (req, res, next) => {
-    try {
-      const db = await connectToDB();
-      const variablesCollection = db.collection("variables");
-      const placesVarDoc = await variablesCollection.findOne(
-        { name: "places" },
-        { projection: { value: 1 } }
-      );
-      const places = placesVarDoc.value;
-
-      if (places.length !== 0) {
-        res.json({ success: true, places: places });
-      } else {
-        res.json({ success: false, msg: "No places found" });
-      }
-    } catch (err) {
-      console.log("Error fetching places.");
-      res.json({ succes: false, msg: "Error fetching places" });
-    }
-  }
-);
-
 router.post(
   "/inventory",
   passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
@@ -592,20 +552,38 @@ router.post(
     let doc = {
       item,
       category,
-      personInCharge,
+      personInCharge: personInCharge.map((personObj) => {
+        return { ...personObj, _id: new ObjectId(personObj._id) };
+      }),
       placeToFind,
       totalItemsNum,
       borrowedItemsNum: 0,
       borrowers: [],
     };
 
+    const currentDate = new Date();
+
     try {
       const db = await connectToDB();
       const inventoryCollection = db.collection("inventory");
       const insertResult = await inventoryCollection.insertOne(doc);
 
+      const inventoryHistoryCollection = db.collection(
+        `${await getSchoolYear()}.inventory.history`
+      );
+      const insertHistoryResult = await inventoryHistoryCollection.insertOne({
+        mode: "add",
+        item,
+        user: {
+          firstName: req.user.firstName,
+          lastName: req.user.lastName,
+          _id: req.user._id,
+        },
+        date: currentDate,
+      });
+
       const id = insertResult.insertedId;
-      if (id) {
+      if (id && insertHistoryResult.insertedId) {
         const qrSvg = qr.image(String(id), { type: "svg" });
         qrSvg.pipe(
           fs.createWriteStream(
@@ -668,8 +646,10 @@ router.get(
         res.json({ success: true, inventoryItems });
       } else if (mode === "requests") {
         const cursor = inventoryCollection.find({
-          personInCharge: { $elemMatch: { _id: req.user._id } },
-          borrowedItemsNum: { $ne: 0 },
+          personInCharge: {
+            $elemMatch: { _id: req.user._id },
+          },
+          borrowers: { $elemMatch: { approved: false } },
         });
         const inventoryItems = await cursor.toArray();
         if (inventoryItems.length === 0) {
@@ -690,7 +670,10 @@ router.delete(
   passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
   syncHandler,
   async (req, res, next) => {
-    const _id = req.query.id;
+    const _id = req.query._id;
+    const item = req.query.item;
+
+    const currentDate = new Date();
 
     try {
       const db = await connectToDB();
@@ -699,9 +682,21 @@ router.delete(
         _id: new ObjectId(_id),
       });
 
-      console.log("deleteResult", deleteResult);
+      const inventoryHistoryCollection = db.collection(
+        `${await getSchoolYear()}.inventory.history`
+      );
+      const insertHistoryResult = await inventoryHistoryCollection.insertOne({
+        mode: "remove",
+        item,
+        user: {
+          firstName: req.user.firstName,
+          lastName: req.user.lastName,
+          _id: req.user._id,
+        },
+        date: currentDate,
+      });
 
-      if (deleteResult.deletedCount) {
+      if (deleteResult.deletedCount && insertHistoryResult.insertedId) {
         res.json({ success: true, msg: "Item deleted" });
         fs.unlink(
           path.resolve(`./client/public/qrcodes/${String(_id)}.svg`),
@@ -719,6 +714,277 @@ router.delete(
       console.log("Error deleting item");
       console.error(err);
       res.json({ succes: false, msg: "Error deleting item" });
+    }
+  }
+);
+
+router.patch(
+  "/inventory",
+  passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
+    const mode = req.body.mode;
+    const _id = req.body._id;
+    const borrowingUserId = req.body?.borrowingUserId;
+
+    console.log(req.body);
+
+    const currentDate = new Date();
+
+    let inventoryItemDoc;
+    let insertHistoryResult;
+
+    try {
+      const db = await connectToDB();
+      const inventoryCollection = db.collection("inventory");
+      const inventoryHistoryCollection = db.collection(
+        `${await getSchoolYear()}.inventory.history`
+      );
+
+      if (mode === "borrow") {
+        const findOneAndUpdateResult =
+          await inventoryCollection.findOneAndUpdate(
+            {
+              _id: new ObjectId(_id),
+            },
+            {
+              $addToSet: {
+                borrowers: {
+                  _id: req.user._id,
+                  firstName: req.user.firstName,
+                  lastName: req.user.lastName,
+                  approved: false,
+                },
+              },
+            },
+            { returnNewDocument: true, projection: { _id: 1, item: 1 } }
+          );
+
+        inventoryItemDoc = findOneAndUpdateResult.value;
+
+        insertHistoryResult = await inventoryHistoryCollection.insertOne({
+          mode: "borrow",
+          item: inventoryItemDoc.item,
+          borrowingUser: {
+            firstName: req.user.firstName,
+            lastName: req.user.lastName,
+            _id: req.user._id,
+          },
+          date: currentDate,
+        });
+      } else if (mode === "return") {
+        const findOneAndUpdateResult =
+          await inventoryCollection.findOneAndUpdate(
+            {
+              _id: new ObjectId(_id),
+            },
+            {
+              $pull: {
+                borrowers: { _id: req.user._id },
+              },
+              $inc: {
+                borrowedItemsNum: -1,
+              },
+            },
+            { returnNewDocument: true, projection: { _id: 1, item: 1 } }
+          );
+
+        inventoryItemDoc = findOneAndUpdateResult.value;
+
+        insertHistoryResult = await inventoryHistoryCollection.insertOne({
+          mode: "return",
+          item: inventoryItemDoc.item,
+          borrowingUser: {
+            firstName: req.user.firstName,
+            lastName: req.user.lastName,
+            _id: req.user._id,
+          },
+          date: currentDate,
+        });
+      } else if (mode === "cancel") {
+        const findOneAndUpdateResult =
+          await inventoryCollection.findOneAndUpdate(
+            {
+              _id: new ObjectId(_id),
+            },
+            {
+              $pull: {
+                borrowers: { _id: req.user._id },
+              },
+            },
+            { returnNewDocument: true, projection: { _id: 1, item: 1 } }
+          );
+
+        inventoryItemDoc = findOneAndUpdateResult.value;
+
+        insertHistoryResult = await inventoryHistoryCollection.insertOne({
+          mode: "cancel",
+          item: inventoryItemDoc.item,
+          borrowingUser: {
+            firstName: req.user.firstName,
+            lastName: req.user.lastName,
+            _id: req.user._id,
+          },
+          date: currentDate,
+        });
+      } else if (mode === "approve") {
+        if (req.user.role === "admin" || req.user.role === "superadmin") {
+          const findOneAndUpdateResult =
+            await inventoryCollection.findOneAndUpdate(
+              {
+                _id: new ObjectId(_id),
+                borrowers: {
+                  $elemMatch: { _id: new ObjectId(borrowingUserId) },
+                },
+              },
+              {
+                $set: {
+                  "borrowers.$.approved": true,
+                },
+                $inc: {
+                  borrowedItemsNum: 1,
+                },
+              },
+              {
+                returnNewDocument: true,
+                projection: { _id: 1, item: 1, "borrowers.$": 1 },
+              }
+            );
+
+          inventoryItemDoc = findOneAndUpdateResult.value;
+          const borrowingUser = inventoryItemDoc.borrowers[0];
+
+          insertHistoryResult = await inventoryHistoryCollection.insertOne({
+            mode: "approve",
+            item: inventoryItemDoc.item,
+            borrowingUser: {
+              firstName: borrowingUser.firstName,
+              lastName: borrowingUser.lastName,
+              _id: borrowingUser._id,
+            },
+            managingUser: {
+              firstName: req.user.firstName,
+              lastName: req.user.lastName,
+              _id: req.user._id,
+            },
+            date: currentDate,
+          });
+        } else {
+          res.json({
+            sucess: false,
+            msg: "User must be an admin to approve or reject a request",
+          });
+          return;
+        }
+      } else if (mode === "reject") {
+        if (req.user.role === "admin" || req.user.role === "superadmin") {
+          const findOneAndUpdateResult =
+            await inventoryCollection.findOneAndUpdate(
+              {
+                _id: new ObjectId(_id),
+                borrowers: {
+                  $elemMatch: { _id: new ObjectId(borrowingUserId) },
+                },
+              },
+              {
+                $pull: {
+                  borrowers: { _id: new ObjectId(borrowingUserId) },
+                },
+              },
+              {
+                returnNewDocument: true,
+                projection: { _id: 1, item: 1, "borrowers.$": 1 },
+              }
+            );
+
+          inventoryItemDoc = findOneAndUpdateResult.value;
+          const borrowingUser = inventoryItemDoc.borrowers[0];
+
+          insertHistoryResult = await inventoryHistoryCollection.insertOne({
+            mode: "reject",
+            item: inventoryItemDoc.item,
+            borrowingUser: {
+              firstName: borrowingUser.firstName,
+              lastName: borrowingUser.lastName,
+              _id: borrowingUser._id,
+            },
+            managingUser: {
+              firstName: req.user.firstName,
+              lastName: req.user.lastName,
+              _id: req.user._id,
+            },
+            date: currentDate,
+          });
+        } else {
+          res.json({
+            sucess: false,
+            msg: "User must be an admin to approve or reject a request",
+          });
+          return;
+        }
+      }
+
+      if (inventoryItemDoc && insertHistoryResult.insertedId) {
+        res.json({ success: true });
+      } else {
+        res.json({ success: false, msg: "An error occured" });
+      }
+    } catch (err) {
+      console.log("Error borrowing/returning item");
+      console.error(err);
+      res.json({ succes: false, msg: "Error borrowing/returning item" });
+    }
+  }
+);
+
+router.get(
+  "/inventory/history",
+  passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
+    const mode = req.query.mode;
+    const previousLastId = req.query?.previousLastId;
+
+    console.log("req.query", req.query);
+
+    let query;
+    if (mode === "inventoryList") {
+      query = { mode: { $in: ["add", "remove"] } };
+    } else if (mode === "borrowedItems") {
+      query = {
+        mode: { $in: ["approve", "reject", "borrow", "cancel", "return"] },
+        "borrowingUser._id": req.user._id,
+      };
+    } else if (mode === "borrowRequests") {
+      query = {
+        mode: { $in: ["borrow", "cancel", "return", "approve", "reject"] },
+      };
+    }
+
+    if (previousLastId) {
+      query = { ...query, _id: { $gt: new ObjectId(previousLastId) } };
+    }
+
+    try {
+      const db = await connectToDB();
+      const inventoryHistoryCollection = db.collection(
+        `${await getSchoolYear()}.inventory.history`
+      );
+      const historyRecords = await inventoryHistoryCollection
+        .find(query)
+        .sort({ date: -1 })
+        .limit(10)
+        .toArray();
+
+      if (historyRecords) {
+        res.json({ success: true, historyRecords });
+      } else {
+        res.json({ success: false, msg: "Failed to fetch history records" });
+      }
+    } catch (err) {
+      console.log("Error fetching inventory history");
+      console.error(err);
+      res.json({ succes: false, msg: "Error fetching inventory history" });
     }
   }
 );

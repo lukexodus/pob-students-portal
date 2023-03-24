@@ -686,6 +686,8 @@ router.get(
         console.log("all category");
       } else if (category === "admin") {
         query = { ...query, role: "admin" };
+      } else if (category === "admins") {
+        query = { ...query, role: { $in: ["admin", "superadmin"] } };
       } else if (category === "parent") {
         query = { ...query, role: "parent" };
       } else if (category === "student") {

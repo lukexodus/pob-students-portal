@@ -62,7 +62,7 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
     axios
       .get("/api/v1/users/users", {
         params: {
-          category: "admin",
+          category: "admins",
           mode: "inventory",
         },
       })
@@ -80,24 +80,13 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
       });
 
     axios
-      .get("/api/v1/categories")
+      .get("/api/v1/data", {
+        params: { dataToFetch: JSON.stringify(["categories", "places"]) },
+      })
       .then((res) => {
         if (res.data.success) {
           setCategories(res.data.categories);
           setIsCategoriesReady(true);
-        } else {
-          setToast({ message: res.data.msg, icon: "cross" });
-        }
-      })
-      .catch((err) => {
-        console.log("Failed to fetch categories");
-        console.error(err);
-      });
-
-    axios
-      .get("/api/v1/places")
-      .then((res) => {
-        if (res.data.success) {
           setPlaces(res.data.places);
           setIsPlacesReady(true);
         } else {
@@ -105,7 +94,7 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
         }
       })
       .catch((err) => {
-        console.log("Failed to fetch places");
+        console.log("Failed to fetch categories and places");
         console.error(err);
       });
   }, []);
@@ -121,7 +110,6 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
     const personInCharge = adminUsers.find(
       (user) => user._id === personInChargeId
     );
-    console.log("personInCharge", personInCharge);
     if (personInCharge === selectPerson || !personInCharge) {
       setToast({
         message: "Please select a person",
@@ -203,6 +191,9 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
           setInInventoryListByCategoryMode(false);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
+          if (props.setRefetch) {
+            props.setRefetch((prev) => !prev);
+          }
         }
       })
       .catch((err) => {

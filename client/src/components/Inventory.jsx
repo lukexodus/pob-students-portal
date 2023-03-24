@@ -17,11 +17,11 @@ const options = [
     value: "inventoryList",
   },
   {
-    name: "Scan QR Code",
+    name: "Scan",
     value: "scan",
   },
   {
-    name: "Borrowed Items",
+    name: "Borrowed",
     value: "borrowedItems",
   },
 ];
@@ -43,7 +43,7 @@ const Sections = () => {
         ["admin", "superadmin"].includes(data.user.role)
       ) {
         options.push({
-          name: "Borrow Requests",
+          name: "Requests",
           value: "borrowRequests",
         });
         borrowRequestsTabAdded = true;

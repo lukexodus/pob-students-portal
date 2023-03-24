@@ -23,13 +23,21 @@ const RequirementStudent = ({
 
   const setAsPassedHandler = (requirementId, userId) => {
     axios
-      .patch("/api/v1/requirements", {
-        mode: "setAsPassed",
-        requirementId,
-        userId,
-        section,
-        subject,
-      })
+      .patch(
+        "/api/v1/requirements",
+        {
+          mode: "setAsPassed",
+          requirementId,
+          userId,
+          section,
+          subject,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      )
       .then((res) => {
         if (res.data.success) {
           setToast({
