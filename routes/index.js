@@ -10,7 +10,7 @@ const {
 } = require("../lib/services");
 require("dotenv").config();
 const { syncHandler } = require("../lib/middlewares");
-const { ObjectId, CURSOR_FLAGS } = require("mongodb");
+const { ObjectId } = require("mongodb");
 const qr = require("qr-image");
 const fs = require("fs");
 const path = require("path");
@@ -52,22 +52,6 @@ router.post(
     }
   }
 );
-
-router.get("/sections", async (req, res, next) => {
-  try {
-    res.json({ success: true, sections: await getSections() });
-  } catch {
-    res.json({ success: false, msg: "An error occured" });
-  }
-});
-
-router.get("/subjects", async (req, res, next) => {
-  try {
-    res.json({ success: true, subjects: await getSubjects() });
-  } catch {
-    res.json({ success: false, msg: "An error occured" });
-  }
-});
 
 router.get("/data", async (req, res, next) => {
   const dataToFetch = JSON.parse(req.query.dataToFetch);
@@ -280,7 +264,10 @@ router.delete(
 
 router.post(
   "/requirements",
-  passport.authenticate("admin", { session: false, failureRedirect: "/auth" }),
+  passport.authenticate("teaching", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
   syncHandler,
   async (req, res, next) => {
     const {
@@ -307,14 +294,35 @@ router.post(
       const sectionsCollection = db.collection(
         `${await getSchoolYear()}.sections`
       );
-      const sectionDoc = await sectionsCollection.findOne(
-        { section: section },
-        { projection: { students: 1, _id: 0 } }
+      // const sectionDoc = await sectionsCollection.findOne(
+      //   { section: section },
+      //   { projection: { students: 1, _id: 0 } }
+      // );
+
+      const updateStudentsNumResult = await sectionsCollection
+        .aggregate([
+          { $match: { section: section } },
+          { $limit: 1 },
+          { $project: { students: { _id: 1 } } },
+        ])
+        .toArray();
+
+      if (!Array.isArray(updateStudentsNumResult)) {
+        console.error(
+          `Error ${updateStudentsNumResult.code}: ${updateStudentsNumResult.errmsg}`
+        );
+        res.json({ success: false, msg: "An error occured" });
+        return;
+      }
+
+      const sectionDoc = updateStudentsNumResult[0];
+      const studentIds = sectionDoc.students.map(
+        (studentObj) => studentObj._id
       );
 
       const usersCollection = db.collection("users");
       const cursor = usersCollection.find(
-        { _id: { $in: sectionDoc.students } },
+        { _id: { $in: studentIds } },
         { projection: { firstName: 1, lastName: 1, _id: 1 } }
       );
       const students = await cursor.toArray();
@@ -512,7 +520,10 @@ router.patch(
 
 router.delete(
   "/requirements",
-  passport.authenticate("admin", { session: false, failureRedirect: "/auth" }),
+  passport.authenticate("teaching", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
   syncHandler,
   async (req, res, next) => {
     const { subject, section, requirementId } = req.query;
@@ -985,6 +996,50 @@ router.get(
       console.log("Error fetching inventory history");
       console.error(err);
       res.json({ succes: false, msg: "Error fetching inventory history" });
+    }
+  }
+);
+
+router.post(
+  "/activities",
+  passport.authenticate("teaching", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
+  syncHandler,
+  async (req, res, next) => {
+    const { activity, details, startDateTime, endDateTime, trackScores, type } =
+      req.body;
+
+    const currentDate = new Date();
+
+    let doc = {
+      activity,
+      startDateTime: new Date(startDateTime),
+      endDateTime: new Date(endDateTime),
+      trackScores,
+      type,
+      createdDateTime: currentDate,
+    };
+    if (details) {
+      doc = { ...doc, details };
+    }
+
+    try {
+      const db = await connectToDB();
+      const activitiesCollection = db.collection(
+        `${await getSchoolYear()}.announcements`
+      );
+      const insertResult = await announcementCollection.insertOne(doc);
+
+      if (insertResult.insertedId) {
+        res.json({ success: true, msg: "Announcement added" });
+      } else {
+        res.json({ success: false, msg: "An error occured" });
+      }
+    } catch (err) {
+      console.log("Error adding announcement");
+      res.json({ succes: false, msg: "Error adding announcement" });
     }
   }
 );

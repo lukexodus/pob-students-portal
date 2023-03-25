@@ -20,11 +20,15 @@ const validateForm = (formState, indefinite) => {
     if (!formState.startDateTime || !formState.endDateTime) {
       return fieldEmptyMsg;
     }
+
+    if (new Date(formState.startDateTime) > new Date(formState.endDateTime)) {
+      return "The 'To' time inputted is earlier than the 'From' time";
+    }
   }
   return "";
 };
 
-const AddAnnouncement = ({ mode, ...props }) => {
+const AddAnnouncement = ({ mode, params, setRefetch }) => {
   const date = new Date();
   date.setHours(date.getHours() + 8);
 
@@ -38,7 +42,6 @@ const AddAnnouncement = ({ mode, ...props }) => {
   const [indefinite, setIndefinite] = useState(false);
   const { data } = useData();
 
-  const params = props.params;
   const section = params?.section;
   const subject = params?.subject;
 
@@ -65,10 +68,10 @@ const AddAnnouncement = ({ mode, ...props }) => {
       scopes.push({
         value: "subjectClass",
         name: `Subject Class (${
-          data.map.sections.find((sectionItem) => sectionItem.value === section)
-            .name
-        } / ${
           data.map.subjects.find((subjectItem) => subjectItem.value === subject)
+            .name
+        } class in ${
+          data.map.sections.find((sectionItem) => sectionItem.value === section)
             .name
         })`,
       });
@@ -118,8 +121,6 @@ const AddAnnouncement = ({ mode, ...props }) => {
       return;
     }
 
-    console.log("allFormState ", allFormState);
-
     axios
       .post("/api/v1/announcements", allFormState, {
         headers: {
@@ -130,7 +131,7 @@ const AddAnnouncement = ({ mode, ...props }) => {
         if (res.data.success) {
           setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
           setCustomModal(null);
-          props.setRefetch((prev) => !prev);
+          setRefetch((prev) => !prev);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }

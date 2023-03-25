@@ -216,7 +216,13 @@ router.post("/register", async (req, res, next) => {
         const upsertResult = await sectionsCollection.updateOne(
           { section: newUser.section },
           {
-            $push: { students: id },
+            $push: {
+              students: {
+                _id: id,
+                firstName: newUser.firstName,
+                lastName: newUser.lastName,
+              },
+            },
             $setOnInsert: {
               gradeLevel: parseInt(newUser.section.match(/^\d+/)[0]),
               achievements: [],
@@ -517,32 +523,47 @@ router.patch(
         // Updates logoutRequired fields of involved users
         const logoutRequiredUserIds = new Set();
         const involvedUserIds = new Set();
-        const cursor = sectionsCollection.find(
-          { section: { $in: Object.keys(userDoc.subjectClasses) } },
-          { projection: { students: 1 } }
-        );
-        const sectionsDocs = await cursor.toArray();
+        // const cursor = sectionsCollection.find(
+        //   { section: { $in: Object.keys(userDoc.subjectClasses) } },
+        //   { projection: { students: 1 } }
+        // );
+        // const sectionsDocs = await cursor.toArray();
 
-        for (let sectionDoc of sectionsDocs) {
+        const sectionDocs = await sectionsCollection
+          .aggregate([
+            {
+              $match: { section: { $in: Object.keys(userDoc.subjectClasses) } },
+            },
+            { $project: { students: { _id: 1 } } },
+          ])
+          .toArray();
+
+        for (let sectionDoc of sectionDocs) {
           if (sectionDoc.students) {
-            for (let id of sectionDoc.students) {
-              logoutRequiredUserIds.add(id);
-              involvedUserIds.add(id);
+            for (let _id of sectionDoc.students.map(
+              (studentObj) => studentObj._id
+            )) {
+              logoutRequiredUserIds.add(_id);
+              involvedUserIds.add(_id);
             }
           }
         }
 
-        const addToSubjects2Result = await subjectsCollection.updateMany(
-          { subject: { $in: subjects } },
-          { $push: { involved: { $each: Array.from(involvedUserIds) } } }
-        );
+        const involvedUserIdsList = Array.from(involvedUserIds);
 
-        if (!addToSubjects2Result.matchedCount) {
-          console.log(
-            "Failed to add involved users to subjects collection (subject docs not initialized)"
+        if (involvedUserIdsList.length !== 0) {
+          const addToSubjects2Result = await subjectsCollection.updateMany(
+            { subject: { $in: subjects } },
+            { $push: { involved: { $each: involvedUserIdsList } } }
           );
-          res.json({ success: false, msg: "An error occured" });
-          return;
+
+          if (!addToSubjects2Result.matchedCount) {
+            console.log(
+              "Failed to add involved users to subjects collection (subject docs not initialized)"
+            );
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
         }
 
         if (userDoc.adviseeSection) {
@@ -575,14 +596,32 @@ router.patch(
           }
 
           if (findAndUpdateSectionResult.lastErrorObject.upserted) {
-            adviseeSectionObject = await sectionsCollection.findOne(
-              { section: userDoc.adviseeSection },
-              { projection: { students: 1 } }
-            );
+            // adviseeSectionObject = await sectionsCollection.findOne(
+            //   { section: userDoc.adviseeSection },
+            //   { projection: { students: 1 } }
+            // );
+
+            const sectionDocs = await sectionsCollection
+              .aggregate([
+                { $match: { section: userDoc.adviseeSection } },
+                { $limit: 1 },
+                { $project: { students: { _id: 1 } } },
+              ])
+              .toArray();
+
+            if (!Array.isArray(sectionDocs)) {
+              console.error(`Error ${sectionDocs.code}: ${sectionDocs.errmsg}`);
+              res.json({ success: false, msg: "An error occured" });
+              return;
+            }
+
+            adviseeSectionObject = sectionDocs[0];
           }
 
-          if (adviseeSectionObject.students) {
-            for (let id of adviseeSectionObject.students) {
+          if (adviseeSectionObject?.students) {
+            for (let id of adviseeSectionObject.students.map(
+              (studentObj) => studentObj._id
+            )) {
               logoutRequiredUserIds.add(id);
             }
           }
@@ -754,10 +793,36 @@ router.delete(
         }
         const updateResult = await sectionsCollection.updateMany(
           { section: { $in: sections } },
-          { $pull: { students: { $in: targetObjectIdsList } } }
+          {
+            $pull: { students: { _id: { $in: targetObjectIdsList } } },
+          }
         );
-        if (!updateResult.modifiedCount && !updateResult.matchedCount) {
+
+        console.log("sections", sections);
+        console.log("targetObjectIdsList", targetObjectIdsList);
+        console.log("updateResult.modifiedCount", updateResult.modifiedCount);
+
+        if (!updateResult.modifiedCount) {
           console.log("Failed to remove user/s from sections collections");
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
+
+        const updateStudentsNumResult = await sectionsCollection
+          .aggregate([
+            { $match: { students: { $exists: true } } },
+            { $addFields: { studentsNum: { $size: "$students" } } },
+            { $merge: { into: `${await getSchoolYear()}.sections` } },
+          ])
+          .toArray();
+
+        console.log("updateStudentsNumResult", updateStudentsNumResult);
+
+        if (!Array.isArray(updateStudentsNumResult)) {
+          console.error(
+            `Error ${updateStudentsNumResult.code}: ${updateStudentsNumResult.errmsg}`
+          );
+          console.log("Failed to update studentsNum");
           res.json({ success: false, msg: "An error occured" });
           return;
         }
@@ -779,7 +844,7 @@ router.delete(
           sectionsTabulationSubjects[sectionObject.section] =
             sectionObject.subjects.map((subjectObj) => subjectObj.subject);
         }
-        console.log("sectionsTabulationSubjects", sectionsTabulationSubjects);
+
         const update2Result = await subjectsCollection.updateMany(
           { subject: { $in: subjects } },
           { $pull: { involved: { $in: targetObjectIdsList } } }
@@ -889,7 +954,7 @@ router.delete(
             { _id: { $in: involvedObjectIdsList } },
             { $set: { logoutRequired: true } }
           );
-          if (!update4Result.matchedCount && !update4Result.modifiedCount) {
+          if (!update4Result.modifiedCount) {
             console.log("Failed to require logout from involved users");
             res.json({ success: false, msg: "An error occured" });
             return;
