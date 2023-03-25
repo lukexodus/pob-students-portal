@@ -35,9 +35,7 @@ router.post(
 
     try {
       const db = await connectToDB();
-      const sectionsCollection = db.collection(
-        `${await getSchoolYear()}.sections`
-      );
+      const sectionsCollection = db.collection(`${user.schoolYear}.sections`);
       const updateResult = await sectionsCollection.updateOne(
         { subjects: { $elemMatch: { subject: subject } } },
         { $addToSet: { "subjects.$.schedule": schedule } }
@@ -115,6 +113,7 @@ router.post(
     } = req.body;
     let { author } = req.body;
     author = new ObjectId(author);
+    const user = req.user;
 
     const currentDate = new Date();
 
@@ -142,7 +141,7 @@ router.post(
     try {
       const db = await connectToDB();
       const announcementCollection = db.collection(
-        `${await getSchoolYear()}.announcements`
+        `${user.schoolYear}.announcements`
       );
       const insertResult = await announcementCollection.insertOne(doc);
 
@@ -209,7 +208,7 @@ router.get(
     try {
       const db = await connectToDB();
       const announcementsCollection = db.collection(
-        `${await getSchoolYear()}.announcements`
+        `${req.user.schoolYear}.announcements`
       );
       const cursor = announcementsCollection.find(query);
       const announcements = await cursor.toArray();
@@ -242,7 +241,7 @@ router.delete(
     try {
       const db = await connectToDB();
       const announcementsCollection = db.collection(
-        `${await getSchoolYear()}.announcements`
+        `${req.user.schoolYear}.announcements`
       );
       const deleteResult = await announcementsCollection.deleteOne({
         _id: new ObjectId(_id),
@@ -292,14 +291,14 @@ router.post(
     try {
       const db = await connectToDB();
       const sectionsCollection = db.collection(
-        `${await getSchoolYear()}.sections`
+        `${req.user.schoolYear}.sections`
       );
       // const sectionDoc = await sectionsCollection.findOne(
       //   { section: section },
       //   { projection: { students: 1, _id: 0 } }
       // );
 
-      const updateStudentsNumResult = await sectionsCollection
+      const sectionDocs = await sectionsCollection
         .aggregate([
           { $match: { section: section } },
           { $limit: 1 },
@@ -307,15 +306,13 @@ router.post(
         ])
         .toArray();
 
-      if (!Array.isArray(updateStudentsNumResult)) {
-        console.error(
-          `Error ${updateStudentsNumResult.code}: ${updateStudentsNumResult.errmsg}`
-        );
+      if (!Array.isArray(sectionDocs)) {
+        console.error(`Error ${sectionDocs.code}: ${sectionDocs.errmsg}`);
         res.json({ success: false, msg: "An error occured" });
         return;
       }
 
-      const sectionDoc = updateStudentsNumResult[0];
+      const sectionDoc = sectionDocs[0];
       const studentIds = sectionDoc.students.map(
         (studentObj) => studentObj._id
       );
@@ -333,7 +330,7 @@ router.post(
       doc.statusReport = studentsWithInitialScores;
 
       const requirementsCollection = db.collection(
-        `${await getSchoolYear()}.${section}.${subject}.requirements`
+        `${req.user.schoolYear}.${section}.${subject}.requirements`
       );
       const insertResult = await requirementsCollection.insertOne(doc);
 
@@ -366,10 +363,10 @@ router.get(
     try {
       const db = await connectToDB();
       const requirementsCollection = db.collection(
-        `${await getSchoolYear()}.${section}.${subject}.requirements`
+        `${req.user.schoolYear}.${section}.${subject}.requirements`
       );
       const sectionsCollection = db.collection(
-        `${await getSchoolYear()}.sections`
+        `${req.user.schoolYear}.sections`
       );
       const sectionDoc = await sectionsCollection.findOne(
         { section: section },
@@ -461,7 +458,7 @@ router.patch(
       const db = await connectToDB();
 
       const requirementsCollection = db.collection(
-        `${await getSchoolYear()}.${section}.${subject}.requirements`
+        `${req.user.schoolYear}.${section}.${subject}.requirements`
       );
       const requirementObjectId = new ObjectId(requirementId);
 
@@ -527,13 +524,12 @@ router.delete(
   syncHandler,
   async (req, res, next) => {
     const { subject, section, requirementId } = req.query;
-    console.log("req.query", req.query);
 
     try {
       const db = await connectToDB();
 
       const requirementsCollection = db.collection(
-        `${await getSchoolYear()}.${section}.${subject}.requirements`
+        `${req.user.schoolYear}.${section}.${subject}.requirements`
       );
       const deleteResult = await requirementsCollection.deleteOne({
         _id: new ObjectId(requirementId),
@@ -579,9 +575,7 @@ router.post(
       const inventoryCollection = db.collection("inventory");
       const insertResult = await inventoryCollection.insertOne(doc);
 
-      const inventoryHistoryCollection = db.collection(
-        `${await getSchoolYear()}.inventory.history`
-      );
+      const inventoryHistoryCollection = db.collection(`inventory.history`);
       const insertHistoryResult = await inventoryHistoryCollection.insertOne({
         mode: "add",
         item,
@@ -693,9 +687,7 @@ router.delete(
         _id: new ObjectId(_id),
       });
 
-      const inventoryHistoryCollection = db.collection(
-        `${await getSchoolYear()}.inventory.history`
-      );
+      const inventoryHistoryCollection = db.collection(`inventory.history`);
       const insertHistoryResult = await inventoryHistoryCollection.insertOne({
         mode: "remove",
         item,
@@ -748,9 +740,7 @@ router.patch(
     try {
       const db = await connectToDB();
       const inventoryCollection = db.collection("inventory");
-      const inventoryHistoryCollection = db.collection(
-        `${await getSchoolYear()}.inventory.history`
-      );
+      const inventoryHistoryCollection = db.collection(`inventory.history`);
 
       if (mode === "borrow") {
         const findOneAndUpdateResult =
@@ -978,9 +968,7 @@ router.get(
 
     try {
       const db = await connectToDB();
-      const inventoryHistoryCollection = db.collection(
-        `${await getSchoolYear()}.inventory.history`
-      );
+      const inventoryHistoryCollection = db.collection(`inventory.history`);
       const historyRecords = await inventoryHistoryCollection
         .find(query)
         .sort({ date: -1 })
@@ -1028,7 +1016,7 @@ router.post(
     try {
       const db = await connectToDB();
       const activitiesCollection = db.collection(
-        `${await getSchoolYear()}.announcements`
+        `${req.user.schoolYear}.announcements`
       );
       const insertResult = await announcementCollection.insertOne(doc);
 

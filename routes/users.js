@@ -98,6 +98,8 @@ router.post("/register", async (req, res, next) => {
     hash: hashedPassword,
     logoutRequired: false,
     alpha2: generateCode(req.body.firstName),
+    schoolYear: await getSchoolYear(),
+    schoolYears: [await getSchoolYear()],
   };
 
   if (role === "student") {
