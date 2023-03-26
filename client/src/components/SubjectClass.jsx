@@ -300,14 +300,14 @@ const SubjectClass = () => {
             </div>
 
             {data.user.role === "admin" ? (
-              <div className="w-full flex flex-col space-y-6 lg:space-y-7">
-                <div>
+              <div className="w-full flex flex-col space-y-7 lg:space-y-7">
+                {/* <div>
                   <h2>Add</h2>
                   <div className="pt-3 flex flex-row flex-wrap">
                     <LinkButton link="/event" name="Event" />
                     <LinkButton link="/achievement" name="Achievement" />
                   </div>
-                </div>
+                </div> */}
                 <Announcements
                   announcements={announcements}
                   isAnnouncementsReady={isAnnouncementsReady}

@@ -113,7 +113,14 @@ const AddAnnouncement = ({ mode, params, setRefetch }) => {
       allFormState = { ...allFormState, section: data.user.adviseeSection };
     }
 
-    allFormState = { ...allFormState, author: data.user._id };
+    allFormState = {
+      ...allFormState,
+      author: {
+        _id: data.user._id,
+        firstName: data.user.firstName,
+        lastName: data.user.lastName,
+      },
+    };
 
     const validationMsg = validateForm(allFormState, indefinite);
     if (validationMsg) {

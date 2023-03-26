@@ -112,9 +112,11 @@ router.post(
       section,
       subject,
     } = req.body;
-    let { author } = req.body;
-    author = new ObjectId(author);
+    let author = req.body.author;
+    author = { ...author, _id: new ObjectId(author._id) };
     const user = req.user;
+
+    console.log("author", author);
 
     const currentDate = new Date();
 
@@ -137,6 +139,10 @@ router.post(
     }
     if (scope === "subjectClass") {
       doc = { ...doc, section, subject };
+    }
+
+    if (scope === "adviseeSection") {
+      doc = { ...doc, section: req.user.adviseeSection };
     }
 
     try {
@@ -165,12 +171,17 @@ router.get(
   async (req, res, next) => {
     const mode = req.query.mode;
     const role = req.user.role;
-    const userSection = req.user.section;
+    const studentSection = req.user?.section;
+    const adviseeSection = req.user?.adviseeSection;
     const section = req.query?.section;
     const subject = req.query?.subject;
     let nonTeaching;
+    let userSection;
     if (role === "admin") {
       nonTeaching = req.user.nonTeaching;
+      userSection = adviseeSection;
+    } else if (role === "student") {
+      userSection = studentSection;
     }
 
     const currentDate = new Date();
@@ -188,7 +199,7 @@ router.get(
     let query = { $or: effectivityOrQuery, scope: { $in: scopeInQuery } };
     if (mode === "main") {
       scopeInQuery.push("school");
-      if (role === "student" || (role === "admin" && nonTeaching === false)) {
+      if (role === "student" || (role === "admin" && !nonTeaching)) {
         scopeInQuery.push("adviseeSection");
         query = {
           $or: [
@@ -246,7 +257,7 @@ router.delete(
       );
       const deleteResult = await announcementsCollection.deleteOne({
         _id: new ObjectId(_id),
-        author: userId,
+        "author._id": userId,
       });
 
       if (deleteResult.deletedCount) {
