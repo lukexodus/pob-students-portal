@@ -61,7 +61,7 @@ const InventoryItem = ({ item, ...props }) => {
     } else if (mode === "cancel") {
       message = "Borrow request canceled";
     } else if (mode === "return") {
-      message = "Item returned";
+      message = "Item/s returned";
     }
 
     let requestData = {
@@ -71,6 +71,10 @@ const InventoryItem = ({ item, ...props }) => {
 
     if (mode === "borrow" || mode === "return") {
       requestData = { ...requestData, itemsToBorrowNum };
+    }
+
+    if (mode === "return") {
+      requestData = { ...requestData, borrowingUserId: data.user._id };
     }
 
     console.log("requestData", requestData);
@@ -198,7 +202,7 @@ const InventoryItem = ({ item, ...props }) => {
           </Button>
         )}
       </span>
-      <div className="flex-auto ml-5 flex space-y-2 flex-col">
+      <div className="flex-auto ml-5 flex space-y-[0.65rem] flex-col">
         <h4 className="text-xl leading-snug font-bold text-gray-50 mb-1 sm:mb-0 my-0">
           {item.item}
         </h4>
@@ -238,19 +242,19 @@ const InventoryItem = ({ item, ...props }) => {
           </ul>
         </div>
         {borrowers.length !== 0 && (
-          <div className="flex items-center space-x-1 text-sm">
+          <div className="flex items-start space-x-1 space-y-3 text-sm flex-col">
             <span className="flex bg-indigo-500 p-1 rounded pr-[7px] mr-1 space-x-[5px]">
               <GoRequestChanges className="ml-[2px] mt-[3px]" size={14} />
               <span className="">Borrowers</span>
             </span>
-            <ul className="flex flex-wrap">
+            <ul className="flex flex-col space-y-2">
               {borrowers.map((borrowerDoc, i) => (
                 <li key={i} className="mr-2">
-                  {borrowerDoc.firstName} {borrowerDoc.lastName} (
-                  {borrowerDoc.itemsToBorrowNum} items)
-                  {item.borrowers.length !== 0 &&
-                    i !== item.borrowers.length - 1 &&
-                    ","}
+                  {borrowerDoc.firstName} {borrowerDoc.lastName}{" "}
+                  <span className="font-extralight text-sm">
+                    ({borrowerDoc.itemsToBorrowNum} items)
+                  </span>
+                  {/* {borrowers.length !== 0 && i !== borrowers.length - 1 && ","} */}
                 </li>
               ))}
             </ul>
@@ -265,7 +269,7 @@ const InventoryItem = ({ item, ...props }) => {
             )
           ) && (
             <span
-              className={`bg-[#5355e0] absolute invisible top-0 -right-[5px] group-hover:visible px-1 py-5 rounded-full z-10`}
+              className={`bg-[#5355e0] absolute invisible -top-[4px] -right-[5px] group-hover:visible px-1 py-6 rounded-full z-10`}
             >
               <MdDeleteForever
                 className="w-10 h-10 text-red-300 hover:text-red-500"

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useForm, processFormState } from "./hooks/formHook";
 import Input from "./Input";
 import Button from "./Button";
@@ -7,10 +7,20 @@ import { capitalizeFirstLetter } from "../utils/utils";
 
 const BorrowOrReturn = ({ item, mode, borrowCancelReturnHandler, userId }) => {
   const { setToast } = useToast();
+  const [borrowedItemsNum, setBorrowedItemsNum] = useState(0);
 
   const [formState, inputHandler] = useForm({
     itemsToBorrowNum: { value: 1 },
   });
+
+  useEffect(() => {
+    if (mode === "return") {
+      setBorrowedItemsNum(
+        item.borrowers.find((borrowerObj) => borrowerObj._id === userId)
+          .itemsToBorrowNum
+      );
+    }
+  }, []);
 
   const submitHandler = () => {
     const itemsToBorrowNum = formState.inputs.itemsToBorrowNum.value;
@@ -35,9 +45,6 @@ const BorrowOrReturn = ({ item, mode, borrowCancelReturnHandler, userId }) => {
     }
 
     if (mode === "return") {
-      const borrowedItemsNum = item.borrowers.find(
-        (borrowerObj) => borrowerObj._id === userId
-      ).itemsToBorrowNum;
       if (itemsToBorrowNum > borrowedItemsNum) {
         setToast({
           message: `You can only return at most ${borrowedItemsNum} item/s`,
@@ -61,12 +68,18 @@ const BorrowOrReturn = ({ item, mode, borrowCancelReturnHandler, userId }) => {
           id="itemsToBorrowNum"
           name="itemsToBorrowNum"
           type="number"
-          label={`Number of items to ${mode}`}
+          label={`Number of items to ${mode} ${
+            mode === "return"
+              ? `(${borrowedItemsNum} borrowed)`
+              : mode === "borrow"
+              ? `(${item.totalItemsNum - item.borrowedItemsNum} available)`
+              : ""
+          }`}
           labelStyle="block mb-2 text-sm font-medium text-gray-900"
           onInput={inputHandler}
           size="normalEven"
           variant="simple"
-          defaultValue={1}
+          defaultValue={borrowedItemsNum}
         />
         <Button
           variant="blue"

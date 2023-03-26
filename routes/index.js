@@ -785,11 +785,31 @@ router.patch(
         });
       } else if (mode === "return") {
         inventoryItemDoc = await inventoryCollection.findOne(
-          { _id: new ObjectId(_id) },
-          { projection: { _id: 0, borrowedItemsNum: 1, item: 1 } }
+          {
+            _id: new ObjectId(_id),
+            borrowers: {
+              $elemMatch: { _id: new ObjectId(borrowingUserId) },
+            },
+          },
+          {
+            projection: {
+              _id: 0,
+              borrowedItemsNum: 1,
+              item: 1,
+              "borrowers.$": 1,
+            },
+          }
         );
 
-        if (inventoryItemDoc.borrowedItemsNum === itemsToBorrowNum) {
+        console.log("inventoryItemDoc", inventoryItemDoc);
+        console.log("borrowingUserId", borrowingUserId);
+
+        const itemsBorrowedNum = inventoryItemDoc.borrowers[0].itemsToBorrowNum;
+
+        let returnAll = false;
+
+        if (itemsBorrowedNum === itemsToBorrowNum) {
+          returnAll = true;
           const removeBorrowRequestResult = await inventoryCollection.updateOne(
             {
               _id: new ObjectId(_id),
@@ -820,23 +840,25 @@ router.patch(
           return;
         }
 
-        const decrementItemsToBorrowNumResult =
-          await inventoryCollection.updateOne(
-            {
-              _id: new ObjectId(_id),
-              "borrowers._id": req.user._id,
-            },
-            {
-              $inc: {
-                "borrowers.$.itemsToBorrowNum": -itemsToBorrowNum,
+        if (!returnAll) {
+          const decrementItemsToBorrowNumResult =
+            await inventoryCollection.updateOne(
+              {
+                _id: new ObjectId(_id),
+                "borrowers._id": req.user._id,
               },
-            }
-          );
+              {
+                $inc: {
+                  "borrowers.$.itemsToBorrowNum": -itemsToBorrowNum,
+                },
+              }
+            );
 
-        if (!decrementItemsToBorrowNumResult.modifiedCount) {
-          console.error("Error decrementing itemsToBorrowNum");
-          res.json({ success: false, msg: "An error occured" });
-          return;
+          if (!decrementItemsToBorrowNumResult.modifiedCount) {
+            console.error("Error decrementing itemsToBorrowNum");
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
         }
 
         insertHistoryResult = await inventoryHistoryCollection.insertOne({
@@ -851,6 +873,29 @@ router.patch(
           itemsToBorrowNum,
         });
       } else if (mode === "cancel") {
+        const inventoryItemDocInitial = await inventoryCollection.findOne(
+          {
+            _id: new ObjectId(_id),
+            borrowers: {
+              $elemMatch: { _id: req.user._id },
+            },
+          },
+          {
+            projection: {
+              _id: 0,
+              "borrowers.$": 1,
+            },
+          }
+        );
+
+        if (inventoryItemDocInitial.borrowers[0].approved) {
+          res.json({
+            success: false,
+            msg: "Borrow request has already been approved. Please refresh the page.",
+          });
+          return;
+        }
+
         const findOneAndUpdateResult =
           await inventoryCollection.findOneAndUpdate(
             {
@@ -878,6 +923,54 @@ router.patch(
         });
       } else if (mode === "approve") {
         if (req.user.role === "admin" || req.user.role === "superadmin") {
+          const inventoryItemDocInitial = await inventoryCollection.findOne(
+            {
+              _id: new ObjectId(_id),
+              borrowers: {
+                $elemMatch: { _id: new ObjectId(borrowingUserId) },
+              },
+            },
+            {
+              projection: {
+                _id: 0,
+                "borrowers.$": 1,
+                totalItemsNum: 1,
+                borrowedItemsNum: 1,
+              },
+            }
+          );
+
+          const borrowingUser = inventoryItemDocInitial.borrowers[0];
+
+          if (borrowingUser.approved) {
+            res.json({
+              success: true,
+              msg: "Borrow request has already been approved",
+            });
+            return;
+          }
+
+          if (
+            borrowingUser.itemsToBorrowNum >
+            inventoryItemDocInitial.totalItemsNum -
+              inventoryItemDocInitial.borrowedItemsNum
+          ) {
+            console.log(
+              "Items num to be borrowed is greater than what is available"
+            );
+            res.json({
+              success: false,
+              msg: "There are less available items than the requested number of items to be borrowed. Request cannot be approved.",
+            });
+            return;
+          }
+
+          // res.json({
+          //   success: false,
+          //   msg: "Testing | Halt",
+          // });
+          // return;
+
           const findOneAndUpdateResult =
             await inventoryCollection.findOneAndUpdate(
               {
@@ -893,7 +986,7 @@ router.patch(
               },
               {
                 returnNewDocument: true,
-                projection: { _id: 1, item: 1, "borrowers.$": 1 },
+                projection: { item: 1 },
               }
             );
 
@@ -907,7 +1000,6 @@ router.patch(
           }
 
           inventoryItemDoc = findOneAndUpdateResult.value;
-          const borrowingUser = inventoryItemDoc.borrowers[0];
 
           const updateBorrowedItemsNumResult =
             await inventoryCollection.updateOne(
@@ -952,13 +1044,35 @@ router.patch(
         }
       } else if (mode === "reject") {
         if (req.user.role === "admin" || req.user.role === "superadmin") {
+          const inventoryItemDocInitial = await inventoryCollection.findOne(
+            {
+              _id: new ObjectId(_id),
+              borrowers: {
+                $elemMatch: { _id: new ObjectId(borrowingUserId) },
+              },
+            },
+            {
+              projection: {
+                _id: 0,
+                "borrowers.$": 1,
+              },
+            }
+          );
+
+          if (!inventoryItemDocInitial) {
+            res.json({
+              success: true,
+              msg: "Borrow request has already been rejected",
+            });
+            return;
+          }
+
+          const borrowingUser = inventoryItemDocInitial.borrowers[0];
+
           const findOneAndUpdateResult =
             await inventoryCollection.findOneAndUpdate(
               {
                 _id: new ObjectId(_id),
-                borrowers: {
-                  $elemMatch: { _id: new ObjectId(borrowingUserId) },
-                },
               },
               {
                 $pull: {
@@ -967,12 +1081,11 @@ router.patch(
               },
               {
                 returnNewDocument: true,
-                projection: { _id: 1, item: 1, "borrowers.$": 1 },
+                projection: { _id: 1, item: 1 },
               }
             );
 
           inventoryItemDoc = findOneAndUpdateResult.value;
-          const borrowingUser = inventoryItemDoc.borrowers[0];
 
           insertHistoryResult = await inventoryHistoryCollection.insertOne({
             mode: "reject",

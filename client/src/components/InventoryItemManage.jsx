@@ -9,6 +9,8 @@ import { useToast } from "./contexts/ToastContext";
 import axios from "axios";
 import Button from "./Button";
 
+import { HiBadgeCheck } from "react-icons/hi";
+
 import { MdDeleteForever } from "react-icons/md";
 
 const InventoryItemManage = ({ item, ...props }) => {
@@ -20,6 +22,7 @@ const InventoryItemManage = ({ item, ...props }) => {
   const deleteItemHandler = (itemObj) => {
     const _id = itemObj._id;
     const item = itemObj.item;
+
     axios
       .delete("/api/v1/inventory", {
         params: { _id, item },
@@ -27,8 +30,8 @@ const InventoryItemManage = ({ item, ...props }) => {
       .then((res) => {
         if (res.data.success) {
           setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
-          props.setInventoryItemManages(
-            props.InventoryItemManages.filter((itemObj) => itemObj._id !== id)
+          props.setInventoryItems(
+            props.inventoryItems.filter((itemObj) => itemObj._id !== _id)
           );
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
@@ -40,71 +43,51 @@ const InventoryItemManage = ({ item, ...props }) => {
       });
   };
 
-  const borrowHandler = (itemObj) => {
+  const borrowCancelReturnHandler = (itemObj, mode, itemsToBorrowNum) => {
     const _id = itemObj._id;
+    let message;
+
+    if (mode === "borrow") {
+      message =
+        "Item borrowed successfully. Please wait for the approval of your borrow request.";
+    } else if (mode === "cancel") {
+      message = "Borrow request canceled";
+    } else if (mode === "return") {
+      message = "Item/s returned";
+    }
+
+    let requestData = {
+      mode,
+      _id,
+    };
+
+    if (mode === "borrow" || mode === "return") {
+      requestData = { ...requestData, itemsToBorrowNum };
+    }
+
+    if (mode === "return") {
+      requestData = { ...requestData, borrowingUserId: data.user._id };
+    }
+
+    console.log("requestData", requestData);
 
     axios
-      .patch(
-        "/api/v1/inventory",
-        {
-          mode: "borrow",
-          _id,
+      .patch("/api/v1/inventory", requestData, {
+        headers: {
+          "Content-Type": "application/json",
         },
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      )
-      .then((res) => {
-        if (res.data.success) {
-          setToast({
-            message:
-              "Item borrowed successfully. Please wait for the approval of your borrow request.",
-            icon: "check",
-            lifetime: 10000,
-          });
-          if (props.setRefetch) {
-            props.setRefetch((prev) => !prev);
-          }
-        } else {
-          setToast({ message: res.data.msg, icon: "cross" });
-        }
       })
-      .catch((err) => {
-        console.log("Error borrowing item");
-        console.error(err);
-      });
-  };
-
-  const returnOrCancelHandler = (itemObj, mode) => {
-    const _id = itemObj._id;
-
-    axios
-      .patch(
-        "/api/v1/inventory",
-        {
-          mode,
-          _id,
-        },
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      )
       .then((res) => {
         if (res.data.success) {
           setToast({
-            message: `${mode === "cancel" ? "Borrow request canceled" : ""}${
-              mode === "return" ? "Item returned" : ""
-            }`,
+            message,
             icon: "check",
-            lifetime: 5000,
+            lifetime: 7000,
           });
           if (props.setRefetch) {
             props.setRefetch((prev) => !prev);
           }
+          setCustomModal(null);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }
@@ -113,7 +96,7 @@ const InventoryItemManage = ({ item, ...props }) => {
         console.log(
           `Error ${mode === "cancel" ? "canceling" : ""}${
             mode === "return" ? "returning" : ""
-          } item`
+          }${mode === "borrow" ? "borrowing" : ""} item`
         );
         console.error(err);
       });
@@ -194,8 +177,8 @@ const InventoryItemManage = ({ item, ...props }) => {
   };
 
   return (
-    <div className="bg-[#5355e0] shadow-lg  rounded-lg px-4 py-5 2xl:mr-4 2xl:mb-4 flex group">
-      <span className="flex-none flex flex-col justify-between items-center h-full">
+    <div className="bg-[#5355e0] shadow-lg  rounded-lg px-4 py-5 2xl:mr-4 2xl:mb-4 flex group space-x-3">
+      <span className="flex-none flex flex-col justify-between items-center h-full mr-1">
         <img
           src={`/qrcodes/${item._id}.svg`}
           className="bg-white w-16 h-16 mb-3"
@@ -223,13 +206,14 @@ const InventoryItemManage = ({ item, ...props }) => {
             size="small"
             type="button"
             onClick={() => {
-              setPopupModal({
-                message: `Return ${item.item}?`,
-                primary: "Return",
-                handler: () => {
-                  returnOrCancelHandler(item, "return");
-                },
-              });
+              setCustomModal(
+                <BorrowOrReturn
+                  item={item}
+                  mode="return"
+                  borrowCancelReturnHandler={borrowCancelReturnHandler}
+                  userId={data.user._id}
+                />
+              );
             }}
             pill={true}
             className="text-xs m-0"
@@ -253,7 +237,7 @@ const InventoryItemManage = ({ item, ...props }) => {
                 message: `Remove borrow request for ${item.item}?`,
                 primary: "Remove",
                 handler: () => {
-                  returnOrCancelHandler(item, "cancel");
+                  borrowCancelReturnHandler(item, "cancel");
                 },
               });
             }}
@@ -268,13 +252,14 @@ const InventoryItemManage = ({ item, ...props }) => {
             size="small"
             type="button"
             onClick={() => {
-              setPopupModal({
-                message: `Borrow ${item.item}?`,
-                primary: "Borrow",
-                handler: () => {
-                  borrowHandler(item);
-                },
-              });
+              setCustomModal(
+                <BorrowOrReturn
+                  item={item}
+                  mode="borrow"
+                  borrowCancelReturnHandler={borrowCancelReturnHandler}
+                  userId={data.user._id}
+                />
+              );
             }}
             pill={true}
             className="text-xs m-0"
@@ -283,7 +268,7 @@ const InventoryItemManage = ({ item, ...props }) => {
           </Button>
         )}
       </span>
-      <div className="flex-auto ml-5 flex space-y-2 flex-col">
+      <div className="flex-auto ml-5 flex space-y-[0.65rem] flex-col">
         <h4 className="text-xl leading-snug font-bold text-gray-50 mb-1 sm:mb-0 my-0">
           {item.item}
         </h4>
@@ -323,25 +308,28 @@ const InventoryItemManage = ({ item, ...props }) => {
           </ul>
         </div>
         {item.borrowers.length !== 0 && (
-          <div className="flex items-center space-x-2 text-sm">
+          <div className="flex justify-center space-y-4 text-sm flex-col">
             <span className="self-start flex bg-indigo-500 p-1 rounded pr-[7px] mr-1 space-x-[5px]">
               <GoRequestChanges className="ml-[2px] mt-[3px]" size={14} />
               <span className="">Borrowers</span>
             </span>
-            <ul className="flex flex-col space-y-2">
+            <ul className="flex flex-col space-y-3 divide-y-[1px] divide-indigo-300 divide-opacity-50">
               {item.borrowers.map((borrowerDoc, i) => (
                 <li
                   key={i}
-                  className="mr-2 flex space-x-2 justify-between items-center"
+                  className="mr-2 flex space-x-2 justify-between items-center pt-2"
                 >
                   <span>
                     {borrowerDoc.firstName} {borrowerDoc.lastName} (
                     {borrowerDoc.itemsToBorrowNum} items)
                   </span>
                   {borrowerDoc.approved ? (
-                    <span className="">Approved</span>
+                    <span className="flex space-x-1 items-center">
+                      <HiBadgeCheck size={18} />
+                      <span>Approved</span>
+                    </span>
                   ) : (
-                    <span className="flex flex-wrap space-x-2">
+                    <span className="flex space-x-2">
                       <Button
                         variant="primary"
                         size="small"
@@ -394,7 +382,7 @@ const InventoryItemManage = ({ item, ...props }) => {
             )
           ) && (
             <span
-              className={`bg-[#5355e0] absolute invisible top-0 -right-[5px] group-hover:visible px-1 py-5 rounded-full z-10`}
+              className={`bg-[#5355e0] absolute invisible -top-[4px] -right-[5px] group-hover:visible px-1 py-6 rounded-full z-10`}
             >
               <MdDeleteForever
                 className="w-10 h-10 text-red-300 hover:text-red-500"
