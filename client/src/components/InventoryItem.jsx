@@ -8,6 +8,7 @@ import { usePopupModal } from "./contexts/PopupModalContext";
 import { useToast } from "./contexts/ToastContext";
 import axios from "axios";
 import Button from "./Button";
+import BorrowOrReturn from "./BorrowOrReturn";
 
 import { MdDeleteForever } from "react-icons/md";
 
@@ -50,71 +51,47 @@ const InventoryItem = ({ item, ...props }) => {
       });
   };
 
-  const borrowHandler = (itemObj) => {
+  const borrowCancelReturnHandler = (itemObj, mode, itemsToBorrowNum) => {
     const _id = itemObj._id;
+    let message;
+
+    if (mode === "borrow") {
+      message =
+        "Item borrowed successfully. Please wait for the approval of your borrow request.";
+    } else if (mode === "cancel") {
+      message = "Borrow request canceled";
+    } else if (mode === "return") {
+      message = "Item returned";
+    }
+
+    let requestData = {
+      mode,
+      _id,
+    };
+
+    if (mode === "borrow" || mode === "return") {
+      requestData = { ...requestData, itemsToBorrowNum };
+    }
+
+    console.log("requestData", requestData);
 
     axios
-      .patch(
-        "/api/v1/inventory",
-        {
-          mode: "borrow",
-          _id,
+      .patch("/api/v1/inventory", requestData, {
+        headers: {
+          "Content-Type": "application/json",
         },
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      )
-      .then((res) => {
-        if (res.data.success) {
-          setToast({
-            message:
-              "Item borrowed successfully. Please wait for the approval of your borrow request.",
-            icon: "check",
-            lifetime: 10000,
-          });
-          if (props.setRefetch) {
-            props.setRefetch((prev) => !prev);
-          }
-        } else {
-          setToast({ message: res.data.msg, icon: "cross" });
-        }
       })
-      .catch((err) => {
-        console.log("Error borrowing item");
-        console.error(err);
-      });
-  };
-
-  const returnOrCancelHandler = (itemObj, mode) => {
-    const _id = itemObj._id;
-
-    axios
-      .patch(
-        "/api/v1/inventory",
-        {
-          mode,
-          _id,
-        },
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      )
       .then((res) => {
         if (res.data.success) {
           setToast({
-            message: `${mode === "cancel" ? "Borrow request canceled" : ""}${
-              mode === "return" ? "Item returned" : ""
-            }`,
+            message,
             icon: "check",
-            lifetime: 5000,
+            lifetime: 7000,
           });
           if (props.setRefetch) {
             props.setRefetch((prev) => !prev);
           }
+          setCustomModal(null);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }
@@ -123,7 +100,7 @@ const InventoryItem = ({ item, ...props }) => {
         console.log(
           `Error ${mode === "cancel" ? "canceling" : ""}${
             mode === "return" ? "returning" : ""
-          } item`
+          }${mode === "borrow" ? "borrowing" : ""} item`
         );
         console.error(err);
       });
@@ -159,13 +136,14 @@ const InventoryItem = ({ item, ...props }) => {
             size="small"
             type="button"
             onClick={() => {
-              setPopupModal({
-                message: `Return ${item.item}?`,
-                primary: "Return",
-                handler: () => {
-                  returnOrCancelHandler(item, "return");
-                },
-              });
+              setCustomModal(
+                <BorrowOrReturn
+                  item={item}
+                  mode="return"
+                  borrowCancelReturnHandler={borrowCancelReturnHandler}
+                  userId={data.user._id}
+                />
+              );
             }}
             pill={true}
             className="text-xs m-0"
@@ -189,7 +167,7 @@ const InventoryItem = ({ item, ...props }) => {
                 message: `Remove borrow request for ${item.item}?`,
                 primary: "Remove",
                 handler: () => {
-                  returnOrCancelHandler(item, "cancel");
+                  borrowCancelReturnHandler(item, "cancel");
                 },
               });
             }}
@@ -204,13 +182,14 @@ const InventoryItem = ({ item, ...props }) => {
             size="small"
             type="button"
             onClick={() => {
-              setPopupModal({
-                message: `Borrow ${item.item}?`,
-                primary: "Borrow",
-                handler: () => {
-                  borrowHandler(item);
-                },
-              });
+              setCustomModal(
+                <BorrowOrReturn
+                  item={item}
+                  mode="borrow"
+                  borrowCancelReturnHandler={borrowCancelReturnHandler}
+                  userId={data.user._id}
+                />
+              );
             }}
             pill={true}
             className="text-xs m-0"
@@ -267,7 +246,8 @@ const InventoryItem = ({ item, ...props }) => {
             <ul className="flex flex-wrap">
               {borrowers.map((borrowerDoc, i) => (
                 <li key={i} className="mr-2">
-                  {borrowerDoc.firstName} {borrowerDoc.lastName}
+                  {borrowerDoc.firstName} {borrowerDoc.lastName} (
+                  {borrowerDoc.itemsToBorrowNum} items)
                   {item.borrowers.length !== 0 &&
                     i !== item.borrowers.length - 1 &&
                     ","}

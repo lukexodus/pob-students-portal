@@ -7,6 +7,7 @@ const {
   getSubjects,
   getCategories,
   getPlaces,
+  getStudentsNum,
 } = require("../lib/services");
 require("dotenv").config();
 const { syncHandler } = require("../lib/middlewares");
@@ -358,21 +359,15 @@ router.get(
     const requirementId = req.query.requirementId;
     const status = req.query.status;
 
-    console.log("status", status);
+    console.log("(requirements) status", status);
 
     try {
       const db = await connectToDB();
       const requirementsCollection = db.collection(
         `${req.user.schoolYear}.${section}.${subject}.requirements`
       );
-      const sectionsCollection = db.collection(
-        `${req.user.schoolYear}.sections`
-      );
-      const sectionDoc = await sectionsCollection.findOne(
-        { section: section },
-        { studentsNum: 1, _id: 0 }
-      );
-      const studentsNum = sectionDoc.studentsNum;
+
+      const studentsNum = await getStudentsNum(req.user.schoolYear, section);
 
       let projection = {};
       let query = {};
@@ -442,6 +437,7 @@ router.get(
       }
     } catch (err) {
       console.log("Error fetching requirements");
+      console.error(err);
       res.json({ succes: false, msg: "Error fetching requirements" });
     }
   }
@@ -729,6 +725,7 @@ router.patch(
     const mode = req.body.mode;
     const _id = req.body._id;
     const borrowingUserId = req.body?.borrowingUserId;
+    const itemsToBorrowNum = req.body?.itemsToBorrowNum;
 
     console.log(req.body);
 
@@ -755,6 +752,7 @@ router.patch(
                   firstName: req.user.firstName,
                   lastName: req.user.lastName,
                   approved: false,
+                  itemsToBorrowNum,
                 },
               },
             },
@@ -772,25 +770,63 @@ router.patch(
             _id: req.user._id,
           },
           date: currentDate,
+          itemsToBorrowNum,
         });
       } else if (mode === "return") {
-        const findOneAndUpdateResult =
-          await inventoryCollection.findOneAndUpdate(
+        inventoryItemDoc = await inventoryCollection.findOne(
+          { _id: new ObjectId(_id) },
+          { projection: { _id: 0, borrowedItemsNum: 1, item: 1 } }
+        );
+
+        if (inventoryItemDoc.borrowedItemsNum === itemsToBorrowNum) {
+          const removeBorrowRequestResult = await inventoryCollection.updateOne(
             {
               _id: new ObjectId(_id),
             },
             {
               $pull: {
-                borrowers: { _id: req.user._id },
+                borrowers: { _id: new ObjectId(req.user._id) },
               },
-              $inc: {
-                borrowedItemsNum: -1,
-              },
+            }
+          );
+        }
+
+        const decrementBorrowedItemsNumResult =
+          await inventoryCollection.updateOne(
+            {
+              _id: new ObjectId(_id),
             },
-            { returnNewDocument: true, projection: { _id: 1, item: 1 } }
+            {
+              $inc: {
+                borrowedItemsNum: -itemsToBorrowNum,
+              },
+            }
           );
 
-        inventoryItemDoc = findOneAndUpdateResult.value;
+        if (!decrementBorrowedItemsNumResult.modifiedCount) {
+          console.error("Error decrementing borrowedItemsNum");
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
+
+        const decrementItemsToBorrowNumResult =
+          await inventoryCollection.updateOne(
+            {
+              _id: new ObjectId(_id),
+              "borrowers._id": req.user._id,
+            },
+            {
+              $inc: {
+                "borrowers.$.itemsToBorrowNum": -itemsToBorrowNum,
+              },
+            }
+          );
+
+        if (!decrementItemsToBorrowNumResult.modifiedCount) {
+          console.error("Error decrementing itemsToBorrowNum");
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
 
         insertHistoryResult = await inventoryHistoryCollection.insertOne({
           mode: "return",
@@ -801,6 +837,7 @@ router.patch(
             _id: req.user._id,
           },
           date: currentDate,
+          itemsToBorrowNum,
         });
       } else if (mode === "cancel") {
         const findOneAndUpdateResult =
@@ -842,9 +879,6 @@ router.patch(
                 $set: {
                   "borrowers.$.approved": true,
                 },
-                $inc: {
-                  borrowedItemsNum: 1,
-                },
               },
               {
                 returnNewDocument: true,
@@ -852,8 +886,35 @@ router.patch(
               }
             );
 
+          if (
+            findOneAndUpdateResult.lastErrorObject.updatedExisting &&
+            !findOneAndUpdateResult.value
+          ) {
+            console.error("Error approving borrow request");
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
+
           inventoryItemDoc = findOneAndUpdateResult.value;
           const borrowingUser = inventoryItemDoc.borrowers[0];
+
+          const updateBorrowedItemsNumResult =
+            await inventoryCollection.updateOne(
+              {
+                _id: new ObjectId(_id),
+              },
+              {
+                $inc: {
+                  borrowedItemsNum: borrowingUser.itemsToBorrowNum,
+                },
+              }
+            );
+
+          if (!updateBorrowedItemsNumResult.modifiedCount) {
+            console.error("Error incrementing borrowedItemsNum");
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
 
           insertHistoryResult = await inventoryHistoryCollection.insertOne({
             mode: "approve",
@@ -869,6 +930,7 @@ router.patch(
               _id: req.user._id,
             },
             date: currentDate,
+            itemsToBorrowNum: borrowingUser.itemsToBorrowNum,
           });
         } else {
           res.json({
@@ -915,6 +977,7 @@ router.patch(
               _id: req.user._id,
             },
             date: currentDate,
+            itemsToBorrowNum: borrowingUser.itemsToBorrowNum,
           });
         } else {
           res.json({
@@ -953,7 +1016,7 @@ router.get(
       query = { mode: { $in: ["add", "remove"] } };
     } else if (mode === "borrowedItems") {
       query = {
-        mode: { $in: ["approve", "reject", "borrow", "cancel", "return"] },
+        mode: { $in: ["borrow", "cancel", "return", "approve", "reject"] },
         "borrowingUser._id": req.user._id,
       };
     } else if (mode === "borrowRequests") {
@@ -963,8 +1026,10 @@ router.get(
     }
 
     if (previousLastId) {
-      query = { ...query, _id: { $gt: new ObjectId(previousLastId) } };
+      query = { ...query, _id: { $lt: new ObjectId(previousLastId) } };
     }
+
+    console.log("query", query);
 
     try {
       const db = await connectToDB();
@@ -996,10 +1061,17 @@ router.post(
   }),
   syncHandler,
   async (req, res, next) => {
-    const { activity, details, startDateTime, endDateTime, trackScores, type } =
-      req.body;
-
-    const currentDate = new Date();
+    const {
+      activity,
+      details,
+      startDateTime,
+      endDateTime,
+      trackScores,
+      type,
+      subject,
+      section,
+      totalScore,
+    } = req.body;
 
     let doc = {
       activity,
@@ -1007,27 +1079,188 @@ router.post(
       endDateTime: new Date(endDateTime),
       trackScores,
       type,
-      createdDateTime: currentDate,
     };
     if (details) {
       doc = { ...doc, details };
     }
+    if (trackScores) {
+      doc = { ...doc, totalScore };
+    }
 
     try {
       const db = await connectToDB();
+
+      if (trackScores) {
+        const sectionsCollection = db.collection(
+          `${req.user.schoolYear}.sections`
+        );
+
+        const sectionDocs = await sectionsCollection
+          .aggregate([
+            { $match: { section: section } },
+            { $limit: 1 },
+            { $project: { students: { _id: 1 } } },
+          ])
+          .toArray();
+
+        if (!Array.isArray(sectionDocs)) {
+          console.error(`Error ${sectionDocs.code}: ${sectionDocs.errmsg}`);
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
+
+        const sectionDoc = sectionDocs[0];
+        const studentIds = sectionDoc.students.map(
+          (studentObj) => studentObj._id
+        );
+
+        const usersCollection = db.collection("users");
+        const cursor = usersCollection.find(
+          { _id: { $in: studentIds } },
+          { projection: { firstName: 1, lastName: 1, _id: 1 } }
+        );
+        const students = await cursor.toArray();
+        const studentsWithInitialScores = students.map((student) => {
+          return { ...student, score: 0 };
+        });
+
+        doc.scoresReport = studentsWithInitialScores;
+      }
+
       const activitiesCollection = db.collection(
-        `${req.user.schoolYear}.announcements`
+        `${req.user.schoolYear}.${section}.${subject}.activities`
       );
-      const insertResult = await announcementCollection.insertOne(doc);
+      const insertResult = await activitiesCollection.insertOne(doc);
 
       if (insertResult.insertedId) {
-        res.json({ success: true, msg: "Announcement added" });
+        res.json({ success: true, msg: "Activity added" });
       } else {
         res.json({ success: false, msg: "An error occured" });
       }
     } catch (err) {
-      console.log("Error adding announcement");
-      res.json({ succes: false, msg: "Error adding announcement" });
+      console.log("Error adding activity");
+      res.json({ succes: false, msg: "Error adding activity" });
+    }
+  }
+);
+
+router.get(
+  "/activities",
+  passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
+    const mode = req.query?.mode;
+    const subject = req.query.subject;
+    const section = req.query.section;
+    const user = req.user;
+    const activityId = req.query.activityId;
+    const status = req.query.status;
+
+    console.log("(activities) status", status);
+
+    const currentDate = new Date();
+
+    try {
+      const db = await connectToDB();
+      const activitiesCollection = db.collection(
+        `${req.user.schoolYear}.${section}.${subject}.activities`
+      );
+      const studentsNum = await getStudentsNum(req.user.schoolYear, section);
+
+      let projection = {};
+      let query = {};
+      let query2 = {};
+      let projection2 = {};
+      if (user.role === "admin" && !user.nonTeaching) {
+        if (mode === "previewAll") {
+          projection.scoresReport = 0;
+          if (status === "upcoming") {
+            query = { endDateTime: { $gte: currentDate } };
+          } else if (status === "past") {
+            query = { endDateTime: { $lt: currentDate } };
+          }
+        } else if (mode === "scoresReport") {
+          const activityDoc = await activitiesCollection.findOne(
+            { _id: new ObjectId(activityId) },
+            { projection: { scoresReport: 1, _id: 0 } }
+          );
+
+          if (activityDoc) {
+            res.json({
+              success: true,
+              msg: "Activity fetched",
+              activityDoc,
+            });
+          } else {
+            res.json({ success: false, msg: "An error occured" });
+          }
+        }
+      } else if (user.role === "student") {
+        query = {
+          trackScores: false,
+        };
+        query2 = {
+          trackScores: true,
+          scoresReport: {
+            $elemMatch: { _id: req.user._id },
+          },
+        };
+        if (status === "upcoming") {
+          query = { ...query, endDateTime: { $gte: currentDate } };
+          query2 = { ...query2, endDateTime: { $gte: currentDate } };
+        } else if (status === "past") {
+          query = { ...query, endDateTime: { $lt: currentDate } };
+          query = { ...query2, endDateTime: { $lt: currentDate } };
+        }
+
+        projection = {
+          activity: 1,
+          startDateTime: 1,
+          endDateTime: 1,
+          trackScores: 1,
+          details: 1,
+          type: 1,
+          totalScores: 1,
+          _id: 1,
+        };
+        projection2 = { ...projection, "scoresReport.$": 1 };
+      }
+
+      if (
+        (user.role === "admin" && !user.nonTeaching && mode === "previewAll") ||
+        user.role === "student"
+      ) {
+        let activities = await activitiesCollection
+          .find(query, {
+            projection: projection,
+          })
+          .toArray();
+
+        if (Array.isArray(activities)) {
+          if (user.role === "student") {
+            const activitiesWithScores = await activitiesCollection
+              .find(query2, {
+                projection: projection2,
+              })
+              .toArray();
+
+            activities = [...activities, ...activitiesWithScores];
+          }
+
+          res.json({
+            success: true,
+            msg: "Activities fetched",
+            activities,
+            studentsNum,
+          });
+        } else {
+          res.json({ success: false, msg: "An error occured" });
+        }
+      }
+    } catch (err) {
+      console.log("Error fetching activities");
+      console.error(err);
+      res.json({ succes: false, msg: "Error fetching activities" });
     }
   }
 );

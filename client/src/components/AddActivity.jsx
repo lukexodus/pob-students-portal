@@ -10,13 +10,30 @@ import { useCustomModal } from "./contexts/CustomModalContext";
 import Toggle from "./Toggle";
 
 const validateForm = (formState) => {
-  const { activity, startDateTime, endDateTime, trackScores, type } = formState;
+  const {
+    activity,
+    startDateTime,
+    endDateTime,
+    trackScores,
+    type,
+    totalScore,
+  } = formState;
   const fieldEmptyMsg = "Some of the required fields are empty.";
-  if (!activity || !startDateTime || !endDateTime || !type) {
+  if (
+    !activity ||
+    !startDateTime ||
+    !endDateTime ||
+    !type ||
+    (trackScores && !totalScore)
+  ) {
     return fieldEmptyMsg;
   }
   if (new Date(formState.startDateTime) > new Date(formState.endDateTime)) {
     return "The 'To' time inputted is earlier than the 'From' time";
+  }
+
+  if (totalScore <= 0) {
+    return "Total score can't be zero or a negative number";
   }
   return "";
 };
@@ -35,6 +52,7 @@ const AddActivity = ({ params, setRefetch }) => {
     endDateTime: { value: "" },
     trackScores: { value: false },
     type: { value: "activity" },
+    totalScore: { value: 0 },
   });
 
   const [midFormState, inputHandlerMid] = useForm({
@@ -69,8 +87,9 @@ const AddActivity = ({ params, setRefetch }) => {
   }, [midFormState.inputs.date.value]);
 
   const submitHandler = () => {
-    const processedFormState = processFormState(formState.inputs);
+    let processedFormState = processFormState(formState.inputs);
     const validationMsg = validateForm(processedFormState);
+    processedFormState = { ...processedFormState, section, subject };
 
     console.log("       ");
     console.log("formState", formState);
@@ -84,25 +103,25 @@ const AddActivity = ({ params, setRefetch }) => {
       setToast(null);
     }
 
-    // axios
-    //   .post("/api/v1/activities", processedFormState, {
-    //     headers: {
-    //       "Content-Type": "application/json",
-    //     },
-    //   })
-    //   .then((res) => {
-    //     if (res.data.success) {
-    //       setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
-    //       setCustomModal(null);
-    //       setRefetch((prev) => !prev);
-    //     } else {
-    //       setToast({ message: res.data.msg, icon: "cross" });
-    //     }
-    //   })
-    //   .catch((err) => {
-    //     console.log("(Add Activity) An error occured.");
-    //     console.error(err);
-    //   });
+    axios
+      .post("/api/v1/activities", processedFormState, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+      .then((res) => {
+        if (res.data.success) {
+          setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
+          setCustomModal(null);
+          setRefetch((prev) => !prev);
+        } else {
+          setToast({ message: res.data.msg, icon: "cross" });
+        }
+      })
+      .catch((err) => {
+        console.log("(Add Activity) An error occured.");
+        console.error(err);
+      });
   };
 
   return (
@@ -231,10 +250,10 @@ const AddActivity = ({ params, setRefetch }) => {
             </div>
           )}
         </div>
-        <div>
+        <div className="flex flex-col space-y-3">
           <label
             htmlFor="type"
-            className="block mb-3 text-sm font-medium text-gray-900"
+            className="block text-sm font-medium text-gray-900"
           >
             Track scores
           </label>
@@ -247,6 +266,22 @@ const AddActivity = ({ params, setRefetch }) => {
               onInput={inputHandler}
             />
           </div>
+          {formState.inputs.trackScores.value ? (
+            <Input
+              element="input"
+              id="totalScore"
+              name="totalScore"
+              type="number"
+              label="Total Score:"
+              onInput={inputHandler}
+              size="normalEven"
+              variant="simple"
+              className="max-w-[10rem] inline-block"
+              labelStyle="text-gray-900 font-light text-sm inline-block mr-3"
+            />
+          ) : (
+            <></>
+          )}
         </div>
         <Button
           variant="blue"

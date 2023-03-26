@@ -6,6 +6,7 @@ import RequirementAdmin from "./RequirementAdmin";
 import RequirementStudent from "./RequirementStudent";
 import Spinner from "./Spinner";
 import ButtonGroup from "./ButtonGroup";
+import { useData } from "./contexts/DataContext";
 
 import { BsCardChecklist } from "react-icons/bs";
 
@@ -36,11 +37,9 @@ const studentTabs = [
 const Requirements = ({
   requirements,
   isRequirementsReady,
-  user,
   studentsNum,
   tab,
   setTab,
-  defaultTab,
   setRefetch,
   params,
   isStatusReportOpen,
@@ -49,6 +48,9 @@ const Requirements = ({
   ...props
 }) => {
   const [requirement, setRequirement] = useState({});
+
+  const { data } = useData();
+  const user = data.user;
 
   let tabs;
   if (user.role === "admin") {

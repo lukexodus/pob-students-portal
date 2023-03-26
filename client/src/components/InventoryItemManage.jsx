@@ -335,7 +335,8 @@ const InventoryItemManage = ({ item, ...props }) => {
                   className="mr-2 flex space-x-2 justify-between items-center"
                 >
                   <span>
-                    {borrowerDoc.firstName} {borrowerDoc.lastName}
+                    {borrowerDoc.firstName} {borrowerDoc.lastName} (
+                    {borrowerDoc.itemsToBorrowNum} items)
                   </span>
                   {borrowerDoc.approved ? (
                     <span className="">Approved</span>

@@ -239,18 +239,27 @@ function Sidebar({ open, toggleSidebar }) {
                   >
                     <ul
                       className={`flex flex-col items-start justify-between md:ml-5 px-2 space-y-3 ${
-                        open ? "ml-5 overflow-x-auto" : ""
-                      } transition-all duration-300 md:overflow-x-auto`}
+                        open ? "ml-5 hover:overflow-x-auto mr-5" : ""
+                      } transition-all duration-300 md:mr-5`}
                     >
                       {iconsLinks.map((subject, i) => (
                         <li
                           key={i}
-                          className="flex itemx-center justify-center"
+                          className="flex items-center justify-center max-w-full"
                         >
-                          <a href={subject.link} className="">
-                            <span className="flex items-center justify-center space-x-4 w-max">
+                          <a
+                            href={subject.link}
+                            className="truncate flex space-x-4"
+                          >
+                            <span className="flex items-center justify-center space-x-4 ">
                               {subject.component}
-                              <span className={`text-xl `}>{subject.name}</span>
+                            </span>
+                            <span
+                              className={`text-xl truncate ${
+                                open ? "hover:overflow-x-auto" : ""
+                              } md:hover:overflow-x-auto`}
+                            >
+                              {subject.name}
                             </span>
                           </a>
                         </li>
@@ -260,15 +269,27 @@ function Sidebar({ open, toggleSidebar }) {
                 ) : (
                   <ul
                     className={`flex flex-col items-start justify-between md:ml-5 px-2 space-y-3 ${
-                      open ? "ml-5 overflow-x-auto" : ""
-                    } transition-all duration-300 md:overflow-x-auto`}
+                      open ? "ml-5 hover:overflow-x-auto mr-5" : ""
+                    } transition-all duration-300 md:mr-5`}
                   >
                     {iconsLinks.map((section, i) => (
-                      <li key={i} className="flex itemx-center justify-center">
-                        <a href={section.link}>
-                          <span className="flex items-center justify-center space-x-4 overflow-x-hidden w-max">
+                      <li
+                        key={i}
+                        className="flex items-center justify-center max-w-full"
+                      >
+                        <a
+                          href={section.link}
+                          className="truncate flex space-x-4"
+                        >
+                          <span className="flex items-center justify-center space-x-4">
                             {section.component}
-                            <span className={`text-xl`}>{section.name}</span>
+                          </span>
+                          <span
+                            className={`text-xl truncate ${
+                              open ? "hover:overflow-x-auto" : ""
+                            } md:hover:overflow-x-auto`}
+                          >
+                            {section.name}
                           </span>
                         </a>
                       </li>

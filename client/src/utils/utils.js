@@ -40,3 +40,7 @@ export function generateCode(name) {
 export function sanitizeString(str) {
   return str.replace(/[^a-zA-Z0-9]/g, "");
 }
+
+export function capitalizeFirstLetter(str) {
+  return str.charAt(0).toUpperCase() + str.substring(1);
+}

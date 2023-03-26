@@ -5,6 +5,8 @@ import Spinner from "./Spinner";
 import ButtonGroup from "./ButtonGroup";
 import { useData } from "./contexts/DataContext";
 import AddActivity from "./AddActivity";
+import ActivityAdmin from "./ActivityAdmin";
+import ActivityStudent from "./ActivityStudent";
 
 import { BiBookReader } from "react-icons/bi";
 
@@ -28,11 +30,16 @@ const Activities = ({
   setRefetch,
   params,
   setActivities,
+  isScoresReportOpen,
+  setIsScoresReportOpen,
   ...props
 }) => {
   const { setCustomModal } = useCustomModal();
   const { data } = useData();
   const user = data.user;
+  const [activity, setActivitiy] = useState({});
+
+  console.log("activities", activities);
 
   return (
     <div
@@ -82,13 +89,14 @@ const Activities = ({
                         activity={activity}
                         studentsNum={studentsNum}
                         params={params}
+                        setIsScoresReportOpen={setIsScoresReportOpen}
+                        setActivitiy={setActivitiy}
                       />
                     ) : (
                       <ActivityStudent
                         activity={activity}
                         studentsNum={studentsNum}
                         params={params}
-                        setRefetch={setRefetch}
                       />
                     )}
                   </li>

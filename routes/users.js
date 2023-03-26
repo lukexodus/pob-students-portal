@@ -43,7 +43,7 @@ router.post("/login", async (req, res, next) => {
         let response = { success: true, role: user.role, mode: "login" };
         if (user.role === "student") {
           const sectionsCollection = db.collection(
-            `${await getSchoolYear()}.sections`
+            `${req.user.schoolYear}.sections`
           );
           const sectionDoc = await sectionsCollection.findOne(
             { section: user.section },
@@ -62,6 +62,8 @@ router.post("/login", async (req, res, next) => {
           response = { ...response, subjects: subjectsList };
         }
         if (user.role === "student" || user.approved === true) {
+          delete user.hash;
+          delete user.approved;
           response = {
             ...response,
             user,
@@ -286,6 +288,26 @@ router.post("/register", async (req, res, next) => {
           );
           if (!updateResult.modifiedCount) {
             console.log(`Student not added to requirements in ${subject}`);
+          }
+
+          const activitiesCollection = db.collection(
+            `${await getSchoolYear()}.${newUser.section}.${subject}.activities`
+          );
+          const updateActivitiesResult = await activitiesCollection.updateMany(
+            { trackScores: true },
+            {
+              $push: {
+                scoresReport: {
+                  _id: id,
+                  firstName: newUser.firstName,
+                  lastName: newUser.lastName,
+                  score: 0,
+                },
+              },
+            }
+          );
+          if (!updateActivitiesResult.modifiedCount) {
+            console.log(`Student not added to activities in ${subject}`);
           }
         }
       }
@@ -818,8 +840,6 @@ router.delete(
           ])
           .toArray();
 
-        console.log("updateStudentsNumResult", updateStudentsNumResult);
-
         if (!Array.isArray(updateStudentsNumResult)) {
           console.error(
             `Error ${updateStudentsNumResult.code}: ${updateStudentsNumResult.errmsg}`
@@ -857,6 +877,7 @@ router.delete(
         // }
 
         let noStudentsRemovedFromRequirements = true;
+        let noStudentsRemovedFromActivities = true;
         for (const section of sections) {
           for (const subject of sectionsTabulationSubjects[section]) {
             const requirementsCollection = db.collection(
@@ -870,11 +891,27 @@ router.delete(
             if (updateResult.modifiedCount) {
               noStudentsRemovedFromRequirements = false;
             }
+
+            const activitiesCollection = db.collection(
+              `${await getSchoolYear()}.${section}.${subject}.activities`
+            );
+            const updateActivitiesResult =
+              await activitiesCollection.updateMany(
+                { scoresReport: { $elemMatch: { _id: { $in: objectIds } } } },
+                { $pull: { scoresReport: { _id: { $in: objectIds } } } }
+              );
+            if (updateActivitiesResult.modifiedCount) {
+              noStudentsRemovedFromActivities = false;
+            }
           }
         }
 
         if (noStudentsRemovedFromRequirements) {
           console.log("No students removed from the requirements");
+        }
+
+        if (noStudentsRemovedFromActivities) {
+          console.log("No students removed from the activities");
         }
       } else if (category === "admin") {
         const involvedObjectIdsList = [];
@@ -970,6 +1007,17 @@ router.delete(
               const dropResult = await requirementsCollection.drop();
               if (!dropResult) {
                 console.log("Failed to remove requirements");
+                res.json({ success: false, msg: "An error occured" });
+                return;
+              }
+
+              const activitiesCollection = db.collection(
+                `${await getSchoolYear()}.${section}.${subject}.activities`
+              );
+              const dropActivitiesCollectionResult =
+                await activitiesCollection.drop();
+              if (!dropActivitiesCollectionResult) {
+                console.log("Failed to remove activities");
                 res.json({ success: false, msg: "An error occured" });
                 return;
               }

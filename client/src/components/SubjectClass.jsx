@@ -38,15 +38,18 @@ const SubjectClass = () => {
   const [activities, setActivities] = useState([]);
   const [isActivitiesReady, setIsActivitiesReady] = useState(false);
   const [activitiesTab, setActivitiesTab] = useState("upcoming");
-  const [upcomingActivities, setUpcomingActivities] = useState([]);
-  const [pastActivities, setPastActivities] = useState([]);
+  const [upcomingActivities, setUpcomingActivities] = useState(null);
+  const [pastActivities, setPastActivities] = useState(null);
 
-  const [navigated, setNavigated] = useState(false);
   const [announcementsRefetch, setAnnouncementsRefetch] = useState(false);
   const [requirementsRefetch, setRequirementsRefetch] = useState(false);
+  const [startRequirementsRefetch, setStartRequirementsRefetch] =
+    useState(false);
   const [activitiesRefetch, setActivitiesRefetch] = useState(false);
+  const [startActivitiesRefetch, setStartActivitiesRefetch] = useState(false);
 
   const [isStatusReportOpen, setIsStatusReportOpen] = useState(false);
+  const [isScoresReportOpen, setIsScoresReportOpen] = useState(false);
 
   const navigate = useNavigate();
 
@@ -78,7 +81,7 @@ const SubjectClass = () => {
         console.log("(Fetch announcements) An error occured.");
         console.error(err);
       });
-  }, [navigated, announcementsRefetch]);
+  }, [announcementsRefetch]);
 
   useEffect(() => {
     if (data) {
@@ -92,46 +95,23 @@ const SubjectClass = () => {
 
   useUpdateEffect(() => {
     if (requirementsTab) {
-      axios
-        .get("/api/v1/requirements", {
-          params: {
-            mode: "previewAll",
-            section,
-            subject,
-            status: requirementsTab,
-          },
-        })
-        .then((res) => {
-          if (res.data.success) {
-            if (
-              requirementsTab === "incomplete" ||
-              requirementsTab === "unfinished"
-            ) {
-              setUnfinishedIncompleteReqs(res.data.requirements);
-            } else if (
-              requirementsTab === "completed" ||
-              requirementsTab === "finished"
-            ) {
-              setFinishedIncompleteReqs(res.data.requirements);
-            }
-            setRequirements(res.data.requirements);
-            setStudentsNum(res.data.studentsNum);
-            setIsRequirementsReady(true);
-          } else {
-            setToast({
-              message: "Failed to fetch requirements.",
-              icon: "cross",
-            });
-          }
-        })
-        .catch((err) => {
-          console.log("(Fetch announcements) An error occured.");
-          console.error(err);
-        });
+      if (
+        requirementsTab === "incomplete" ||
+        requirementsTab === "unfinished"
+      ) {
+        setUnfinishedIncompleteReqs(null);
+      } else if (
+        requirementsTab === "completed" ||
+        requirementsTab === "finished"
+      ) {
+        setFinishedIncompleteReqs(null);
+      }
+
+      setStartRequirementsRefetch((prev) => !prev);
     }
   }, [requirementsRefetch]);
 
-  useEffect(() => {
+  useUpdateEffect(() => {
     if (data && requirementsTab) {
       if (
         (requirementsTab === "incomplete" ||
@@ -180,11 +160,63 @@ const SubjectClass = () => {
           }
         })
         .catch((err) => {
-          console.log("(Fetch announcements) An error occured.");
+          console.log("(Fetch requirements) An error occured.");
           console.error(err);
         });
     }
-  }, [requirementsTab, navigated, data]);
+  }, [requirementsTab, data, startRequirementsRefetch]);
+
+  useUpdateEffect(() => {
+    if (activitiesTab === "upcoming") {
+      setUpcomingActivities(null);
+    } else if (activitiesTab === "past") {
+      setPastActivities(null);
+    }
+
+    setStartActivitiesRefetch((prev) => !prev);
+  }, [activitiesRefetch]);
+
+  useUpdateEffect(() => {
+    if (data) {
+      if (activitiesTab === "upcoming" && upcomingActivities) {
+        setActivities(upcomingActivities);
+        return;
+      } else if (activitiesTab === "past" && pastActivities) {
+        setActivities(pastActivities);
+        return;
+      }
+      axios
+        .get("/api/v1/activities", {
+          params: {
+            mode: "previewAll",
+            section,
+            subject,
+            status: activitiesTab,
+          },
+        })
+        .then((res) => {
+          if (res.data.success) {
+            if (activitiesTab === "upcoming") {
+              setUpcomingActivities(res.data.activities);
+            } else if (activitiesTab === "past") {
+              setPastActivities(res.data.activities);
+            }
+            setActivities(res.data.activities);
+            setStudentsNum(res.data.studentsNum);
+            setIsActivitiesReady(true);
+          } else {
+            setToast({
+              message: "Failed to fetch activities",
+              icon: "cross",
+            });
+          }
+        })
+        .catch((err) => {
+          console.log("(Fetch activities) An error occured.");
+          console.error(err);
+        });
+    }
+  }, [activitiesTab, data, startActivitiesRefetch]);
 
   const [isLocalDataReady, setIsLocalDataReady] = useState(false);
   const [subjects, setSubjects] = useState([]);
@@ -224,7 +256,6 @@ const SubjectClass = () => {
                           }`}
                           onClick={() => {
                             navigate(`/dashboard/${section}/${subjectItem}`);
-                            setNavigated((prev) => !prev);
                             setIsStatusReportOpen(false);
                           }}
                         >
@@ -288,11 +319,9 @@ const SubjectClass = () => {
                 <Requirements
                   requirements={requirements}
                   isRequirementsReady={isRequirementsReady}
-                  user={data.user}
                   params={params}
                   studentsNum={studentsNum}
                   setRefetch={setRequirementsRefetch}
-                  defaultTab={requirementsTab}
                   tab={requirementsTab}
                   setTab={setRequirementsTab}
                   isStatusReportOpen={isStatusReportOpen}
@@ -309,6 +338,8 @@ const SubjectClass = () => {
                   params={params}
                   setActivities={setActivities}
                   defaultTab={activitiesTab}
+                  isScoresReportOpen={isScoresReportOpen}
+                  setIsScoresReportOpen={setIsScoresReportOpen}
                 />
               </div>
             ) : data.user.role === "student" ? (
@@ -324,11 +355,9 @@ const SubjectClass = () => {
                 <Requirements
                   requirements={requirements}
                   isRequirementsReady={isRequirementsReady}
-                  user={data.user}
                   params={params}
                   studentsNum={studentsNum}
                   setRefetch={setRequirementsRefetch}
-                  defaultTab={requirementsTab}
                   tab={requirementsTab}
                   setTab={setRequirementsTab}
                   isStatusReportOpen={isStatusReportOpen}
@@ -339,10 +368,11 @@ const SubjectClass = () => {
                   studentsNum={studentsNum}
                   tab={activitiesTab}
                   setTab={setActivitiesTab}
-                  setRefetch={setActivitiesRefetch}
                   params={params}
                   setActivities={setActivities}
                   defaultTab={activitiesTab}
+                  isScoresReportOpen={isScoresReportOpen}
+                  setIsScoresReportOpen={setIsScoresReportOpen}
                 />
               </>
             ) : (

@@ -53,29 +53,33 @@ const InventoryHistory = ({ mode, ...props }) => {
           <h3>History</h3>
         </div>
         {isHistoryRecordsReady ? (
-          <div className="flex flex-col space-y-4 justify-center">
-            <ul className="flex flex-col space-y-4 w-full">
-              {historyRecords.map((historyRecord, i) => {
-                return (
-                  <li key={i} className="w-full">
-                    <InventoryHistoryItem historyRecord={historyRecord} />
-                  </li>
-                );
-              })}
-            </ul>
-            {noMoreItems ? (
-              ""
-            ) : (
-              <div className="flex justify-center ">
-                <span
-                  className="hover:underline"
-                  onClick={() => setLoadMore((prev) => !prev)}
-                >
-                  Load more
-                </span>
-              </div>
-            )}
-          </div>
+          historyRecords.length !== 0 ? (
+            <div className="flex flex-col space-y-4 justify-center">
+              <ul className="flex flex-col space-y-4 w-full">
+                {historyRecords.map((historyRecord, i) => {
+                  return (
+                    <li key={i} className="w-full">
+                      <InventoryHistoryItem historyRecord={historyRecord} />
+                    </li>
+                  );
+                })}
+              </ul>
+              {noMoreItems ? (
+                ""
+              ) : (
+                <div className="flex justify-center ">
+                  <span
+                    className="hover:underline"
+                    onClick={() => setLoadMore((prev) => !prev)}
+                  >
+                    Load more
+                  </span>
+                </div>
+              )}
+            </div>
+          ) : (
+            <>No history</>
+          )
         ) : (
           <Spinner />
         )}

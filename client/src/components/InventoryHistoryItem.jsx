@@ -19,8 +19,16 @@ const icons = [
 ];
 
 const InventoryHistoryItem = ({ historyRecord, ...props }) => {
-  const { mode, borrowingUser, managingUser, item, user, date, _id } =
-    historyRecord;
+  const {
+    mode,
+    borrowingUser,
+    managingUser,
+    item,
+    user,
+    date,
+    _id,
+    itemsToBorrowNum,
+  } = historyRecord;
 
   const historyDate = new Date(date);
 
@@ -38,7 +46,7 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
   let message;
   switch (mode) {
     case "borrow":
-      message = `${borrowingUser.firstName} ${borrowingUser.lastName} requested to borrow ${item}`;
+      message = `${borrowingUser.firstName} ${borrowingUser.lastName} requested to borrow ${itemsToBorrowNum} ${item}`;
       break;
 
     case "cancel":
@@ -46,7 +54,7 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
       break;
 
     case "return":
-      message = `${borrowingUser.firstName} ${borrowingUser.lastName} returned the item ${item}`;
+      message = `${borrowingUser.firstName} ${borrowingUser.lastName} returned ${itemsToBorrowNum} ${item}`;
       break;
 
     case "add":
@@ -58,11 +66,11 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
       break;
 
     case "approve":
-      message = `${managingUser.firstName} ${managingUser.lastName} approved ${borrowingUser.firstName} ${borrowingUser.lastName}'s request to borrow ${item}`;
+      message = `${managingUser.firstName} ${managingUser.lastName} approved ${borrowingUser.firstName} ${borrowingUser.lastName}'s request to borrow ${itemsToBorrowNum} ${item}`;
       break;
 
     case "reject":
-      message = `${managingUser.firstName} ${managingUser.lastName} rejected ${borrowingUser.firstName} ${borrowingUser.lastName}'s request to borrow ${item}`;
+      message = `${managingUser.firstName} ${managingUser.lastName} rejected ${borrowingUser.firstName} ${borrowingUser.lastName}'s request to borrow ${itemsToBorrowNum} ${item}`;
       break;
 
     default:
