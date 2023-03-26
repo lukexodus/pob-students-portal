@@ -47,10 +47,10 @@ const Requirements = ({
   setRequirements,
   ...props
 }) => {
-  const [requirement, setRequirement] = useState({});
-
   const { data } = useData();
+  const { setCustomModal } = useCustomModal();
   const user = data.user;
+  const [requirement, setRequirement] = useState({});
 
   let tabs;
   if (user.role === "admin") {
@@ -58,8 +58,6 @@ const Requirements = ({
   } else if (user.role === "student") {
     tabs = studentTabs;
   }
-
-  const { setCustomModal } = useCustomModal();
 
   return (
     <div

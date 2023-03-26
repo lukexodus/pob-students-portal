@@ -1334,7 +1334,7 @@ router.get(
           query2 = { ...query2, endDateTime: { $gte: currentDate } };
         } else if (status === "past") {
           query = { ...query, endDateTime: { $lt: currentDate } };
-          query = { ...query2, endDateTime: { $lt: currentDate } };
+          query2 = { ...query2, endDateTime: { $lt: currentDate } };
         }
 
         projection = {
@@ -1344,7 +1344,7 @@ router.get(
           trackScores: 1,
           details: 1,
           type: 1,
-          totalScores: 1,
+          totalScore: 1,
           _id: 1,
         };
         projection2 = { ...projection, "scoresReport.$": 1 };
@@ -1420,6 +1420,56 @@ router.delete(
       console.log("Error deleting activity");
       console.error(err);
       res.json({ succes: false, msg: "Error deleting activity" });
+    }
+  }
+);
+
+router.patch(
+  "/activities",
+  passport.authenticate("teaching", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
+  syncHandler,
+  async (req, res, next) => {
+    const { scoresState, activityId, subject, section } = req.body;
+
+    try {
+      const db = await connectToDB();
+
+      const activitiesCollection = db.collection(
+        `${req.user.schoolYear}.${section}.${subject}.activities`
+      );
+
+      let error = false;
+      let lastStudentId;
+
+      for (const studentId of Object.keys(scoresState)) {
+        const updateResult = await activitiesCollection.updateOne(
+          {
+            _id: new ObjectId(activityId),
+            scoresReport: { $elemMatch: { _id: new ObjectId(studentId) } },
+          },
+          { $set: { "scoresReport.$.score": scoresState[studentId] } }
+        );
+
+        if (!updateResult.matchedCount) {
+          error = true;
+          lastStudentId = studentId;
+          break;
+        }
+      }
+
+      if (!error) {
+        res.json({ success: true, msg: "Scores updated" });
+      } else {
+        res.json({ success: false, msg: "An error occured" });
+        console.log(`Error updating score of student with id ${lastStudentId}`);
+      }
+    } catch (err) {
+      console.log("Error updating scores");
+      console.error(err);
+      res.json({ succes: false, msg: "Error updating scores" });
     }
   }
 );

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 import { MdOutlineAdd } from "react-icons/md";
 import { useCustomModal } from "./contexts/CustomModalContext";
 import Spinner from "./Spinner";
@@ -7,6 +7,7 @@ import { useData } from "./contexts/DataContext";
 import AddActivity from "./AddActivity";
 import ActivityAdmin from "./ActivityAdmin";
 import ActivityStudent from "./ActivityStudent";
+import ActivitiesScoresReport from "./ActivitiesScoresReport";
 
 import { BiBookReader } from "react-icons/bi";
 
@@ -29,17 +30,15 @@ const Activities = ({
   setTab,
   setRefetch,
   params,
-  setActivities,
   isScoresReportOpen,
   setIsScoresReportOpen,
+  setActivities,
   ...props
 }) => {
   const { setCustomModal } = useCustomModal();
   const { data } = useData();
   const user = data.user;
   const [activity, setActivitiy] = useState({});
-
-  console.log("activities", activities);
 
   return (
     <div
@@ -59,7 +58,11 @@ const Activities = ({
             className="flex items-center hover:underline"
             onClick={() => {
               setCustomModal(
-                <AddActivity setRefetch={setRefetch} params={params} />
+                <AddActivity
+                  setRefetch={setRefetch}
+                  params={params}
+                  setIsScoresReportOpen={setIsScoresReportOpen}
+                />
               );
             }}
           >
@@ -71,32 +74,36 @@ const Activities = ({
         )}
       </div>
 
-      <div className="py-2">
-        <ButtonGroup options={tabs} stateHandler={setTab} state={tab} />
-      </div>
+      {!isScoresReportOpen ? (
+        <div className="py-2">
+          <ButtonGroup options={tabs} stateHandler={setTab} state={tab} />
+        </div>
+      ) : (
+        <></>
+      )}
 
-      <div className="">
+      <div className={`${isScoresReportOpen ? "hidden" : ""}`}>
         {isActivitiesReady ? (
           activities.length !== 0 ? (
             <div className="flex flex-col items-center justify-center">
               <ul
                 className={`flex flex-col space-y-3 2xl:space-y-0 2xl:flex-row 2xl:flex-wrap w-full`}
               >
-                {activities.map((activity, i) => (
+                {activities.map((activityObj, i) => (
                   <li key={i} className="w-full 2xl:w-1/2 ">
                     {user.role === "admin" ? (
                       <ActivityAdmin
-                        activity={activity}
+                        activity={activityObj}
                         studentsNum={studentsNum}
                         params={params}
                         setIsScoresReportOpen={setIsScoresReportOpen}
-                        setActivitiy={setActivitiy}
+                        setActivity={setActivitiy}
                         activities={activities}
                         setActivities={setActivities}
                       />
                     ) : (
                       <ActivityStudent
-                        activity={activity}
+                        activity={activityObj}
                         studentsNum={studentsNum}
                         params={params}
                       />
@@ -112,6 +119,19 @@ const Activities = ({
           <Spinner />
         )}
       </div>
+      {isScoresReportOpen ? (
+        <Suspense fallback={<Spinner />}>
+          <ActivitiesScoresReport
+            activity={activity}
+            params={params}
+            studentsNum={studentsNum}
+            setIsScoresReportOpen={setIsScoresReportOpen}
+            setRefetch={setRefetch}
+          />
+        </Suspense>
+      ) : (
+        <></>
+      )}
     </div>
   );
 };

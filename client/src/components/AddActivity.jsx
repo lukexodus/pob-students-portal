@@ -38,7 +38,7 @@ const validateForm = (formState) => {
   return "";
 };
 
-const AddActivity = ({ params, setRefetch }) => {
+const AddActivity = ({ params, setRefetch, setIsScoresReportOpen }) => {
   const { setToast } = useToast();
   const { setCustomModal } = useCustomModal();
 
@@ -91,11 +91,6 @@ const AddActivity = ({ params, setRefetch }) => {
     const validationMsg = validateForm(processedFormState);
     processedFormState = { ...processedFormState, section, subject };
 
-    console.log("       ");
-    console.log("formState", formState);
-    console.log("processedFormState", processedFormState);
-    console.log("midFormState.inputs", midFormState.inputs);
-
     if (validationMsg) {
       setToast({ message: validationMsg, icon: "cross" });
       return;
@@ -114,6 +109,7 @@ const AddActivity = ({ params, setRefetch }) => {
           setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
           setCustomModal(null);
           setRefetch((prev) => !prev);
+          setIsScoresReportOpen(false);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }

@@ -1,8 +1,9 @@
 import React from "react";
 import { RxActivityLog } from "react-icons/rx";
 import { FaPencilRuler } from "react-icons/fa";
+import CircularProgress from "./CircularProgress";
 
-const ActivityStudent = ({ activity, studentsNum, params, ...props }) => {
+const ActivityStudent = ({ activity, params, ...props }) => {
   const startDateTime = new Date(activity.startDateTime);
   const endDateTime = new Date(activity.endDateTime);
 
@@ -35,27 +36,41 @@ const ActivityStudent = ({ activity, studentsNum, params, ...props }) => {
           <></>
         )}
       </div>
-      <div className="flex-grow">
-        <div className="w-full flex flex-row flex-nowrap justify-between items-center mb-3 ">
-          <span className="flex flex-col space-y-0">
-            <h4 className="text-xl xl:text-2xl leading-snug font-semibold lg:font-bold text-gray-50 mb-[2px] sm:mb-[3px] flex-shrink my-0 flex-auto ">
-              {activity.activity}
-            </h4>
-            <small className="font-extralight ml-[1px]">
-              {specificDay
-                ? `${startDateTimeString}`
-                : `${startDateTimeString} - ${endDateTimeString}`}
-            </small>
-          </span>
-          <span className="group flex items-center self-start pt-[5px] cursor-pointer ml-7">
-            {/* TODO */}
-          </span>
+      <div className="flex-grow flex justify-between">
+        <div>
+          <div className="w-full flex flex-row flex-nowrap justify-between items-center mb-3 ">
+            <span className="flex flex-col space-y-0">
+              <h4 className="text-xl xl:text-2xl leading-snug font-semibold lg:font-bold text-gray-50 mb-[2px] sm:mb-[3px] flex-shrink my-0 flex-auto ">
+                {activity.activity}
+              </h4>
+              <small className="font-extralight ml-[1px]">
+                {specificDay
+                  ? `${startDateTimeString}`
+                  : `${startDateTimeString} - ${endDateTimeString}`}
+              </small>
+            </span>
+          </div>
+          <div className="flex items-end justify-between whitespace-normal">
+            <p className="mb-2 text-indigo-100 text-sm lg:text-base">
+              {activity.details}
+            </p>
+          </div>
         </div>
-        <div className="flex items-end justify-between whitespace-normal">
-          <p className="mb-2 text-indigo-100 text-sm lg:text-base">
-            {activity.details}
-          </p>
-        </div>
+
+        {activity.trackScores ? (
+          <span className="group flex items-center self-start pt-[5px] ml-7  flex-col space-y-2">
+            <CircularProgress
+              min={0}
+              max={activity.totalScore}
+              value={activity.scoresReport[0].score}
+            />
+            <span className="diagonal-fractions text-xl">
+              {activity.scoresReport[0].score}/{activity.totalScore}
+            </span>
+          </span>
+        ) : (
+          ""
+        )}
       </div>
     </div>
   );

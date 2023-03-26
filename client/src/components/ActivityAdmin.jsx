@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useData } from "./contexts/DataContext";
 import { usePopupModal } from "./contexts/PopupModalContext";
 import { useToast } from "./contexts/ToastContext";
@@ -14,6 +14,8 @@ const ActivityAdmin = ({
   params,
   setIsScoresReportOpen,
   setActivity,
+  setActivities,
+  activities,
   ...props
 }) => {
   const { data } = useData();
@@ -52,10 +54,8 @@ const ActivityAdmin = ({
       .then((res) => {
         if (res.data.success) {
           setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
-          props.setActivities(
-            props.activities.filter(
-              (activityObj) => activityObj._id !== activity._id
-            )
+          setActivities(
+            activities.filter((activityObj) => activityObj._id !== activity._id)
           );
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
