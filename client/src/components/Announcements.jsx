@@ -19,7 +19,7 @@ const Announcements = ({
 
   return (
     <div
-      className={`flex flex-col space-y-2 ${
+      className={`flex flex-col space-y-4 ${
         props.className && props.className
       } rounded-lg border-indigo-300 border-opacity-50 border-2 p-5 lg:p-6 xl:p-8 shadow-lg `}
     >

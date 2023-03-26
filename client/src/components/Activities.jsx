@@ -91,6 +91,8 @@ const Activities = ({
                         params={params}
                         setIsScoresReportOpen={setIsScoresReportOpen}
                         setActivitiy={setActivitiy}
+                        activities={activities}
+                        setActivities={setActivities}
                       />
                     ) : (
                       <ActivityStudent

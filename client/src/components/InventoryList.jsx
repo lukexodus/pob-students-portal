@@ -97,7 +97,7 @@ const InventoryList = ({ ...props }) => {
               <div className="flex">
                 <h3>Categories</h3>
               </div>
-              <ul className="flex flex-col xl:flex-row xl:flex-wrap space-y-3 xl:space-y-0 xl:mb-3">
+              <ul className="flex flex-col xl:flex-row xl:flex-wrap space-y-2 lg:space-y-3 xl:space-y-0 xl:mb-3">
                 {data.map.categories.map((categoryObj, i) => {
                   return (
                     <li
@@ -116,7 +116,9 @@ const InventoryList = ({ ...props }) => {
                             ).icon
                           }
                         </span>
-                        <span>{categoryObj.name}</span>
+                        <span className="text-sm lg:text-base">
+                          {categoryObj.name}
+                        </span>
                       </span>
                     </li>
                   );

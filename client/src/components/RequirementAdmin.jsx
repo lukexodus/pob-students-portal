@@ -33,7 +33,7 @@ const RequirementAdmin = ({
       <div className="flex-grow">
         <div className="w-full flex flex-row flex-nowrap justify-between items-center mb-3 ">
           <span className="flex flex-col ">
-            <h4 className="text-2xl leading-snug font-bold text-gray-50 mb-1 sm:mb-0 flex-shrink my-0 flex-auto ">
+            <h4 className="text-xl xl:text-2xl leading-snug font-semibold lg:font-bold text-gray-50 mb-[2px] sm:mb-[3px] flex-shrink my-0 flex-auto ">
               {requirement.requirement}
             </h4>
             <small className="font-extralight">
@@ -54,9 +54,9 @@ const RequirementAdmin = ({
           </span>
         </div>
         <div className="flex items-end justify-between whitespace-normal">
-          <div className="text-indigo-100">
-            <p className="mb-2">{requirement.details}</p>
-          </div>
+          <p className="mb-2 text-indigo-100 text-sm lg:text-base">
+            {requirement.details}
+          </p>
         </div>
       </div>
     </div>

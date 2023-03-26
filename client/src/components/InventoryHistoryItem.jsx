@@ -81,7 +81,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
       <span className=" flex-none">
         {icons.find((iconObj) => iconObj.value === mode).icon}
       </span>
-      <span className="flex-auto">{message}</span>
+      <span className="flex-auto text-sm font-light lg:text-base ">
+        {message}
+      </span>
       <span className="text-xs font-extralight flex-none">{formattedDate}</span>
     </div>
   );

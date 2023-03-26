@@ -25,23 +25,23 @@ const ActivityStudent = ({ activity, studentsNum, params, ...props }) => {
   }
 
   return (
-    <div className="mx-auto bg-[#5355e0] shadow-lg rounded-lg h-[calc(100%-1rem)] 2xl:mr-4 2xl:mb-4 px-6 py-5 flex items-start space-x-4">
-      <div className="h-full flex flex-none py-[6px]">
+    <div className="mx-auto bg-[#5355e0] shadow-lg rounded-lg h-[calc(100%-1rem)] 2xl:mr-4 2xl:mb-4 px-6 py-5 flex items-start space-x-3 xl:space-x-4">
+      <div className="h-full flex flex-none py-[4px] xl:mt-[1.2px]">
         {activity.type === "activity" ? (
-          <FaPencilRuler size={20} />
+          <FaPencilRuler className="xl:w-[19px] xl:h-[19px]" />
         ) : activity.type === "exam" ? (
-          <RxActivityLog size={20} />
+          <RxActivityLog className="xl:w-[19px] xl:h-[19px]" />
         ) : (
           <></>
         )}
       </div>
       <div className="flex-grow">
         <div className="w-full flex flex-row flex-nowrap justify-between items-center mb-3 ">
-          <span className="flex flex-col ">
-            <h4 className="text-2xl leading-snug font-bold text-gray-50 mb-1 sm:mb-0 flex-shrink my-0 flex-auto ">
+          <span className="flex flex-col space-y-0">
+            <h4 className="text-xl xl:text-2xl leading-snug font-semibold lg:font-bold text-gray-50 mb-[2px] sm:mb-[3px] flex-shrink my-0 flex-auto ">
               {activity.activity}
             </h4>
-            <small className="font-extralight">
+            <small className="font-extralight ml-[1px]">
               {specificDay
                 ? `${startDateTimeString}`
                 : `${startDateTimeString} - ${endDateTimeString}`}
@@ -52,9 +52,9 @@ const ActivityStudent = ({ activity, studentsNum, params, ...props }) => {
           </span>
         </div>
         <div className="flex items-end justify-between whitespace-normal">
-          <div className="text-indigo-100">
-            <p className="mb-2">{activity.details}</p>
-          </div>
+          <p className="mb-2 text-indigo-100 text-sm lg:text-base">
+            {activity.details}
+          </p>
         </div>
       </div>
     </div>

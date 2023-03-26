@@ -203,11 +203,11 @@ const InventoryItem = ({ item, ...props }) => {
         )}
       </span>
       <div className="flex-auto ml-5 flex space-y-[0.65rem] flex-col">
-        <h4 className="text-xl leading-snug font-bold text-gray-50 mb-1 sm:mb-0 my-0">
+        <h4 className="text-lg xl:text-xl leading-snug font-semibold lg:font-bold text-gray-50 mb-[2px] sm:mb-[3px] my-0">
           {item.item}
         </h4>
-        <div className="flex items-center space-x-1 text-sm">
-          <span className="flex bg-indigo-500 p-1 rounded pr-[7px] mr-1 space-x-[2px]">
+        <div className="flex items-center space-x-1 text-xs lg:text-sm">
+          <span className="flex bg-indigo-500 p-1 rounded pr-[7px] mr-1 space-x-[2px] items-center">
             <MdLocationPin size={19} />
             <span className="">Location</span>
           </span>
@@ -225,8 +225,8 @@ const InventoryItem = ({ item, ...props }) => {
             ))}
           </ul>
         </div>
-        <div className="flex items-center space-x-1 text-sm">
-          <span className="flex bg-indigo-500 p-1 rounded pr-[7px] mr-1 space-x-[2px]">
+        <div className="flex items-center space-x-1 text-xs lg:text-sm">
+          <span className="flex bg-indigo-500 p-1 rounded pr-[7px] mr-1 space-x-[2px] items-center">
             <MdOutlinePersonPinCircle size={19} />
             <span className="">In charge</span>
           </span>
@@ -242,8 +242,8 @@ const InventoryItem = ({ item, ...props }) => {
           </ul>
         </div>
         {borrowers.length !== 0 && (
-          <div className="flex items-start space-x-1 space-y-3 text-sm flex-col">
-            <span className="flex bg-indigo-500 p-1 rounded pr-[7px] mr-1 space-x-[5px]">
+          <div className="flex items-start space-x-1 space-y-3 text-xs lg:text-sm flex-col">
+            <span className="flex bg-indigo-500 p-1 rounded pr-[7px] mr-1 space-x-[5px] items-center">
               <GoRequestChanges className="ml-[2px] mt-[3px]" size={14} />
               <span className="">Borrowers</span>
             </span>
@@ -251,7 +251,7 @@ const InventoryItem = ({ item, ...props }) => {
               {borrowers.map((borrowerDoc, i) => (
                 <li key={i} className="mr-2">
                   {borrowerDoc.firstName} {borrowerDoc.lastName}{" "}
-                  <span className="font-extralight text-sm">
+                  <span className="font-extralight">
                     ({borrowerDoc.itemsToBorrowNum} items)
                   </span>
                   {/* {borrowers.length !== 0 && i !== borrowers.length - 1 && ","} */}

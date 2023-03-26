@@ -1,23 +1,39 @@
-import React, { useState, useEffect } from 'react';
-import Table from './Table';
-import { useToast } from './contexts/ToastContext';
-import Spinner from './Spinner';
-import axios from 'axios';
-import { IoMdArrowRoundBack } from 'react-icons/io';
-import CircularProgress from './CircularProgress'
-import Button from './Button';
+import React, { useState, useEffect } from "react";
+import Table from "./Table";
+import { useToast } from "./contexts/ToastContext";
+import Spinner from "./Spinner";
+import axios from "axios";
+import { IoMdArrowRoundBack } from "react-icons/io";
+import CircularProgress from "./CircularProgress";
+import Button from "./Button";
 
 let usersToBeUpdatedIds = [];
 
-const RequirementStatusReport = ({ requirement, params, setIsStatusReportOpen, studentsNum, setRefetch, ...props }) => {
+const RequirementStatusReport = ({
+  requirement,
+  params,
+  setIsStatusReportOpen,
+  studentsNum,
+  setRefetch,
+  ...props
+}) => {
   const [requirementDoc, setRequirementDoc] = useState([]);
-  const [isRequirementStatusReportReady, setIsRequirementStatusReportReady] = useState(false);
+  const [isRequirementStatusReportReady, setIsRequirementStatusReportReady] =
+    useState(false);
   const [shouldRender, setShouldRender] = useState(false);
   const [usersToBeUpdatedIdsLength, setusersToBeUpdatedIdsLength] = useState(0);
 
-  const options = { month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric' };
-  const deadlineDateTime = new Date(requirement.deadlineDateTime)
-  const deadlineDateTimeString = deadlineDateTime.toLocaleString('en-US', options);
+  const options = {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+  };
+  const deadlineDateTime = new Date(requirement.deadlineDateTime);
+  const deadlineDateTimeString = deadlineDateTime.toLocaleString(
+    "en-US",
+    options
+  );
 
   const { setToast } = useToast();
 
@@ -31,115 +47,203 @@ const RequirementStatusReport = ({ requirement, params, setIsStatusReportOpen, s
     }
     setusersToBeUpdatedIdsLength(usersToBeUpdatedIds.length);
     setShouldRender(!shouldRender);
-  }
+  };
 
   useEffect(() => {
-    axios.get('/api/v1/requirements', {
-      params: {
-        mode: 'statusReport', section, subject, requirementId: requirement._id
-      }
-    })
-      .then(res => {
+    axios
+      .get("/api/v1/requirements", {
+        params: {
+          mode: "statusReport",
+          section,
+          subject,
+          requirementId: requirement._id,
+        },
+      })
+      .then((res) => {
         if (res.data.success) {
           setRequirementDoc(res.data.requirementDoc);
           setIsRequirementStatusReportReady(true);
         } else {
-          setToast({ message: "Failed to fetch requirement status report", icon: "cross" });
+          setToast({
+            message: "Failed to fetch requirement status report",
+            icon: "cross",
+          });
         }
       })
-      .catch(err => {
-        console.log("(Fetch requirement status report) An error occured.")
+      .catch((err) => {
+        console.log("(Fetch requirement status report) An error occured.");
         console.error(err);
-      })
-  }, [])
+      });
+  }, []);
 
   const setAsPassedHandler = (userIds) => {
     setIsRequirementStatusReportReady(false);
 
-    axios.patch('/api/v1/requirements', {
-      section, subject, mode: 'confirmAsPassed', userIds: usersToBeUpdatedIds, requirementId: requirement._id
-    })
-      .then(res => {
+    axios
+      .patch(
+        "/api/v1/requirements",
+        {
+          section,
+          subject,
+          mode: "confirmAsPassed",
+          userIds: usersToBeUpdatedIds,
+          requirementId: requirement._id,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      )
+      .then((res) => {
         if (res.data.success) {
-          setToast({ message: res.data.msg, icon: 'check', lifetime: 7000 })
+          setToast({ message: res.data.msg, icon: "check", lifetime: 7000 });
           setIsStatusReportOpen(false);
-          setRefetch(prev => !prev);
+          setRefetch((prev) => !prev);
         } else {
-          setToast({ message: res.data.msg, icon: 'cross' })
+          setToast({ message: res.data.msg, icon: "cross" });
         }
       })
-      .catch(err => {
+      .catch((err) => {
         console.error(err);
       })
       .finally(() => {
         setusersToBeUpdatedIdsLength(0);
         usersToBeUpdatedIds = [];
         setIsRequirementStatusReportReady(true);
-      })
-  }
+      });
+  };
 
   const deleteRequirementHandler = (id) => {
-    axios.delete('/api/v1/requirements', {
-      params: { requirementId: id, section, subject }
-    })
-      .then(res => {
+    axios
+      .delete("/api/v1/requirements", {
+        params: { requirementId: id, section, subject },
+      })
+      .then((res) => {
         if (res.data.success) {
-          setToast({ message: "Requirement deleted successfully", icon: 'check', lifetime: 5000 });
+          setToast({
+            message: "Requirement deleted successfully",
+            icon: "check",
+            lifetime: 5000,
+          });
           setIsStatusReportOpen(false);
-          setRefetch(prev => !prev);
+          setRefetch((prev) => !prev);
         } else {
-          setToast({ message: "An error occured", icon: 'cross' });
+          setToast({ message: "An error occured", icon: "cross" });
         }
       })
-      .catch(err => {
+      .catch((err) => {
         console.log("(Delete requirement) An error occured");
         console.error(err);
-      })
-  }
+      });
+  };
 
   return (
     <div className="flex flex-col space-y-4">
-      <div className="pt-2 flex items-center justify-start"><span className="flex items-center group self-start" onClick={() => { setIsStatusReportOpen(false) }}><span className="mr-1"><IoMdArrowRoundBack size={27} /></span><span className="text-lg group-hover:underline">Go back</span></span></div>
+      <div className="pt-2 flex items-center justify-start">
+        <span
+          className="flex items-center group self-start"
+          onClick={() => {
+            setIsStatusReportOpen(false);
+          }}
+        >
+          <span className="mr-1">
+            <IoMdArrowRoundBack size={27} />
+          </span>
+          <span className="text-lg group-hover:underline">Go back</span>
+        </span>
+      </div>
       <div className="flex flex-col space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex flex-col ">
-            <h4 className="text-2xl leading-snug font-bold text-gray-50 mb-1 sm:mb-0 flex-shrink my-0 flex-auto ">{requirement.requirement}</h4>
-            <small className="font-extralight">Due {deadlineDateTimeString}</small>
+            <h4 className="text-xl xl:text-2xl leading-snug font-semibold lg:font-bold text-gray-50 mb-[2px] sm:mb-[3px] flex-shrink my-0 flex-auto">
+              {requirement.requirement}
+            </h4>
+            <small className="font-extralight">
+              Due {deadlineDateTimeString}
+            </small>
           </div>
-          <span className="mr-3"><CircularProgress min={0} max={studentsNum} value={requirement.passedNum} /></span>
+          <span className="mr-3">
+            <CircularProgress
+              min={0}
+              max={studentsNum}
+              value={requirement.passedNum}
+            />
+          </span>
         </div>
         <div className="flex items-end justify-between whitespace-normal">
-          <div className="text-indigo-100">
-            <p className="mb-2">{requirement.details}</p>
-          </div>
+          <p className="mb-2 text-indigo-100 text-sm lg:text-base">
+            {requirement.details}
+          </p>
         </div>
       </div>
 
-      <div className="flex flex-col space-y-3">{isRequirementStatusReportReady ?
-        <>
-          <Table headersList={['Name', 'Status', 'Select']} itemsList={
-            requirementDoc.statusReport.map(studentStatusObj => {
-              const lastCell = studentStatusObj.passed && studentStatusObj.confirmedPassed ?
-                'Confirmed'
-                : <input type="checkbox" className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500" onClick={(event) => selectHandler(event, studentStatusObj._id)} />;
+      <div className="flex flex-col space-y-3">
+        {isRequirementStatusReportReady ? (
+          <>
+            <Table
+              headersList={["Name", "Status", "Select"]}
+              itemsList={requirementDoc.statusReport.map((studentStatusObj) => {
+                const lastCell =
+                  studentStatusObj.passed &&
+                  studentStatusObj.confirmedPassed ? (
+                    "Confirmed"
+                  ) : (
+                    <input
+                      type="checkbox"
+                      className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+                      onClick={(event) =>
+                        selectHandler(event, studentStatusObj._id)
+                      }
+                    />
+                  );
 
-              return [
-                `${studentStatusObj.firstName} ${studentStatusObj.lastName}`,
-                `${studentStatusObj.passed ? studentStatusObj.confirmedPassed ? 'Passed' : 'Passed (Unconfirmed)' : 'Not passed'}`,
-                lastCell
-              ]
-            })
-          } />
-          <div className="flex justify-between">
-            <Button variant="danger" size="small" type="button" onClick={() => { deleteRequirementHandler(requirement._id) }} shouldRender={shouldRender}>Delete Requirement</Button>
-            <Button className="" variant="primary" size="small" type="button" onClick={() => { setAsPassedHandler(usersToBeUpdatedIds) }} disabled={usersToBeUpdatedIdsLength === 0} shouldRender={shouldRender}>Set as passed</Button>
-          </div>
-        </>
-        :
-        <Spinner />}</div>
-
+                return [
+                  `${studentStatusObj.firstName} ${studentStatusObj.lastName}`,
+                  `${
+                    studentStatusObj.passed
+                      ? studentStatusObj.confirmedPassed
+                        ? "Passed"
+                        : "Passed (Unconfirmed)"
+                      : "Not passed"
+                  }`,
+                  lastCell,
+                ];
+              })}
+            />
+            <div className="flex justify-between">
+              <Button
+                variant="danger"
+                size="small"
+                type="button"
+                onClick={() => {
+                  deleteRequirementHandler(requirement._id);
+                }}
+                shouldRender={shouldRender}
+              >
+                Delete Requirement
+              </Button>
+              <Button
+                className=""
+                variant="primary"
+                size="small"
+                type="button"
+                onClick={() => {
+                  setAsPassedHandler(usersToBeUpdatedIds);
+                }}
+                disabled={usersToBeUpdatedIdsLength === 0}
+                shouldRender={shouldRender}
+              >
+                Set as passed
+              </Button>
+            </div>
+          </>
+        ) : (
+          <Spinner />
+        )}
+      </div>
     </div>
-  )
-}
+  );
+};
 
-export default RequirementStatusReport
+export default RequirementStatusReport;

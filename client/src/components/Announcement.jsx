@@ -117,7 +117,7 @@ const Announcement = ({ announcement, user, ...props }) => {
       )}
       {announcement.author._id === user._id ? (
         <span
-          className={`${bgColor} absolute top-1 left-3 invisible group-hover:visible p-2 rounded`}
+          className={`${bgColor} absolute top-2 -left-[0.11rem] md:left-[0.35rem] lg:left-[0.5rem] invisible group-hover:visible px-0 py-0 md:px-1 rounded`}
         >
           <MdDeleteForever
             className="w-10 h-10 text-red-300 hover:text-red-500"
@@ -137,16 +137,16 @@ const Announcement = ({ announcement, user, ...props }) => {
         <></>
       )}
       <div
-        className={`${bgColor} w-full flex flex-row py-3 px-4 divide-x-[1px]  bg-indigo-600 rounded-md`}
+        className={`${bgColor} w-full flex flex-row py-2 md:px-3 md:py-2 divide-x-[1px] divide-opacity-70 divide-indigo-300  bg-indigo-600 rounded-md`}
       >
-        <span className="flex flex-col justify-start items-start pr-5 text-sm whitespace-nowrap w-max">
+        <span className="flex flex-col justify-start items-start pr-3 md:pr-4 lg:pr-5 = whitespace-nowrap w-max font-light text-xs lg:font-normal lg:text-sm">
           <span className="">
             {isToday ? "Today" : formattedDate.substr(0, 6)}
           </span>
           <span>{isToday ? createdTime : formattedDate.substr(8, 4)}</span>
         </span>
 
-        <span className="pl-5 flex flex-col w-full overflow-hidden space-y-3">
+        <span className="pl-3 md:pl-4 lg:pl-5 flex flex-col w-full overflow-hidden space-y-3">
           <div className="flex flex-col space-y-1">
             <div className="flex space-x-2 items-center mt-1">
               <span className="inline-block">{icon}</span>
@@ -154,12 +154,12 @@ const Announcement = ({ announcement, user, ...props }) => {
                 {announcement.author.firstName} {announcement.author.lastName}
               </span>
             </div>
-            <h5 className="font-semibold my-0 flex items-center justify-between">
+            <h4 className="text-xl xl:text-2xl leading-snug font-semibold lg:font-bold mb-[2px] sm:mb-[3px] flex items-center justify-between">
               <span className="">{announcement.title}</span>
-            </h5>
+            </h4>
           </div>
 
-          <p className="font-light whitespace-pre-line">
+          <p className="font-light whitespace-pre-line text-sm lg:text-base">
             {announcement.details && announcement.details}
           </p>
         </span>

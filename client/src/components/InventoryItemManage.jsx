@@ -269,11 +269,11 @@ const InventoryItemManage = ({ item, ...props }) => {
         )}
       </span>
       <div className="flex-auto ml-5 flex space-y-[0.65rem] flex-col">
-        <h4 className="text-xl leading-snug font-bold text-gray-50 mb-1 sm:mb-0 my-0">
+        <h4 className="text-lg xl:text-xl leading-snug font-semibold lg:font-bold text-gray-50 mb-[2px] sm:mb-[3px] my-0">
           {item.item}
         </h4>
-        <div className="flex items-center space-x-2 text-sm">
-          <span className="flex bg-indigo-500 p-1 rounded pr-[7px] mr-1 space-x-[2px]">
+        <div className="flex items-center space-x-2 text-xs lg:text-sm">
+          <span className="flex bg-indigo-500 p-1 rounded pr-[7px] mr-1 space-x-[2px] items-center">
             <MdLocationPin size={19} />
             <span className="">Location</span>
           </span>
@@ -291,8 +291,8 @@ const InventoryItemManage = ({ item, ...props }) => {
             ))}
           </ul>
         </div>
-        <div className="flex items-center space-x-2 text-sm">
-          <span className="flex bg-indigo-500 p-1 rounded pr-[7px] mr-1 space-x-[2px]">
+        <div className="flex items-center space-x-2 text-xs lg:text-sm">
+          <span className="flex bg-indigo-500 p-1 rounded pr-[7px] mr-1 space-x-[2px] items-center">
             <MdOutlinePersonPinCircle size={19} />
             <span className="">In charge</span>
           </span>
@@ -308,8 +308,8 @@ const InventoryItemManage = ({ item, ...props }) => {
           </ul>
         </div>
         {item.borrowers.length !== 0 && (
-          <div className="flex justify-center space-y-4 text-sm flex-col">
-            <span className="self-start flex bg-indigo-500 p-1 rounded pr-[7px] mr-1 space-x-[5px]">
+          <div className="flex justify-center space-y-4 text-xs lg:text-sm flex-col">
+            <span className="self-start flex bg-indigo-500 p-1 rounded pr-[7px] mr-1 space-x-[5px] items-center">
               <GoRequestChanges className="ml-[2px] mt-[3px]" size={14} />
               <span className="">Borrowers</span>
             </span>

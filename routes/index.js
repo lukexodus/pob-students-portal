@@ -1389,4 +1389,39 @@ router.get(
   }
 );
 
+router.delete(
+  "/activities",
+  passport.authenticate("teaching", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
+  syncHandler,
+  async (req, res, next) => {
+    const _id = req.query._id;
+    const userId = req.user._id;
+    const subject = req.query.subject;
+    const section = req.query.section;
+
+    try {
+      const db = await connectToDB();
+      const activitiesCollection = db.collection(
+        `${req.user.schoolYear}.${section}.${subject}.activities`
+      );
+      const deleteResult = await activitiesCollection.deleteOne({
+        _id: new ObjectId(_id),
+      });
+
+      if (deleteResult.deletedCount) {
+        res.json({ success: true, msg: "Activity deleted" });
+      } else {
+        res.json({ success: false, msg: "An error occured" });
+      }
+    } catch (err) {
+      console.log("Error deleting activity");
+      console.error(err);
+      res.json({ succes: false, msg: "Error deleting activity" });
+    }
+  }
+);
+
 module.exports = router;
