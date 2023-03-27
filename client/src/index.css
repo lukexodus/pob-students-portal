@@ -9,17 +9,21 @@
 
   .rotate-135 {
     --tw-rotate: 135deg;
-    transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+    transform: translate(var(--tw-translate-x), var(--tw-translate-y))
+      rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y))
+      scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
   }
 
   .scale-10 {
-    --tw-scale-x: .1;
-    --tw-scale-y: .1;
-    transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+    --tw-scale-x: 0.1;
+    --tw-scale-y: 0.1;
+    transform: translate(var(--tw-translate-x), var(--tw-translate-y))
+      rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y))
+      scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
   }
 
   .clip-bottom {
-    clip-path: polygon(100% 50%, 0 0, 100% 0, 50% 100%, 0 0)
+    clip-path: polygon(100% 50%, 0 0, 100% 0, 50% 100%, 0 0);
   }
 }
 
@@ -96,4 +100,56 @@ h5 {
   button {
     background-color: #f9f9f9;
   }
+}
+
+.fc {
+  background-color: #f3f4f6;
+  border-radius: 18px;
+  border-style: none;
+  outline-style: none;
+  padding-bottom: 1em;
+}
+
+.fc-button-primary {
+  background-color: #477ab1 !important;
+  border: none !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.fc-button-primary:hover {
+  background-color: #5f94cc !important;
+}
+
+.fc-button {
+  cursor: pointer;
+}
+
+.fc-header-toolbar {
+  background-color: #71b5fd;
+  padding: 1em;
+  color: #fff;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+}
+
+.fc-day-header {
+  background-color: #343a40;
+  color: #fff;
+}
+
+.fc-day-grid-event {
+  background-color: #17a2b8;
+  border-color: #17a2b8;
+  color: #fff;
+}
+
+.fc-event-title {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.fc-event-time {
+  font-size: 14px;
+  font-weight: bold;
 }

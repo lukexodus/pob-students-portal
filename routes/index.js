@@ -15,6 +15,9 @@ const { ObjectId } = require("mongodb");
 const qr = require("qr-image");
 const fs = require("fs");
 const path = require("path");
+const { DateTime, IANAZone } = require("luxon");
+
+const phTimeZone = IANAZone.create("Asia/Manila");
 
 router.use("/users", require("./users"));
 
@@ -118,7 +121,8 @@ router.post(
 
     console.log("author", author);
 
-    const currentDate = new Date();
+    // const currentDate = new Date();
+    const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
 
     let doc = {
       title,
@@ -184,7 +188,7 @@ router.get(
       userSection = studentSection;
     }
 
-    const currentDate = new Date();
+    const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
 
     let effectivityOrQuery = [
       { indefinite: true },
@@ -575,7 +579,7 @@ router.post(
       borrowers: [],
     };
 
-    const currentDate = new Date();
+    const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
 
     try {
       const db = await connectToDB();
@@ -685,7 +689,7 @@ router.delete(
     const _id = req.query._id;
     const item = req.query.item;
 
-    const currentDate = new Date();
+    const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
 
     try {
       const db = await connectToDB();
@@ -740,7 +744,7 @@ router.patch(
 
     console.log(req.body);
 
-    const currentDate = new Date();
+    const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
 
     let inventoryItemDoc;
     let insertHistoryResult;
@@ -1282,7 +1286,7 @@ router.get(
 
     console.log("(activities) status", status);
 
-    const currentDate = new Date();
+    const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
 
     try {
       const db = await connectToDB();
@@ -1470,6 +1474,110 @@ router.patch(
       console.log("Error updating scores");
       console.error(err);
       res.json({ succes: false, msg: "Error updating scores" });
+    }
+  }
+);
+
+router.post(
+  "/events",
+  passport.authenticate("admins", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
+  syncHandler,
+  async (req, res, next) => {
+    const { title, details, start, end } = req.body;
+
+    console.log("post event", req.body);
+
+    const doc = {
+      title,
+      start: new Date(start),
+      author: {
+        _id: req.user._id,
+        firstName: req.user.firstName,
+        lastName: req.user.lastName,
+      },
+    };
+
+    if (end) {
+      doc.end = new Date(end);
+    }
+
+    if (details) {
+      doc.details = details;
+    }
+
+    try {
+      const db = await connectToDB();
+      const eventsCollection = db.collection("events");
+
+      const insertResult = await eventsCollection.insertOne(doc);
+
+      if (insertResult.insertedId) {
+        res.json({ success: true, msg: "Event added" });
+      } else {
+        res.json({ success: false, msg: "An error occured" });
+      }
+    } catch (err) {
+      console.log("Error adding event");
+      console.error(err);
+      res.json({ succes: false, msg: "Error adding event" });
+    }
+  }
+);
+
+router.get("/events", async (req, res, next) => {
+  const { start, end } = req.query;
+
+  console.log("fetch events", req.query);
+
+  try {
+    const db = await connectToDB();
+    const eventsCollection = db.collection("events");
+
+    const events = await eventsCollection
+      .find({
+        $or: [
+          { start: { $gte: new Date(start) } },
+          { end: { $lte: new Date(start) } },
+          { start: { $lte: new Date(start) }, end: { $gte: new Date(start) } },
+        ],
+      })
+      .toArray();
+
+    res.json({ success: true, events });
+  } catch {
+    console.log("Failed to fetch events");
+    console.error(err);
+    res.json({ success: false, msg: "An error occured" });
+  }
+});
+
+router.delete(
+  "/events",
+  passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
+    const { _id } = req.query;
+
+    try {
+      const db = await connectToDB();
+      const eventsCollection = db.collection("events");
+
+      const deleteResult = await eventsCollection.deleteOne({
+        _id: new ObjectId(_id),
+      });
+
+      if (deleteResult.deletedCount) {
+        res.json({ success: true, msg: "Event deleted" });
+      } else {
+        res.json({ success: false, msg: "Event already deleted" });
+      }
+    } catch (err) {
+      console.log("Error deleting event");
+      console.error(err);
+      res.json({ succes: false, msg: "Error deleting event" });
     }
   }
 );

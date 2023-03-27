@@ -117,7 +117,7 @@ const Announcement = ({ announcement, user, ...props }) => {
       )}
       {announcement.author._id === user._id ? (
         <span
-          className={`${bgColor} absolute top-2 -left-[0.11rem] md:left-[0.35rem] lg:left-[0.5rem] invisible group-hover:visible px-0 py-0 md:px-1 rounded`}
+          className={`${bgColor} absolute top-2 -left-[0.11rem] md:left-[0.35rem] lg:left-[0.5rem] invisible group-hover:visible pl-0 pr-1 lg:pr-2 py-0 md:px-1 rounded`}
         >
           <MdDeleteForever
             className="w-10 h-10 text-red-300 hover:text-red-500"
@@ -139,7 +139,7 @@ const Announcement = ({ announcement, user, ...props }) => {
       <div
         className={`${bgColor} w-full flex flex-row py-2 md:px-3 md:py-2 divide-x-[1px] divide-opacity-70 divide-indigo-300  bg-indigo-600 rounded-md`}
       >
-        <span className="flex flex-col justify-start items-start pr-3 md:pr-4 lg:pr-5 = whitespace-nowrap w-max font-light text-xs lg:font-normal lg:text-sm">
+        <span className="flex flex-col justify-start items-start pr-3 md:pr-4 lg:pr-5 = whitespace-nowrap font-light text-xs lg:font-normal lg:text-sm w-14 lg:w-[70px]">
           <span className="">
             {isToday ? "Today" : formattedDate.substr(0, 6)}
           </span>

@@ -43,7 +43,7 @@ router.post("/login", async (req, res, next) => {
         let response = { success: true, role: user.role, mode: "login" };
         if (user.role === "student") {
           const sectionsCollection = db.collection(
-            `${req.user.schoolYear}.sections`
+            `${user.schoolYear}.sections`
           );
           const sectionDoc = await sectionsCollection.findOne(
             { section: user.section },
