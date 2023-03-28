@@ -176,7 +176,8 @@ const SubjectClass = () => {
     setStartActivitiesRefetch((prev) => !prev);
   }, [activitiesRefetch]);
 
-  useUpdateEffect(() => {
+  useEffect(() => {
+    console.log("fetch activities effect");
     if (data) {
       if (activitiesTab === "upcoming" && upcomingActivities) {
         setActivities(upcomingActivities);
@@ -203,6 +204,7 @@ const SubjectClass = () => {
             }
             setActivities(res.data.activities);
             setStudentsNum(res.data.studentsNum);
+            console.log("res.data.activities", res.data.activities);
             setIsActivitiesReady(true);
           } else {
             setToast({

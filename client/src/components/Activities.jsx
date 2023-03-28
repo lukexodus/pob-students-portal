@@ -40,6 +40,10 @@ const Activities = ({
   const user = data.user;
   const [activity, setActivitiy] = useState({});
 
+  // useEffect(() => {
+  //   console.log("isActivitiesReady", isActivitiesReady);
+  // }, [isActivitiesReady]);
+
   return (
     <div
       className={`flex flex-col space-y-2 ${

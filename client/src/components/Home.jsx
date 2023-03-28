@@ -2,21 +2,20 @@ import React, { useEffect, useState } from "react";
 import { useData } from "./contexts/DataContext";
 import Events from "./Events";
 
-const Main = () => {
-  const [dataStringified, setDataStringified] = useState("");
+import EditorFull from "./EditorFull";
 
+const Main = () => {
   const { data } = useData();
   useEffect(() => {
     if (data) {
-      setDataStringified(JSON.stringify(data, null, 2));
     }
   }, [data]);
 
   return (
     <div>
       <h1>Home</h1>
+      <EditorFull />
       <Events />
-      <p>{dataStringified ? dataStringified : ""}</p>
       {/* <ScheduleInput/> */}
       <div>
         <p>

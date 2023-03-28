@@ -44,9 +44,9 @@ function Header({ links }) {
 
   return (
     <div
-      className={`shadow-md w-full sticky top-0 left-0 bg-white mx-auto duration-300 ${
+      className={`shadow-lg w-full sticky top-0 left-0 bg-white mx-auto duration-300 ${
         isHidden ? "-translate-y-full duration-200" : "translate-y-0"
-      }`}
+      } z-10`}
     >
       <div className="md:flex items-center justify-between py-2 md:py-3 md:px-10 xl:px-4 px-7 max-w-7xl mx-auto">
         <div className="font-bold text-3xl cursor-pointer flex items-center text-indigo-600 z-20">
@@ -54,7 +54,7 @@ function Header({ links }) {
             <a href="/">
               <img
                 src={`/garshs.png`}
-                alt="CBNHS Poblacion Logo"
+                alt="GARSHS Logo"
                 className="w-14 h-14 md:h-16 md:w-16"
               />
             </a>
@@ -68,15 +68,27 @@ function Header({ links }) {
             </a>
           </span>
         </div>
+        <Button
+          className={`opacity-0 sm:opacity-100 md:opacity-0 duration-200 px-[1.3rem text-lg] tracking-wider absolute right-[5.3rem] top-3 cursor-pointer`}
+          variant="cta"
+          size="normal"
+          pill={true}
+          onClick={() => {
+            navigate(navigateURL);
+            setOpen(false);
+          }}
+        >
+          {!isLoggedIn() ? "SIGN IN" : "DASHBOARD"}
+        </Button>
         <div
-          className="absolute right-7 top-5 cursor-pointer md:hidden"
+          className="absolute right-7 top-[1.4rem] cursor-pointer md:hidden"
           onClick={() => setOpen(!open)}
         >
           <MenuBar open={open} toggleMenu={() => setOpen(!open)} />
         </div>
         <nav>
           <ul
-            className={`md:flex md:items-center md:pb-0 pb-7 pt-3 absolute md:static bg-white md:z-auto z-[-1] left-0 w-full md:w-auto md:pl-0 pl-9 transition-all duration-300 ease-in ${
+            className={`md:flex md:items-center md:pb-0 pb-7 pt-3 md:pt-[0.17rem] absolute md:static bg-white md:z-auto z-[-1] left-0 w-full md:w-auto md:pl-0 pl-9 transition-all duration-300 ease-in ${
               open ? "top-16" : "top-[-150px]"
             } md:opacity-100`}
           >
@@ -94,7 +106,7 @@ function Header({ links }) {
               </li>
             ))}
             <Button
-              className={`md:opacity-100 ${
+              className={`block sm:hidden md:block md:opacity-100 ${
                 open ? "opacity-100 delay-150" : "opacity-0 duration-150"
               } duration-200 px-[1.3rem text-lg] tracking-wider`}
               variant="cta"
@@ -107,7 +119,6 @@ function Header({ links }) {
             >
               {!isLoggedIn() ? "SIGN IN" : "DASHBOARD"}
             </Button>
-            ;
           </ul>
         </nav>
       </div>
