@@ -14,6 +14,7 @@ import RequireAdmin from "./components/RequireAdmin";
 import RequireAdmins from "./components/RequireAdmins";
 import RequireSuperadmin from "./components/RequireSuperadmin";
 import Layout from "./components/Layout";
+import LayoutMax from "./components/LayoutMax";
 import Dashboard from "./components/Dashboard";
 import ModalsSpace from "./components/ModalsSpace";
 import Loading from "./components/Loading";
@@ -55,7 +56,7 @@ axios.interceptors.response.use(
         logout();
         localStorage.setItem(
           "authMessage",
-          "There has been some school structural changes. Relogin required."
+          "Data synchronization required. Please relogin."
         );
         window.location.href = "/auth";
       } else {
@@ -95,11 +96,11 @@ const App = () => {
             <Route
               path="/"
               element={
-                <Layout>
+                <LayoutMax>
                   <Suspense fallback={<Loading />}>
                     <Home />
                   </Suspense>
-                </Layout>
+                </LayoutMax>
               }
             />
 

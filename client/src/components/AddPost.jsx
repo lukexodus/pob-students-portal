@@ -35,6 +35,7 @@ import Button from "./Button";
 import Select from "./Select";
 import Input from "./Input";
 import Tooltip from "./Tooltip";
+import InputFile from "./InputFile";
 
 import { CodeHighlightNode, CodeNode } from "@lexical/code";
 import { AutoLinkNode, LinkNode } from "@lexical/link";
@@ -116,8 +117,8 @@ const AddPost = ({ hideAddPost, ...props }) => {
   const text = "Enter some text...";
   const placeholder = <Placeholder>{text}</Placeholder>;
 
-  const editorStateRef = useRef();
-  const inputImagesRef = useRef();
+  const editorStateRef = useRef(null);
+  const inputImagesRef = useRef(null);
   const { data } = useData();
   const { setToast } = useToast();
 
@@ -190,10 +191,15 @@ const AddPost = ({ hideAddPost, ...props }) => {
     console.log("processedFormState", processedFormState);
     setToast(null);
 
+    const formData = new FormData();
+    for (const key of Object.keys(processedFormState)) {
+      formData.append(key, processedFormState[key]);
+    }
+
     axios
-      .post("/api/v1/posts", processedFormState, {
+      .post("/api/v1/posts", formData, {
         headers: {
-          "Content-Type": "application/json",
+          "Content-Type": "multipart/form-data",
         },
       })
       .then((res) => {
@@ -273,7 +279,7 @@ const AddPost = ({ hideAddPost, ...props }) => {
         </div>
         <div className="cursor-pointer">
           <label
-            htmlFor="category"
+            htmlFor="fileInput"
             className="text-sm font-medium text-gray-900 mb-2 flex items-center"
           >
             Add Images{" "}
@@ -283,24 +289,19 @@ const AddPost = ({ hideAddPost, ...props }) => {
               className="inline-block"
             />
           </label>
-          <span className="relative pointer-events-auto cursor-pointer">
-            <span className="absolute top-6 left-2 bg-gray-200 text-black px-[0.3rem] py-1 z-10 rounded-md text-sm border-gray-400 border-opacity-20 border-[1px] pointer-events-none">
-              Browse...
-            </span>
-            <Input
-              id="images"
-              name="images"
-              element="input"
-              accept="image/*"
-              multiple="multiple"
-              type="file"
-              ref={inputImagesRef}
-              variant="simple"
-              size="normalEven"
-              onInput={() => {}}
-              className="max-w-xs"
-            />
-          </span>
+          <Input
+            id="fileInput"
+            name="fileInput"
+            element="input"
+            accept="image/*"
+            multiple="multiple"
+            type="file"
+            ref={inputImagesRef}
+            variant="simple"
+            size="normalEven"
+            onInput={() => {}}
+            className="max-w-xs"
+          />
         </div>
         <div className="flex justify-start items-center space-x-1">
           <Button

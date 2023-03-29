@@ -15,9 +15,31 @@ const { ObjectId } = require("mongodb");
 const qr = require("qr-image");
 const fs = require("fs");
 const path = require("path");
-const { DateTime, IANAZone } = require("luxon");
+const { getFileExtension } = require("../lib/utils");
 
+const { DateTime, IANAZone } = require("luxon");
 const phTimeZone = IANAZone.create("Asia/Manila");
+
+const multer = require("multer");
+const { connect } = require("http2");
+
+const storageUser = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, path.resolve("./client/public/user"));
+  },
+  filename: function (req, file, cb) {
+    cb(null, `${String(req.user._id)}.${getFileExtension(file.originalname)}`);
+  },
+});
+
+const imageFilter = function (req, file, cb) {
+  if (!file.originalname.match(/\.(jpg|jpeg|png|gif)$/)) {
+    return cb(new Error("Only image files are allowed"), false);
+  }
+  cb(null, true);
+};
+
+const uploadUser = multer({ storage: storageUser, fileFilter: imageFilter });
 
 router.use("/users", require("./users"));
 
@@ -1594,7 +1616,7 @@ router.post(
 
     let doc = {
       body,
-      createdDateTime: new Date(),
+      createdDateTime: DateTime.local().setZone(phTimeZone).toJSDate(),
       postAs,
       likes: [],
       comments: [],
@@ -1634,6 +1656,54 @@ router.post(
       console.log("Error adding post");
       console.error(err);
       res.json({ succes: false, msg: "Error adding post" });
+    }
+  }
+);
+
+// const uploadUserProfilePic = uploadUser.single("imageFile");
+
+router.post(
+  "/profile-pic",
+  passport.authenticate("user", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
+  syncHandler,
+  uploadUser.single("imageFile"),
+  async function (req, res) {
+    if (req instanceof multer.MulterError) {
+      res.json({ success: false, msg: req.message });
+      return;
+    } else if (!req.file) {
+      res.json({ success: false, msg: "Please upload a file" });
+      return;
+    }
+
+    try {
+      const db = await connectToDB();
+      const usersCollection = db.collection("users");
+      const updateResult = await usersCollection.updateOne(
+        { _id: req.user._id },
+        {
+          $set: {
+            hasProfilePic: true,
+            logoutRequired: true,
+            ext: getFileExtension(req.file.originalname),
+          },
+        }
+      );
+
+      console.log("updateResult", updateResult);
+
+      if (updateResult.modifiedCount) {
+        res.json({ success: true, msg: "Profile picture uploaded" });
+      } else {
+        res.json({ success: false, msg: "An error occured (update failed)" });
+      }
+    } catch (err) {
+      console.log("Failed to add profile picture");
+      console.error(err);
+      res.json({ success: false, msg: "An error occured" });
     }
   }
 );

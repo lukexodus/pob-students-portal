@@ -49,18 +49,19 @@ function Header({ links }) {
 
   return (
     <div
-      className={`shadow-lg w-full sticky top-0 left-0 bg-white mx-auto duration-300 ${
+      className={`shadow sticky top-0 left-0 bg-white mx-auto duration-300 ${
         isHidden ? "-translate-y-full duration-200" : "translate-y-0"
       } z-10`}
     >
-      <div className="md:flex items-center justify-between py-[0.4rem] md:py-2 md:px-10 xl:px-4 px-7 max-w-7xl mx-auto">
+      <div className="flex items-center justify-between py-[0.4rem] px-4 ">
         <div className="font-bold text-3xl cursor-pointer flex items-center text-indigo-600 z-20 space-x-2 md:space-x-3">
           <span className="text-3xl text-indigo-600">
             <a href="/">
               <img
                 src={`/garshs.png`}
                 alt="GARSHS Logo"
-                className="w-11 h-11 md:h-[3.2rem] md:w-[3.2rem]"
+                className="w-11 h-11"
+                // md:h-[3.2rem] md:w-[3.2rem]
               />
             </a>
           </span>
@@ -76,49 +77,15 @@ function Header({ links }) {
             </a>
           </span>
         </div>
-        <Button
-          className={`opacity-0 sm:opacity-100 md:opacity-0 duration-200 px-[0.84rem] py-[0.52rem] text-[0.94rem] tracking-[0.1rem] absolute right-[4.2rem] top-[0.37rem] cursor-pointer`}
-          variant="cta"
-          pill={true}
-          onClick={() => {
-            navigate(navigateURL);
-            setOpen(false);
-          }}
-        >
-          {!isLoggedIn() ? (
-            <span className="flex space-x-[0.57rem]">
-              <FiLogIn size={17} />
-              <span>SIGN IN</span>
-            </span>
-          ) : (
-            <span className="flex space-x-1">
-              <MdSpaceDashboard size={17} />
-              <span>DASHBOARD</span>
-            </span>
-          )}
-        </Button>
-        <div
-          className="absolute right-7 top-[1.5rem] cursor-pointer md:hidden"
-          onClick={() => setOpen(!open)}
-        >
-          <MenuBar
-            open={open}
-            toggleMenu={() => setOpen(!open)}
-            className="w-3 h-3 transition-all duration-300"
-          />
-        </div>
         <nav>
           <ul
-            className={`md:flex md:items-center md:space-x-7 md:pb-0 pb-7 pt-3 md:pt-[0.17rem] absolute md:static bg-white md:z-auto z-[-1] left-0 w-full md:w-auto md:pl-0 pl-9 transition-all duration-300 ease-in ${
-              open ? "top-16" : "top-[-150px]"
-            } md:opacity-100`}
+            className={`flex items-center space-x-4 sm:space-x-6 md:space-x-7 md:pb-0 pt-[0.17rem] md:z-auto z-[-1] w-full md:w-auto md:pl-0 pl-9 transition-all duration-300 ease-in`}
           >
             {links.map((link, i) => (
-              <li key={i} className="md:ml-7 text-[1.3rem] md:my-0 my-5">
+              <li key={i} className="md:ml-7 text-[1.3rem] ">
                 <a
                   href={link.link}
-                  className={`hover:text-indigo-400 duration-300 ${
-                    open ? "opacity-100 delay-200" : "opacity-0 duration-150"
+                  className={`hover:text-indigo-400 duration-300 opacity-100 duration-150"
                   } md:opacity-100 font-semibold`}
                   onClick={() => setOpen(false)}
                 >
@@ -127,9 +94,7 @@ function Header({ links }) {
               </li>
             ))}
             <Button
-              className={`block sm:hidden md:block md:opacity-100 ${
-                open ? "opacity-100 delay-150" : "opacity-0 duration-150"
-              } duration-200 px-[1rem] py-[0.59rem] text-[0.97rem] tracking-[0.1rem]`}
+              className={`duration-200 px-[1rem] py-[0.59rem] text-[0.97rem] tracking-[0.1rem]`}
               variant="cta"
               pill={true}
               onClick={() => {
@@ -138,14 +103,14 @@ function Header({ links }) {
               }}
             >
               {!isLoggedIn() ? (
-                <span className="flex space-x-[0.57rem]">
+                <span className="flex space-x-[0.57rem] items-center">
                   <FiLogIn size={17} />
-                  <span>SIGN IN</span>
+                  <span className="hidden sm:block">SIGN IN</span>
                 </span>
               ) : (
-                <span className="flex space-x-1">
+                <span className="flex space-x-1 items-center">
                   <MdSpaceDashboard size={17} />
-                  <span>DASHBOARD</span>
+                  <span className="hidden sm:block">DASHBOARD</span>
                 </span>
               )}
             </Button>
@@ -161,8 +126,10 @@ Header.defaultProps = {
     {
       name: (
         <span className="flex space-x-2 items-center">
-          <HiInformationCircle size={23} />
-          <span>ABOUT</span>
+          <span className="w-[1.95rem] h-[1.95rem] md:w-[1.5rem] md:h-[1.5rem] flex items-center justify-center">
+            <HiInformationCircle size={40} />
+          </span>
+          <span className="hidden md:block">ABOUT</span>
         </span>
       ),
       link: "/about",
@@ -170,8 +137,10 @@ Header.defaultProps = {
     {
       name: (
         <span className="flex space-x-2 items-center">
-          <RiContactsFill size={21} />
-          <span>CONTACT</span>
+          <span className="w-7 h-7 md:w-[1.4rem] md:h-[1.4rem] flex items-center justify-center">
+            <RiContactsFill size={40} />
+          </span>
+          <span className="hidden md:block">CONTACT</span>
         </span>
       ),
       link: "/contact",

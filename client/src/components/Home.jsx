@@ -51,9 +51,9 @@ const Main = () => {
       ) : (
         <></>
       )}
-      <Events />
+      {/* <Events />
       {/* <ScheduleInput/> */}
-      <div>
+      {/* <div>
         <p>
           Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
           eiusmod tempor incididunt ut labore et dolore magna aliqua. Enim nunc
@@ -65,7 +65,7 @@ const Main = () => {
           tristique risus nec feugiat in. Sed faucibus turpis in eu. Erat
           imperdiet sed euismod nisi.
         </p>
-        <br />>
+        <br />
         <p>
           Egestas dui id ornare arcu. Feugiat scelerisque varius morbi enim.
           Semper eget duis at tellus at urna. Sed egestas egestas fringilla
@@ -125,7 +125,7 @@ const Main = () => {
           cursus risus.
         </p>
         <br />
-      </div>
+      </div> */}
     </div>
   );
 };

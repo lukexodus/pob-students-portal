@@ -87,7 +87,7 @@ function Sidebar({ open, toggleSidebar }) {
 
   const [isSidebarIconsReady, setIsSidebarIconsReady] = useState(false);
   const [iconsLinks, setIconsLinks] = useState([]);
-  const [profilePic, setProfilePic] = useState("/sampleProfilePic.png");
+  const [profilePic, setProfilePic] = useState(null);
 
   useEffect(() => {
     if (!isLoggedIn()) {
@@ -98,6 +98,9 @@ function Sidebar({ open, toggleSidebar }) {
 
   useEffect(() => {
     if (data) {
+      if (data.user.hasProfilePic) {
+        setProfilePic(`/user/${data.user._id}.${data.user.ext}`);
+      }
       if (data.user.role === "student" || data.user.role === "parent") {
         if (!reportCardLinkAdded) {
           bottomLinks.push({

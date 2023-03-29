@@ -102,6 +102,7 @@ router.post("/register", async (req, res, next) => {
     alpha2: generateCode(req.body.firstName),
     schoolYear: await getSchoolYear(),
     schoolYears: [await getSchoolYear()],
+    hasProfilePic: false,
   };
 
   if (role === "student") {
