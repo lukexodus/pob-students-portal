@@ -257,7 +257,7 @@ function Sidebar({ open, toggleSidebar }) {
                             <span
                               className={`text-xl truncate ${
                                 open ? "hover:overflow-x-auto" : ""
-                              } md:hover:overflow-x-auto`}
+                              } md:hover:overflow-x-auto flex items-center`}
                             >
                               {subject.name}
                             </span>
@@ -287,7 +287,7 @@ function Sidebar({ open, toggleSidebar }) {
                           <span
                             className={`text-xl truncate ${
                               open ? "hover:overflow-x-auto" : ""
-                            } md:hover:overflow-x-auto`}
+                            } md:hover:overflow-x-auto flex items-center`}
                           >
                             {section.name}
                           </span>

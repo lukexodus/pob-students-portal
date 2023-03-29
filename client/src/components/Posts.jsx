@@ -4,6 +4,7 @@ import { useCustomModal } from "./contexts/CustomModalContext";
 import AddPost from "./AddPost";
 import { useData } from "./contexts/DataContext";
 import { useToast } from "./contexts/ToastContext";
+import Input from "./Input";
 
 import { IoCalendar } from "react-icons/io5";
 import { MdOutlineAdd } from "react-icons/md";

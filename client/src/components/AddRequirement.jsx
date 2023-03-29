@@ -53,7 +53,6 @@ const AddRequirement = ({
     };
     const finalFormState = JSON.stringify(processedFormState);
     console.log("finalFormState", finalFormState);
-    return;
 
     axios
       .post("/api/v1/requirements", finalFormState, {

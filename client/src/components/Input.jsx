@@ -40,6 +40,8 @@ const Input = (
     variant,
     labelStyle,
     defaultValue,
+    multiple,
+    accept,
     ...props
   },
   ref
@@ -123,10 +125,12 @@ const Input = (
         placeholder={props.placeholder}
         onChange={onChangeHandler}
         value={inputState.value}
-        ref={props.ref}
+        ref={ref}
         disabled={disabled}
         onClick={props.onClick}
         checked={props.checked}
+        multiple={multiple}
+        accept={accept}
         className={cls(`
             ${classes.base}
             ${classes.size[size]}

@@ -828,7 +828,7 @@ export default function ToolbarPlugin(): JSX.Element {
               <i className="icon horizontal-rule" />
               <span className="text">Horizontal Rule</span>
             </DropDownItem>
-            <DropDownItem
+            {/* <DropDownItem
               onClick={() => {
                 showModal("Insert Image", (onClose) => (
                   <InsertImageDialog
@@ -841,7 +841,7 @@ export default function ToolbarPlugin(): JSX.Element {
             >
               <i className="icon image" />
               <span className="text">Image</span>
-            </DropDownItem>
+            </DropDownItem> */}
 
             <DropDownItem
               onClick={() => {

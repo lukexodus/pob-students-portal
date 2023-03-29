@@ -1582,4 +1582,60 @@ router.delete(
   }
 );
 
+router.post(
+  "/posts",
+  passport.authenticate("admins", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
+  syncHandler,
+  async (req, res, next) => {
+    const { body, postAs, images, attachments } = req.body;
+
+    let doc = {
+      body,
+      createdDateTime: new Date(),
+      postAs,
+      likes: [],
+      comments: [],
+      author: {
+        _id: req.user._id,
+        firstName: req.user.firstName,
+        lastName: req.user.lastName,
+      },
+    };
+
+    if (Array.isArray(images) && images.length !== 0) {
+      doc = { ...doc, images };
+    } else {
+      doc = { ...doc, images: [] };
+    }
+    if (attachments) {
+      doc = { ...doc, attachments };
+    } else {
+      doc = { ...doc, attachments: [] };
+    }
+
+    // res.json({ success: false, msg: "Testing | Halt" });
+    // return;
+
+    try {
+      const db = await connectToDB();
+      const postsCollection = db.collection("posts");
+
+      const insertResult = await postsCollection.insertOne(doc);
+
+      if (insertResult.insertedId) {
+        res.json({ success: true, msg: "Post added" });
+      } else {
+        res.json({ success: false, msg: "An error occured" });
+      }
+    } catch (err) {
+      console.log("Error adding post");
+      console.error(err);
+      res.json({ succes: false, msg: "Error adding post" });
+    }
+  }
+);
+
 module.exports = router;

@@ -4,6 +4,11 @@ import Button from "./Button";
 import { useNavigate } from "react-router-dom";
 import { isLoggedIn } from "../services/auth";
 
+import { MdSpaceDashboard } from "react-icons/md";
+import { HiInformationCircle } from "react-icons/hi";
+import { RiContactsFill } from "react-icons/ri";
+import { FiLogIn } from "react-icons/fi";
+
 function Header({ links }) {
   const [open, setOpen] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
@@ -19,28 +24,28 @@ function Header({ links }) {
     navigateURL = "/auth";
   }
 
-  useEffect(() => {
-    function handleScroll() {
-      const currentScrollPos =
-        window.pageYOffset || document.documentElement.scrollTop;
-      if (prevScrollPos <= 800) {
-        setIsHidden(false);
-      } else {
-        if (prevScrollPos < currentScrollPos) {
-          setIsHidden(true);
-          if (open) {
-            setOpen(false);
-          }
-        }
-      }
+  // useEffect(() => {
+  //   function handleScroll() {
+  //     const currentScrollPos =
+  //       window.pageYOffset || document.documentElement.scrollTop;
+  //     if (prevScrollPos <= 800) {
+  //       setIsHidden(false);
+  //     } else {
+  //       if (prevScrollPos < currentScrollPos) {
+  //         setIsHidden(true);
+  //         if (open) {
+  //           setOpen(false);
+  //         }
+  //       }
+  //     }
 
-      setPrevScrollPos(currentScrollPos);
-    }
+  //     setPrevScrollPos(currentScrollPos);
+  //   }
 
-    window.addEventListener("scroll", handleScroll);
+  //   window.addEventListener("scroll", handleScroll);
 
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [prevScrollPos]);
+  //   return () => window.removeEventListener("scroll", handleScroll);
+  // }, [prevScrollPos]);
 
   return (
     <div
@@ -48,52 +53,68 @@ function Header({ links }) {
         isHidden ? "-translate-y-full duration-200" : "translate-y-0"
       } z-10`}
     >
-      <div className="md:flex items-center justify-between py-2 md:py-3 md:px-10 xl:px-4 px-7 max-w-7xl mx-auto">
-        <div className="font-bold text-3xl cursor-pointer flex items-center text-indigo-600 z-20">
-          <span className="text-3xl text-indigo-600 mr-3">
+      <div className="md:flex items-center justify-between py-[0.4rem] md:py-2 md:px-10 xl:px-4 px-7 max-w-7xl mx-auto">
+        <div className="font-bold text-3xl cursor-pointer flex items-center text-indigo-600 z-20 space-x-2 md:space-x-3">
+          <span className="text-3xl text-indigo-600">
             <a href="/">
               <img
                 src={`/garshs.png`}
                 alt="GARSHS Logo"
-                className="w-14 h-14 md:h-16 md:w-16"
+                className="w-11 h-11 md:h-[3.2rem] md:w-[3.2rem]"
               />
             </a>
           </span>
-          <span className="pl-1 tracking-wide md:tracking-widest">
+          <span className="tracking-wide md:tracking-widest">
             <a
               href="/"
-              className="font-bold md:font-extrabold text-3xl text-transparent bg-clip-text bg-gradient-to-r hover:bg-gradient-to-l from-indigo-600 to-sky-400"
+              className="font-bold md:font-extrabold text-transparent bg-clip-text bg-gradient-to-r hover:bg-gradient-to-l from-indigo-600 to-sky-400 flex flex-col"
             >
-              GARSHS
+              <span className="text-xl h-[1.47rem]">GARSHS</span>
+              <span className="text-xs  h-4 tracking-[0.45rem] md:tracking-[0.6rem] pl-[0.13rem]">
+                PORTAL
+              </span>
             </a>
           </span>
         </div>
         <Button
-          className={`opacity-0 sm:opacity-100 md:opacity-0 duration-200 px-[1.3rem text-lg] tracking-wider absolute right-[5.3rem] top-3 cursor-pointer`}
+          className={`opacity-0 sm:opacity-100 md:opacity-0 duration-200 px-[0.84rem] py-[0.52rem] text-[0.94rem] tracking-[0.1rem] absolute right-[4.2rem] top-[0.37rem] cursor-pointer`}
           variant="cta"
-          size="normal"
           pill={true}
           onClick={() => {
             navigate(navigateURL);
             setOpen(false);
           }}
         >
-          {!isLoggedIn() ? "SIGN IN" : "DASHBOARD"}
+          {!isLoggedIn() ? (
+            <span className="flex space-x-[0.57rem]">
+              <FiLogIn size={17} />
+              <span>SIGN IN</span>
+            </span>
+          ) : (
+            <span className="flex space-x-1">
+              <MdSpaceDashboard size={17} />
+              <span>DASHBOARD</span>
+            </span>
+          )}
         </Button>
         <div
-          className="absolute right-7 top-[1.4rem] cursor-pointer md:hidden"
+          className="absolute right-7 top-[1.5rem] cursor-pointer md:hidden"
           onClick={() => setOpen(!open)}
         >
-          <MenuBar open={open} toggleMenu={() => setOpen(!open)} />
+          <MenuBar
+            open={open}
+            toggleMenu={() => setOpen(!open)}
+            className="w-3 h-3 transition-all duration-300"
+          />
         </div>
         <nav>
           <ul
-            className={`md:flex md:items-center md:pb-0 pb-7 pt-3 md:pt-[0.17rem] absolute md:static bg-white md:z-auto z-[-1] left-0 w-full md:w-auto md:pl-0 pl-9 transition-all duration-300 ease-in ${
+            className={`md:flex md:items-center md:space-x-7 md:pb-0 pb-7 pt-3 md:pt-[0.17rem] absolute md:static bg-white md:z-auto z-[-1] left-0 w-full md:w-auto md:pl-0 pl-9 transition-all duration-300 ease-in ${
               open ? "top-16" : "top-[-150px]"
             } md:opacity-100`}
           >
             {links.map((link, i) => (
-              <li key={i} className="md:ml-7 text-xl md:my-0 my-5">
+              <li key={i} className="md:ml-7 text-[1.3rem] md:my-0 my-5">
                 <a
                   href={link.link}
                   className={`hover:text-indigo-400 duration-300 ${
@@ -108,16 +129,25 @@ function Header({ links }) {
             <Button
               className={`block sm:hidden md:block md:opacity-100 ${
                 open ? "opacity-100 delay-150" : "opacity-0 duration-150"
-              } duration-200 px-[1.3rem text-lg] tracking-wider`}
+              } duration-200 px-[1rem] py-[0.59rem] text-[0.97rem] tracking-[0.1rem]`}
               variant="cta"
-              size="normal"
               pill={true}
               onClick={() => {
                 navigate(navigateURL);
                 setOpen(false);
               }}
             >
-              {!isLoggedIn() ? "SIGN IN" : "DASHBOARD"}
+              {!isLoggedIn() ? (
+                <span className="flex space-x-[0.57rem]">
+                  <FiLogIn size={17} />
+                  <span>SIGN IN</span>
+                </span>
+              ) : (
+                <span className="flex space-x-1">
+                  <MdSpaceDashboard size={17} />
+                  <span>DASHBOARD</span>
+                </span>
+              )}
             </Button>
           </ul>
         </nav>
@@ -128,8 +158,24 @@ function Header({ links }) {
 
 Header.defaultProps = {
   links: [
-    { name: "ABOUT", link: "/about" },
-    { name: "CONTACT", link: "/contact" },
+    {
+      name: (
+        <span className="flex space-x-2 items-center">
+          <HiInformationCircle size={23} />
+          <span>ABOUT</span>
+        </span>
+      ),
+      link: "/about",
+    },
+    {
+      name: (
+        <span className="flex space-x-2 items-center">
+          <RiContactsFill size={21} />
+          <span>CONTACT</span>
+        </span>
+      ),
+      link: "/contact",
+    },
   ],
 };
 

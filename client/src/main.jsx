@@ -9,7 +9,7 @@ import { PopupModalProvider } from "./components/contexts/PopupModalContext";
 import { CustomModalProvider } from "./components/contexts/CustomModalContext";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
-  // <React.StrictMode>
+  <React.StrictMode>
   <DataProvider>
     <ToastProvider>
       <PopupModalProvider>
@@ -19,5 +19,5 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       </PopupModalProvider>
     </ToastProvider>
   </DataProvider>
-  // </React.StrictMode>,
+  </React.StrictMode>,
 );

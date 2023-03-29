@@ -30,7 +30,10 @@ import PlaygroundEditorTheme from "./themes/PlaygroundEditorTheme";
 
 import ContentEditable from "./ui/ContentEditable";
 import Placeholder from "./ui/Placeholder";
+
 import Button from "./Button";
+import Select from "./Select";
+import Input from "./Input";
 
 import { CodeHighlightNode, CodeNode } from "@lexical/code";
 import { AutoLinkNode, LinkNode } from "@lexical/link";
@@ -43,6 +46,8 @@ import { EmojiNode } from "./nodes/EmojiNode";
 import { EquationNode } from "./nodes/EquationNode";
 import { ImageNode } from "./nodes/ImageNode";
 import { YouTubeNode } from "./nodes/YouTubeNode";
+
+import { MdPostAdd } from "react-icons/md";
 
 export default function EditorFull() {
   const text = "Enter some text...";
@@ -124,17 +129,34 @@ export default function EditorFull() {
           </div>
         </LexicalComposer>
       </div>
-      <Button
-        variant="primary"
-        className=""
-        onClick={() => {
-          if (editorStateRef.current) {
-            console.log(JSON.stringify(editorStateRef.current));
-          }
-        }}
-      >
-        Post
-      </Button>
+      <div className="flex justify-between items-center">
+        <Button
+          variant="primary"
+          className="flex items-center"
+          size="withIcon"
+          onClick={() => {
+            if (editorStateRef.current) {
+              console.log(JSON.stringify(editorStateRef.current));
+            }
+          }}
+        >
+          <MdPostAdd size={18} /> Post
+        </Button>
+        <div className="flex justify-between items-center">
+          <Button
+            variant="secondary"
+            className="flex items-center"
+            size="withIcon"
+            onClick={() => {
+              if (editorStateRef.current) {
+                console.log(JSON.stringify(editorStateRef.current));
+              }
+            }}
+          >
+            <MdPostAdd size={18} /> Post
+          </Button>
+        </div>
+      </div>
     </>
   );
 }
