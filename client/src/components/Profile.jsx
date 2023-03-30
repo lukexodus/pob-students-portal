@@ -5,12 +5,15 @@ import Button from "./Button";
 import { useData } from "./contexts/DataContext";
 import axios from "axios";
 import { useToast } from "./contexts/ToastContext";
+import Avatar from "./Avatar";
+import { usePopupModal } from "./contexts/PopupModalContext";
 
 const Profile = () => {
   const [isLocalDataReady, setIsLocalDataReady] = useState(false);
 
   const { data } = useData();
   const { setToast } = useToast();
+  const { setPopupModal } = usePopupModal();
 
   const fileInputRef = useRef(null);
 
@@ -60,6 +63,22 @@ const Profile = () => {
       });
   };
 
+  const removeProfilePicHandler = () => {
+    axios
+      .delete("/api/v1/profile-pic")
+      .then((res) => {
+        if (res.data.success) {
+          setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
+        } else {
+          setToast({ message: res.data.msg, icon: "cross" });
+        }
+      })
+      .catch((error) => {
+        console.log("Failed to remove profile picture");
+        console.error(error);
+      });
+  };
+
   return (
     <>
       {isLocalDataReady ? (
@@ -71,30 +90,56 @@ const Profile = () => {
             </label>
             {!data.user.hasProfilePic ? (
               <div className="flex justify-between items-center space-x-3">
-                <Input
-                  id="fileInput"
-                  name="fileInput"
-                  element="input"
-                  accept="image/*"
-                  type="file"
-                  ref={fileInputRef}
-                  variant="simple"
-                  size="normalEven"
-                  onInput={() => {}}
-                  className="max-w-xs"
-                />
-                <Button
-                  variant="secondary"
-                  size="normal"
-                  onClick={() => {
-                    uploadProfilePicHandler();
-                  }}
-                >
-                  Upload
-                </Button>
+                <Avatar user={data.user} className="flex-none" />
+                <div className="flex space-x-3 items-center">
+                  <Input
+                    id="fileInput"
+                    name="fileInput"
+                    element="input"
+                    accept="image/*"
+                    type="file"
+                    ref={fileInputRef}
+                    variant="simple"
+                    size="small"
+                    onInput={() => {}}
+                    className="max-w-xs"
+                  />
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    className="h-min"
+                    onClick={() => {
+                      uploadProfilePicHandler();
+                    }}
+                  >
+                    Upload
+                  </Button>
+                </div>
               </div>
             ) : (
-              <>Avatar</>
+              <div className="flex justify-between items-center space-x-3">
+                <Avatar user={data.user} />
+                <div className="flex space-x-2 items-center">
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    className="h-min"
+                    onClick={() => {
+                      setPopupModal({
+                        message:
+                          "Are you sure you want to remove your profile picture?",
+                        variant: "danger",
+                        primary: "Remove",
+                        handler: () => {
+                          removeProfilePicHandler();
+                        },
+                      });
+                    }}
+                  >
+                    Remove
+                  </Button>
+                </div>
+              </div>
             )}
           </div>
         </div>

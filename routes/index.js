@@ -1679,24 +1679,82 @@ router.post(
       return;
     }
 
+    const ext = getFileExtension(req.file.originalname);
+
     try {
       const db = await connectToDB();
       const usersCollection = db.collection("users");
-      const updateResult = await usersCollection.updateOne(
+      const updateUserResult = await usersCollection.updateOne(
         { _id: req.user._id },
         {
           $set: {
             hasProfilePic: true,
-            logoutRequired: true,
-            ext: getFileExtension(req.file.originalname),
+            ext,
           },
         }
       );
 
-      console.log("updateResult", updateResult);
+      let sectionsCollection;
+      if (req.user.role === "student") {
+        sectionsCollection = db.collection(`${req.user.schoolYear}.sections`);
+        const updateSectionResult = await sectionsCollection.updateOne(
+          { section: req.user.section, "students._id": req.user._id },
+          { $set: { "students.$.hasProfilePic": true, "students.$.ext": ext } }
+        );
+        if (!updateSectionResult.modifiedCount) {
+          console.log(
+            "Failed to update hasProfilePic and ext of student in section"
+          );
+          res.json({ success: false, message: "An error occured" });
+          return;
+        }
+      } else if (req.user.role === "admin" && !req.user.nonTeaching) {
+        console.log("update teaching admin runned");
 
-      if (updateResult.modifiedCount) {
-        res.json({ success: true, msg: "Profile picture uploaded" });
+        sectionsCollection = db.collection(`${req.user.schoolYear}.sections`);
+        const updateSectionResult = await sectionsCollection.updateMany(
+          { "subjects.subjectTeacher._id": req.user._id },
+          {
+            $set: {
+              "subjects.$[elem].subjectTeacher.hasProfilePic": true,
+              "subjects.$[elem].subjectTeacher.ext": ext,
+            },
+          },
+          {
+            arrayFilters: [{ "elem.subjectTeacher._id": req.user._id }],
+          }
+        );
+
+        if (!updateSectionResult.modifiedCount) {
+          console.log(
+            "Failed to update hasProfilePic and ext of teaching admin in the sections"
+          );
+          res.json({ success: false, message: "An error occured" });
+          return;
+        }
+
+        if (req.user.adviseeSection) {
+          const updateSectionResult = await sectionsCollection.updateOne(
+            { section: req.user.adviseeSection },
+            { $set: { "adviser.hasProfilePic": true, "adviser.ext": ext } }
+          );
+
+          if (!updateSectionResult.modifiedCount) {
+            console.log(
+              "Failed to update hasProfilePic and ext of adviser in section"
+            );
+            res.json({ success: false, message: "An error occured" });
+            return;
+          }
+        }
+      }
+
+      if (updateUserResult.modifiedCount) {
+        res.json({
+          success: true,
+          msg: "Profile picture uploaded. Relogin required.",
+          logoutRequired: true,
+        });
       } else {
         res.json({ success: false, msg: "An error occured (update failed)" });
       }
@@ -1704,6 +1762,111 @@ router.post(
       console.log("Failed to add profile picture");
       console.error(err);
       res.json({ success: false, msg: "An error occured" });
+    }
+  }
+);
+
+router.delete(
+  "/profile-pic",
+  passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
+    const user = req.user;
+    const ext = user.ext;
+
+    try {
+      fs.unlink(
+        path.resolve(`./client/public/user/${String(user._id)}.${user.ext}`),
+        (err) => {
+          if (err) {
+            console.error(err);
+            return;
+          }
+        }
+      );
+
+      const db = await connectToDB();
+      const usersCollection = db.collection("users");
+
+      const updateResult = await usersCollection.updateOne(
+        {
+          _id: user._id,
+        },
+        { $set: { hasProfilePic: false }, $unset: { ext: 1 } }
+      );
+
+      if (!updateResult.modifiedCount) {
+        res.json({ success: false, msg: "An error occured" });
+        return;
+      }
+
+      let sectionsCollection;
+      if (req.user.role === "student") {
+        sectionsCollection = db.collection(`${req.user.schoolYear}.sections`);
+        const updateSectionResult = await sectionsCollection.updateOne(
+          { "subjects.subjectTeacher._id": req.user._id },
+          {
+            $set: {
+              "subjects.$[elem].subjectTeacher.hasProfilePic": false,
+            },
+            $unset: { "subjects.$[elem].subjectTeacher.ext": 1 },
+          },
+          {
+            arrayFilters: [{ "elem.subjectTeacher._id": req.user._id }],
+          }
+        );
+        if (!updateSectionResult.modifiedCount) {
+          console.log(
+            "Failed to update hasProfilePic and ext of student in section"
+          );
+          res.json({ success: false, message: "An error occured" });
+          return;
+        }
+      } else if (req.user.role === "admin" && !req.user.nonTeaching) {
+        sectionsCollection = db.collection(`${req.user.schoolYear}.sections`);
+        const updateSectionResult = await sectionsCollection.updateMany(
+          { subjects: { $elemMatch: { "subjectTeacher._id": req.user._id } } },
+          {
+            $set: { "subjects.$.subjectTeacher.hasProfilePic": false },
+            $unset: { "subjects.$.subjectTeacher.ext": 1 },
+          }
+        );
+        if (!updateSectionResult.modifiedCount) {
+          console.log(
+            "Failed to update hasProfilePic and ext of teaching admin in the sections"
+          );
+          res.json({ success: false, message: "An error occured" });
+          return;
+        }
+
+        if (req.user.adviseeSection) {
+          sectionsCollection = db.collection(`${req.user.schoolYear}.sections`);
+          const updateSectionResult = await sectionsCollection.updateOne(
+            { section: req.user.adviseeSection },
+            {
+              $set: { "adviser.hasProfilePic": false },
+              $unset: { "adviser.ext": 1 },
+            }
+          );
+          if (!updateSectionResult.modifiedCount) {
+            console.log(
+              "Failed to update hasProfilePic and ext of adviser in section"
+            );
+            res.json({ success: false, message: "An error occured" });
+            return;
+          }
+        }
+      }
+
+      res.json({
+        success: true,
+        msg: "Profile picture removed",
+        logoutRequired: true,
+      });
+    } catch (err) {
+      console.log("Error deleting profile picture");
+      console.error(err);
+      res.json({ succes: false, msg: "Error deleting profile picture" });
     }
   }
 );
