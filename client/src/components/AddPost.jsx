@@ -9,6 +9,7 @@ import { ListPlugin } from "@lexical/react/LexicalListPlugin";
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { TabIndentationPlugin } from "@lexical/react/LexicalTabIndentationPlugin";
 import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
+
 import React, { useEffect, useState, useRef } from "react";
 
 import AutoEmbedPlugin from "./plugins/AutoEmbedPlugin";

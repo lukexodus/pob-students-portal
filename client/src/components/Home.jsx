@@ -208,7 +208,11 @@ const Home = ({ ...props }) => {
 
       {refetchTriggered && !noMoreItems ? <Spinner /> : <></>}
 
-      {initialFetchFinished && noMoreItems ? <div>No more posts</div> : <></>}
+      {initialFetchFinished && noMoreItems ? (
+        <div>No more posts :(</div>
+      ) : (
+        <></>
+      )}
       {/* <Events />
       {/* <ScheduleInput/> */}
       {/* <div>

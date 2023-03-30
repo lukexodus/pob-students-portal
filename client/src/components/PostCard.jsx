@@ -3,12 +3,16 @@ import Carousel from "./Carousel";
 import Avatar from "./Avatar";
 import { useData } from "./contexts/DataContext";
 import { isValidObjectIdString } from "../utils/utils";
+import Reader from "./Reader";
 
 import { AiOutlineLike } from "react-icons/ai";
 import { AiOutlineComment } from "react-icons/ai";
 import { RiShareForwardLine } from "react-icons/ri";
 
 const PostCard = ({ post, ...props }) => {
+  console.log("post.body", post.body);
+  console.log("typeof post.body", typeof post.body);
+
   const { data } = useData();
   let userIsTheAuthor = false;
   if (isValidObjectIdString(post.postAs)) {
@@ -46,10 +50,10 @@ const PostCard = ({ post, ...props }) => {
 
   return (
     <div
-      className="bg-white w-full shadow-sm pt-1 pb-2 max-w-2xl sm:rounded-lg flex flex-col space-y-1"
+      className="bg-white w-full shadow-sm pt-1 pb-4 max-w-2xl sm:rounded-lg flex flex-col space-y-1"
       key={props.key}
     >
-      <div className="flex flex-col space-y-[0.5rem] px-4 py-2">
+      <div className="flex flex-col space-y-4 px-4 py-2">
         <div className="flex space-x-[0.6rem]">
           <span className="flex justify-center items-start pt-[0.1rem] flex-none">
             <Avatar user={src} path={path} className="" />
@@ -64,16 +68,10 @@ const PostCard = ({ post, ...props }) => {
           </div>
           <div className=" flex items-center justify-between"></div>
         </div>
-        <div className="">
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-          eiusmod tempor incididunt ut labore et dolore magna aliqua. Enim nunc
-          faucibus a pellentesque sit amet porttitor eget. Et egestas quis ipsum
-          suspendisse ultrices gravida dictum fusce. Ullamcorper morbi tincidunt
-          ornare massa eget egestas. Duis convallis convallis tellus id.
-        </div>
+        <Reader editorState={post.body} />
       </div>
       <Carousel images={images} />
-      <div className=" flex flex-col divide-y-[0.4px] space-y-1 px-4">
+      {/* <div className=" flex flex-col divide-y-[0.4px] space-y-1 px-4">
         <div className="flex justify-between items-center pt-2 pb-[0.3rem]">
           <span>2.3K</span>
           <span>121 518</span>
@@ -92,7 +90,7 @@ const PostCard = ({ post, ...props }) => {
             <span>Share</span>
           </span>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };

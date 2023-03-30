@@ -3,6 +3,7 @@ import { useCustomModal } from "./contexts/CustomModalContext";
 import { usePopupModal } from "./contexts/PopupModalContext";
 import { useToast } from "./contexts/ToastContext";
 import axios from "axios";
+import { useData } from "./contexts/DataContext";
 
 import { MdDeleteForever } from "react-icons/md";
 
@@ -10,6 +11,7 @@ const Event = ({ event, refetch, ...props }) => {
   const { setCustomModal } = useCustomModal();
   const { setPopupModal } = usePopupModal();
   const { setToast } = useToast();
+  const { data } = useData();
 
   if (!event) {
     setCustomModal(null);
@@ -55,23 +57,28 @@ const Event = ({ event, refetch, ...props }) => {
     <div className="flex flex-col space-y-2  text-gray-900">
       <div className="py-3"> </div>
       <div className="relative group">
-        <span
-          className={`bg-red-100 absolute invisible group-hover:visible top-2 right-0 p-1 rounded-full`}
-        >
-          <MdDeleteForever
-            className="w-7 h-7 lg:w-[29px] lg:h-[29px] xl:w-9 xl:h-9 text-red-500 hover:text-red-600"
-            onClick={() => {
-              setPopupModal({
-                message: "Are you sure you want to delete this event?",
-                variant: "danger",
-                primary: "Delete",
-                handler: () => {
-                  deleteEventHandler(event._id);
-                },
-              });
-            }}
-          />
-        </span>
+        {data &&
+        (data.user.role === "admin" || data.user.role === "superadmin") ? (
+          <span
+            className={`bg-red-100 absolute invisible group-hover:visible top-2 right-0 p-1 rounded-full`}
+          >
+            <MdDeleteForever
+              className="w-7 h-7 lg:w-[29px] lg:h-[29px] xl:w-9 xl:h-9 text-red-500 hover:text-red-600"
+              onClick={() => {
+                setPopupModal({
+                  message: "Are you sure you want to delete this event?",
+                  variant: "danger",
+                  primary: "Delete",
+                  handler: () => {
+                    deleteEventHandler(event._id);
+                  },
+                });
+              }}
+            />
+          </span>
+        ) : (
+          <></>
+        )}
         <div className="flex flex-col space-y-0">
           <h3 className="my-0 max-w-[28rem]">
             {event.title} ({startDateFormatted}
