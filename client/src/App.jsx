@@ -97,7 +97,13 @@ const App = () => {
               path="/"
               element={
                 <LayoutMax>
-                  <Suspense fallback={<Loading />}>
+                  <Suspense
+                    fallback={
+                      <div className="w-screen flex justify-center pt-40">
+                        <Loading bgBehindColor="white" />
+                      </div>
+                    }
+                  >
                     <Home />
                   </Suspense>
                 </LayoutMax>

@@ -13,7 +13,12 @@ import Event from "./Event";
 import { IoCalendar } from "react-icons/io5";
 import { MdOutlineAdd } from "react-icons/md";
 
-const Events = ({ ...props }) => {
+const textColors = {
+  indigo: "text-white",
+  white: "text-gray-600",
+};
+
+const Events = ({ bgBehindColor, showHeader, ...props }) => {
   const [events, setEvents] = useState([]);
   const { setCustomModal } = useCustomModal();
   const { data } = useData();
@@ -71,14 +76,23 @@ const Events = ({ ...props }) => {
   };
 
   return (
-    <div className="flex flex-col space-y-3 py-8">
-      <div className="flex justify-between flex-wrap">
-        <h2 className="pr-80 flex items-center">
-          <span className="mr-3">
-            <IoCalendar />
-          </span>
-          <span>Events</span>
-        </h2>
+    <div className="flex flex-col space-y-3">
+      <div
+        className={`flex flex-wrap ${textColors[bgBehindColor]} ${
+          !showHeader ? "justify-end" : "justify-between"
+        }`}
+      >
+        {showHeader ? (
+          <h2 className="pr-80 flex items-center">
+            <span className="mr-3">
+              <IoCalendar />
+            </span>
+            <span>Events</span>
+          </h2>
+        ) : (
+          <></>
+        )}
+
         {data &&
         (data.user.role === "admin" || data.user.role === "superadmin") ? (
           <span
@@ -87,7 +101,10 @@ const Events = ({ ...props }) => {
               setCustomModal(<AddEvent onEventAdded={onEventAdded} />);
             }}
           >
-            <MdOutlineAdd size={20} className="text-white" />
+            <MdOutlineAdd
+              size={20}
+              className={`${textColors[bgBehindColor]}`}
+            />
             <h5 className="my-0">Add Event</h5>
           </span>
         ) : (
@@ -107,6 +124,11 @@ const Events = ({ ...props }) => {
       />
     </div>
   );
+};
+
+Events.defaultProps = {
+  bgBehindColor: "indigo",
+  showHeader: true,
 };
 
 export default Events;

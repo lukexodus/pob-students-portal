@@ -9,17 +9,17 @@ const fontSizes = {
   5: "",
 };
 
-const Avatar = ({ user, size, ...props }) => {
+const Avatar = ({ user, size, path, ...props }) => {
   return (
     <>
       {user.hasProfilePic ? (
         <img
-          className={`rounded-full shadow-lg border-[0.5px] border-gray-300 ${sizes[size]} flex-none ${props.className}`}
-          src={`/user/${user._id}.${user.ext}`}
+          className={`rounded-full shadow-lg border-[0.5px] border-gray-300 ${sizes[size]} flex-none cursor-pointer ${props.className}`}
+          src={`${path}${user._id}.${user.ext}`}
         />
       ) : (
         <div
-          className={`rounded-full shadow-lg border-[0.5px] flex items-center justify-center font-semibold bg-indigo-500 ${sizes[size]} ${fontSizes[size]} flex-none ${props.className}`}
+          className={`rounded-full shadow-lg border-[0.5px] flex items-center justify-center font-semibold bg-indigo-500 ${sizes[size]} ${fontSizes[size]} flex-none cursor-pointer ${props.className} text-white border-white border-solid`}
         >
           {generateCode(user.firstName)}
         </div>
@@ -32,4 +32,5 @@ export default Avatar;
 
 Avatar.defaultProps = {
   size: 5,
+  path: "/user/",
 };

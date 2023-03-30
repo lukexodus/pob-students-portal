@@ -21,7 +21,7 @@ const classes = {
     danger:
       "bg-red-500 hover:bg-red-800 focus:ring-4 focus:ring-red-500 focus:ring-opacity-50 text-white",
     simple:
-      "bg-gray-50 border border-gray-300 text-gray-900 focus:ring-blue-500 focus:border-blue-500",
+      "bg-gray-100 border border-gray-300 text-gray-900 focus:ring-blue-500 focus:border-blue-500",
   },
 };
 

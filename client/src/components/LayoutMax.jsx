@@ -21,7 +21,7 @@ const Layout = ({ children }) => {
       ) : (
         <div className={wrapperClassName}>
           <main className={mainClassName}>{children}</main>
-          <Footer className="max-w-7xl" />
+          {/* <Footer className="max-w-7xl" /> */}
         </div>
       )}
     </div>

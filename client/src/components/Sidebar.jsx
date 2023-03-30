@@ -338,7 +338,7 @@ function Sidebar({ open, toggleSidebar }) {
                       <img
                         className={` rounded-full w-10 h-10 md:w-12 md:h-12 ${
                           open ? "w-12 h-12" : ""
-                        } transition-all duration-300 cursor-pointer shadow-lg border-[0.5px] bg-gray-300`}
+                        } transition-all duration-300 cursor-pointer shadow-lg border-[0.5px]`}
                         src={profilePic}
                         alt={data.user.firstName + " " + data.user.lastName}
                       />
@@ -347,7 +347,7 @@ function Sidebar({ open, toggleSidebar }) {
                         <FaUserCircle
                           className={`w-10 h-10 md:w-12 md:h-12 ${
                             open ? "w-12 h-12" : ""
-                          } transition-all duration-300 cursor-pointer shadow-lg`}
+                          } transition-all duration-300 cursor-pointer`}
                         />
                       </div>
                     )}

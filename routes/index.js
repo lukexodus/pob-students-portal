@@ -2,12 +2,12 @@ const router = require("express").Router();
 const passport = require("passport");
 const { connectToDB } = require("../config/database");
 const {
-  getSchoolYear,
   getSections,
   getSubjects,
   getCategories,
   getPlaces,
   getStudentsNum,
+  getPostsImagesFilenames,
 } = require("../lib/services");
 require("dotenv").config();
 const { syncHandler } = require("../lib/middlewares");
@@ -21,25 +21,6 @@ const { DateTime, IANAZone } = require("luxon");
 const phTimeZone = IANAZone.create("Asia/Manila");
 
 const multer = require("multer");
-const { connect } = require("http2");
-
-const storageUser = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, path.resolve("./client/public/user"));
-  },
-  filename: function (req, file, cb) {
-    cb(null, `${String(req.user._id)}.${getFileExtension(file.originalname)}`);
-  },
-});
-
-const imageFilter = function (req, file, cb) {
-  if (!file.originalname.match(/\.(jpg|jpeg|png|gif)$/)) {
-    return cb(new Error("Only image files are allowed"), false);
-  }
-  cb(null, true);
-};
-
-const uploadUser = multer({ storage: storageUser, fileFilter: imageFilter });
 
 router.use("/users", require("./users"));
 
@@ -80,23 +61,26 @@ router.post(
 router.get("/data", async (req, res, next) => {
   const dataToFetch = JSON.parse(req.query.dataToFetch);
   const response = { success: true };
+  console.log("req.query", req.query);
 
   try {
     for (const item of dataToFetch) {
       if (item === "sections") {
-        const sections = await getSections();
-        response.sections = sections;
+        response.sections = await getSections();
       } else if (item === "subjects") {
-        const subjects = await getSubjects();
-        response.subjects = subjects;
+        response.subjects = await getSubjects();
       } else if (item === "places") {
-        const places = await getPlaces();
-        response.places = places;
+        response.places = await getPlaces();
       } else if (item === "categories") {
-        const categories = await getCategories();
-        response.categories = categories;
+        response.categories = await getCategories();
+      } else if (item === "uploadsFilenames") {
+        response.uploadsFilenames = await getUploadsFilenames();
+      } else if (item === "postsImagesFilenames") {
+        response.postsImagesFilenames = await getPostsImagesFilenames();
       }
     }
+
+    console.log("response", response);
 
     res.json(response);
   } catch {
@@ -241,6 +225,8 @@ router.get(
     } else if (mode === "subjectClass") {
       scopeInQuery.push("subjectClass");
       query = { ...query, section: section, subject: subject };
+    } else if (mode === "global") {
+      scopeInQuery.push("school");
     }
 
     try {
@@ -1604,6 +1590,36 @@ router.delete(
   }
 );
 
+const imageFilter = function (req, file, cb) {
+  if (!file.originalname.match(/\.(jpg|JPG|jpeg|JPEG|png|PNG|gif|GIF)$/)) {
+    return cb(new Error("Only image files are allowed"), false);
+  }
+  cb(null, true);
+};
+
+const userPicStorage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, path.resolve("./client/public/user"));
+  },
+  filename: function (req, file, cb) {
+    cb(null, `${String(req.user._id)}.${getFileExtension(file.originalname)}`);
+  },
+});
+const postsImagesStorage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, path.resolve("./client/public/posts/images"));
+  },
+  filename: function (req, file, cb) {
+    cb(null, file.originalname);
+  },
+});
+
+const uploadPostImages = multer({
+  storage: postsImagesStorage,
+  fileFilter: imageFilter,
+  limits: { fieldSize: 100 * 1024 * 1024 },
+});
+
 router.post(
   "/posts",
   passport.authenticate("admins", {
@@ -1611,8 +1627,29 @@ router.post(
     failureRedirect: "/auth",
   }),
   syncHandler,
+  uploadPostImages.array("images"),
   async (req, res, next) => {
-    const { body, postAs, images, attachments } = req.body;
+    if (req instanceof multer.MulterError) {
+      res.json({ success: false, msg: req.message });
+      return;
+    }
+
+    console.log("req.files", req.files);
+
+    const { body, postAs } = req.body;
+
+    console.log("req.body", req.body);
+
+    let author = {
+      _id: req.user._id,
+      firstName: req.user.firstName,
+      lastName: req.user.lastName,
+      hasProfilePic: req.user.hasProfilePic,
+    };
+
+    if (req.user.ext) {
+      author = { ...author, ext: req.user.ext };
+    }
 
     let doc = {
       body,
@@ -1620,26 +1657,31 @@ router.post(
       postAs,
       likes: [],
       comments: [],
-      author: {
-        _id: req.user._id,
-        firstName: req.user.firstName,
-        lastName: req.user.lastName,
-      },
+      author,
     };
 
-    if (Array.isArray(images) && images.length !== 0) {
-      doc = { ...doc, images };
+    if (req.files && Array.isArray(req.files) && req.files.length !== 0) {
+      const imagesFilenames = req.files.map((obj) => obj.filename);
+      doc = { ...doc, images: imagesFilenames };
+      const db = await connectToDB();
+      const trackCollection = db.collection("track");
+
+      console.log("imagesFilenames", imagesFilenames);
+
+      const insertFilenamesResult = await trackCollection.updateOne(
+        { name: "postsImagesFilenames" },
+        { $push: { value: { $each: imagesFilenames } } }
+      );
+
+      if (!insertFilenamesResult.modifiedCount) {
+        res.json({ success: false, msg: "An error occured" });
+        console.log("Failed to add filenames to be tracked");
+        return;
+      }
     } else {
       doc = { ...doc, images: [] };
     }
-    if (attachments) {
-      doc = { ...doc, attachments };
-    } else {
-      doc = { ...doc, attachments: [] };
-    }
-
-    // res.json({ success: false, msg: "Testing | Halt" });
-    // return;
+    console.log("doc", doc);
 
     try {
       const db = await connectToDB();
@@ -1660,7 +1702,53 @@ router.post(
   }
 );
 
-// const uploadUserProfilePic = uploadUser.single("imageFile");
+router.get("/posts", async (req, res, next) => {
+  let author = req?.query?.author;
+  const previousLastId = req?.query?.previousLastId;
+
+  console.log("req.query", req.query);
+
+  let query = {};
+
+  console.log("query", query);
+
+  if (author && ObjectId.isValid(author)) {
+    author = new ObjectId(author);
+    query = { ...query, postAs: author };
+  }
+
+  if (previousLastId) {
+    query = { ...query, _id: { $lt: new ObjectId(previousLastId) } };
+  }
+
+  console.log("query", query);
+
+  try {
+    const db = await connectToDB();
+    const postsCollection = db.collection(`posts`);
+    const posts = await postsCollection
+      .find(query)
+      .sort({ createdDateTime: -1 })
+      .limit(10)
+      .toArray();
+
+    if (posts) {
+      res.json({
+        success: true,
+        msg: "Posts fetched",
+        posts,
+      });
+    } else {
+      res.json({ success: false, msg: "An error occured" });
+    }
+  } catch (err) {
+    console.log("Error fetching posts");
+    console.error(err);
+    res.json({ succes: false, msg: "Error fetching posts" });
+  }
+});
+
+const uploadUser = multer({ storage: userPicStorage, fileFilter: imageFilter });
 
 router.post(
   "/profile-pic",

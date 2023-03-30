@@ -1,56 +1,214 @@
-import React, { useEffect, useState, lazy, Suspense } from "react";
+import React, { useEffect, useState, lazy, Suspense, useRef } from "react";
 import { useData } from "./contexts/DataContext";
 import Events from "./Events";
 import { useCustomModal } from "./contexts/CustomModalContext";
 import Button from "./Button";
 import Spinner from "./Spinner";
 import Input from "./Input";
+import Loading from "./Loading";
+import Avatar from "./Avatar";
+import axios from "axios";
+import PostCard from "./PostCard";
+import useUpdateEffect from "./hooks/useUpdateEffect";
+import AnnouncementsGlobal from "./AnnouncementsGlobal";
+import Tabs2 from "./Tabs2";
+
+import { TfiAnnouncement } from "react-icons/tfi";
+import { IoCalendar } from "react-icons/io5";
 
 const AddPost = lazy(() => import("./AddPost"));
 
-const Main = () => {
+const tabs = [
+  {
+    value: "announcements",
+    name: (
+      <span className="flex space-x-2 items-center justify-center">
+        <TfiAnnouncement size={22} />
+        <span className="">Announcements</span>
+      </span>
+    ),
+  },
+  {
+    value: "events",
+    name: (
+      <span className="flex space-x-2 items-center justify-center">
+        <IoCalendar size={21} />
+        <span className="">Events</span>
+      </span>
+    ),
+  },
+];
+
+const Home = ({ ...props }) => {
+  const [isAddPostOpen, setIsAddPostOpen] = useState(false);
+  const [canAddPost, setCanAddPost] = useState(false);
+  const [previousLastId, setPreviousLastId] = useState(null);
+  const [loadMore, setLoadMore] = useState(false);
+  const [noMoreItems, setNoMoreItems] = useState(false);
+  const [isPostsReady, setIsPostsReady] = useState(false);
+  const [posts, setPosts] = useState([]);
+  const [initialFetchFinished, setInitialFetchFinished] = useState(false);
+  const [refetchTriggered, setRefetchTriggered] = useState(false);
+  const [tab, setTab] = useState("announcements");
+
+  let noMoreItemsRef = useRef(false);
+
   const { data } = useData();
+  const { setCustomModal } = useCustomModal();
+
+  useEffect(() => {
+    const handleScroll = () => {
+      console.log(
+        "document.documentElement.scrollTop",
+        document.documentElement.scrollTop
+      );
+      console.log(
+        "document.documentElement.clientHeight",
+        document.documentElement.clientHeight
+      );
+      console.log(
+        "document.documentElement.scrollHeight",
+        document.documentElement.scrollHeight
+      );
+
+      console.log(
+        `${
+          document.documentElement.scrollTop +
+          document.documentElement.clientHeight
+        } >= ${document.documentElement.scrollHeight - 500}`
+      );
+      if (
+        !noMoreItemsRef.current &&
+        document.documentElement.scrollTop +
+          document.documentElement.clientHeight >=
+          document.documentElement.scrollHeight - 1000
+      ) {
+        console.log("noMoreItemsRef.current", noMoreItemsRef.current);
+        setLoadMore((prev) => !prev);
+        setRefetchTriggered(true);
+        setTimeout(setRefetchTriggered(false), 2000);
+      }
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  useUpdateEffect(() => {
+    let params = {};
+    if (posts.length !== 0) {
+      params = { ...params, previousLastId };
+    }
+    axios
+      .get("/api/v1/posts", { params: params })
+      .then((res) => {
+        if (res.data.success) {
+          setPosts(posts.concat(res.data.posts));
+          setIsPostsReady(true);
+          setInitialFetchFinished(true);
+          console.log("res.data.posts.length", res.data.posts.length);
+          if (res.data.posts.length < 10) {
+            setNoMoreItems(true);
+            noMoreItemsRef.current = true;
+          } else {
+            setPreviousLastId(res.data.posts[res.data.posts.length - 1]._id);
+          }
+        } else {
+          setToast({ message: res.data.msg, icon: "cross" });
+        }
+      })
+      .catch((err) => {
+        console.log("Error fetching posts");
+        console.error(err);
+      });
+  }, [loadMore]);
+
   useEffect(() => {
     if (data) {
+      if (["admin", "superadmin"].includes(data.user.role)) {
+        setCanAddPost(true);
+      }
     }
   }, [data]);
 
-  const { setCustomModal } = useCustomModal();
-  const [isAddPostOpen, setIsAddPostOpen] = useState(false);
-
   return (
-    <div>
-      {localStorage.getItem("data") && !isAddPostOpen ? (
-        <div className="'">
-          <Input
-            element="input"
-            id="addPost"
-            name="addPost"
-            type="text"
-            onInput={() => {}}
-            size="normalEven"
-            variant="simple"
-            onClick={() => {
-              setIsAddPostOpen(true);
-            }}
-            placeholder="What's up at GARSHS"
-            className="max-w-xs "
-          />
+    <div className={`flex flex-col space-y-5 w-full items-center`}>
+      <div className="w-full bg-white mt-5 shadow-sm flex flex-col items-center max-w-2xl sm:rounded-lg">
+        <Tabs2 options={tabs} state={tab} stateHandler={setTab} className="" />
+        <div className="w-full border-t-[1px] border-gray-300 p-3">
+          {tab === "announcements" ? (
+            <AnnouncementsGlobal bgBehindColor="white" />
+          ) : tab === "events" ? (
+            <Events bgBehindColor="white" showHeader={false} />
+          ) : (
+            ""
+          )}
         </div>
+      </div>
+      {canAddPost ? (
+        <>
+          {localStorage.getItem("data") && !isAddPostOpen ? (
+            <div className="w-full bg-white mt-5 shadow-sm flex space-x-2 items-center px-3 py-1 max-w-2xl sm:rounded-lg">
+              <Avatar user={data.user} />
+              <Input
+                element="input"
+                id="addPost"
+                name="addPost"
+                type="text"
+                variant="onWhite"
+                onInput={() => {}}
+                size="mid"
+                pill={true}
+                onClick={() => {
+                  setIsAddPostOpen(true);
+                }}
+                placeholder={`What's up at GARSHS, ${data.user.firstName}?`}
+              />
+            </div>
+          ) : (
+            <></>
+          )}
+          {isAddPostOpen ? (
+            <Suspense
+              fallback={
+                <div className="flex items-center justify-center w-full h-full mt-5 py-5">
+                  <Spinner />
+                </div>
+              }
+            >
+              <AddPost
+                hideAddPost={() => {
+                  setIsAddPostOpen(false);
+                }}
+                className="mt-5 shadow-sm max-w-2xl"
+              />
+            </Suspense>
+          ) : (
+            <></>
+          )}
+        </>
       ) : (
         <></>
       )}
-      {isAddPostOpen ? (
-        <Suspense fallback={<Spinner />}>
-          <AddPost
-            hideAddPost={() => {
-              setIsAddPostOpen(false);
-            }}
-          />
-        </Suspense>
+
+      {isPostsReady ? (
+        posts.length !== 0 ? (
+          <>
+            {posts.map((post, i) => {
+              return <PostCard post={post} key={i} />;
+            })}
+          </>
+        ) : (
+          <>No posts yet</>
+        )
       ) : (
-        <></>
+        <Spinner />
       )}
+
+      {refetchTriggered && !noMoreItems ? <Spinner /> : <></>}
+
+      {initialFetchFinished && noMoreItems ? <div>No more posts</div> : <></>}
       {/* <Events />
       {/* <ScheduleInput/> */}
       {/* <div>
@@ -130,4 +288,4 @@ const Main = () => {
   );
 };
 
-export default Main;
+export default Home;

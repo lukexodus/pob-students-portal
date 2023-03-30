@@ -205,7 +205,7 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
   return (
     <>
       {isFormReady ? (
-        <>
+        <div className="">
           <h3 className="mb-4 text-xl font-medium text-gray-900 ">Add Item</h3>
           <form className="space-y-6">
             <Input
@@ -392,9 +392,9 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
               Add Item
             </Button>
           </form>
-        </>
+        </div>
       ) : (
-        <Loading />
+        <Loading bgBehindColor="white" />
       )}
     </>
   );

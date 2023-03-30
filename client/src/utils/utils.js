@@ -52,3 +52,19 @@ export function isSameDate(date1, date2) {
     date1.getDate() === date2.getDate()
   );
 }
+
+export function getUniqueFilename(filename, collection) {
+  let count = 0;
+  let newFilename = filename;
+
+  while (collection.includes(newFilename)) {
+    count++;
+    newFilename = filename.replace(/(\.[^/.]+)$/, `_${count}$1`);
+  }
+
+  return newFilename;
+}
+
+export function isValidObjectIdString(str) {
+  return /^[0-9a-fA-F]{24}$/.test(str);
+}
