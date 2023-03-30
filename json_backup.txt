@@ -66,5 +66,89 @@
     {
         "value": "readingAndWriting",
         "name": "Reading & Writing"
+    },
+        {
+        "value": "entrepreneurship",
+        "name": "Entrepreneurship"
+    },
+    {
+        "value": "researchProject",
+        "name": "Research Project"
+    },
+    {
+        "value": "peAndHealth",
+        "name": "PE & Health"
+    },
+    {
+        "value": "21stCenturyLiterature",
+        "name": "21st Century Literature of the Philippines and the World"
+    },
+    {
+        "value": "pagsulatSaFilipinoSaPilingLarang",
+        "name": "Pagsulat sa Filipino sa Piling Larang"
+    },
+    {
+        "value": "businessSimulation",
+        "name": "Business Simulation"
+    },
+    {
+        "value": "businessEthicsAndSocialResponsibility",
+        "name": "Business Ethics and Social Responsibility"
+    },
+    {
+        "value": "businessFinance",
+        "name": "Business Finance"
+    },
+    {
+        "value": "principlesOfMarketing",
+        "name": "Principles of Marketing"
+    },
+    {
+        "value": "fundamentalsOfABM1",
+        "name": "Fundamentals of ABM 1"
+    },
+    {
+        "value": "fundamentalsOfABM2",
+        "name": "Fundamentals of ABM 2"
+    },
+    {
+        "value": "cpar",
+        "name": "Contemporary Philippine Arts from the Regions"
+    },
+    {
+        "value": "mil",
+        "name": "Media and Information Literacy"
+    },
+    {
+        "value": "ucsp",
+        "name": "Understanding Culture, Society, and Politics"
+    },
+    {
+        "value": "pr2",
+        "name": "Practical Research 2"
+    },
+    {
+        "value": "englishForAcademicAndProfessionalPurposes",
+        "name": "English for Academic and Professional Purposes"
+    },
+    {
+        "value": "organizationAndManagement",
+        "name": "Organization and Management"
+    },
+    {
+        "value": "businessMathematics",
+        "name": "Business Mathematics"
+    },
+    {
+        "value": "earthAndLifeScience",
+        "name": "Earth & Life Science"
+    },
+    {
+        "value": "appliedEconomics",
+        "name": "Applied Economics"
+    },
+    {
+        "value": "physicalScience",
+        "name": "Physical Science"
     }
 ]

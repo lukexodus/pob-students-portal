@@ -27,7 +27,7 @@ async function addPlaces() {
     { upsert: true }
   );
 
-  if (!upsertResult.modifiedCount || !upsertResult.upsertedCount) {
+  if (!upsertResult.modifiedCount && !upsertResult.upsertedCount) {
     console.log("No document upserted");
   } else {
     console.log("Places added");

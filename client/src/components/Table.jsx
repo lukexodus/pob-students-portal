@@ -1,47 +1,61 @@
-import React, { memo } from 'react'
+import React, { memo } from "react";
 
-const Table = ({headersList, itemsList, state, stateHandler}) => {
+const Table = ({ headersList, itemsList, state, stateHandler }) => {
   return (
     <div className="relative overflow-x-auto shadow-md sm:rounded-lg">
-    <table className="w-full text-sm text-left text-indigo-100">
+      <table className="w-full text-sm text-left text-indigo-100">
         <thead className="text-xs text-white uppercase bg-blue-500">
-            <tr>
+          <tr>
             {headersList.map((header, i) => (
-                <th key={i} scope="col" className="px-6 py-3">{header}</th>
+              <th key={i} scope="col" className="px-6 py-3">
+                {header}
+              </th>
             ))}
-            </tr>
-        </thead>    
+          </tr>
+        </thead>
         <tbody>
-            {itemsList.map((rowItem, i) => {
-                let rowBackground;
-                if (i % 2 !== 0) {
-                    rowBackground = "bg-blue-500";  
-                } else {
-                    rowBackground = "bg-blue-400";
-                }
-                return <tr key={i} className={`${rowBackground} border-b border-blue-400`}>
-                    {rowItem.map((cell, j) => {
-                        if (j === 0) {
-                            return <th key={j} scope="row" className="px-6 py-4 font-medium text-blue-50 whitespace-nowrap">
-                                {cell}
-                            </th>
-                        } else {
-                            return <td key={j} className="px-6 py-4">
-                                        {cell}
-                                    </td>
-                        }
-                    })}
-                </tr>
-            })}
-
+          {itemsList.map((rowItem, i) => {
+            let rowBackground;
+            if (i % 2 !== 0) {
+              rowBackground = "bg-blue-500";
+            } else {
+              rowBackground = "bg-blue-400";
+            }
+            return (
+              <tr
+                key={i}
+                className={`${rowBackground} border-b border-blue-400`}
+              >
+                {rowItem.map((cell, j) => {
+                  if (j === 0) {
+                    return (
+                      <th
+                        key={j}
+                        scope="row"
+                        className="px-6 py-4 font-medium text-blue-50 whitespace-nowrap"
+                      >
+                        {cell}
+                      </th>
+                    );
+                  } else {
+                    return (
+                      <td key={j} className="px-6 py-4">
+                        {cell}
+                      </td>
+                    );
+                  }
+                })}
+              </tr>
+            );
+          })}
         </tbody>
-    </table>
-</div>
-  )
-}
+      </table>
+    </div>
+  );
+};
 
 Table.defaultProps = {
-    headersList: ['Name', 'Email', 'Section', 'LRN']
-}
+  headersList: ["Select", "Name", "Email", "Section", "LRN"],
+};
 
 export default memo(Table);

@@ -25,7 +25,7 @@ const InventoryHistory = ({ mode, ...props }) => {
         if (res.data.success) {
           setHistoryRecords(historyRecords.concat(res.data.historyRecords));
           setIsHistoryRecordsReady(true);
-          if (res.data.historyRecords.length !== 10) {
+          if (res.data.historyRecords.length < 10) {
             setNoMoreItems(true);
           } else {
             setPreviousLastId(
