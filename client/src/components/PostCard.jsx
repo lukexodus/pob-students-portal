@@ -1,7 +1,6 @@
 import React from "react";
 import Carousel from "./Carousel";
 import Avatar from "./Avatar";
-import { useData } from "./contexts/DataContext";
 import { isValidObjectIdString } from "../utils/utils";
 import Reader from "./Reader";
 
@@ -10,12 +9,10 @@ import { AiOutlineComment } from "react-icons/ai";
 import { RiShareForwardLine } from "react-icons/ri";
 
 const PostCard = ({ post, ...props }) => {
-  console.log("post.body", post.body);
-  console.log("typeof post.body", typeof post.body);
+  console.log("post", post);
 
-  const { data } = useData();
   let userIsTheAuthor = false;
-  if (isValidObjectIdString(post.postAs)) {
+  if (typeof post.postAs === "string" && isValidObjectIdString(post.postAs)) {
     userIsTheAuthor = true;
   }
 
@@ -27,8 +24,8 @@ const PostCard = ({ post, ...props }) => {
   } else {
     src = {
       ext: "png",
-      _id: post.postAs,
-      firstName: post.postAs,
+      _id: post.postAs.short,
+      firstName: post.postAs.long,
       hasProfilePic: true,
     };
     path = "/";
@@ -60,9 +57,11 @@ const PostCard = ({ post, ...props }) => {
           </span>
           <div className="flex flex-col w-full">
             <h5 className="my-0 py-0  w-full font-semibold">
-              {userIsTheAuthor
-                ? `${data.user.firstName} ${data.user.lastName}`
-                : data.map.orgs.find((obj) => obj.value === post.postAs).name}
+              {userIsTheAuthor ? (
+                `${post.author.firstName} ${post.author.lastName}`
+              ) : (
+                <>{post.postAs.long}</>
+              )}
             </h5>
             <div className=" w-full text-xs">{dateString}</div>
           </div>

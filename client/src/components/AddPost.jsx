@@ -65,51 +65,70 @@ const postAs = "Post As";
 
 const postAsOptions = [
   {
-    value: "garshs",
+    value: JSON.stringify({
+      long: "General Artemio Ricarte Senior High School",
+      short: "garshs",
+    }),
     name: "GARSHS",
   },
   {
-    value: "ssg",
+    value: JSON.stringify({ long: "Supreme Student Government", short: "ssg" }),
     name: "SSG",
   },
   {
-    value: "lmsw",
+    value: JSON.stringify({
+      long: "Lupon ng mga Makatang Saludo sa Wika",
+      short: "lmsw",
+    }),
     name: "LMSW",
   },
   {
-    value: "yes-o",
+    value: JSON.stringify({
+      long: "Youth for Environment in Schools Organization",
+      short: "yes-o",
+    }),
     name: "Yes-O",
   },
   {
-    value: "bkd",
+    value: JSON.stringify({ long: "Barkada Kontra Droga", short: "bkd" }),
     name: "BKD",
   },
   {
-    value: "pcc",
+    value: JSON.stringify({ long: "Peer Counselors Club", short: "pcc" }),
     name: "PCC",
   },
   {
-    value: "math",
+    value: JSON.stringify({ long: "Math Club", short: "math" }),
     name: "Math Club",
   },
   {
-    value: "scg",
+    value: JSON.stringify({ long: "Social Chronicles Guild", short: "scg" }),
     name: "SCG",
   },
   {
-    value: "bsc",
+    value: JSON.stringify({ long: "Business Students Circle", short: "bsc" }),
     name: "BSC",
   },
   {
-    value: "hwc",
+    value: JSON.stringify({ long: "Health & Wellness Club", short: "hwc" }),
     name: "HWC",
   },
   {
-    value: "pag",
+    value: JSON.stringify({ long: "Performing Arts Guild", short: "pag" }),
     name: "PAG",
   },
   {
-    value: "its",
+    value: JSON.stringify({
+      long: "Society of Students in English and Literature",
+      short: "sseal",
+    }),
+    name: "SSEAL",
+  },
+  {
+    value: JSON.stringify({
+      long: "Information Technology Society",
+      short: "its",
+    }),
     name: "ITS",
   },
 ];

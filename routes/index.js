@@ -1654,7 +1654,7 @@ router.post(
     let doc = {
       body,
       createdDateTime: DateTime.local().setZone(phTimeZone).toJSDate(),
-      postAs,
+      postAs: JSON.parse(postAs),
       likes: [],
       comments: [],
       author,
