@@ -15,7 +15,7 @@ const AnnouncementsGlobal = ({ bgBehindColor, ...props }) => {
     axios
       .get("/api/v1/announcements", {
         params: {
-          mode: "main",
+          mode: "global",
         },
       })
       .then((res) => {

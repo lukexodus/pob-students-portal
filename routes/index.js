@@ -8,6 +8,7 @@ const {
   getPlaces,
   getStudentsNum,
   getPostsImagesFilenames,
+  getSchoolYear,
 } = require("../lib/services");
 require("dotenv").config();
 const { syncHandler } = require("../lib/middlewares");
@@ -157,9 +158,7 @@ router.post(
 
     try {
       const db = await connectToDB();
-      const announcementCollection = db.collection(
-        `${user.schoolYear}.announcements`
-      );
+      const announcementCollection = db.collection(`announcements`);
       const insertResult = await announcementCollection.insertOne(doc);
 
       if (insertResult.insertedId) {
@@ -174,21 +173,33 @@ router.post(
   }
 );
 
-router.get(
-  "/announcements",
-  passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
-  syncHandler,
-  async (req, res, next) => {
+router.get("/announcements", async (req, res, next) => {
+  try {
     const mode = req.query.mode;
-    const role = req.user.role;
-    const studentSection = req.user?.section;
-    const adviseeSection = req.user?.adviseeSection;
+    const userId = req.query?._id;
+
+    const db = await connectToDB();
+    const usersCollection = db.collection(`users`);
+    let user;
+    if (userId) {
+      user = await usersCollection.findOne({ _id: new ObjectId(userId) });
+    }
+
+    let role;
+    let studentSection;
+    let adviseeSection;
+
+    if (user) {
+      role = user.role;
+      studentSection = user.section;
+      adviseeSection = user.adviseeSection;
+    }
     const section = req.query?.section;
     const subject = req.query?.subject;
     let nonTeaching;
     let userSection;
     if (role === "admin") {
-      nonTeaching = req.user.nonTeaching;
+      nonTeaching = user.nonTeaching;
       userSection = adviseeSection;
     } else if (role === "student") {
       userSection = studentSection;
@@ -229,30 +240,25 @@ router.get(
       scopeInQuery.push("school");
     }
 
-    try {
-      const db = await connectToDB();
-      const announcementsCollection = db.collection(
-        `${req.user.schoolYear}.announcements`
-      );
-      const cursor = announcementsCollection.find(query);
-      const announcements = await cursor.toArray();
+    const announcementsCollection = db.collection(`announcements`);
+    const cursor = announcementsCollection.find(query);
+    const announcements = await cursor.toArray();
 
-      if (announcements) {
-        res.json({
-          success: true,
-          msg: "Announcements fetched",
-          announcements,
-        });
-      } else {
-        res.json({ success: false, msg: "An error occured" });
-      }
-    } catch (err) {
-      console.log("Error fetching announcement");
-      console.error(err);
-      res.json({ succes: false, msg: "Error fetching announcement" });
+    if (announcements) {
+      res.json({
+        success: true,
+        msg: "Announcements fetched",
+        announcements,
+      });
+    } else {
+      res.json({ success: false, msg: "An error occured" });
     }
+  } catch (err) {
+    console.log("Error fetching announcement");
+    console.error(err);
+    res.json({ succes: false, msg: "Error fetching announcement" });
   }
-);
+});
 
 router.delete(
   "/announcements",
@@ -264,9 +270,7 @@ router.delete(
 
     try {
       const db = await connectToDB();
-      const announcementsCollection = db.collection(
-        `${req.user.schoolYear}.announcements`
-      );
+      const announcementsCollection = db.collection(`announcements`);
       const deleteResult = await announcementsCollection.deleteOne({
         _id: new ObjectId(_id),
         "author._id": userId,

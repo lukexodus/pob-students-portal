@@ -12,6 +12,7 @@ import Announcements from "./Announcements";
 import Requirements from "./Requirements";
 import Activities from "./Activities";
 import axios from "axios";
+import useUpdateEffect from "./hooks/useUpdateEffect";
 
 import { FaChalkboardTeacher } from "react-icons/fa";
 
@@ -53,35 +54,38 @@ const SubjectClass = () => {
 
   const navigate = useNavigate();
 
-  useEffect(() => {
-    axios
-      .get("/api/v1/announcements", {
-        params: {
-          mode: "subjectClass",
-          section,
-          subject,
-        },
-      })
-      .then((res) => {
-        if (res.data.success) {
-          setAnnouncements(
-            res.data.announcements.sort((a, b) => {
-              return a.pin === b.pin ? 0 : a.pin ? -1 : 1;
-            })
-          );
-          setIsAnnouncementsReady(true);
-        } else {
-          setToast({
-            message: "Failed to fetch announcements.",
-            icon: "cross",
-          });
-        }
-      })
-      .catch((err) => {
-        console.log("(Fetch announcements) An error occured.");
-        console.error(err);
-      });
-  }, [announcementsRefetch]);
+  useUpdateEffect(() => {
+    if (data) {
+      axios
+        .get("/api/v1/announcements", {
+          params: {
+            mode: "subjectClass",
+            section,
+            subject,
+            _id: data.user._id,
+          },
+        })
+        .then((res) => {
+          if (res.data.success) {
+            setAnnouncements(
+              res.data.announcements.sort((a, b) => {
+                return a.pin === b.pin ? 0 : a.pin ? -1 : 1;
+              })
+            );
+            setIsAnnouncementsReady(true);
+          } else {
+            setToast({
+              message: "Failed to fetch announcements.",
+              icon: "cross",
+            });
+          }
+        })
+        .catch((err) => {
+          console.log("(Fetch announcements) An error occured.");
+          console.error(err);
+        });
+    }
+  }, [announcementsRefetch, data]);
 
   useEffect(() => {
     if (data) {
