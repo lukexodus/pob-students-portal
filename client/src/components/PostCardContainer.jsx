@@ -47,7 +47,7 @@ const PostCardContainer = ({
   return (
     <PostCard
       post={postDoc}
-      key={postDoc}
+      key={i}
       setPostsRefetch={setPostsRefetch}
       // setPostRefetch={setPostRefetch}
       setPostsRefetchAfterModification={setPostsRefetchAfterModification}

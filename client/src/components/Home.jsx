@@ -10,6 +10,7 @@ import PostCardContainer from "./PostCardContainer";
 import AnnouncementsGlobal from "./AnnouncementsGlobal";
 import Tabs2 from "./Tabs2";
 import ScrollToTopButton from "./ScrollToTopButton";
+import OrgButton from "./OrgButton";
 
 import { TfiAnnouncement } from "react-icons/tfi";
 import { IoCalendar } from "react-icons/io5";
@@ -67,7 +68,6 @@ const Home = ({ ...props }) => {
 
   useEffect(() => {
     const handleScroll = () => {
-      // console.log(window.pageYOffset);
       if (
         !noMoreItemsRef.current &&
         skipFirstLoadMore.current === false &&
@@ -87,7 +87,6 @@ const Home = ({ ...props }) => {
   }, []);
 
   useUpdateEffect(() => {
-    console.log("author change", author);
     if (isPostsReady && orgPostsCount.length !== 0 && author) {
       document.title = `GARSHS Portal | ${
         orgPostsCount.find((obj) => obj.name.short === author).name.long
@@ -102,9 +101,7 @@ const Home = ({ ...props }) => {
 
   useUpdateEffect(() => {
     if (initialFetchFinished) {
-      console.log("posts refetch after modification");
       setPosts([]);
-      setPreviousLastId(null);
       setPostsRefetch((prev) => !prev);
     }
   }, [postsRefetchAfterModification]);
@@ -113,7 +110,6 @@ const Home = ({ ...props }) => {
 
   useEffect(() => {
     if (getPostsEffectRan.current === true || NODE_ENV !== "development") {
-      console.log("post refetch triggered");
       let params = {};
       if (posts.length !== 0 && initialFetchFinished) {
         params = { ...params, previousLastId };
@@ -126,10 +122,8 @@ const Home = ({ ...props }) => {
         .then((res) => {
           if (res.data.success) {
             if (author) {
-              console.log("specific post");
               setPosts([...res.data.posts]);
             } else {
-              console.log("all post");
               setPosts([...posts.concat(res.data.posts)]);
             }
             setOrgPostsCount(res.data.orgPostsCount);
@@ -140,8 +134,9 @@ const Home = ({ ...props }) => {
               setNoMoreItems(true);
               noMoreItemsRef.current = true;
             } else {
-              setPreviousLastId(res.data.posts[res.data.posts.length - 1]._id);
+              noMoreItemsRef.current = false;
             }
+            setPreviousLastId(res.data.posts[res.data.posts.length - 1]._id);
           } else {
             setToast({ message: res.data.msg, icon: "cross" });
           }
@@ -204,30 +199,16 @@ const Home = ({ ...props }) => {
             {orgPostsCount
               .sort((a, b) => b.count - a.count)
               .map((orgPostCount, i) => (
-                <span
-                  className="flex-none self-start w-20 truncate space-y-2 flex flex-col items-center justify-center cursor-pointer"
-                  onClick={() => setAuthor(orgPostCount.name.short)}
-                  title={orgPostCount.name.long}
-                >
-                  <span className="p-[0.2rem] bg-gradient-to-r hover:bg-gradient-to-l from-indigo-600 to-sky-400 rounded-full flex items-center justify-center">
-                    <span className="p-[0.2rem] bg-white rounded-full flex items-center justify-center">
-                      <Avatar
-                        user={{
-                          ext: "png",
-                          _id: orgPostCount.name.short,
-                          firstName: orgPostCount.name.long,
-                          hasProfilePic: true,
-                        }}
-                        path="/"
-                        size={8}
-                      />
-                    </span>
-                  </span>
-
-                  <span className="w-16 text-xs truncate">
-                    {orgPostCount.name.long}
-                  </span>
-                </span>
+                <OrgButton
+                  author={author}
+                  setAuthor={setAuthor}
+                  orgPostCount={orgPostCount}
+                  mode="compact"
+                  i={i}
+                  setPostsRefetchAfterModification={
+                    setPostsRefetchAfterModification
+                  }
+                />
               ))}
           </div>
         ) : (
@@ -331,30 +312,16 @@ const Home = ({ ...props }) => {
           {orgPostsCount
             .sort((a, b) => b.count - a.count)
             .map((orgPostCount, i) => (
-              <span
-                className={`p-[0.3rem] flex space-x-2 items-center justify-start cursor-pointer rounded-full hover:bg-gray-200 ${
-                  author && author === orgPostCount.name.short
-                    ? "bg-gray-200"
-                    : ""
-                }`}
-                onClick={() => setAuthor(orgPostCount.name.short)}
-                title={orgPostCount.name.long}
-              >
-                <Avatar
-                  user={{
-                    ext: "png",
-                    _id: orgPostCount.name.short,
-                    firstName: orgPostCount.name.long,
-                    hasProfilePic: true,
-                  }}
-                  path="/"
-                  size={5}
-                />
-
-                <span className="text-xs xl:text-sm truncate font-medium">
-                  {orgPostCount.name.long}
-                </span>
-              </span>
+              <OrgButton
+                author={author}
+                setAuthor={setAuthor}
+                orgPostCount={orgPostCount}
+                mode="extended"
+                setPostsRefetchAfterModification={
+                  setPostsRefetchAfterModification
+                }
+                i={i}
+              />
             ))}
         </div>
       ) : (
