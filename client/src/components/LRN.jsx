@@ -25,6 +25,7 @@ const validateInput = (LRNsStr) => {
 };
 
 const LRN = (props) => {
+  document.title = `LRNs`;
   const [LRNs, setLRNs] = useState([]);
   const [postSucess, setPostSuccess] = useState(false);
   const [isDataReady, setIsDataReady] = useState(false);

@@ -129,7 +129,7 @@ Header.defaultProps = {
           <span className="w-[1.95rem] h-[1.95rem] md:w-[1.5rem] md:h-[1.5rem] flex items-center justify-center">
             <HiInformationCircle size={40} />
           </span>
-          <span className="hidden md:block">ABOUT</span>
+          <span className="hidden md:block text-[1.15rem]">ABOUT</span>
         </span>
       ),
       link: "/about",
@@ -140,7 +140,7 @@ Header.defaultProps = {
           <span className="w-7 h-7 md:w-[1.4rem] md:h-[1.4rem] flex items-center justify-center">
             <RiContactsFill size={40} />
           </span>
-          <span className="hidden md:block">CONTACT</span>
+          <span className="hidden md:block text-[1.15rem]">CONTACT</span>
         </span>
       ),
       link: "/contact",

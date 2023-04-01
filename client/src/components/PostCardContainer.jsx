@@ -5,7 +5,13 @@ import useUpdateEffect from "./hooks/useUpdateEffect";
 import { useToast } from "./contexts/ToastContext";
 import { NODE_ENV } from "../config/config";
 
-const PostCardContainer = ({ post, i, setPostsRefetch, ...props }) => {
+const PostCardContainer = ({
+  post,
+  i,
+  setPostsRefetch,
+  setIsRefetchingPost,
+  ...props
+}) => {
   const [postRefetch, setPostRefetch] = useState(null);
   const [postDoc, setPost] = useState(post);
   const [isRefetchedPostReady, setIsRefetchedPostReady] = useState(true);
@@ -46,6 +52,7 @@ const PostCardContainer = ({ post, i, setPostsRefetch, ...props }) => {
       setPostsRefetch={setPostsRefetch}
       setPostRefetch={setPostRefetch}
       isRefetchedPostReady={isRefetchedPostReady}
+      setIsRefetchingPost={setIsRefetchingPost}
     />
   );
 };

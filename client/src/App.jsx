@@ -76,6 +76,8 @@ axios.interceptors.response.use(
   }
 );
 
+document.title = "GARSHS | Quality is our Mandate";
+
 const App = () => {
   return (
     <>

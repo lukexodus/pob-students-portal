@@ -8,6 +8,7 @@ import InventoryItem from "./InventoryItem";
 import NotFound from "./svgs/NotFound";
 
 const Scan = () => {
+  document.title = `Scan QR Code`;
   const [lastScannedCode, setLastScannedCode] = useState("");
   const { setToast } = useToast();
   const [itemFound, setItemFound] = useState(false);

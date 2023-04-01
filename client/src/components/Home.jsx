@@ -2,14 +2,11 @@ import React, { useEffect, useState, lazy, Suspense, useRef } from "react";
 import { useData } from "./contexts/DataContext";
 import Events from "./Events";
 import { useCustomModal } from "./contexts/CustomModalContext";
-import Button from "./Button";
 import Spinner from "./Spinner";
 import Input from "./Input";
-import Loading from "./Loading";
 import Avatar from "./Avatar";
 import axios from "axios";
 import PostCardContainer from "./PostCardContainer";
-import useUpdateEffect from "./hooks/useUpdateEffect";
 import AnnouncementsGlobal from "./AnnouncementsGlobal";
 import Tabs2 from "./Tabs2";
 import ScrollToTopButton from "./ScrollToTopButton";
@@ -17,6 +14,7 @@ import ScrollToTopButton from "./ScrollToTopButton";
 import { TfiAnnouncement } from "react-icons/tfi";
 import { IoCalendar } from "react-icons/io5";
 import { NODE_ENV } from "../config/config";
+import useUpdateEffect from "./hooks/useUpdateEffect";
 
 const AddPost = lazy(() => import("./AddPost"));
 
@@ -42,6 +40,7 @@ const tabs = [
 ];
 
 const Home = ({ ...props }) => {
+  // document.title = "GARSHS Portal | Home";
   const [isAddPostOpen, setIsAddPostOpen] = useState(false);
   const [canAddPost, setCanAddPost] = useState(false);
   const [previousLastId, setPreviousLastId] = useState(null);
@@ -49,44 +48,32 @@ const Home = ({ ...props }) => {
   const [noMoreItems, setNoMoreItems] = useState(false);
   const [isPostsReady, setIsPostsReady] = useState(false);
   const [posts, setPosts] = useState([]);
+  const [orgPostsCount, setOrgPostsCount] = useState([]);
   const [initialFetchFinished, setInitialFetchFinished] = useState(false);
   const [refetchTriggered, setRefetchTriggered] = useState(false);
   const [tab, setTab] = useState("announcements");
   const [postsRefetch, setPostsRefetch] = useState(false);
+  const [isRefetchingPost, setIsRefetchingPost] = useState(false);
+  const [author, setAuthor] = useState(null);
 
   let noMoreItemsRef = useRef(false);
+  let skipFirstLoadMore = useRef(true);
 
   const { data } = useData();
   const { setCustomModal } = useCustomModal();
 
+  const offset = 1000;
+
   useEffect(() => {
     const handleScroll = () => {
-      // console.log(
-      //   "document.documentElement.scrollTop",
-      //   document.documentElement.scrollTop
-      // );
-      // console.log(
-      //   "document.documentElement.clientHeight",
-      //   document.documentElement.clientHeight
-      // );
-      // console.log(
-      //   "document.documentElement.scrollHeight",
-      //   document.documentElement.scrollHeight
-      // );
-
-      // console.log(
-      //   `${
-      //     document.documentElement.scrollTop +
-      //     document.documentElement.clientHeight
-      //   } >= ${document.documentElement.scrollHeight - 500}`
-      // );
+      // console.log(window.pageYOffset);
       if (
         !noMoreItemsRef.current &&
+        skipFirstLoadMore.current === false &&
         document.documentElement.scrollTop +
           document.documentElement.clientHeight >=
-          document.documentElement.scrollHeight - 1000
+          document.documentElement.scrollHeight - offset
       ) {
-        // console.log("noMoreItemsRef.current", noMoreItemsRef.current);
         setLoadMore((prev) => !prev);
         setRefetchTriggered(true);
         setTimeout(setRefetchTriggered(false), 2000);
@@ -98,22 +85,44 @@ const Home = ({ ...props }) => {
     };
   }, []);
 
+  useUpdateEffect(() => {
+    console.log("author", author);
+    if (isPostsReady && orgPostsCount.length !== 0 && author) {
+      document.title = `GARSHS Portal | ${
+        orgPostsCount.find((obj) => obj.name.short === author).name.long
+      }`;
+    }
+  }, [author]);
+
   const getPostsEffectRan = useRef(false);
 
-  useUpdateEffect(() => {
-    if (getPostsEffectRan.current === true || NODE_ENV === "development") {
+  useEffect(() => {
+    if (getPostsEffectRan.current === true || NODE_ENV !== "development") {
       let params = {};
-      if (posts.length !== 0) {
+      if (posts.length !== 0 && initialFetchFinished) {
         params = { ...params, previousLastId };
+      }
+      if (author) {
+        params = { ...params, author };
       }
       axios
         .get("/api/v1/posts", { params: params })
         .then((res) => {
           if (res.data.success) {
-            setPosts(posts.concat(res.data.posts));
+            if (isRefetchingPost) {
+              setIsRefetchingPost(false);
+            }
+            if (author) {
+              console.log("specific post");
+              setPosts(res.data.posts.slice());
+            } else {
+              console.log("all post");
+              setPosts(posts.concat(res.data.posts));
+            }
+            setOrgPostsCount(res.data.orgPostsCount);
             setIsPostsReady(true);
             setInitialFetchFinished(true);
-            console.log("res.data.posts.length", res.data.posts.length);
+            skipFirstLoadMore.current = false;
             if (res.data.posts.length < 10) {
               setNoMoreItems(true);
               noMoreItemsRef.current = true;
@@ -132,32 +141,7 @@ const Home = ({ ...props }) => {
     return () => {
       getPostsEffectRan.current = true;
     };
-  }, [loadMore]);
-
-  useUpdateEffect(() => {
-    setIsPostsReady(false);
-    axios
-      .get("/api/v1/posts", { params: {} })
-      .then((res) => {
-        if (res.data.success) {
-          setPosts(res.data.posts);
-          setIsPostsReady(true);
-          setInitialFetchFinished(true);
-          if (res.data.posts.length < 10) {
-            setNoMoreItems(true);
-            noMoreItemsRef.current = true;
-          } else {
-            setPreviousLastId(res.data.posts[res.data.posts.length - 1]._id);
-          }
-        } else {
-          setToast({ message: res.data.msg, icon: "cross" });
-        }
-      })
-      .catch((err) => {
-        console.log("Error refetching posts");
-        console.error(err);
-      });
-  }, [postsRefetch]);
+  }, [loadMore, postsRefetch, author]);
 
   useEffect(() => {
     if (data) {
@@ -167,175 +151,184 @@ const Home = ({ ...props }) => {
     }
   }, [data]);
 
-  useUpdateEffect(() => {
-    console.log("posts", posts);
+  useEffect(() => {
+    console.log(
+      "posts",
+      posts.map((post) => post.postAs)
+    );
   }, [posts]);
 
   return (
-    <div className={`flex flex-col space-y-5 w-full items-center`}>
-      {/* <ScrollToTopButton /> */}
-      <div className="w-full bg-white mt-5 shadow-sm flex flex-col items-center max-w-2xl sm:rounded-lg">
-        <Tabs2 options={tabs} state={tab} stateHandler={setTab} className="" />
-        <div className="w-full border-t-[1px] border-gray-300 p-3">
-          {tab === "announcements" ? (
-            <AnnouncementsGlobal bgBehindColor="white" />
-          ) : tab === "events" ? (
-            <Events bgBehindColor="white" showHeader={false} />
-          ) : (
-            ""
-          )}
-        </div>
+    <div className="lg:grid lg:grid-cols-3 lg:gap-8 2xl:grid-cols-4">
+      <div className="2xl:col-span-1 hidden 2xl:flex 2xl:flex-col 2xl:space-y-3 2xl:pl-6 2xl:pt-4 fixed left-0 max-h-screen overflow-y-auto w-1/4 divide-y-[1px] divide-gray-300">
+        <Events bgBehindColor="white" showHeader={false} />
+        <AnnouncementsGlobal bgBehindColor="white" className="pt-6" />
       </div>
-      {canAddPost ? (
-        <>
-          {localStorage.getItem("data") && !isAddPostOpen ? (
-            <div className="w-full bg-white mt-5 shadow-sm flex space-x-2 items-center px-3 py-1 max-w-2xl sm:rounded-lg">
-              <Avatar user={data.user} />
-              <Input
-                element="input"
-                id="addPost"
-                name="addPost"
-                type="text"
-                variant="onWhite"
-                onInput={() => {}}
-                size="mid"
-                pill={true}
-                onClick={() => {
-                  setIsAddPostOpen(true);
-                }}
-                className="cursor-pointer hover:bg-gray-200"
-                placeholder={`What's up at GARSHS, ${data.user.firstName}?`}
-              />
-            </div>
-          ) : (
-            <></>
-          )}
-          {isAddPostOpen ? (
-            <Suspense
-              fallback={
-                <div className="flex items-center justify-center w-full h-full mt-5 py-5">
-                  <Spinner />
-                </div>
-              }
-            >
-              <AddPost
-                hideAddPost={() => {
-                  setIsAddPostOpen(false);
-                }}
-                className="mt-5 shadow-sm max-w-2xl"
-                setPostsRefetch={setPostsRefetch}
-              />
-            </Suspense>
-          ) : (
-            <></>
-          )}
-        </>
-      ) : (
-        <></>
-      )}
+      <div
+        className={`flex flex-col space-y-5 w-full items-center overflow-x-hidden max-w-2xl lg:max-w-[39rem] 2xl:max-w-3xl self-center mx-auto lg:col-span-2 lg:pl-2 2xl:pl-3 3xl:pl-5 2xl:col-start-2`}
+      >
+        <div className="w-full bg-white mt-5 shadow-sm flex flex-col items-center max-w-2xl sm:rounded-lg 2xl:hidden">
+          <Tabs2
+            options={tabs}
+            state={tab}
+            stateHandler={setTab}
+            className=""
+          />
+          <div className="w-full border-t-[1px] border-gray-300 p-3">
+            {tab === "announcements" ? (
+              <AnnouncementsGlobal bgBehindColor="white" />
+            ) : tab === "events" ? (
+              <Events bgBehindColor="white" showHeader={false} />
+            ) : (
+              ""
+            )}
+          </div>
+        </div>
+        {isPostsReady ? (
+          <div className="bg-white shadow-sm max-w-2xl sm:rounded-lg flex space-x-5 overflow-x-auto px-5 py-3 self-start lg:hidden">
+            {orgPostsCount
+              .sort((a, b) => b.count - a.count)
+              .map((orgPostCount, i) => (
+                <span
+                  className="flex-none self-start w-20 truncate space-y-2 flex flex-col items-center justify-center cursor-pointer"
+                  onClick={() => setAuthor(orgPostCount.name.short)}
+                  title={orgPostCount.name.long}
+                >
+                  <span className="p-[0.2rem] bg-gradient-to-r hover:bg-gradient-to-l from-indigo-600 to-sky-400 rounded-full flex items-center justify-center">
+                    <span className="p-[0.2rem] bg-white rounded-full flex items-center justify-center">
+                      <Avatar
+                        user={{
+                          ext: "png",
+                          _id: orgPostCount.name.short,
+                          firstName: orgPostCount.name.long,
+                          hasProfilePic: true,
+                        }}
+                        path="/"
+                        size={8}
+                      />
+                    </span>
+                  </span>
 
-      {isPostsReady ? (
-        posts.length !== 0 ? (
+                  <span className="w-16 text-xs truncate">
+                    {orgPostCount.name.long}
+                  </span>
+                </span>
+              ))}
+          </div>
+        ) : (
+          <></>
+        )}
+        {canAddPost && isPostsReady ? (
           <>
-            {posts.map((post, i) => {
-              return (
-                <PostCardContainer
-                  post={post}
-                  i={i}
+            {localStorage.getItem("data") && !isAddPostOpen ? (
+              <div className="w-full bg-white mt-5 shadow-sm flex space-x-2 items-center px-3 py-1 max-w-2xl sm:rounded-lg">
+                <Avatar user={data.user} />
+                <Input
+                  element="input"
+                  id="addPost"
+                  name="addPost"
+                  type="text"
+                  variant="onWhite"
+                  onInput={() => {}}
+                  size="mid"
+                  pill={true}
+                  onClick={() => {
+                    setIsAddPostOpen(true);
+                  }}
+                  className="cursor-pointer hover:bg-gray-200"
+                  placeholder={`What's up at GARSHS, ${data.user.firstName}?`}
+                />
+              </div>
+            ) : (
+              <></>
+            )}
+            {isAddPostOpen ? (
+              <Suspense
+                fallback={
+                  <div className="flex items-center justify-center w-full h-full mt-5 py-5">
+                    <Spinner />
+                  </div>
+                }
+              >
+                <AddPost
+                  hideAddPost={() => {
+                    setIsAddPostOpen(false);
+                  }}
+                  className="mt-5 shadow-sm max-w-2xl"
                   setPostsRefetch={setPostsRefetch}
                 />
-              );
-            })}
+              </Suspense>
+            ) : (
+              <></>
+            )}
           </>
         ) : (
-          <>No posts yet</>
-        )
-      ) : (
-        <Spinner />
-      )}
+          <></>
+        )}
 
-      {refetchTriggered && !noMoreItems ? <Spinner /> : <></>}
+        {isPostsReady ? (
+          posts.length !== 0 ? (
+            <>
+              {posts.map((post, i) => {
+                return (
+                  <PostCardContainer
+                    post={post}
+                    i={i}
+                    setPostsRefetch={setPostsRefetch}
+                    setIsRefetchingPost={setIsRefetchingPost}
+                  />
+                );
+              })}
+            </>
+          ) : (
+            <span className="mt-5 font-light text-sm">No posts yet :(</span>
+          )
+        ) : (
+          <Spinner />
+        )}
 
-      {initialFetchFinished && noMoreItems ? (
-        <div>You've reached the end!</div>
+        {refetchTriggered && !noMoreItems ? <Spinner /> : <></>}
+
+        {initialFetchFinished && noMoreItems ? (
+          <span className="mt-5 font-light text-sm">
+            You've reached the end!
+          </span>
+        ) : (
+          <></>
+        )}
+        <ScrollToTopButton className="fixed bottom-5 right-5" />
+      </div>
+
+      {isPostsReady ? (
+        <div className="overflow-x-auto px-5 hidden lg:flex lg:flex-col lg:space-y-3 h-screen py-7 pr-6 lg:col-span-1 fixed right-0 max-h-screen overflow-y-auto">
+          {orgPostsCount
+            .sort((a, b) => b.count - a.count)
+            .map((orgPostCount, i) => (
+              <span
+                className="p-[0.3rem] flex space-x-2 items-center justify-start cursor-pointer rounded-full hover:bg-gray-200"
+                onClick={() => setAuthor(orgPostCount.name.short)}
+                title={orgPostCount.name.long}
+              >
+                <Avatar
+                  user={{
+                    ext: "png",
+                    _id: orgPostCount.name.short,
+                    firstName: orgPostCount.name.long,
+                    hasProfilePic: true,
+                  }}
+                  path="/"
+                  size={5}
+                />
+
+                <span className="text-xs xl:text-sm truncate font-medium">
+                  {orgPostCount.name.long}
+                </span>
+              </span>
+            ))}
+        </div>
       ) : (
         <></>
       )}
-      {/* <Events />
-      {/* <ScheduleInput/> */}
-      {/* <div>
-        <p>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-          eiusmod tempor incididunt ut labore et dolore magna aliqua. Enim nunc
-          faucibus a pellentesque sit amet porttitor eget. Et egestas quis ipsum
-          suspendisse ultrices gravida dictum fusce. Ullamcorper morbi tincidunt
-          ornare massa eget egestas. Duis convallis convallis tellus id. Est
-          ultricies integer quis auctor elit sed vulputate. Morbi leo urna
-          molestie at elementum. Nunc id cursus metus aliquam. Adipiscing
-          tristique risus nec feugiat in. Sed faucibus turpis in eu. Erat
-          imperdiet sed euismod nisi.
-        </p>
-        <br />
-        <p>
-          Egestas dui id ornare arcu. Feugiat scelerisque varius morbi enim.
-          Semper eget duis at tellus at urna. Sed egestas egestas fringilla
-          phasellus faucibus scelerisque eleifend donec. Ac tortor vitae purus
-          faucibus ornare suspendisse sed nisi. Ut sem viverra aliquet eget sit
-          amet tellus cras adipiscing. Ac tortor dignissim convallis aenean et
-          tortor at risus. Fermentum et sollicitudin ac orci phasellus egestas
-          tellus rutrum. Tristique senectus et netus et. Tortor condimentum
-          lacinia quis vel eros donec ac odio tempor. Vestibulum lectus mauris
-          ultrices eros in cursus turpis massa tincidunt. Nulla facilisi nullam
-          vehicula ipsum a arcu cursus vitae. Arcu dictum varius duis at
-          consectetur lorem donec massa.
-        </p>
-        <br />
-        <p>
-          Eu scelerisque felis imperdiet proin fermentum leo. Erat imperdiet sed
-          euismod nisi porta lorem mollis aliquam. In hac habitasse platea
-          dictumst vestibulum rhoncus. Tempus quam pellentesque nec nam. Lectus
-          nulla at volutpat diam ut venenatis tellus. Vestibulum lorem sed risus
-          ultricies tristique nulla aliquet enim tortor. Enim ut tellus
-          elementum sagittis vitae et leo duis ut. Augue interdum velit euismod
-          in pellentesque massa placerat duis ultricies. Amet consectetur
-          adipiscing elit duis tristique sollicitudin nibh sit amet. Mauris in
-          aliquam sem fringilla. Urna et pharetra pharetra massa massa ultricies
-          mi quis. Donec ultrices tincidunt arcu non sodales neque sodales.
-        </p>
-        <br />
-        <p>
-          Turpis massa tincidunt dui ut ornare lectus sit amet. Arcu bibendum at
-          varius vel pharetra vel turpis nunc. Urna porttitor rhoncus dolor
-          purus non enim praesent elementum. Neque laoreet suspendisse interdum
-          consectetur. Nisl nisi scelerisque eu ultrices vitae auctor. Tellus at
-          urna condimentum mattis pellentesque id. Massa sed elementum tempus
-          egestas. Pharetra pharetra massa massa ultricies. Quis ipsum
-          suspendisse ultrices gravida. Hendrerit gravida rutrum quisque non
-          tellus orci ac auctor augue. Nibh cras pulvinar mattis nunc sed. In
-          nulla posuere sollicitudin aliquam ultrices sagittis orci a
-          scelerisque. Ac turpis egestas sed tempus urna et pharetra pharetra
-          massa. Mauris vitae ultricies leo integer malesuada nunc. Rhoncus est
-          pellentesque elit ullamcorper dignissim cras tincidunt lobortis
-          feugiat.
-        </p>
-        <br />
-        <p>
-          Vulputate eu scelerisque felis imperdiet proin fermentum leo vel orci.
-          Pharetra pharetra massa massa ultricies mi quis hendrerit. Nisi quis
-          eleifend quam adipiscing vitae proin sagittis. Eu lobortis elementum
-          nibh tellus. Ornare lectus sit amet est placerat in egestas erat.
-          Interdum consectetur libero id faucibus nisl tincidunt eget nullam
-          non. Donec pretium vulputate sapien nec sagittis aliquam malesuada
-          bibendum arcu. Lacus suspendisse faucibus interdum posuere lorem. Eget
-          mauris pharetra et ultrices neque ornare aenean euismod. Euismod
-          elementum nisi quis eleifend quam adipiscing vitae proin. Amet mauris
-          commodo quis imperdiet massa tincidunt nunc. Blandit cursus risus at
-          ultrices. Elit sed vulputate mi sit amet. Orci dapibus ultrices in
-          iaculis nunc. Nisl purus in mollis nunc sed. Vestibulum morbi blandit
-          cursus risus.
-        </p>
-        <br />
-      </div> */}
     </div>
   );
 };

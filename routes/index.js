@@ -1743,9 +1743,13 @@ router.get("/posts", async (req, res, next) => {
 
   let query = {};
 
-  if (author && ObjectId.isValid(author)) {
-    author = new ObjectId(author);
-    query = { ...query, postAs: author };
+  if (author) {
+    if (ObjectId.isValid(author)) {
+      author = new ObjectId(author);
+      query = { ...query, postAs: author };
+    } else {
+      query = { ...query, "postAs.short": author };
+    }
   }
 
   if (previousLastId) {
@@ -1761,11 +1765,22 @@ router.get("/posts", async (req, res, next) => {
       .limit(10)
       .toArray();
 
+    const trackCollection = db.collection(`track`);
+    const orgPostsCount = await trackCollection.findOne(
+      { name: "orgsPostsCount" },
+      { projection: { value: 1, _id: 0 } }
+    );
+
     if (posts) {
+      console.log(
+        "posts",
+        posts.map((post) => post.postAs.short)
+      );
       res.json({
         success: true,
         msg: "Posts fetched",
         posts,
+        orgPostsCount: orgPostsCount.value,
       });
     } else {
       res.json({ success: false, msg: "An error occured" });

@@ -21,6 +21,22 @@ const Main = () => {
 
   useUpdateEffect(() => {
     if (data) {
+      if (data.user.role === "student") {
+        document.title = `Dashboard | ${
+          data.map.sections.find((obj) => obj.value === data.user.section).name
+        }`;
+      } else if (
+        data.user.role === "admin" &&
+        data.user.nonTeaching === false &&
+        data.user.adviseeSection
+      ) {
+        document.title = `Dashboard | ${
+          data.map.sections.find(
+            (obj) => obj.value === data.user.adviseeSection
+          ).name
+        }`;
+      }
+
       axios
         .get("/api/v1/announcements", {
           params: {

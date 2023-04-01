@@ -11,7 +11,7 @@ const Layout = ({ children }) => {
   const mainClassName = "w-full";
 
   return (
-    <div className="max-w-full min-h-screen">
+    <div className="max-w-full min-h-screen relative">
       {location.pathname.startsWith("/dashboard") ? "" : <Header />}
 
       {location.pathname.startsWith("/dashboard") ? (

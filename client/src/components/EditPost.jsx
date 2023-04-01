@@ -231,6 +231,7 @@ const EditPost = ({ post, setMode, setPostRefetch, ...props }) => {
           setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
           setMode("view");
           setPostRefetch((prev) => !prev);
+          setIsRefetchingPost(true);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }

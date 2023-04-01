@@ -26,6 +26,7 @@ const PostCard = ({
   i,
   setPostsRefetch,
   isRefetchedPostReady,
+  setIsRefetchingPost,
   setPostRefetch,
   ...props
 }) => {
@@ -187,6 +188,7 @@ const PostCard = ({
           post={post}
           setPostRefetch={setPostRefetch}
           setMode={setMode}
+          setIsRefetchingPost={setIsRefetchingPost}
         />
       ) : (
         <>

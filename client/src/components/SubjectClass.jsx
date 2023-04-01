@@ -89,6 +89,18 @@ const SubjectClass = () => {
 
   useEffect(() => {
     if (data) {
+      if (data.user.role === "student") {
+        document.title = `${
+          data.map.subjects.find((obj) => obj.value === subject).name
+        }`;
+      } else if (
+        data.user.role === "admin" &&
+        data.user.nonTeaching === false
+      ) {
+        document.title = `${
+          data.map.sections.find((obj) => obj.value === section).name
+        } | ${data.map.subjects.find((obj) => obj.value === subject).name}`;
+      }
       if (data.user.role === "admin") {
         setRequirementsTab("incomplete");
       } else if (data.user.role === "student") {
@@ -182,13 +194,12 @@ const SubjectClass = () => {
 
   const getActivitiesEffectRan = useRef(false);
 
-  useUpdateEffect(() => {
-    // activitiesTab, data, startActivitiesRefetch
+  useEffect(() => {
     console.log("activitiesTab", activitiesTab);
     console.log("data", data);
     console.log("startActivitiesRefetch", startActivitiesRefetch);
     console.log("         ");
-    if (getActivitiesEffectRan.current === true || NODE_ENV === "development") {
+    if (getActivitiesEffectRan.current === true || NODE_ENV !== "development") {
       if (data) {
         if (activitiesTab === "upcoming" && upcomingActivities) {
           setActivities(upcomingActivities);

@@ -8,6 +8,7 @@ import UserCard from "./UserCard";
 import { usePopupModal } from "./contexts/PopupModalContext";
 
 const Requests = () => {
+  document.title = `Account Requests`;
   const [accountRequests, setAccountRequests] = useState([]);
   const [isDataReady, setIsDataReady] = useState(false);
   const [isLocalDataReady, setIsLocalDataReady] = useState(false);

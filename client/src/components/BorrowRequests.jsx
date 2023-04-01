@@ -8,6 +8,7 @@ import axios from "axios";
 import InventoryHistory from "./InventoryHistory";
 
 const BorrowRequests = ({ ...props }) => {
+  document.title = `Borrow Requests`;
   const { setToast } = useToast();
 
   const [isListReady, setIsListReady] = useState(false);

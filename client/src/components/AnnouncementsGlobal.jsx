@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
 import { useToast } from "./contexts/ToastContext";
 import Spinner from "./Spinner";
 import Announcement from "./Announcement";
+import { NODE_ENV } from "../config/config";
 
 const AnnouncementsGlobal = ({ bgBehindColor, ...props }) => {
   const { setToast } = useToast();
@@ -11,36 +12,47 @@ const AnnouncementsGlobal = ({ bgBehindColor, ...props }) => {
   const [refetch, setRefetch] = useState(false);
   const [announcementsSeeAll, setAnnouncementsSeeAll] = useState(false);
 
+  const getAnnouncementsEffectRan = useRef(false);
+
   useEffect(() => {
-    axios
-      .get("/api/v1/announcements", {
-        params: {
-          mode: "global",
-        },
-      })
-      .then((res) => {
-        if (res.data.success) {
-          setAnnouncements(
-            res.data.announcements.sort((a, b) => {
-              return a.pin === b.pin ? 0 : a.pin ? -1 : 1;
-            })
-          );
-          setIsAnnouncementsReady(true);
-        } else {
-          setToast({
-            message: "Failed to fetch announcements.",
-            icon: "cross",
-          });
-        }
-      })
-      .catch((err) => {
-        console.log("(Fetch announcements) An error occured.");
-        console.error(err);
-      });
+    if (
+      getAnnouncementsEffectRan.current === true ||
+      NODE_ENV !== "development"
+    ) {
+      axios
+        .get("/api/v1/announcements", {
+          params: {
+            mode: "global",
+          },
+        })
+        .then((res) => {
+          if (res.data.success) {
+            setAnnouncements(
+              res.data.announcements.sort((a, b) => {
+                return a.pin === b.pin ? 0 : a.pin ? -1 : 1;
+              })
+            );
+            setIsAnnouncementsReady(true);
+          } else {
+            setToast({
+              message: "Failed to fetch announcements.",
+              icon: "cross",
+            });
+          }
+        })
+        .catch((err) => {
+          console.log("(Fetch announcements) An error occured.");
+          console.error(err);
+        });
+    }
+
+    return () => {
+      getAnnouncementsEffectRan.current = true;
+    };
   }, [refetch]);
 
   return (
-    <div>
+    <div className={`${props.className}`}>
       {isAnnouncementsReady ? (
         announcements.length !== 0 ? (
           <div className="flex flex-col space-y-3 px-1">
@@ -68,14 +80,16 @@ const AnnouncementsGlobal = ({ bgBehindColor, ...props }) => {
                 setAnnouncementsSeeAll(!announcementsSeeAll);
               }}
             >
-              {announcementsSeeAll ? "See less" : "See all"}
+              <span className="text-sm font-light 2xl:hidden">
+                {announcementsSeeAll ? "See less" : "See all"}
+              </span>
             </p>
           </div>
         ) : (
           <span>No Announcements</span>
         )
       ) : (
-        <Spinner />
+        <></>
       )}
     </div>
   );

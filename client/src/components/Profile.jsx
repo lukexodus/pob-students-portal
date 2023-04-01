@@ -9,6 +9,8 @@ import Avatar from "./Avatar";
 import { usePopupModal } from "./contexts/PopupModalContext";
 
 const Profile = () => {
+  document.title = `Profile`;
+
   const [isLocalDataReady, setIsLocalDataReady] = useState(false);
 
   const { data } = useData();
