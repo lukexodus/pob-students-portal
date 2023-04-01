@@ -153,7 +153,7 @@ const Announcement = ({ announcement, bgBehindColor, ...props }) => {
         <></>
       )}
       <div
-        className={`${bgColor} w-full flex flex-row py-2 md:px-3 md:py-2 divide-x-[1px] divide-opacity-70 ${dividerColors[bgBehindColor]} rounded-md`}
+        className={`${bgColor} w-full flex flex-row py-2 md:px-3 md:py-2 divide-x-[1px] divide-opacity-70 ${dividerColors[bgBehindColor]} rounded-md 2xl:rounded-lg`}
       >
         <span className="flex flex-col justify-start items-start pr-3 md:pr-4 lg:pr-5 = whitespace-nowrap font-light text-xs lg:font-normal lg:text-sm w-14 lg:w-[70px]">
           <span className="">

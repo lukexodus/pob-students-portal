@@ -33,6 +33,8 @@ const Attendance = lazy(() => import("./components/Attendance"));
 const ReportCard = lazy(() => import("./components/ReportCard"));
 const Profile = lazy(() => import("./components/Profile"));
 const Main = lazy(() => import("./components/Main"));
+const About = lazy(() => import("./components/About"));
+const Contact = lazy(() => import("./components/Contact"));
 
 axios.defaults.baseURL = API_URL;
 
@@ -90,6 +92,28 @@ const App = () => {
                 <Layout>
                   <Suspense fallback={<Loading />}>
                     <Auth />
+                  </Suspense>
+                </Layout>
+              }
+            />
+
+            <Route
+              path="/about"
+              element={
+                <Layout>
+                  <Suspense fallback={<Loading />}>
+                    <About />
+                  </Suspense>
+                </Layout>
+              }
+            />
+
+            <Route
+              path="/contact"
+              element={
+                <Layout>
+                  <Suspense fallback={<Loading />}>
+                    <Contact />
                   </Suspense>
                 </Layout>
               }

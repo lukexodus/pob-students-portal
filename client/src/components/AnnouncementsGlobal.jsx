@@ -57,7 +57,7 @@ const AnnouncementsGlobal = ({ bgBehindColor, ...props }) => {
         announcements.length !== 0 ? (
           <div className="flex flex-col space-y-3 px-1">
             <ul
-              className={`flex flex-col space-y-2 overflow-auto ${
+              className={`flex flex-col space-y-2 2xl:space-y-3 overflow-auto ${
                 announcementsSeeAll
                   ? "overflow-visible max-h-screen"
                   : "max-h-[21rem]"

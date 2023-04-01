@@ -98,6 +98,7 @@ const Home = ({ ...props }) => {
 
   useEffect(() => {
     if (getPostsEffectRan.current === true || NODE_ENV !== "development") {
+      setPosts([]);
       let params = {};
       if (posts.length !== 0 && initialFetchFinished) {
         params = { ...params, previousLastId };
@@ -114,7 +115,7 @@ const Home = ({ ...props }) => {
             }
             if (author) {
               console.log("specific post");
-              setPosts(res.data.posts.slice());
+              setPosts([...res.data.posts]);
             } else {
               console.log("all post");
               setPosts(posts.concat(res.data.posts));
@@ -151,12 +152,12 @@ const Home = ({ ...props }) => {
     }
   }, [data]);
 
-  useEffect(() => {
-    console.log(
-      "posts",
-      posts.map((post) => post.postAs)
-    );
-  }, [posts]);
+  // useEffect(() => {
+  //   console.log(
+  //     "posts",
+  //     posts.map((post) => post.postAs)
+  //   );
+  // }, [posts]);
 
   return (
     <div className="lg:grid lg:grid-cols-3 lg:gap-8 2xl:grid-cols-4">
@@ -281,7 +282,14 @@ const Home = ({ ...props }) => {
               })}
             </>
           ) : (
-            <span className="mt-5 font-light text-sm">No posts yet :(</span>
+            <span className="mt-5 font-light text-sm">{`No posts yet ${
+              isPostsReady && orgPostsCount.length !== 0 && author
+                ? `from ${
+                    orgPostsCount.find((obj) => obj.name.short === author).name
+                      .long
+                  } `
+                : ""
+            }`}</span>
           )
         ) : (
           <Spinner />
@@ -305,7 +313,11 @@ const Home = ({ ...props }) => {
             .sort((a, b) => b.count - a.count)
             .map((orgPostCount, i) => (
               <span
-                className="p-[0.3rem] flex space-x-2 items-center justify-start cursor-pointer rounded-full hover:bg-gray-200"
+                className={`p-[0.3rem] flex space-x-2 items-center justify-start cursor-pointer rounded-full hover:bg-gray-200 ${
+                  author && author === orgPostCount.name.short
+                    ? "bg-gray-200"
+                    : ""
+                }`}
                 onClick={() => setAuthor(orgPostCount.name.short)}
                 title={orgPostCount.name.long}
               >
