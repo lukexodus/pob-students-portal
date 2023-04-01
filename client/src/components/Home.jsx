@@ -8,7 +8,7 @@ import Input from "./Input";
 import Loading from "./Loading";
 import Avatar from "./Avatar";
 import axios from "axios";
-import PostCard from "./PostCard";
+import PostCardContainer from "./PostCardContainer";
 import useUpdateEffect from "./hooks/useUpdateEffect";
 import AnnouncementsGlobal from "./AnnouncementsGlobal";
 import Tabs2 from "./Tabs2";
@@ -50,6 +50,7 @@ const Home = ({ ...props }) => {
   const [initialFetchFinished, setInitialFetchFinished] = useState(false);
   const [refetchTriggered, setRefetchTriggered] = useState(false);
   const [tab, setTab] = useState("announcements");
+  const [postsRefetch, setPostsRefetch] = useState(false);
 
   let noMoreItemsRef = useRef(false);
 
@@ -58,32 +59,32 @@ const Home = ({ ...props }) => {
 
   useEffect(() => {
     const handleScroll = () => {
-      console.log(
-        "document.documentElement.scrollTop",
-        document.documentElement.scrollTop
-      );
-      console.log(
-        "document.documentElement.clientHeight",
-        document.documentElement.clientHeight
-      );
-      console.log(
-        "document.documentElement.scrollHeight",
-        document.documentElement.scrollHeight
-      );
+      // console.log(
+      //   "document.documentElement.scrollTop",
+      //   document.documentElement.scrollTop
+      // );
+      // console.log(
+      //   "document.documentElement.clientHeight",
+      //   document.documentElement.clientHeight
+      // );
+      // console.log(
+      //   "document.documentElement.scrollHeight",
+      //   document.documentElement.scrollHeight
+      // );
 
-      console.log(
-        `${
-          document.documentElement.scrollTop +
-          document.documentElement.clientHeight
-        } >= ${document.documentElement.scrollHeight - 500}`
-      );
+      // console.log(
+      //   `${
+      //     document.documentElement.scrollTop +
+      //     document.documentElement.clientHeight
+      //   } >= ${document.documentElement.scrollHeight - 500}`
+      // );
       if (
         !noMoreItemsRef.current &&
         document.documentElement.scrollTop +
           document.documentElement.clientHeight >=
           document.documentElement.scrollHeight - 1000
       ) {
-        console.log("noMoreItemsRef.current", noMoreItemsRef.current);
+        // console.log("noMoreItemsRef.current", noMoreItemsRef.current);
         setLoadMore((prev) => !prev);
         setRefetchTriggered(true);
         setTimeout(setRefetchTriggered(false), 2000);
@@ -124,6 +125,31 @@ const Home = ({ ...props }) => {
       });
   }, [loadMore]);
 
+  useUpdateEffect(() => {
+    setIsPostsReady(false);
+    axios
+      .get("/api/v1/posts", { params: {} })
+      .then((res) => {
+        if (res.data.success) {
+          setPosts(res.data.posts);
+          setIsPostsReady(true);
+          setInitialFetchFinished(true);
+          if (res.data.posts.length < 10) {
+            setNoMoreItems(true);
+            noMoreItemsRef.current = true;
+          } else {
+            setPreviousLastId(res.data.posts[res.data.posts.length - 1]._id);
+          }
+        } else {
+          setToast({ message: res.data.msg, icon: "cross" });
+        }
+      })
+      .catch((err) => {
+        console.log("Error refetching posts");
+        console.error(err);
+      });
+  }, [postsRefetch]);
+
   useEffect(() => {
     if (data) {
       if (["admin", "superadmin"].includes(data.user.role)) {
@@ -131,6 +157,10 @@ const Home = ({ ...props }) => {
       }
     }
   }, [data]);
+
+  useUpdateEffect(() => {
+    console.log("posts", posts);
+  }, [posts]);
 
   return (
     <div className={`flex flex-col space-y-5 w-full items-center`}>
@@ -163,6 +193,7 @@ const Home = ({ ...props }) => {
                 onClick={() => {
                   setIsAddPostOpen(true);
                 }}
+                className="cursor-pointer hover:bg-gray-200"
                 placeholder={`What's up at GARSHS, ${data.user.firstName}?`}
               />
             </div>
@@ -182,6 +213,7 @@ const Home = ({ ...props }) => {
                   setIsAddPostOpen(false);
                 }}
                 className="mt-5 shadow-sm max-w-2xl"
+                setPostsRefetch={setPostsRefetch}
               />
             </Suspense>
           ) : (
@@ -196,7 +228,13 @@ const Home = ({ ...props }) => {
         posts.length !== 0 ? (
           <>
             {posts.map((post, i) => {
-              return <PostCard post={post} key={i} />;
+              return (
+                <PostCardContainer
+                  post={post}
+                  i={i}
+                  setPostsRefetch={setPostsRefetch}
+                />
+              );
             })}
           </>
         ) : (
@@ -209,7 +247,7 @@ const Home = ({ ...props }) => {
       {refetchTriggered && !noMoreItems ? <Spinner /> : <></>}
 
       {initialFetchFinished && noMoreItems ? (
-        <div>No more posts :(</div>
+        <div>You've reached the end!</div>
       ) : (
         <></>
       )}

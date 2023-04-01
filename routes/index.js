@@ -1638,11 +1638,16 @@ router.post(
       return;
     }
 
-    console.log("req.files", req.files);
-
     const { body, postAs } = req.body;
 
-    console.log("req.body", req.body);
+    if (ObjectId.isValid(postAs)) {
+      postAsValue = postAs;
+    } else {
+      postAsValue = JSON.parse(postAs);
+    }
+
+    // console.log("req.files", req.files);
+    // console.log("req.body", req.body);
 
     let author = {
       _id: req.user._id,
@@ -1658,43 +1663,46 @@ router.post(
     let doc = {
       body,
       createdDateTime: DateTime.local().setZone(phTimeZone).toJSDate(),
-      postAs: JSON.parse(postAs),
+      postAs: postAsValue,
       likes: [],
       comments: [],
       author,
     };
 
-    if (req.files && Array.isArray(req.files) && req.files.length !== 0) {
-      const imagesFilenames = req.files.map((obj) => obj.filename);
-      doc = { ...doc, images: imagesFilenames };
-      const db = await connectToDB();
-      const trackCollection = db.collection("track");
-
-      console.log("imagesFilenames", imagesFilenames);
-
-      const insertFilenamesResult = await trackCollection.updateOne(
-        { name: "postsImagesFilenames" },
-        { $push: { value: { $each: imagesFilenames } } }
-      );
-
-      if (!insertFilenamesResult.modifiedCount) {
-        res.json({ success: false, msg: "An error occured" });
-        console.log("Failed to add filenames to be tracked");
-        return;
-      }
-    } else {
-      doc = { ...doc, images: [] };
-    }
-    console.log("doc", doc);
-
     try {
       const db = await connectToDB();
+      if (req.files && Array.isArray(req.files) && req.files.length !== 0) {
+        const imagesFilenames = req.files.map((obj) => obj.filename);
+        doc = { ...doc, images: imagesFilenames };
+
+        const trackCollection = db.collection("track");
+
+        console.log("imagesFilenames", imagesFilenames);
+
+        const insertFilenamesResult = await trackCollection.updateOne(
+          { name: "postsImagesFilenames" },
+          { $push: { value: { $each: imagesFilenames } } }
+        );
+
+        if (!insertFilenamesResult.modifiedCount) {
+          res.json({ success: false, msg: "An error occured" });
+          console.log("Failed to add filenames to be tracked");
+          return;
+        }
+      } else {
+        doc = { ...doc, images: [] };
+      }
+      // console.log("doc", doc);
+
       const postsCollection = db.collection("posts");
 
       const insertResult = await postsCollection.insertOne(doc);
 
       if (insertResult.insertedId) {
-        res.json({ success: true, msg: "Post added" });
+        const post = await postsCollection.findOne({
+          _id: insertResult.insertedId,
+        });
+        res.json({ success: true, msg: "Post added", post });
       } else {
         res.json({ success: false, msg: "An error occured" });
       }
@@ -1751,6 +1759,176 @@ router.get("/posts", async (req, res, next) => {
     res.json({ succes: false, msg: "Error fetching posts" });
   }
 });
+
+router.delete(
+  "/posts",
+  passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
+    const _id = req.query._id;
+    const userId = req.user._id;
+
+    try {
+      const db = await connectToDB();
+      const postsCollection = db.collection(`posts`);
+
+      const postDoc = await postsCollection.findOne(
+        { _id: new ObjectId(_id) },
+        { projection: { _id: 0, images: 1 } }
+      );
+      if (!postDoc) {
+        res.json({ success: true, msg: "Post already deleted" });
+        return;
+      }
+      for (const imageFilename of postDoc.images) {
+        fs.unlink(
+          path.resolve(`./client/public/posts/images/${imageFilename}`),
+          (err) => {
+            if (err) {
+              console.error(err);
+              res.json({ success: false, msg: "An error occured" });
+              console.log(`Failed to delete post image ${imageFilename}`);
+              return;
+            }
+          }
+        );
+      }
+
+      if (postDoc.images && postDoc.images.length !== 0) {
+        const trackCollection = db.collection(`track`);
+        const updateResult = await trackCollection.updateOne(
+          { name: "postsImagesFilenames" },
+          { $pull: { value: { $in: postDoc.images } } }
+        );
+
+        if (!updateResult.modifiedCount) {
+          res.json({ success: false, msg: "An error occured" });
+          console.log("Failed to remove image filenames from track");
+          return;
+        }
+      }
+
+      const deleteResult = await postsCollection.deleteOne({
+        _id: new ObjectId(_id),
+        "author._id": userId,
+      });
+
+      if (deleteResult.deletedCount) {
+        res.json({ success: true, msg: "Post deleted" });
+      } else {
+        res.json({ success: false, msg: "An error occured" });
+      }
+    } catch (err) {
+      console.log("Error deleting post");
+      console.error(err);
+      res.json({ succes: false, msg: "An error occured" });
+    }
+  }
+);
+
+router.patch(
+  "/posts",
+  passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  uploadPostImages.array("images"),
+  async (req, res, next) => {
+    const { body, postAs, _id } = req.body;
+    let { imagesToBeDeleted } = req.body;
+
+    imagesToBeDeleted = JSON.parse(imagesToBeDeleted);
+
+    let postAsValue;
+    if (ObjectId.isValid(postAs)) {
+      postAsValue = postAs;
+    } else {
+      postAsValue = JSON.parse(postAs);
+    }
+
+    console.log("req.body", req.body);
+    console.log("req.files", req.files);
+
+    try {
+      const db = await connectToDB();
+
+      let imagesFilenames;
+
+      if (req.files && Array.isArray(req.files) && req.files.length !== 0) {
+        imagesFilenames = req.files.map((obj) => obj.filename);
+
+        const trackCollection = db.collection("track");
+
+        console.log("imagesFilenames", imagesFilenames);
+
+        const insertFilenamesResult = await trackCollection.updateOne(
+          { name: "postsImagesFilenames" },
+          { $push: { value: { $each: imagesFilenames } } }
+        );
+
+        if (!insertFilenamesResult.modifiedCount) {
+          res.json({ success: false, msg: "An error occured" });
+          console.log("Failed to add filenames to be tracked");
+          return;
+        }
+      }
+
+      let query = { _id: new ObjectId(_id) };
+
+      let update = { $set: { body: body, postAs: postAsValue } };
+
+      if (imagesToBeDeleted && imagesToBeDeleted.length !== 0) {
+        update = { ...update, $pull: { images: { $in: imagesToBeDeleted } } };
+      }
+
+      if (imagesFilenames && imagesFilenames.length !== 0) {
+        update = { ...update, $push: { images: { $each: imagesFilenames } } };
+      }
+
+      const postsCollection = db.collection(`posts`);
+
+      console.log(query, update);
+      const updateResult = await postsCollection.updateOne(query, update);
+
+      if (imagesToBeDeleted && imagesToBeDeleted.length !== 0) {
+        for (const imageFilename of imagesToBeDeleted) {
+          fs.unlink(
+            path.resolve(`./client/public/posts/images/${imageFilename}`),
+            (err) => {
+              if (err) {
+                console.error(err);
+                res.json({ success: false, msg: "An error occured" });
+                console.log(`Failed to delete post image ${imageFilename}`);
+                return;
+              }
+            }
+          );
+        }
+
+        const trackCollection = db.collection(`track`);
+        const updateTrackResult = await trackCollection.updateOne(
+          { name: "postsImagesFilenames" },
+          { $pull: { value: { $in: imagesToBeDeleted } } }
+        );
+
+        if (!updateTrackResult.modifiedCount) {
+          res.json({ success: false, msg: "An error occured" });
+          console.log("Failed to remove image filenames from track");
+          return;
+        }
+      }
+
+      if (updateResult.modifiedCount) {
+        res.json({ success: true, msg: "Post updated successfully" });
+      } else {
+        console.log("no modification");
+        res.json({ success: false, msg: "An error occured" });
+      }
+    } catch (err) {
+      console.log("Error updating post");
+      console.error(err);
+      res.json({ succes: false, msg: "Error updating post" });
+    }
+  }
+);
 
 const uploadUser = multer({ storage: userPicStorage, fileFilter: imageFilter });
 
@@ -1962,5 +2140,29 @@ router.delete(
     }
   }
 );
+
+router.get("/post", async (req, res, next) => {
+  const _id = req.query._id;
+
+  try {
+    const db = await connectToDB();
+    const postsCollection = db.collection(`posts`);
+    const post = await postsCollection.findOne({ _id: new ObjectId(_id) });
+
+    if (post) {
+      res.json({
+        success: true,
+        msg: "Post fetched",
+        post,
+      });
+    } else {
+      res.json({ success: false, msg: "An error occured" });
+    }
+  } catch (err) {
+    console.log("Error fetching post");
+    console.error(err);
+    res.json({ succes: false, msg: "Error fetching post" });
+  }
+});
 
 module.exports = router;

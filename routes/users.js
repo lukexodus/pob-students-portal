@@ -9,7 +9,6 @@ const {
   getSubjects,
   getCategories,
   getPlaces,
-  getOrgs,
 } = require("../lib/services");
 const { syncHandler } = require("../lib/middlewares");
 const { generateCode } = require("../lib/utils");
@@ -73,7 +72,6 @@ router.post("/login", async (req, res, next) => {
               subjects: await getSubjects(),
               categories: await getCategories(),
               places: await getPlaces(),
-              orgs: await getOrgs(),
             },
             token: jwt.token,
             expiresIn: jwt.expires,
@@ -329,7 +327,6 @@ router.post("/register", async (req, res, next) => {
             subjects: await getSubjects(),
             categories: await getCategories(),
             places: await getPlaces(),
-            orgs: await getOrgs(),
           },
           token: jwt.token,
           expiresIn: jwt.expires,

@@ -175,7 +175,7 @@ const Announcement = ({ announcement, bgBehindColor, ...props }) => {
             </h4>
           </div>
 
-          <p className="font-light whitespace-pre-line text-sm lg:text-base">
+          <p className="font-light whitespace-pre-line text-sm tracking-[0.015rem]">
             {announcement.details && announcement.details}
           </p>
         </span>

@@ -8,6 +8,7 @@ import SidebarIcon from "./SidebarIcon";
 import SectionIcon from "./SectionIcon";
 import SidebarIconFallback from "./SidebarIconFallback";
 import { logout } from "../services/auth";
+import useClickOutside from "./hooks/useClickOutside";
 
 import { MdSpaceDashboard, MdInventory } from "react-icons/md";
 import { SiGoogleclassroom } from "react-icons/si";
@@ -88,6 +89,10 @@ function Sidebar({ open, toggleSidebar }) {
   const [isSidebarIconsReady, setIsSidebarIconsReady] = useState(false);
   const [iconsLinks, setIconsLinks] = useState([]);
   const [profilePic, setProfilePic] = useState(null);
+
+  let sidebarNode = useClickOutside(() => {
+    toggleSidebar(false);
+  });
 
   useEffect(() => {
     if (!isLoggedIn()) {
@@ -170,10 +175,11 @@ function Sidebar({ open, toggleSidebar }) {
       className={`fixed flex flex-col flex-none h-full bg-gray-100 md:w-72 ${
         open ? " w-72" : "w-14"
       } transition-all duration-300 overflow-x-hidden text-indigo-600 shadow-sm z-10 overflow-y-hidden rounded-tr-2xl`}
+      ref={sidebarNode}
     >
       <MenuBar
         className="w-12 h-12 z-10 absolute right-[0.28rem] top-3 rounded-full md:hidden transition-all duration-300"
-        toggleMenu={() => toggleSidebar()}
+        toggleMenu={() => toggleSidebar((prev) => !prev)}
         open={open}
       />
 

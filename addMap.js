@@ -2,56 +2,71 @@ const { connectToDB } = require("./config/database");
 
 const valuesToAdd = [
   {
-    value: "garshs",
-    name: "General Artemio Ricarte Senior High School",
+    value: {
+      long: "General Artemio Ricarte Senior High School",
+      short: "garshs",
+    },
+    name: "GARSHS",
   },
   {
-    value: "ssg",
-    name: "Supreme Student Government",
+    value: { long: "Supreme Student Government", short: "ssg" },
+    name: "SSG",
   },
   {
-    value: "lmsw",
-    name: "Lupon ng mga Makatang Saludo sa Wika",
+    value: {
+      long: "Lupon ng mga Makatang Saludo sa Wika",
+      short: "lmsw",
+    },
+    name: "LMSW",
   },
   {
-    value: "yes-o",
-    name: "Youth for Environment in Schools Organization",
+    value: {
+      long: "Youth for Environment in Schools Organization",
+      short: "yes-o",
+    },
+    name: "Yes-O",
   },
   {
-    value: "bkd",
-    name: "Barkada Kontra Droga",
+    value: { long: "Barkada Kontra Droga", short: "bkd" },
+    name: "BKD",
   },
   {
-    value: "pcc",
-    name: "Peer Counselors Club",
+    value: { long: "Peer Counselors Club", short: "pcc" },
+    name: "PCC",
   },
   {
-    value: "math",
+    value: { long: "Math Club", short: "math" },
     name: "Math Club",
   },
   {
-    value: "scg",
-    name: "Social Chronicles Guild",
+    value: { long: "Social Chronicles Guild", short: "scg" },
+    name: "SCG",
   },
   {
-    value: "bsc",
-    name: "Business Students Circle",
+    value: { long: "Business Students Circle", short: "bsc" },
+    name: "BSC",
   },
   {
-    value: "hwc",
-    name: "Health & Wellness Club",
+    value: { long: "Health & Wellness Club", short: "hwc" },
+    name: "HWC",
   },
   {
-    value: "pag",
-    name: "Performing Arts Guild",
+    value: { long: "Performing Arts Guild", short: "pag" },
+    name: "PAG",
   },
   {
-    value: "sseal",
-    name: "Society of Students in English and Literature",
+    value: {
+      long: "Society of Students in English and Literature",
+      short: "sseal",
+    },
+    name: "SSEAL",
   },
   {
-    value: "its",
-    name: "Information Technology Society",
+    value: {
+      long: "Information Technology Society",
+      short: "its",
+    },
+    name: "ITS",
   },
 ];
 

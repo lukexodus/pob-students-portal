@@ -90,6 +90,18 @@ h5 {
   @apply text-lg font-medium my-2;
 }
 
+blockquote {
+  margin: 0;
+  margin-left: 20px;
+  margin-bottom: 10px;
+  font-size: 15px;
+  color: rgb(101, 103, 107);
+  border-left-color: rgb(206, 208, 212);
+  border-left-width: 4px;
+  border-left-style: solid;
+  padding-left: 16px;
+}
+
 /* button {
   @apply cursor-pointer rounded-md px-2 py-3 font-medium transition-colors duration-200;
 } */

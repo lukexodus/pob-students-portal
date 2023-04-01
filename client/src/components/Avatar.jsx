@@ -14,12 +14,12 @@ const Avatar = ({ user, size, path, ...props }) => {
     <>
       {user.hasProfilePic ? (
         <img
-          className={`rounded-full shadow-lg border-[0.5px] border-gray-300 ${sizes[size]} flex-none cursor-pointer ${props.className}`}
+          className={`rounded-full shadow border-[0.5px] border-gray-300 ${sizes[size]} flex-none cursor-pointer ${props.className}`}
           src={`${path}${user._id}.${user.ext}`}
         />
       ) : (
         <div
-          className={`rounded-full shadow-lg border-[0.5px] flex items-center justify-center font-semibold bg-indigo-500 ${sizes[size]} ${fontSizes[size]} flex-none cursor-pointer ${props.className} text-white border-white border-solid`}
+          className={`rounded-full shadow border-[0.5px] flex items-center justify-center font-semibold bg-indigo-500 ${sizes[size]} ${fontSizes[size]} flex-none cursor-pointer ${props.className} text-white border-white border-solid`}
         >
           {generateCode(user.firstName)}
         </div>

@@ -12,7 +12,6 @@ import Announcements from "./Announcements";
 import Requirements from "./Requirements";
 import Activities from "./Activities";
 import axios from "axios";
-import useUpdateEffect from "./hooks/useUpdateEffect";
 
 import { FaChalkboardTeacher } from "react-icons/fa";
 

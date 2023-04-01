@@ -46,12 +46,17 @@ const Select = ({
   arrayOfData,
   labelValue,
   label,
+  defaultValue,
   ...props
 }) => {
-  const [selectState, dispatch] = useReducer(inputReducer, { value: "" });
+  const [selectState, dispatch] = useReducer(inputReducer, {
+    value: defaultValue ? defaultValue : "",
+  });
 
   const { id, onSelect } = props;
   const { value } = selectState;
+
+  // console.log("arrayOfData", arrayOfData);
 
   useEffect(() => {
     onSelect(id, value);
@@ -61,11 +66,13 @@ const Select = ({
     dispatch({ type: "CHANGE", val: event.target.value });
   };
 
-  let options = arrayOfData.map((item, i) => (
-    <option key={i + 1} value={item.value}>
-      {item.name}
-    </option>
-  ));
+  let options = arrayOfData.map((item, i) => {
+    return (
+      <option key={i + 1} value={item.value}>
+        {item.name}
+      </option>
+    );
+  });
 
   return (
     <span

@@ -15,7 +15,7 @@ import { MdOutlineAdd } from "react-icons/md";
 
 const textColors = {
   indigo: "text-white",
-  white: "text-gray-600",
+  white: "text-gray-500",
 };
 
 const Events = ({ bgBehindColor, showHeader, ...props }) => {
