@@ -66,7 +66,14 @@ import axios from "axios";
 
 const postAs = "Post As";
 
-const EditPost = ({ post, setMode, setPostRefetch, ...props }) => {
+const EditPost = ({
+  post,
+  setMode,
+  setPostRefetch,
+  isRefetchedPostReady,
+  setPostsRefetchAfterModification,
+  ...props
+}) => {
   const text = "Enter some text...";
   const placeholder = <Placeholder>{text}</Placeholder>;
 
@@ -230,8 +237,8 @@ const EditPost = ({ post, setMode, setPostRefetch, ...props }) => {
         if (res.data.success) {
           setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
           setMode("view");
-          setPostRefetch((prev) => !prev);
-          setIsRefetchingPost(true);
+          // setPostRefetch((prev) => !prev);
+          setPostsRefetchAfterModification((prev) => !prev);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }

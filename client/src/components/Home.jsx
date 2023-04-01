@@ -53,7 +53,8 @@ const Home = ({ ...props }) => {
   const [refetchTriggered, setRefetchTriggered] = useState(false);
   const [tab, setTab] = useState("announcements");
   const [postsRefetch, setPostsRefetch] = useState(false);
-  const [isRefetchingPost, setIsRefetchingPost] = useState(false);
+  const [postsRefetchAfterModification, setPostsRefetchAfterModification] =
+    useState(false);
   const [author, setAuthor] = useState(null);
 
   let noMoreItemsRef = useRef(false);
@@ -86,19 +87,33 @@ const Home = ({ ...props }) => {
   }, []);
 
   useUpdateEffect(() => {
-    console.log("author", author);
+    console.log("author change", author);
     if (isPostsReady && orgPostsCount.length !== 0 && author) {
       document.title = `GARSHS Portal | ${
         orgPostsCount.find((obj) => obj.name.short === author).name.long
       }`;
     }
+    if (author) {
+      setPosts([]);
+      setInitialFetchFinished(false);
+      setPostsRefetch((prev) => !prev);
+    }
   }, [author]);
+
+  useUpdateEffect(() => {
+    if (initialFetchFinished) {
+      console.log("posts refetch after modification");
+      setPosts([]);
+      setPreviousLastId(null);
+      setPostsRefetch((prev) => !prev);
+    }
+  }, [postsRefetchAfterModification]);
 
   const getPostsEffectRan = useRef(false);
 
   useEffect(() => {
     if (getPostsEffectRan.current === true || NODE_ENV !== "development") {
-      setPosts([]);
+      console.log("post refetch triggered");
       let params = {};
       if (posts.length !== 0 && initialFetchFinished) {
         params = { ...params, previousLastId };
@@ -110,15 +125,12 @@ const Home = ({ ...props }) => {
         .get("/api/v1/posts", { params: params })
         .then((res) => {
           if (res.data.success) {
-            if (isRefetchingPost) {
-              setIsRefetchingPost(false);
-            }
             if (author) {
               console.log("specific post");
               setPosts([...res.data.posts]);
             } else {
               console.log("all post");
-              setPosts(posts.concat(res.data.posts));
+              setPosts([...posts.concat(res.data.posts)]);
             }
             setOrgPostsCount(res.data.orgPostsCount);
             setIsPostsReady(true);
@@ -142,7 +154,7 @@ const Home = ({ ...props }) => {
     return () => {
       getPostsEffectRan.current = true;
     };
-  }, [loadMore, postsRefetch, author]);
+  }, [loadMore, postsRefetch]);
 
   useEffect(() => {
     if (data) {
@@ -152,12 +164,14 @@ const Home = ({ ...props }) => {
     }
   }, [data]);
 
-  // useEffect(() => {
-  //   console.log(
-  //     "posts",
-  //     posts.map((post) => post.postAs)
-  //   );
-  // }, [posts]);
+  useEffect(() => {
+    if (posts) {
+      console.log(
+        "posts",
+        posts.map((post) => post.postAs)
+      );
+    }
+  }, [posts]);
 
   return (
     <div className="lg:grid lg:grid-cols-3 lg:gap-8 2xl:grid-cols-4">
@@ -257,6 +271,9 @@ const Home = ({ ...props }) => {
                   }}
                   className="mt-5 shadow-sm max-w-2xl"
                   setPostsRefetch={setPostsRefetch}
+                  setPostsRefetchAfterModification={
+                    setPostsRefetchAfterModification
+                  }
                 />
               </Suspense>
             ) : (
@@ -276,7 +293,9 @@ const Home = ({ ...props }) => {
                     post={post}
                     i={i}
                     setPostsRefetch={setPostsRefetch}
-                    setIsRefetchingPost={setIsRefetchingPost}
+                    setPostsRefetchAfterModification={
+                      setPostsRefetchAfterModification
+                    }
                   />
                 );
               })}
@@ -298,7 +317,7 @@ const Home = ({ ...props }) => {
         {refetchTriggered && !noMoreItems ? <Spinner /> : <></>}
 
         {initialFetchFinished && noMoreItems ? (
-          <span className="mt-5 font-light text-sm">
+          <span className="py-5 font-light text-sm">
             You've reached the end!
           </span>
         ) : (

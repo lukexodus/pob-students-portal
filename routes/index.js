@@ -1772,10 +1772,7 @@ router.get("/posts", async (req, res, next) => {
     );
 
     if (posts) {
-      console.log(
-        "posts",
-        posts.map((post) => post.postAs.short)
-      );
+      console.log("posts", posts.length, query);
       res.json({
         success: true,
         msg: "Posts fetched",
@@ -2201,13 +2198,8 @@ router.delete(
 
 router.get("/post", async (req, res, next) => {
   const _id = req.query._id;
-  const mode = req.query.mode;
 
   console.log("(post) fetch");
-
-  if (mode) {
-    console.log(mode);
-  }
 
   try {
     const db = await connectToDB();
@@ -2215,6 +2207,7 @@ router.get("/post", async (req, res, next) => {
     const post = await postsCollection.findOne({ _id: new ObjectId(_id) });
 
     if (post) {
+      // console.log("post", post);
       res.json({
         success: true,
         msg: "Post fetched",

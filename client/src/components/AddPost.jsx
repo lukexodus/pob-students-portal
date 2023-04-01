@@ -65,7 +65,11 @@ const postAs = "Post As";
 
 import postAsOptions from "../config/postAsOptions";
 
-const AddPost = ({ hideAddPost, setPostsRefetch, ...props }) => {
+const AddPost = ({
+  hideAddPost,
+  setPostsRefetchAfterModification,
+  ...props
+}) => {
   const text = "Enter some text...";
   const placeholder = <Placeholder>{text}</Placeholder>;
 
@@ -211,7 +215,7 @@ const AddPost = ({ hideAddPost, setPostsRefetch, ...props }) => {
         if (res.data.success) {
           setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
           hideAddPost(true);
-          setPostsRefetch((prev) => !prev);
+          setPostsRefetchAfterModification((prev) => !prev);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }

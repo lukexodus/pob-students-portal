@@ -23,10 +23,9 @@ import { GiConsoleController } from "react-icons/gi";
 
 const PostCard = ({
   post,
-  i,
-  setPostsRefetch,
+  key,
   isRefetchedPostReady,
-  setIsRefetchingPost,
+  setPostsRefetchAfterModification,
   setPostRefetch,
   ...props
 }) => {
@@ -113,7 +112,7 @@ const PostCard = ({
       .then((res) => {
         if (res.data.success) {
           setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
-          setPostsRefetch((prev) => !prev);
+          setPostsRefetchAfterModification((prev) => !prev);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }
@@ -128,7 +127,7 @@ const PostCard = ({
   return (
     <div
       className="bg-white w-full shadow-md pt-1 pb-4 max-w-2xl sm:rounded-lg flex flex-col space-y-1"
-      key={i}
+      key={key}
     >
       <div className="flex flex-col space-y-4 px-4 py-2">
         <div className="flex space-x-[0.6rem]">
@@ -174,21 +173,18 @@ const PostCard = ({
         </div>
         {mode === "view" ? <Reader editorState={post.body} /> : <></>}
       </div>
-      {isRefetchedPostReady ? (
-        images.length !== 0 && mode === "view" ? (
-          <Carousel images={images} />
-        ) : (
-          <></>
-        )
+      {images.length !== 0 && mode === "view" ? (
+        <Carousel images={images} />
       ) : (
-        <Spinner />
+        <></>
       )}
       {mode === "edit" ? (
         <EditPost
           post={post}
-          setPostRefetch={setPostRefetch}
+          // setPostRefetch={setPostRefetch}
           setMode={setMode}
-          setIsRefetchingPost={setIsRefetchingPost}
+          isRefetchedPostReady={isRefetchedPostReady}
+          setPostsRefetchAfterModification={setPostsRefetchAfterModification}
         />
       ) : (
         <>

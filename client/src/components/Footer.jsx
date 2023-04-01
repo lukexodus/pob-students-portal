@@ -1,9 +1,7 @@
-import React from 'react'
+import React from "react";
 
 function Footer() {
-  return (
-    <div className="mt-14">Footer</div>
-  )
+  return <div className="mt-14"></div>;
 }
 
-export default Footer
+export default Footer;
