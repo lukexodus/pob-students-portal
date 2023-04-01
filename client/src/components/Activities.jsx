@@ -1,4 +1,4 @@
-import React, { useEffect, useState, Suspense } from "react";
+import React, { useEffect, useState, Suspense, lazy } from "react";
 import { MdOutlineAdd } from "react-icons/md";
 import { useCustomModal } from "./contexts/CustomModalContext";
 import Spinner from "./Spinner";
@@ -7,7 +7,9 @@ import { useData } from "./contexts/DataContext";
 import AddActivity from "./AddActivity";
 import ActivityAdmin from "./ActivityAdmin";
 import ActivityStudent from "./ActivityStudent";
-import ActivitiesScoresReport from "./ActivitiesScoresReport";
+// import ActivitiesScoresReport from "./ActivitiesScoresReport";
+
+const ActivitiesScoresReport = lazy(() => import("./ActivitiesScoresReport"));
 
 import { BiBookReader } from "react-icons/bi";
 

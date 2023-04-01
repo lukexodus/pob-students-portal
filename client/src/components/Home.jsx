@@ -12,9 +12,11 @@ import PostCardContainer from "./PostCardContainer";
 import useUpdateEffect from "./hooks/useUpdateEffect";
 import AnnouncementsGlobal from "./AnnouncementsGlobal";
 import Tabs2 from "./Tabs2";
+import ScrollToTopButton from "./ScrollToTopButton";
 
 import { TfiAnnouncement } from "react-icons/tfi";
 import { IoCalendar } from "react-icons/io5";
+import { NODE_ENV } from "../config/config";
 
 const AddPost = lazy(() => import("./AddPost"));
 
@@ -96,33 +98,40 @@ const Home = ({ ...props }) => {
     };
   }, []);
 
+  const getPostsEffectRan = useRef(false);
+
   useUpdateEffect(() => {
-    let params = {};
-    if (posts.length !== 0) {
-      params = { ...params, previousLastId };
-    }
-    axios
-      .get("/api/v1/posts", { params: params })
-      .then((res) => {
-        if (res.data.success) {
-          setPosts(posts.concat(res.data.posts));
-          setIsPostsReady(true);
-          setInitialFetchFinished(true);
-          console.log("res.data.posts.length", res.data.posts.length);
-          if (res.data.posts.length < 10) {
-            setNoMoreItems(true);
-            noMoreItemsRef.current = true;
+    if (getPostsEffectRan.current === true || NODE_ENV === "development") {
+      let params = {};
+      if (posts.length !== 0) {
+        params = { ...params, previousLastId };
+      }
+      axios
+        .get("/api/v1/posts", { params: params })
+        .then((res) => {
+          if (res.data.success) {
+            setPosts(posts.concat(res.data.posts));
+            setIsPostsReady(true);
+            setInitialFetchFinished(true);
+            console.log("res.data.posts.length", res.data.posts.length);
+            if (res.data.posts.length < 10) {
+              setNoMoreItems(true);
+              noMoreItemsRef.current = true;
+            } else {
+              setPreviousLastId(res.data.posts[res.data.posts.length - 1]._id);
+            }
           } else {
-            setPreviousLastId(res.data.posts[res.data.posts.length - 1]._id);
+            setToast({ message: res.data.msg, icon: "cross" });
           }
-        } else {
-          setToast({ message: res.data.msg, icon: "cross" });
-        }
-      })
-      .catch((err) => {
-        console.log("Error fetching posts");
-        console.error(err);
-      });
+        })
+        .catch((err) => {
+          console.log("Error fetching posts");
+          console.error(err);
+        });
+    }
+    return () => {
+      getPostsEffectRan.current = true;
+    };
   }, [loadMore]);
 
   useUpdateEffect(() => {
@@ -164,6 +173,7 @@ const Home = ({ ...props }) => {
 
   return (
     <div className={`flex flex-col space-y-5 w-full items-center`}>
+      {/* <ScrollToTopButton /> */}
       <div className="w-full bg-white mt-5 shadow-sm flex flex-col items-center max-w-2xl sm:rounded-lg">
         <Tabs2 options={tabs} state={tab} stateHandler={setTab} className="" />
         <div className="w-full border-t-[1px] border-gray-300 p-3">

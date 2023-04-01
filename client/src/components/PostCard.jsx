@@ -171,15 +171,7 @@ const PostCard = ({
             </span>
           )}
         </div>
-        {isRefetchedPostReady ? (
-          mode === "view" ? (
-            <Reader editorState={post.body} />
-          ) : (
-            <></>
-          )
-        ) : (
-          <Spinner />
-        )}
+        {mode === "view" ? <Reader editorState={post.body} /> : <></>}
       </div>
       {isRefetchedPostReady ? (
         images.length !== 0 && mode === "view" ? (

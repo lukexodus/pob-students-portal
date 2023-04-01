@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import useUpdateEffect from "./hooks/useUpdateEffect";
 import { useData } from "./contexts/DataContext";
@@ -14,6 +14,7 @@ import Activities from "./Activities";
 import axios from "axios";
 
 import { FaChalkboardTeacher } from "react-icons/fa";
+import { NODE_ENV } from "../config/config";
 
 const SubjectClass = () => {
   const params = useParams();
@@ -179,48 +180,59 @@ const SubjectClass = () => {
     setStartActivitiesRefetch((prev) => !prev);
   }, [activitiesRefetch]);
 
-  useEffect(() => {
-    console.log("fetch activities effect");
-    if (data) {
-      if (activitiesTab === "upcoming" && upcomingActivities) {
-        setActivities(upcomingActivities);
-        return;
-      } else if (activitiesTab === "past" && pastActivities) {
-        setActivities(pastActivities);
-        return;
-      }
-      axios
-        .get("/api/v1/activities", {
-          params: {
-            mode: "previewAll",
-            section,
-            subject,
-            status: activitiesTab,
-          },
-        })
-        .then((res) => {
-          if (res.data.success) {
-            if (activitiesTab === "upcoming") {
-              setUpcomingActivities(res.data.activities);
-            } else if (activitiesTab === "past") {
-              setPastActivities(res.data.activities);
+  const getActivitiesEffectRan = useRef(false);
+
+  useUpdateEffect(() => {
+    // activitiesTab, data, startActivitiesRefetch
+    console.log("activitiesTab", activitiesTab);
+    console.log("data", data);
+    console.log("startActivitiesRefetch", startActivitiesRefetch);
+    console.log("         ");
+    if (getActivitiesEffectRan.current === true || NODE_ENV === "development") {
+      if (data) {
+        if (activitiesTab === "upcoming" && upcomingActivities) {
+          setActivities(upcomingActivities);
+          return;
+        } else if (activitiesTab === "past" && pastActivities) {
+          setActivities(pastActivities);
+          return;
+        }
+        axios
+          .get("/api/v1/activities", {
+            params: {
+              mode: "previewAll",
+              section,
+              subject,
+              status: activitiesTab,
+            },
+          })
+          .then((res) => {
+            if (res.data.success) {
+              if (activitiesTab === "upcoming") {
+                setUpcomingActivities(res.data.activities);
+              } else if (activitiesTab === "past") {
+                setPastActivities(res.data.activities);
+              }
+              setActivities(res.data.activities);
+              setStudentsNum(res.data.studentsNum);
+              console.log("res.data.activities", res.data.activities);
+              setIsActivitiesReady(true);
+            } else {
+              setToast({
+                message: "Failed to fetch activities",
+                icon: "cross",
+              });
             }
-            setActivities(res.data.activities);
-            setStudentsNum(res.data.studentsNum);
-            console.log("res.data.activities", res.data.activities);
-            setIsActivitiesReady(true);
-          } else {
-            setToast({
-              message: "Failed to fetch activities",
-              icon: "cross",
-            });
-          }
-        })
-        .catch((err) => {
-          console.log("(Fetch activities) An error occured.");
-          console.error(err);
-        });
+          })
+          .catch((err) => {
+            console.log("(Fetch activities) An error occured.");
+            console.error(err);
+          });
+      }
     }
+    return () => {
+      getActivitiesEffectRan.current = true;
+    };
   }, [activitiesTab, data, startActivitiesRefetch]);
 
   const [isLocalDataReady, setIsLocalDataReady] = useState(false);

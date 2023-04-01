@@ -62,7 +62,7 @@ router.post(
 router.get("/data", async (req, res, next) => {
   const dataToFetch = JSON.parse(req.query.dataToFetch);
   const response = { success: true };
-  console.log("req.query", req.query);
+  console.log("(data) fetch", req.query);
 
   try {
     for (const item of dataToFetch) {
@@ -177,6 +177,8 @@ router.get("/announcements", async (req, res, next) => {
   try {
     const mode = req.query.mode;
     const userId = req.query?._id;
+
+    console.log("(announcements) fetch");
 
     const db = await connectToDB();
     const usersCollection = db.collection(`users`);
@@ -638,6 +640,8 @@ router.get(
     const mode = req.query.mode;
     const category = req.query?.category;
     const _id = req.query?._id;
+
+    console.log("(inventory) fetch");
 
     try {
       const db = await connectToDB();
@@ -1149,7 +1153,7 @@ router.get(
     const mode = req.query.mode;
     const previousLastId = req.query?.previousLastId;
 
-    console.log("req.query", req.query);
+    console.log("(inventory/history) fetch", req.query);
 
     let query;
     if (mode === "inventoryList") {
@@ -1168,8 +1172,6 @@ router.get(
     if (previousLastId) {
       query = { ...query, _id: { $lt: new ObjectId(previousLastId) } };
     }
-
-    console.log("query", query);
 
     try {
       const db = await connectToDB();
@@ -1542,7 +1544,7 @@ router.post(
 router.get("/events", async (req, res, next) => {
   const { start, end } = req.query;
 
-  console.log("fetch events", req.query);
+  console.log("(events) fetch", req.query);
 
   try {
     const db = await connectToDB();
@@ -1640,10 +1642,15 @@ router.post(
 
     const { body, postAs } = req.body;
 
+    let orgPost;
+    let postAsValue;
+
     if (ObjectId.isValid(postAs)) {
       postAsValue = postAs;
+      orgPost = false;
     } else {
       postAsValue = JSON.parse(postAs);
+      orgPost = true;
     }
 
     // console.log("req.files", req.files);
@@ -1671,11 +1678,10 @@ router.post(
 
     try {
       const db = await connectToDB();
+      const trackCollection = db.collection("track");
       if (req.files && Array.isArray(req.files) && req.files.length !== 0) {
         const imagesFilenames = req.files.map((obj) => obj.filename);
         doc = { ...doc, images: imagesFilenames };
-
-        const trackCollection = db.collection("track");
 
         console.log("imagesFilenames", imagesFilenames);
 
@@ -1699,6 +1705,21 @@ router.post(
       const insertResult = await postsCollection.insertOne(doc);
 
       if (insertResult.insertedId) {
+        if (orgPost) {
+          const updateCountResult = await trackCollection.updateOne(
+            { name: "orgsPostsCount" },
+            { $inc: { "value.$[elem].count": 1 } },
+            { arrayFilters: [{ "elem.name.short": postAsValue.short }] }
+          );
+          if (!updateCountResult.modifiedCount) {
+            res.json({ success: false, msg: "An error occured" });
+            console.log(
+              "(Add post) Failed to update org posts count",
+              updateCountResult
+            );
+            return;
+          }
+        }
         const post = await postsCollection.findOne({
           _id: insertResult.insertedId,
         });
@@ -1718,11 +1739,9 @@ router.get("/posts", async (req, res, next) => {
   let author = req?.query?.author;
   const previousLastId = req?.query?.previousLastId;
 
-  console.log("req.query", req.query);
+  console.log("(posts) fetch", req.query);
 
   let query = {};
-
-  console.log("query", query);
 
   if (author && ObjectId.isValid(author)) {
     author = new ObjectId(author);
@@ -1732,8 +1751,6 @@ router.get("/posts", async (req, res, next) => {
   if (previousLastId) {
     query = { ...query, _id: { $lt: new ObjectId(previousLastId) } };
   }
-
-  console.log("query", query);
 
   try {
     const db = await connectToDB();
@@ -1774,12 +1791,23 @@ router.delete(
 
       const postDoc = await postsCollection.findOne(
         { _id: new ObjectId(_id) },
-        { projection: { _id: 0, images: 1 } }
+        { projection: { _id: 0, images: 1, postAs: 1 } }
       );
       if (!postDoc) {
         res.json({ success: true, msg: "Post already deleted" });
         return;
       }
+
+      let orgPost;
+      if (
+        typeof postDoc.postAs === "string" &&
+        ObjectId.isValid(postDoc.postAs)
+      ) {
+        orgPost = false;
+      } else {
+        orgPost = true;
+      }
+
       for (const imageFilename of postDoc.images) {
         fs.unlink(
           path.resolve(`./client/public/posts/images/${imageFilename}`),
@@ -1794,8 +1822,11 @@ router.delete(
         );
       }
 
+      let trackCollection;
+      if (orgPost || (postDoc.images && postDoc.images.length !== 0)) {
+        trackCollection = db.collection(`track`);
+      }
       if (postDoc.images && postDoc.images.length !== 0) {
-        const trackCollection = db.collection(`track`);
         const updateResult = await trackCollection.updateOne(
           { name: "postsImagesFilenames" },
           { $pull: { value: { $in: postDoc.images } } }
@@ -1814,6 +1845,18 @@ router.delete(
       });
 
       if (deleteResult.deletedCount) {
+        if (orgPost) {
+          const updateCountResult = await trackCollection.updateOne(
+            { name: "orgsPostsCount" },
+            { $inc: { "value.$[elem].count": -1 } },
+            { arrayFilters: [{ "elem.name.short": postDoc.postAs.short }] }
+          );
+          if (!updateCountResult.modifiedCount) {
+            res.json({ success: false, msg: "An error occured" });
+            console.log("(Delete post) Failed to update org posts count");
+            return;
+          }
+        }
         res.json({ success: true, msg: "Post deleted" });
       } else {
         res.json({ success: false, msg: "An error occured" });
@@ -2143,6 +2186,13 @@ router.delete(
 
 router.get("/post", async (req, res, next) => {
   const _id = req.query._id;
+  const mode = req.query.mode;
+
+  console.log("(post) fetch");
+
+  if (mode) {
+    console.log(mode);
+  }
 
   try {
     const db = await connectToDB();

@@ -352,6 +352,8 @@ router.get(
       const db = await connectToDB();
       const LRNsCollection = db.collection("LRNs");
 
+      console.log("(LRNs) fetch");
+
       const cursor = LRNsCollection.find({});
       const LRNs = await cursor.toArray();
 
@@ -434,6 +436,8 @@ router.get(
     try {
       const db = await connectToDB();
       const usersCollection = db.collection("users");
+
+      console.log("(requests) fetch");
 
       const cursor = usersCollection.find(
         { approved: false },
@@ -740,6 +744,8 @@ router.get(
   async (req, res, next) => {
     const category = req.query.category;
     const mode = req.query.mode;
+
+    console.log("(users) fetch");
 
     try {
       const db = await connectToDB();
