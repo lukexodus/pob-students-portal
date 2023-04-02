@@ -23,8 +23,8 @@ const OrgButton = ({
     <>
       {mode === "compact" ? (
         <span
-          className={`flex-none self-start w-20 truncate space-y-2 flex flex-col items-center justify-center cursor-pointer ${
-            clicked ? "" : ""
+          className={`flex-none self-start w-20 truncate space-y-2 flex flex-col items-center justify-center cursor-pointer h-full ${
+            clicked ? "" : "pt-[0.17rem]"
           }`}
           onClick={() => {
             if (clicked) {
@@ -37,8 +37,18 @@ const OrgButton = ({
           title={orgPostCount.name.long}
           key={props.i}
         >
-          <span className="p-[0.2rem] bg-gradient-to-r hover:bg-gradient-to-l from-indigo-600 to-sky-400 rounded-full flex items-center justify-center">
-            <span className="p-[0.2rem] bg-white rounded-full flex items-center justify-center">
+          <span
+            className={`  hover:bg-gradient-to-l from-indigo-600 to-sky-400 rounded-full flex items-center justify-center ${
+              clicked
+                ? "p-[0.3rem] bg-gradient-to-l shadow-xl"
+                : "p-[0.2rem] bg-gradient-to-r"
+            }`}
+          >
+            <span
+              className={`p-[0.2rem] bg-white rounded-full flex items-center justify-center ${
+                clicked ? "" : ""
+              }`}
+            >
               <Avatar
                 user={{
                   ext: "png",
@@ -52,7 +62,11 @@ const OrgButton = ({
             </span>
           </span>
 
-          <span className="w-16 text-xs truncate">
+          <span
+            className={`w-16 text-xs truncate ${
+              clicked ? "font-black underline" : ""
+            }`}
+          >
             {orgPostCount.name.long}
           </span>
         </span>

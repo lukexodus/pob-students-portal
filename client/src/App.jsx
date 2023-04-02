@@ -15,6 +15,7 @@ import RequireAdmins from "./components/RequireAdmins";
 import RequireSuperadmin from "./components/RequireSuperadmin";
 import Layout from "./components/Layout";
 import LayoutMax from "./components/LayoutMax";
+import LayoutFixed from "./components/LayoutFixed";
 import Dashboard from "./components/Dashboard";
 import ModalsSpace from "./components/ModalsSpace";
 import Loading from "./components/Loading";
@@ -89,11 +90,11 @@ const App = () => {
             <Route
               path="/auth"
               element={
-                <Layout>
+                <LayoutFixed>
                   <Suspense fallback={<Loading />}>
                     <Auth />
                   </Suspense>
-                </Layout>
+                </LayoutFixed>
               }
             />
 
