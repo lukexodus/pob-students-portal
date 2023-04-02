@@ -3,7 +3,6 @@ import { useParams, useNavigate } from "react-router-dom";
 import useUpdateEffect from "./hooks/useUpdateEffect";
 import { useData } from "./contexts/DataContext";
 import { subjectIcons } from "../config/icons";
-import LinkButton from "./LinkButton";
 import PageFallback1 from "./PageFallback1";
 import Button from "./Button";
 import { useCustomModal } from "./contexts/CustomModalContext";
@@ -52,6 +51,8 @@ const SubjectClass = () => {
   const [isStatusReportOpen, setIsStatusReportOpen] = useState(false);
   const [isScoresReportOpen, setIsScoresReportOpen] = useState(false);
 
+  const [navigateSubject, setNavigateSubject] = useState(false);
+
   const navigate = useNavigate();
 
   useUpdateEffect(() => {
@@ -85,7 +86,7 @@ const SubjectClass = () => {
           console.error(err);
         });
     }
-  }, [announcementsRefetch, data]);
+  }, [announcementsRefetch, data, navigateSubject]);
 
   useEffect(() => {
     if (data) {
@@ -125,7 +126,7 @@ const SubjectClass = () => {
 
       setStartRequirementsRefetch((prev) => !prev);
     }
-  }, [requirementsRefetch]);
+  }, [requirementsRefetch, navigateSubject]);
 
   useUpdateEffect(() => {
     if (data && requirementsTab) {
@@ -180,7 +181,7 @@ const SubjectClass = () => {
           console.error(err);
         });
     }
-  }, [requirementsTab, data, startRequirementsRefetch]);
+  }, [requirementsTab, data, startRequirementsRefetch, navigateSubject]);
 
   useUpdateEffect(() => {
     if (activitiesTab === "upcoming") {
@@ -190,7 +191,7 @@ const SubjectClass = () => {
     }
 
     setStartActivitiesRefetch((prev) => !prev);
-  }, [activitiesRefetch]);
+  }, [activitiesRefetch, navigateSubject]);
 
   const getActivitiesEffectRan = useRef(false);
 
@@ -244,7 +245,7 @@ const SubjectClass = () => {
     return () => {
       getActivitiesEffectRan.current = true;
     };
-  }, [activitiesTab, data, startActivitiesRefetch]);
+  }, [activitiesTab, data, startActivitiesRefetch, navigateSubject]);
 
   const [isLocalDataReady, setIsLocalDataReady] = useState(false);
   const [subjects, setSubjects] = useState([]);
@@ -285,6 +286,7 @@ const SubjectClass = () => {
                           onClick={() => {
                             navigate(`/dashboard/${section}/${subjectItem}`);
                             setIsStatusReportOpen(false);
+                            setNavigateSubject((prev) => !prev);
                           }}
                         >
                           <span className={``}>

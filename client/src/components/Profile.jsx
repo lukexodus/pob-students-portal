@@ -84,67 +84,80 @@ const Profile = () => {
   return (
     <>
       {isLocalDataReady ? (
-        <div className="flex flex-col space-y-3">
+        <>
           <h1>Profile</h1>
-          <div className="cursor-pointer flex flex-col space-y-1 ">
-            <label htmlFor="fileInput" className="">
-              <h3>Profile Picture</h3>
-            </label>
-            {!data.user.hasProfilePic ? (
-              <div className="flex justify-between items-center space-x-3">
-                <Avatar user={data.user} className="flex-none" />
-                <div className="flex space-x-3 items-center">
-                  <Input
-                    id="fileInput"
-                    name="fileInput"
-                    element="input"
-                    accept="image/*"
-                    type="file"
-                    ref={fileInputRef}
-                    variant="simple"
-                    size="small"
-                    onInput={() => {}}
-                    className="max-w-xs"
-                  />
-                  <Button
-                    variant="secondary"
-                    size="small"
-                    className="h-min"
-                    onClick={() => {
-                      uploadProfilePicHandler();
-                    }}
-                  >
-                    Upload
-                  </Button>
-                </div>
+          <div className="flex flex-col space-y-7 rounded-lg">
+            <div className="cursor-pointer flex flex-col space-y-4 border-indigo-300 border-opacity-50 border-2 p-5 lg:p-6 xl:p-8 shadow-lg rounded-lg">
+              <label htmlFor="fileInput" className="">
+                <h3 className="my-0">Profile Picture</h3>
+              </label>
+              <div className="py-1">
+                <hr className="opacity-40" />
               </div>
-            ) : (
-              <div className="flex justify-between items-center space-x-3">
-                <Avatar user={data.user} />
-                <div className="flex space-x-2 items-center">
-                  <Button
-                    variant="secondary"
-                    size="small"
-                    className="h-min"
-                    onClick={() => {
-                      setPopupModal({
-                        message:
-                          "Are you sure you want to remove your profile picture?",
-                        variant: "danger",
-                        primary: "Remove",
-                        handler: () => {
-                          removeProfilePicHandler();
-                        },
-                      });
-                    }}
-                  >
-                    Remove
-                  </Button>
+              {!data.user.hasProfilePic ? (
+                <div className="flex justify-between items-center space-x-3">
+                  <Avatar user={data.user} className="flex-none" />
+                  <div className="flex space-x-3 items-center">
+                    <Input
+                      id="fileInput"
+                      name="fileInput"
+                      element="input"
+                      accept="image/*"
+                      type="file"
+                      ref={fileInputRef}
+                      variant="simple"
+                      size="small"
+                      onInput={() => {}}
+                      className="max-w-xs"
+                    />
+                    <Button
+                      variant="secondary"
+                      size="small"
+                      className="h-min"
+                      onClick={() => {
+                        uploadProfilePicHandler();
+                      }}
+                    >
+                      Upload
+                    </Button>
+                  </div>
                 </div>
+              ) : (
+                <div className="flex justify-between items-center space-x-3">
+                  <Avatar user={data.user} />
+                  <div className="flex space-x-2 items-center">
+                    <Button
+                      variant="secondary"
+                      size="small"
+                      className="h-min"
+                      onClick={() => {
+                        setPopupModal({
+                          message:
+                            "Are you sure you want to remove your profile picture?",
+                          variant: "danger",
+                          primary: "Remove",
+                          handler: () => {
+                            removeProfilePicHandler();
+                          },
+                        });
+                      }}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="cursor-pointer flex flex-col space-y-4 border-indigo-300 border-opacity-50 border-2 p-5 lg:p-6 xl:p-8 shadow-lg rounded-lg">
+              <label htmlFor="fileInput" className="">
+                <h3 className="my-0">Personal Info</h3>
+              </label>
+              <div className="py-1">
+                <hr className="opacity-40" />
               </div>
-            )}
+            </div>
           </div>
-        </div>
+        </>
       ) : (
         <PageFallback1 />
       )}
