@@ -108,7 +108,7 @@ const SubjectClass = () => {
         setRequirementsTab("unfinished");
       }
     }
-  }, [data]);
+  }, [data, navigateSubject]);
 
   useUpdateEffect(() => {
     if (requirementsTab) {

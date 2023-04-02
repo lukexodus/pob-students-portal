@@ -68,3 +68,27 @@ export function getUniqueFilename(filename, collection) {
 export function isValidObjectIdString(str) {
   return /^[0-9a-fA-F]{24}$/.test(str);
 }
+
+export function validatePhoneNumber(phoneNumber) {
+  const digitsOnly = phoneNumber.replace(/\D/g, "");
+
+  return /^09\d{9}$/.test(digitsOnly) ? digitsOnly : false;
+}
+
+export function isValidUrl(url) {
+  const pattern =
+    /^((http|https):\/\/)?[a-z0-9]+([\-\.]{1}[a-z0-9]+)*\.[a-z]{2,5}(:[0-9]{1,5})?(\/.*)?$/i;
+  return pattern.test(url) ? url : false;
+}
+
+export function isValidNumber(value) {
+  if (isNaN(Number(value))) {
+    return false;
+  }
+
+  if (!isFinite(value)) {
+    return false;
+  }
+
+  return true;
+}

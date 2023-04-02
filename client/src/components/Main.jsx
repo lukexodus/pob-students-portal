@@ -19,22 +19,26 @@ const Main = () => {
 
   const [isLocalDataReady, setIsLocalDataReady] = useState(false);
 
+  // | ${
+  //   data.map.sections.find((obj) => obj.value === data.user.section).name
+  // }
+
+  // | ${
+  //   data.map.sections.find(
+  //     (obj) => obj.value === data.user.adviseeSection
+  //   ).name
+  // }
+
   useUpdateEffect(() => {
     if (data) {
       if (data.user.role === "student") {
-        document.title = `Dashboard | ${
-          data.map.sections.find((obj) => obj.value === data.user.section).name
-        }`;
+        document.title = `Dashboard`;
       } else if (
         data.user.role === "admin" &&
         data.user.nonTeaching === false &&
         data.user.adviseeSection
       ) {
-        document.title = `Dashboard | ${
-          data.map.sections.find(
-            (obj) => obj.value === data.user.adviseeSection
-          ).name
-        }`;
+        document.title = `Dashboard`;
       }
 
       axios

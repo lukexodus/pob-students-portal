@@ -159,11 +159,17 @@ const App = () => {
               <Route
                 path="sections"
                 element={
-                  <Layout>
-                    <Suspense fallback={<Loading />}>
+                  <LayoutMax bgColor="bg-indigo-600">
+                    <Suspense
+                      fallback={
+                        <div className="w-auto h-auto flex items-start justify-center pt-10">
+                          <Loading />
+                        </div>
+                      }
+                    >
                       <Sections />
                     </Suspense>
-                  </Layout>
+                  </LayoutMax>
                 }
               />
               <Route

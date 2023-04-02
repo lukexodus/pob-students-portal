@@ -1048,4 +1048,88 @@ router.delete(
   }
 );
 
+router.post(
+  "/profile",
+  passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
+    let { formState } = req.body;
+    const { type } = req.body;
+    const user = req.user;
+
+    console.log("(profile) post", type);
+    console.log(req.body);
+
+    try {
+      const db = await connectToDB();
+      const profileCollection = db.collection("users.profile");
+
+      console.log(
+        { userId: user._id },
+        { $set: { ...formState, type } },
+        { upsert: 1 }
+      );
+
+      const upsertResult = await profileCollection.updateOne(
+        { userId: user._id, type },
+        { $set: { ...formState, type } },
+        { upsert: true }
+      );
+
+      console.log("upsertResult", upsertResult);
+
+      res.json({ success: true, msg: "Profile updated" });
+    } catch (err) {
+      res.json({
+        success: false,
+        msg: "An error occured",
+      });
+      console.error(err);
+    }
+  }
+);
+
+router.get(
+  "/profile",
+  passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
+    const mode = req.query?.mode;
+    const userId = req.query?._id;
+
+    console.log("(profile) fetch", mode);
+
+    try {
+      const db = await connectToDB();
+      const profileCollection = db.collection("users.profile");
+      let query = {};
+      if (userId) {
+        let role = req.user.role;
+        if (req.user.role === "admin") {
+          if (req.user.nonTeaching) {
+            role = "adminNonTeaching";
+          } else {
+            role = "adminTeaching";
+          }
+        }
+        query = { userId: new ObjectId(userId), [role]: true };
+      } else {
+        query = { userId: req.user._id };
+      }
+
+      const userData = await profileCollection
+        .find(query, { projection: { _id: 0, userId: 0 } })
+        .toArray();
+
+      if (userData) {
+        res.json({ success: true, userData, msg: "User data fetched" });
+      }
+    } catch (err) {
+      console.log("Error fetching user data");
+      console.error(err);
+      res.json({ success: false, msg: "Error fetching user data" });
+    }
+  }
+);
+
 module.exports = router;

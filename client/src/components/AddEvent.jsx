@@ -89,6 +89,7 @@ const AddEvent = ({ onEventAdded, ...props }) => {
       })
       .catch((err) => {
         console.error(err);
+        setToast({ message: "Unauthorized", icon: "cross" });
       });
   };
 

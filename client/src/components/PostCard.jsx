@@ -129,7 +129,7 @@ const PostCard = ({
       className="bg-white w-full shadow-md pt-1 pb-4 max-w-2xl sm:rounded-lg flex flex-col space-y-1"
       key={i}
     >
-      <div className="flex flex-col space-y-4 px-4 py-2">
+      <div className="flex flex-col space-y-[0.65rem] px-4 py-2">
         <div className="flex space-x-[0.6rem]">
           <span className="flex justify-center items-start pt-[0.17rem] flex-none">
             <Avatar user={src} path={path} className="" />

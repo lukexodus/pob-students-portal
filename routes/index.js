@@ -2223,4 +2223,34 @@ router.get("/post", async (req, res, next) => {
   }
 });
 
+router.get(
+  "/sections",
+  passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
+    console.log("(sections) fetch");
+
+    try {
+      const db = await connectToDB();
+      const sectionsCollection = db.collection(
+        `${req.user.schoolYear}.sections`
+      );
+
+      const sections = await sectionsCollection
+        .find({}, { projection: { subjects: 0, students: 0 } })
+        .toArray();
+
+      res.json({
+        success: true,
+        sections,
+        msg: "Sections fetched successfully",
+      });
+    } catch (err) {
+      console.log("Error fetching user data");
+      console.error(err);
+      res.json({ success: false, msg: "Error fetching user data" });
+    }
+  }
+);
+
 module.exports = router;

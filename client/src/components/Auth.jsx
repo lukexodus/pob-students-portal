@@ -10,7 +10,6 @@ import Select from "./Select";
 import Button from "./Button";
 import { useData } from "./contexts/DataContext";
 import { useToast } from "./contexts/ToastContext";
-import { GiConsoleController } from "react-icons/gi";
 
 const whatSubject = "what subject";
 const whatSection = "what section";

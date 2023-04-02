@@ -3,12 +3,11 @@ import { useLocation } from "react-router-dom";
 import Header from "./Header";
 import Footer from "./Footer";
 
-const Layout = ({ children }) => {
+const LayoutMax = ({ children, bgColor, ...props }) => {
   let location = useLocation();
 
-  const wrapperClassName =
-    "flex flex-col items-center justify-between mx-auto min-h-screen bg-[#F0F2F5] text-black";
-  const mainClassName = "w-full";
+  const wrapperClassName = `flex flex-col items-center justify-between mx-auto min-h-screen  text-black ${bgColor}`;
+  const mainClassName = "w-full min-h-screen";
 
   return (
     <div className="max-w-full min-h-screen relative">
@@ -28,4 +27,8 @@ const Layout = ({ children }) => {
   );
 };
 
-export default Layout;
+LayoutMax.defaultProps = {
+  bgColor: "bg-[#F0F2F5]",
+};
+
+export default LayoutMax;
