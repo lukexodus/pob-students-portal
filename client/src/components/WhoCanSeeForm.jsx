@@ -6,7 +6,6 @@ const checkboxContainerClassName = "w-max my-2  text-sm font-light";
 const checkboxGroupClassName = "flex space-x-[0.2rem] mr-9";
 
 const WhoCanSeeForm = ({ formState, inputHandler, defaultState, ...props }) => {
-  console.log("defualtState", defaultState);
   return (
     <div className={`${props.className}`}>
       <h6 className="mb-3">Who will be able to see these info?</h6>

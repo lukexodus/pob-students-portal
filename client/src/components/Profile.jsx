@@ -109,7 +109,6 @@ const Profile = () => {
   const { setPopupModal } = usePopupModal();
 
   const [isLocalDataReady, setIsLocalDataReady] = useState(false);
-  const [render, setRender] = useState(false);
   const [userData, setUserData] = useState([]);
   const [isUserDataReady, setIsUserDataReady] = useState(false);
 
@@ -135,8 +134,6 @@ const Profile = () => {
     personalInfoDefaultState = initializeFormState(personalInfoDefaultState);
     delete personalInfoDefaultState.type;
   }
-
-  console.log("personalInfoDefaultState", personalInfoDefaultState);
 
   const [
     personalInfoFormState,
@@ -197,8 +194,6 @@ const Profile = () => {
   const [contactFormState, contactInputHandler, setContactFormData] = useForm(
     contactInfoDefaultState
   );
-
-  console.log("contactInfoDefaultState", contactInfoDefaultState);
 
   const [contactFormMidState, contactInputMidHandler, setContactFormMidData] =
     useForm({
@@ -299,8 +294,6 @@ const Profile = () => {
     delete bioDefaultState.type;
   }
 
-  console.log("bioDefaultState", bioDefaultState);
-
   const [bioFormState, bioInputHandler] = useForm(bioDefaultState);
 
   const updateBio = () => {
@@ -355,8 +348,6 @@ const Profile = () => {
     educationInfoDefaultState = initializeFormState(educationInfoDefaultState);
     delete educationInfoDefaultState.type;
   }
-
-  console.log("educationInfoDefaultState", educationInfoDefaultState);
 
   const [educationFormState, educationInputHandler, setEducationFormData] =
     useForm(educationInfoDefaultState);
@@ -437,8 +428,6 @@ const Profile = () => {
     healthInfoDefaultState = initializeFormState(healthInfoDefaultState);
     delete healthInfoDefaultState.type;
   }
-
-  console.log("healthInfoDefaultState", healthInfoDefaultState);
 
   const [healthFormState, healthInputHandler, setHealthFormData] = useForm(
     healthInfoDefaultState
@@ -730,7 +719,7 @@ const Profile = () => {
                     display="inline-block"
                     variant="simple"
                     size="normal2"
-                    value={
+                    defaultValue={
                       personalInfoDefaultState.sex.value
                         ? personalInfoDefaultState.sex.value
                         : selectSex
@@ -1017,6 +1006,9 @@ Anything :)"
                     variant="simple"
                     className={inputClassName}
                     containerClassName={inputContainerClassName}
+                    defaultValue={
+                      educationInfoDefaultState.elementarySchool.value
+                    }
                   />
                   <Input
                     element="input"
@@ -1031,6 +1023,9 @@ Anything :)"
                     variant="simple"
                     className={inputClassName}
                     containerClassName={inputContainerClassName}
+                    defaultValue={
+                      educationInfoDefaultState.juniorHighSchool.value
+                    }
                   />
                   <div className="flex space-x-3 items-center max-w-[35.5rem]">
                     <Input
@@ -1169,7 +1164,7 @@ Anything :)"
                     display="inline-block"
                     variant="simple"
                     size="normal2"
-                    value={
+                    defaultValue={
                       healthInfoDefaultState.vaccinationStatus.value
                         ? healthInfoDefaultState.vaccinationStatus.value
                         : selectVaccinationStatus
@@ -1188,7 +1183,7 @@ Anything :)"
                     display="inline-block"
                     variant="simple"
                     size="normal2"
-                    value={
+                    defaultValue={
                       healthInfoDefaultState.bloodType.value
                         ? healthInfoDefaultState.bloodType.value
                         : selectBloodType

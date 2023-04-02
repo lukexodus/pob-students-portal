@@ -2246,9 +2246,41 @@ router.get(
         msg: "Sections fetched successfully",
       });
     } catch (err) {
-      console.log("Error fetching user data");
+      console.log("Error fetching sections data");
       console.error(err);
-      res.json({ success: false, msg: "Error fetching user data" });
+      res.json({ success: false, msg: "Error fetching sections data" });
+    }
+  }
+);
+
+router.get(
+  "/section",
+  passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
+    const section = req.query.section;
+    console.log("(section data) fetch");
+
+    try {
+      const db = await connectToDB();
+      const sectionsCollection = db.collection(
+        `${req.user.schoolYear}.sections`
+      );
+
+      const sectionDoc = await sectionsCollection.findOne(
+        { section },
+        { projection: { subjects: 1, students: 1 } }
+      );
+
+      res.json({
+        success: true,
+        section: sectionDoc,
+        msg: "Section data fetched successfully",
+      });
+    } catch (err) {
+      console.log("Error fetching section data");
+      console.error(err);
+      res.json({ success: false, msg: "Error fetching section data" });
     }
   }
 );

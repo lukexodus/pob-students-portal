@@ -1097,12 +1097,14 @@ router.get(
     const mode = req.query?.mode;
     const userId = req.query?._id;
 
-    console.log("(profile) fetch", mode);
+    console.log("(profile) fetch", userId);
 
     try {
       const db = await connectToDB();
       const profileCollection = db.collection("users.profile");
       let query = {};
+      let projection = { _id: 0, userId: 0 };
+      let userDoc;
       if (userId) {
         let role = req.user.role;
         if (req.user.role === "admin") {
@@ -1113,15 +1115,34 @@ router.get(
           }
         }
         query = { userId: new ObjectId(userId), [role]: true };
+
+        const usersCollection = db.collection("users");
+        userDoc = await usersCollection.findOne(
+          { _id: new ObjectId(userId) },
+          {
+            projection: {
+              firstName: 1,
+              lastName: 1,
+              section: 1,
+              hasProfilePic: 1,
+              ext: 1,
+              _id: 0,
+            },
+          }
+        );
       } else {
         query = { userId: req.user._id };
       }
 
-      const userData = await profileCollection
-        .find(query, { projection: { _id: 0, userId: 0 } })
+      let userData = await profileCollection
+        .find(query, { projection })
         .toArray();
 
       if (userData) {
+        if (userId) {
+          console.log("userDoc", userDoc);
+          userData = [...userData, { type: "basic", ...userDoc }];
+        }
         res.json({ success: true, userData, msg: "User data fetched" });
       }
     } catch (err) {

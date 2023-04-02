@@ -20,6 +20,7 @@ import Dashboard from "./components/Dashboard";
 import ModalsSpace from "./components/ModalsSpace";
 import Loading from "./components/Loading";
 import PageFallback1 from "./components/PageFallback1";
+import User from "./components/User";
 
 const LRN = lazy(() => import("./components/LRN"));
 const Requests = lazy(() => import("./components/Requests"));
@@ -155,6 +156,8 @@ const App = () => {
                   </Layout>
                 }
               />
+
+              <Route path="user/:_id" element={<Layout>{<User />}</Layout>} />
 
               <Route
                 path="sections"

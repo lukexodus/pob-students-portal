@@ -44,19 +44,21 @@ const Sections = () => {
   return (
     <>
       {isLocalDataReady ? (
-        <div className="flex items-start justify-center p-8 flex-col space-y-6 text-white">
+        <div className="flex items-start justify-center p-8 md:py-12 lg:px-10 2xl:px-14 flex-col space-y-6 text-white">
           <h1>Sections</h1>
-          <div className="w-full flex flex-col space-y-6">
-            <h2>Grade 11</h2>
-            <Accordion
-              sections={sections.filter((obj) => obj.gradeLevel === 11)}
-            />
-          </div>
-          <div className="w-full flex flex-col space-y-6">
-            <h2>Grade 12</h2>
-            <Accordion
-              sections={sections.filter((obj) => obj.gradeLevel === 12)}
-            />
+          <div className="flex items-start justify-center  flex-col space-y-7 xl:grid xl:grid-cols-2 xl:space-y-0 xl:gap-7 w-full">
+            <div className="w-full flex flex-col space-y-6">
+              <h2>Grade 11</h2>
+              <Accordion
+                sections={sections.filter((obj) => obj.gradeLevel === 11)}
+              />
+            </div>
+            <div className="w-full flex flex-col space-y-6">
+              <h2>Grade 12</h2>
+              <Accordion
+                sections={sections.filter((obj) => obj.gradeLevel === 12)}
+              />
+            </div>
           </div>
         </div>
       ) : (
