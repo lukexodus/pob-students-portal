@@ -10,6 +10,22 @@ import Select from "./Select";
 import Button from "./Button";
 import { useData } from "./contexts/DataContext";
 import { useToast } from "./contexts/ToastContext";
+import passwordValidator from "password-validator";
+
+let schema = new passwordValidator();
+
+schema
+  .is()
+  .min(8)
+  .is()
+  .max(100)
+  .has()
+  .uppercase()
+  .has()
+  .lowercase()
+  .has()
+  .not()
+  .spaces();
 
 const whatSubject = "what subject";
 const whatSection = "what section";
@@ -28,10 +44,12 @@ const validateForm = (formState, isLoginMode) => {
       !formState.firstName ||
       !formState.lastName ||
       !formState.email ||
-      !formState.password
+      !formState.password ||
+      !formState.confirmPassword
     ) {
       return fieldEmptyMsg;
-    } else if (formState.role === "student") {
+    }
+    if (formState.role === "student") {
       if (
         !formState.lrn ||
         !formState.section ||
@@ -51,6 +69,17 @@ const validateForm = (formState, isLoginMode) => {
     ) {
       return fieldEmptyMsg;
     }
+
+    if (formState.password !== formState.confirmPassword) {
+      return "Passwords do not match";
+    }
+
+    let passwordValidation = schema.validate(formState.password, {
+      details: true,
+    });
+    if (passwordValidation.length !== 0) {
+      return passwordValidation[0].message;
+    }
   } else {
     if (!formState.email || !formState.password) {
       return fieldEmptyMsg;
@@ -63,6 +92,7 @@ const Auth = (props) => {
   const [formState, inputHandler, setFormData] = useForm({
     email: { value: "" },
     password: { value: "" },
+    confirmPassword: { value: "" },
     firstName: { value: "" },
     lastName: { value: "" },
     role: { value: "" },
@@ -222,9 +252,8 @@ const Auth = (props) => {
     } else if (formState.inputs.nonTeaching.value) {
       formState.inputs.subjectClasses.value = {};
     }
-    const processedFormState = processFormState(formState.inputs);
+    let processedFormState = processFormState(formState.inputs);
     console.log("formState", formState);
-    console.log("processedFormState ", processedFormState);
 
     const validationStr = validateForm(processedFormState, isLoginMode);
     console.log("validationStr", validationStr);
@@ -234,6 +263,10 @@ const Auth = (props) => {
     } else {
       setToast(null);
     }
+
+    delete processedFormState.confirmPassword;
+
+    console.log("processedFormState ", processedFormState);
 
     axios
       .post(authRoute, JSON.stringify(processedFormState), {
@@ -618,6 +651,23 @@ const Auth = (props) => {
               variant="simple"
               className={`${inputClassName} mt-2`}
             />
+            {!isLoginMode ? (
+              <Input
+                id="confirmPassword"
+                name="confirmPassword"
+                element="input"
+                type="password"
+                label="Confirm Password:&nbsp;"
+                placeholder="••••••••"
+                onInput={inputHandler}
+                size="normalEven"
+                variant="simple"
+                className={`${inputClassName} mt-2`}
+              />
+            ) : (
+              <></>
+            )}
+
             <div className="pt-4">
               <Button type="submit" variant="primary">
                 {isLoginMode ? "LOGIN" : "SIGN UP"}
