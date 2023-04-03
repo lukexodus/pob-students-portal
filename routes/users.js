@@ -12,6 +12,15 @@ const {
 } = require("../lib/services");
 const { syncHandler } = require("../lib/middlewares");
 const { generateCode } = require("../lib/utils");
+const nodemailer = require("nodemailer");
+
+// let mailTransporter = nodemailer.createTransport({
+//   service: "gmail",
+//   auth: {
+//     user: "garshs.portal@gmail.com",
+//     pass:
+//   }
+// })
 
 require("dotenv").config();
 
@@ -1152,5 +1161,36 @@ router.get(
     }
   }
 );
+
+router.post("/reset-password", async (req, res, next) => {
+  try {
+    const db = await connectToDB();
+    const usersCollection = db.collection("users");
+
+    const user = await usersCollection.findOne(
+      { email: req.body.email },
+      { projection: { _id: 1, role: 1 } }
+    );
+
+    if (!user) {
+      res.json({ success: false, msg: "Could not find user" });
+      return;
+    } else if (user.role !== "student" && user.approved === false) {
+      res.json({ success: false, msg: "Account is not yet approved" });
+      return;
+    } else {
+      const jwt = utils.issueJWT(user);
+      // token: jwt.token,
+      // expiresIn: jwt.expires,
+
+      res.status(200).json({
+        success: true,
+        msg: "Reset password instruction has been sent to your email.",
+      });
+    }
+  } catch (err) {
+    next(err);
+  }
+});
 
 module.exports = router;
