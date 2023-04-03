@@ -17,6 +17,7 @@ const qr = require("qr-image");
 const fs = require("fs");
 const path = require("path");
 const { getFileExtension } = require("../lib/utils");
+const axios = require("axios");
 
 const { DateTime, IANAZone } = require("luxon");
 const phTimeZone = IANAZone.create("Asia/Manila");
@@ -2284,5 +2285,28 @@ router.get(
     }
   }
 );
+
+router.post("/verify-recaptcha-token", async (req, res, next) => {
+  const { reCAPTCHA_TOKEN, secretKey } = req.body;
+
+  try {
+    let response = await axios.post(
+      `https://www.google.com/recaptcha/api/siteverify?secret=${secretKey}&response=${reCAPTCHA_TOKEN}`
+    );
+    console.log(response.data);
+
+    return res.json({
+      success: true,
+      message: "Verified",
+      verificationInfo: res.data,
+    });
+  } catch (err) {
+    next(err);
+    res.json({
+      success: false,
+      msg: "Error verifying that you are not a robot",
+    });
+  }
+});
 
 module.exports = router;

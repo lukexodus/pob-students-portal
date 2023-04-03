@@ -12,6 +12,8 @@ import { useData } from "./contexts/DataContext";
 import { useToast } from "./contexts/ToastContext";
 import passwordValidator from "password-validator";
 import { IoMdArrowRoundBack } from "react-icons/io";
+import ReCAPTCHA from "react-google-recaptcha";
+import { RECAPTCHA_SITE_KEY, RECAPTCHA_SECRET_KEY } from "../config/config";
 
 let schema = new passwordValidator();
 
@@ -100,12 +102,14 @@ const Auth = (props) => {
   });
 
   const formRef = useRef(null);
+  const captchaRef = useRef(null);
 
   const navigate = useNavigate();
 
   const { setData } = useData();
   const { setToast } = useToast();
 
+  const [validToken, setValidToken] = useState([]);
   const [render, setRender] = useState(false);
   const [isLoginMode, setIsLoginMode] = useState(true);
   const [isInResetPasswordMode, setIsInResetPasswordMode] = useState(false);
@@ -235,7 +239,7 @@ const Auth = (props) => {
     }
   };
 
-  const authSubmitHandler = (event) => {
+  const authSubmitHandler = async (event) => {
     event.preventDefault();
 
     if (formState.inputs.adviseeSection.value === selectAdviseeSection) {
@@ -253,6 +257,42 @@ const Auth = (props) => {
       return;
     } else {
       setToast(null);
+    }
+
+    const verifyToken = async (token) => {
+      const APIResponse = [];
+
+      try {
+        let res = await axios.post(`/api/v1/verify-recaptcha-token`, {
+          reCAPTCHA_TOKEN: token,
+          secretKey: RECAPTCHA_SECRET_KEY,
+        });
+
+        APIResponse.push(res["data"]);
+        return APIResponse;
+      } catch (error) {
+        console.log(error);
+        console.log("Failed to verify token (reCAPTCHA)");
+      }
+    };
+
+    const token = captchaRef.current.getValue();
+    captchaRef.current.reset();
+
+    if (token) {
+      let validToken = await verifyToken(token);
+      setValidToken(validToken);
+
+      if (validToken[0].success === true) {
+        console.log("verified");
+      } else {
+        console.log("not verified");
+        setToast({ icon: "cross", message: "Verify you are not a bot" });
+        return;
+      }
+    } else {
+      setToast({ icon: "cross", message: "Verify you are not a bot" });
+      return;
     }
 
     delete processedFormState.confirmPassword;
@@ -725,6 +765,18 @@ const Auth = (props) => {
                 variant="simple"
                 className={`${inputClassName} mt-2`}
               />
+            ) : (
+              <></>
+            )}
+
+            {!isLoginMode && !isInResetPasswordMode ? (
+              <div className="pt-4">
+                <ReCAPTCHA
+                  sitekey={RECAPTCHA_SITE_KEY}
+                  ref={captchaRef}
+                  className=""
+                />
+              </div>
             ) : (
               <></>
             )}
