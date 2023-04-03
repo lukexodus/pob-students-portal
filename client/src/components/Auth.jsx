@@ -15,18 +15,7 @@ import { IoMdArrowRoundBack } from "react-icons/io";
 
 let schema = new passwordValidator();
 
-schema
-  .is()
-  .min(8)
-  .is()
-  .max(100)
-  .has()
-  .uppercase()
-  .has()
-  .lowercase()
-  .has()
-  .not()
-  .spaces();
+schema.is().min(8).is().max(100).not().spaces();
 
 const whatSubject = "what subject";
 const whatSection = "what section";
@@ -351,6 +340,28 @@ const Auth = (props) => {
     }
 
     setToast(null);
+
+    axios
+      .post(
+        "/api/v1/users/request-reset-password",
+        { email: processedFormState.email },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      )
+      .then((res) => {
+        if (res.data.success) {
+          setToast({ icon: "check", message: res.data.msg, lifetime: 7000 });
+        } else {
+          setToast({ icon: "cross", message: res.data.msg });
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+        console.log("Failed to request account password reset");
+      });
   };
 
   const inputClassName = "max-w-xs font-light text-xs";

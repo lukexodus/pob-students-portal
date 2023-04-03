@@ -13,16 +13,18 @@ const {
 const { syncHandler } = require("../lib/middlewares");
 const { generateCode } = require("../lib/utils");
 const nodemailer = require("nodemailer");
-
-// let mailTransporter = nodemailer.createTransport({
-//   service: "gmail",
-//   auth: {
-//     user: "garshs.portal@gmail.com",
-//     pass:
-//   }
-// })
-
 require("dotenv").config();
+const { DateTime, IANAZone } = require("luxon");
+const phTimeZone = IANAZone.create("Asia/Manila");
+const { isTokenExpired } = require("../lib/utils");
+
+let mailTransporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: "garshs.portal@gmail.com",
+    pass: process.env.EMAIL_PASSWORD,
+  },
+});
 
 router.post("/login", async (req, res, next) => {
   try {
@@ -112,6 +114,7 @@ router.post("/register", async (req, res, next) => {
     schoolYear: await getSchoolYear(),
     schoolYears: [await getSchoolYear()],
     hasProfilePic: false,
+    pendingPasswordResetRequest: false,
   };
 
   if (role === "student") {
@@ -1163,14 +1166,49 @@ router.get(
 );
 
 router.post("/reset-password", async (req, res, next) => {
+  const { token, id, newPassword } = req.body;
+  const newHashedPassword = await utils.genPassword(newPassword);
+
+  if (isTokenExpired(token)) {
+    res.json({
+      success: false,
+      msg: "Reset password link has expired. Please issue another password reset request.",
+    });
+    return;
+  }
+
   try {
     const db = await connectToDB();
     const usersCollection = db.collection("users");
 
-    const user = await usersCollection.findOne(
-      { email: req.body.email },
-      { projection: { _id: 1, role: 1 } }
+    const updateResult = await usersCollection.updateOne(
+      { _id: new ObjectId(id) },
+      { $set: { pendingPasswordResetRequest: false, hash: newHashedPassword } }
     );
+    if (updateResult.modifiedCount) {
+      res.json({ success: true, msg: "Password has been reset" });
+    } else {
+      res.json({ success: false, msg: "An error occured" });
+    }
+  } catch (err) {
+    next(err);
+    console.error(err);
+  }
+});
+
+router.post("/request-reset-password", async (req, res, next) => {
+  try {
+    const db = await connectToDB();
+    const usersCollection = db.collection("users");
+    const email = req.body.email;
+
+    const findOneAndUpdateResult = await usersCollection.findOneAndUpdate(
+      { email: email },
+      { $set: { pendingPasswordResetRequest: true } },
+      { projection: { _id: 1, role: 1, approved: 1 }, returnNewDocument: true }
+    );
+
+    let user = findOneAndUpdateResult.value;
 
     if (!user) {
       res.json({ success: false, msg: "Could not find user" });
@@ -1179,9 +1217,44 @@ router.post("/reset-password", async (req, res, next) => {
       res.json({ success: false, msg: "Account is not yet approved" });
       return;
     } else {
-      const jwt = utils.issueJWT(user);
+      const jwt = utils.issueJWT(user, 60 * 60 * 24);
       // token: jwt.token,
       // expiresIn: jwt.expires,
+
+      const options = {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "numeric",
+      };
+
+      const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+
+      let mailData = {
+        from: "garshs.portal@gmail.com",
+        to: email,
+        subject: "GARSHS Portal Account Password Reset",
+        text: `You have requested to reset your password on ${currentDate.toLocaleString(
+          "en-US",
+          options
+        )}.
+        
+        To reset your password please use the link below:
+        ${
+          process.env.CLIENT_URL
+        }/user/reset-password?token=${jwt.token.substring(7)}&id=${String(
+          user._id
+        )}`,
+      };
+
+      mailTransporter.sendMail(mailData, (err) => {
+        if (err) {
+          console.log("Failed to send email");
+          console.error(err);
+        } else {
+          console.log("Email has been sent");
+        }
+      });
 
       res.status(200).json({
         success: true,

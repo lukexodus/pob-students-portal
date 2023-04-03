@@ -37,6 +37,8 @@ const Profile = lazy(() => import("./components/Profile"));
 const Main = lazy(() => import("./components/Main"));
 const About = lazy(() => import("./components/About"));
 const Contact = lazy(() => import("./components/Contact"));
+const PasswordReset = lazy(() => import("./components/PasswordReset"));
+const LayoutPlain = lazy(() => import("./components/LayoutPlain"));
 
 axios.defaults.baseURL = API_URL;
 
@@ -96,6 +98,17 @@ const App = () => {
                     <Auth />
                   </Suspense>
                 </LayoutFixed>
+              }
+            />
+
+            <Route
+              path="/user/reset-password"
+              element={
+                <Suspense fallback={<Loading />}>
+                  <LayoutPlain>
+                    <PasswordReset />
+                  </LayoutPlain>
+                </Suspense>
               }
             />
 
