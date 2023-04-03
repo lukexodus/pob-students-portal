@@ -191,6 +191,7 @@ const Auth = (props) => {
     setIsNonTeaching(false);
     if (isLoginMode) {
       setAuthRoute(`/api/v1/users/register`);
+      // captchaRef.current.execute();
     } else {
       setAuthRoute(`/api/v1/users/login`);
       setFormData({
@@ -259,40 +260,42 @@ const Auth = (props) => {
       setToast(null);
     }
 
-    const verifyToken = async (token) => {
-      const APIResponse = [];
+    if (!isLoginMode) {
+      const verifyToken = async (token) => {
+        const APIResponse = [];
 
-      try {
-        let res = await axios.post(`/api/v1/verify-recaptcha-token`, {
-          reCAPTCHA_TOKEN: token,
-          secretKey: RECAPTCHA_SECRET_KEY,
-        });
+        try {
+          let res = await axios.post(`/api/v1/verify-recaptcha-token`, {
+            reCAPTCHA_TOKEN: token,
+            secretKey: RECAPTCHA_SECRET_KEY,
+          });
 
-        APIResponse.push(res["data"]);
-        return APIResponse;
-      } catch (error) {
-        console.log(error);
-        console.log("Failed to verify token (reCAPTCHA)");
-      }
-    };
+          APIResponse.push(res["data"]);
+          return APIResponse;
+        } catch (error) {
+          console.log(error);
+          console.log("Failed to verify token (reCAPTCHA)");
+        }
+      };
 
-    const token = captchaRef.current.getValue();
-    captchaRef.current.reset();
+      const token = captchaRef.current.getValue();
+      captchaRef.current.reset();
 
-    if (token) {
-      let validToken = await verifyToken(token);
-      setValidToken(validToken);
+      if (token) {
+        let validToken = await verifyToken(token);
+        setValidToken(validToken);
 
-      if (validToken[0].success === true) {
-        console.log("verified");
+        if (validToken[0].success === true) {
+          console.log("verified");
+        } else {
+          console.log("not verified");
+          setToast({ icon: "cross", message: "Verify you are not a bot" });
+          return;
+        }
       } else {
-        console.log("not verified");
         setToast({ icon: "cross", message: "Verify you are not a bot" });
         return;
       }
-    } else {
-      setToast({ icon: "cross", message: "Verify you are not a bot" });
-      return;
     }
 
     delete processedFormState.confirmPassword;
@@ -308,6 +311,11 @@ const Auth = (props) => {
       .then((res) => {
         console.log("res.data ", res.data);
         if (res.data.success) {
+          setToast({
+            icon: "check",
+            message: "Welcome back!",
+            lifetime: 5000,
+          });
           if (res.data.role === "student") {
             storeToken(res.data);
             setData({
