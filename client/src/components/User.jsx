@@ -91,7 +91,7 @@ const User = () => {
         isUserDataReady ? (
           <>
             <div className=" flex space-x-4 lg:space-x-6 items-center">
-              <Avatar user={{ ...basicInfo, _id }} size={9} path="/user/" />
+              <Avatar user={{ ...basicInfo, _id }} size={10} path="/user/" />
               <span className="flex flex-col space-y-1">
                 <h1 className="text-transparent bg-clip-text bg-gradient-to-l from-purple-500 to-sky-600 my-1">
                   {basicInfo.firstName} {basicInfo.lastName}
@@ -147,7 +147,7 @@ const User = () => {
                 <h3 className="underline underline-offset-3 decoration-4 decoration-blue-400">
                   Bio
                 </h3>
-                <div>{bio.bio}</div>
+                <div className="whitespace-pre-line">{bio.bio}</div>
               </div>
             ) : (
               <></>

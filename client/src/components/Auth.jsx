@@ -311,11 +311,6 @@ const Auth = (props) => {
       .then((res) => {
         console.log("res.data ", res.data);
         if (res.data.success) {
-          setToast({
-            icon: "check",
-            message: "Welcome back!",
-            lifetime: 5000,
-          });
           if (res.data.role === "student") {
             storeToken(res.data);
             setData({

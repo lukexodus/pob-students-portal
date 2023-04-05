@@ -2309,4 +2309,158 @@ router.post("/verify-recaptcha-token", async (req, res, next) => {
   }
 });
 
+router.get(
+  "/students",
+  passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
+    const { section } = req.query;
+    console.log("(students) fetch", req.query);
+
+    try {
+      const db = await connectToDB();
+      const sectionsCollection = db.collection(
+        `${req.user.schoolYear}.sections`
+      );
+      const sectionDoc = await sectionsCollection.findOne(
+        { section },
+        { projection: { students: 1, _id: 0 } }
+      );
+
+      const students = sectionDoc.students;
+
+      if (sectionDoc) {
+        res.json({ success: true, msg: "Students fetched", students });
+      } else {
+        res.json({ success: false, msg: "An error occured" });
+      }
+    } catch (err) {
+      res.json({ success: false, msg: "An error occured" });
+      console.log("Failed to fetch students");
+      console.error(err);
+    }
+  }
+);
+
+router.get(
+  "/subjects",
+  passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
+    const { section, _id } = req.query;
+    console.log("(subjects) fetch", req.query);
+
+    try {
+      const db = await connectToDB();
+      const sectionsCollection = db.collection(
+        `${req.user.schoolYear}.sections`
+      );
+      const sectionDoc = await sectionsCollection.findOne(
+        { section, students: { $elemMatch: { _id: new ObjectId(_id) } } },
+        { projection: { subjects: 1, _id: 0, "students.$": 1, adviser: 1 } }
+      );
+
+      const subjects = sectionDoc.subjects;
+
+      console.log("sectionDoc", sectionDoc);
+
+      if (sectionDoc) {
+        res.json({
+          success: true,
+          msg: "Subjects fetched",
+          subjects,
+          student: sectionDoc.students[0],
+          adviser: sectionDoc?.adviser ? sectionDoc.adviser : null,
+        });
+      } else {
+        res.json({ success: false, msg: "An error occured" });
+      }
+    } catch (err) {
+      res.json({ success: false, msg: "An error occured" });
+      console.log("Failed to fetch subjects");
+      console.error(err);
+    }
+  }
+);
+
+router.get(
+  "/report-card",
+  passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
+    const { _id, section } = req.query;
+    console.log("(report-card) fetch", req.query);
+
+    if (req.user.role === "admin" && req.user.nonTeaching) {
+      res.json({ success: false, msg: "Unauthorized" });
+      return
+    } else if (req.user.role === "student" && _id !== String(req.user._id)) {
+      res.json({ success: false, msg: "Unauthorized" });
+      return
+    }
+
+    try {
+      const db = await connectToDB();
+
+      const reportCardsCollection = db.collection(
+        `${req.user.schoolYear}.${section}.reportCards`
+      );
+
+      const reportCardDoc = await reportCardsCollection.findOne({
+        studentId: new ObjectId(_id),
+      });
+
+      let reportCard;
+
+      if (reportCardDoc) {
+        reportCard = reportCardDoc.reportCard;
+      } else {
+        reportCard = null;
+      }
+
+      console.log("reportCard", reportCard);
+
+      res.json({ success: true, msg: "Report card fetched", reportCard });
+    } catch (err) {
+      res.json({ success: false, msg: "An error occured" });
+      console.log("Failed to fetch report card");
+      console.error(err);
+    }
+  }
+);
+
+router.post(
+  "/report-card",
+  passport.authenticate("teaching", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
+  syncHandler,
+  async (req, res, next) => {
+    const user = req.user;
+    const { studentId, reportCard, section } = req.body;
+
+    try {
+      const db = await connectToDB();
+      const reportCardsCollection = db.collection(
+        `${user.schoolYear}.${section}.reportCards`
+      );
+
+      const upsertResult = await reportCardsCollection.updateOne(
+        { studentId: new ObjectId(studentId) },
+        { $set: { reportCard: reportCard } },
+        { upsert: true }
+      );
+
+      if (!upsertResult.modifiedCount && !upsertResult.upsertedCount) {
+        res.json({ success: false, msg: "An error occured" });
+      } else {
+        res.json({ success: true, msg: "Report card updated" });
+      }
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
 module.exports = router;

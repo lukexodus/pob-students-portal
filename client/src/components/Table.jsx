@@ -1,8 +1,12 @@
 import React, { memo } from "react";
 
-const Table = ({ headersList, itemsList, state, stateHandler }) => {
+const Table = ({ headersList, itemsList, state, stateHandler, ...props }) => {
   return (
-    <div className="relative overflow-x-auto shadow-md sm:rounded-lg">
+    <div
+      className={`relative overflow-x-auto shadow-md sm:rounded-lg ${
+        props.className ? props.className : ""
+      }`}
+    >
       <table className="w-full text-sm text-left text-indigo-100">
         <thead className="text-xs text-white uppercase bg-blue-500">
           <tr>

@@ -1,5 +1,129 @@
 [
     {
+        "value": "earthScience",
+        "name": "Earth Science"
+    },
+    {
+        "value": "philosophy",
+        "name": "Philosophy"
+    },
+    {
+        "value": "komunikasyonAtPananaliksik",
+        "name": "Komunikasyon at Pananaliksik sa Wika at Kulturang Pilipino"
+    },
+    {
+        "value": "precalculus",
+        "name": "Precalculus"
+    },
+    {
+        "value": "oralCommunication",
+        "name": "Oral Communication"
+    },
+    {
+        "value": "empowermentTechnologies",
+        "name": "Empowerment Technologies"
+    },
+    {
+        "value": "pe",
+        "name": "Physical Education"
+    },
+    {
+        "value": "basicCalculus",
+        "name": "Basic Calculus"
+    },
+    {
+        "value": "probabilityAndStatistics",
+        "name": "Probability & Statistics"
+    },
+    {
+        "value": "personalityDevelopment",
+        "name": "Personality Development"
+    },
+    {
+        "value": "drrr",
+        "name": "DRRR"
+    },
+    {
+        "value": "pagbasaAtPagsusuriNgTeksto",
+        "name": "Pagbasa at Pagsusuri ng Iba't Ibang Teksto Tungo sa Pananaliksik"
+    },
+    {
+        "value": "readingAndWriting",
+        "name": "Reading & Writing"
+    },
+    {
+        "value": "entrepreneurship",
+        "name": "Entrepreneurship"
+    },
+    {
+        "value": "researchProject",
+        "name": "Research Project"
+    },
+    {
+        "value": "peAndHealth",
+        "name": "PE & Health"
+    },
+    {
+        "value": "21stCenturyLiterature",
+        "name": "21st Century Literature of the Philippines and the World"
+    },
+    {
+        "value": "businessSimulation",
+        "name": "Business Simulation"
+    },
+    {
+        "value": "businessEthicsAndSocialResponsibility",
+        "name": "Business Ethics and Social Responsibility"
+    },
+    {
+        "value": "businessFinance",
+        "name": "Business Finance"
+    },
+    {
+        "value": "principlesOfMarketing",
+        "name": "Principles of Marketing"
+    },
+    {
+        "value": "fundamentalsOfABM1",
+        "name": "Fundamentals of ABM 1"
+    },
+    {
+        "value": "fundamentalsOfABM2",
+        "name": "Fundamentals of ABM 2"
+    },
+    {
+        "value": "cpar",
+        "name": "Contemporary Philippine Arts from the Regions"
+    },
+    {
+        "value": "mil",
+        "name": "Media and Information Literacy"
+    },
+    {
+        "value": "englishForAcademicAndProfessionalPurposes",
+        "name": "English for Academic and Professional Purposes"
+    },
+    {
+        "value": "organizationAndManagement",
+        "name": "Organization and Management"
+    },
+    {
+        "value": "businessMathematics",
+        "name": "Business Mathematics"
+    },
+    {
+        "value": "earthAndLifeScience",
+        "name": "Earth & Life Science"
+    },
+    {
+        "value": "appliedEconomics",
+        "name": "Applied Economics"
+    },
+    {
+        "value": "physicalScience",
+        "name": "Physical Science"
+    },
+    {
         "value": "generalBiology1",
         "name": "General Biology 1"
     },
@@ -14,5 +138,49 @@
     {
         "value": "generalPhysics2",
         "name": "General Physics 2"
+    },
+    {
+        "value": "homeroomGuidance",
+        "name": "Homeroom Guidance"
+    },
+    {
+        "value": "hope",
+        "name": "Health Optimizing Physical Education"
+    },
+    {
+        "value": "ucspSTEM",
+        "name": "Understanding Culture, Society, and Politics (For STEM)"
+    },
+    {
+        "value": "ucspABM",
+        "name": "Understanding Culture, Society, and Politics (For ABM)"
+    },
+    {
+        "value": "pagsulatSaFilipinoSaPilingLarangABM",
+        "name": "Pagsulat sa Filipino sa Piling Larang (For ABM)"
+    },
+    {
+        "value": "pagsulatSaFilipinoSaPilingLarangSTEM",
+        "name": "Pagsulat sa Filipino sa Piling Larang (For STEM)"
+    },
+    {
+        "value": "generalMathematics",
+        "name": "General Mathematics"
+    },
+    {
+        "value": "pr1",
+        "name": "Practical Research 1"
+    },
+    {
+        "value": "pr2",
+        "name": "Practical Research 2"
+    },
+    {
+        "value": "generalChemistry1",
+        "name": "General Chemistry 1"
+    },
+    {
+        "value": "generalChemistry2",
+        "name": "General Chemistry 2"
     }
 ]

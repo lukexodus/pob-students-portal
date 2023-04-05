@@ -34,7 +34,7 @@ import {
   MdNaturePeople,
 } from "react-icons/md";
 import { GoLaw } from "react-icons/go";
-import { GrMultimedia } from "react-icons/gr";
+import { TfiLayoutMediaRight } from "react-icons/tfi";
 import {
   GiOrganigram,
   GiReceiveMoney,
@@ -77,7 +77,8 @@ export const subjectIcons = {
   researchProject: <RiPhoneFindFill />,
   peAndHealth: <MdHealthAndSafety />,
   "21stCenturyLiterature": <GiBookshelf />,
-  pagsulatSaFilipinoSaPilingLarang: <RiQuillPenFill />,
+  pagsulatSaFilipinoSaPilingLarangABM: <RiQuillPenFill />,
+  pagsulatSaFilipinoSaPilingLarangSTEM: <RiQuillPenFill />,
   businessSimulation: <MdMapsHomeWork />,
   businessEthicsAndSocialResponsibility: <GoLaw />,
   businessFinance: <FaMoneyBillWave />,
@@ -85,8 +86,9 @@ export const subjectIcons = {
   fundamentalsOfABM1: <GiSellCard />,
   fundamentalsOfABM2: <GiBuyCard />,
   cpar: <CPAR className="w-4 h-4 fill-current" />,
-  mil: <GrMultimedia />,
-  ucsp: <IoIosPeople />,
+  mil: <TfiLayoutMediaRight />,
+  ucspSTEM: <IoIosPeople />,
+  ucspABM: <IoIosPeople />,
   pr2: <IoIosPaper />,
   englishForAcademicAndProfessionalPurposes: <RiEnglishInput />,
   organizationAndManagement: <GiOrganigram />,
@@ -131,7 +133,8 @@ export const subjectIconsForSidebar = {
   researchProject: <RiPhoneFindFill />,
   peAndHealth: <MdHealthAndSafety />,
   "21stCenturyLiterature": <GiBookshelf />,
-  pagsulatSaFilipinoSaPilingLarang: <RiQuillPenFill />,
+  pagsulatSaFilipinoSaPilingLarangABM: <RiQuillPenFill />,
+  pagsulatSaFilipinoSaPilingLarangSTEM: <RiQuillPenFill />,
   businessSimulation: <MdMapsHomeWork />,
   businessEthicsAndSocialResponsibility: <GoLaw />,
   businessFinance: <FaMoneyBillWave />,
@@ -143,8 +146,9 @@ export const subjectIconsForSidebar = {
       <CPAR className={customIconClassName} />
     </span>
   ),
-  mil: <GrMultimedia />,
-  ucsp: <IoIosPeople />,
+  mil: <TfiLayoutMediaRight />,
+  ucspSTEM: <IoIosPeople />,
+  ucspABM: <IoIosPeople />,
   pr2: <IoIosPaper />,
   englishForAcademicAndProfessionalPurposes: <RiEnglishInput />,
   organizationAndManagement: <GiOrganigram />,

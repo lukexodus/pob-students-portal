@@ -608,7 +608,7 @@ const Profile = () => {
   }, []);
 
   const formContainerClassName =
-    "flex flex-col space-y-4 border-indigo-300 border-opacity-50 border-2 p-5 lg:p-6 xl:p-8 shadow-lg rounded-lg max-w-lg w-full lg:mr-7 mt-7 h-full";
+    "flex flex-col space-y-4 border-indigo-300 border-opacity-50 border-2 p-5 lg:p-6 xl:p-8 shadow-lg rounded-lg max-w-lg w-full mt-7 h-full";
 
   return (
     <>
@@ -679,7 +679,7 @@ const Profile = () => {
               </div>
             )}
           </div>
-          <div className="flex rounded-lg flex-wrap">
+          <div className="flex rounded-lg flex-wrap xl:grid xl:grid-cols-2 xl:gap-8">
             <div className={formContainerClassName}>
               <label
                 htmlFor="fileInput"

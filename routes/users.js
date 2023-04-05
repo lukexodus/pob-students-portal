@@ -679,6 +679,51 @@ router.patch(
 
         for (const section of Object.keys(userDoc.subjectClasses)) {
           let subjectClasses = [];
+
+          // db.variables.updateMany(
+          //   { field: "value" },
+          //   { $set: { "docField.$[elem].subDocField": [1] } },
+          //   { arrayFilters: [{ "elem.subDocField": { $in: ["item", "item"] } }] }
+          // )
+
+          const variablesCollection = db.collection("variables");
+          const subjectDocs = await variablesCollection
+            .aggregate([
+              {
+                $match: {
+                  name: "subjects",
+                },
+              },
+              {
+                $project: {
+                  _id: 0,
+                  name: 1,
+                  value: {
+                    $filter: {
+                      input: "$value",
+                      as: "subject",
+                      cond: {
+                        $in: [
+                          "$$subject.value",
+                          userDoc.subjectClasses[section],
+                        ],
+                      },
+                    },
+                  },
+                },
+              },
+            ])
+            .toArray();
+
+          if (!Array.isArray(subjectDocs)) {
+            console.error(`Error ${subjectDocs.code}: ${subjectDocs.errmsg}`);
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
+
+          const subjectDoc = subjectDocs[0];
+
+          console.log("subjectDoc", subjectDocs);
           for (const subject of userDoc.subjectClasses[section]) {
             subjectClasses.push({
               subject: subject,
@@ -687,6 +732,8 @@ router.patch(
                 firstName: userDoc.firstName,
                 lastName: userDoc.lastName,
               },
+              semesters: subjectDoc.value.find((doc) => doc.value === subject)
+                .semesters,
             });
           }
           const upsertResult = await sectionsCollection.updateOne(
@@ -1233,18 +1280,20 @@ router.post("/request-reset-password", async (req, res, next) => {
       let mailData = {
         from: "garshs.portal@gmail.com",
         to: email,
-        subject: "GARSHS Portal Account Password Reset",
+        subject: "GARSHS Portal | Account Password Reset",
         text: `You have requested to reset your password on ${currentDate.toLocaleString(
           "en-US",
           options
         )}.
+
+To reset your password please use the link below:
+${process.env.CLIENT_URL}/user/reset-password?token=${jwt.token.substring(
+          7
+        )}&id=${String(user._id)}
         
-        To reset your password please use the link below:
-        ${
-          process.env.CLIENT_URL
-        }/user/reset-password?token=${jwt.token.substring(7)}&id=${String(
-          user._id
-        )}`,
+This link will expire after 24 hours.
+        
+Please do not share this link with other people to protect your account.`,
       };
 
       mailTransporter.sendMail(mailData, (err) => {

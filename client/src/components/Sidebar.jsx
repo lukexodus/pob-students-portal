@@ -109,7 +109,7 @@ function Sidebar({ open, toggleSidebar }) {
       if (data.user.role === "student" || data.user.role === "parent") {
         if (!reportCardLinkAdded) {
           bottomLinks.push({
-            link: "/dashboard/report-card",
+            link: `/dashboard/report-card/${data.user.section}/${data.user._id}`,
             name: "Report Card",
             component: (
               <FaIdCard

@@ -10,6 +10,7 @@ import { useToast } from "./contexts/ToastContext";
 import Announcements from "./Announcements";
 import Requirements from "./Requirements";
 import Activities from "./Activities";
+import Students from "./Students";
 import axios from "axios";
 
 import { FaChalkboardTeacher } from "react-icons/fa";
@@ -19,6 +20,7 @@ const SubjectClass = () => {
   const params = useParams();
   const section = params?.section;
   const subject = params?.subject;
+  console.log(section, subject);
 
   const { setToast } = useToast();
   const { data } = useData();
@@ -26,6 +28,9 @@ const SubjectClass = () => {
 
   const [announcements, setAnnouncements] = useState([]);
   const [isAnnouncementsReady, setIsAnnouncementsReady] = useState(false);
+
+  const [students, setStudents] = useState([]);
+  const [isStudentsReady, setIsStudentsReady] = useState(false);
 
   const [requirements, setRequirements] = useState([]);
   const [isRequirementsReady, setIsRequirementsReady] = useState(false);
@@ -91,16 +96,25 @@ const SubjectClass = () => {
   useEffect(() => {
     if (data) {
       if (data.user.role === "student") {
-        document.title = `${
-          data.map.subjects.find((obj) => obj.value === subject).name
-        }`;
+        if (subject) {
+          document.title = `${
+            data.map.subjects.find((obj) => obj.value === subject).name
+          }`;
+        } else {
+          document.title = `Loading...`;
+        }
       } else if (
         data.user.role === "admin" &&
         data.user.nonTeaching === false
       ) {
-        document.title = `${
-          data.map.sections.find((obj) => obj.value === section).name
-        } | ${data.map.subjects.find((obj) => obj.value === subject).name}`;
+        if (subject && section) {
+          console.log("subject", subject, "section", section);
+          document.title = `${
+            data.map.sections.find((obj) => obj.value === section).name
+          } | ${data.map.subjects.find((obj) => obj.value === subject).name}`;
+        } else {
+          document.title = `Loading...`;
+        }
       }
       if (data.user.role === "admin") {
         setRequirementsTab("incomplete");
@@ -247,6 +261,44 @@ const SubjectClass = () => {
     };
   }, [activitiesTab, data, startActivitiesRefetch, navigateSubject]);
 
+  const getStudentsEffectRan = useRef(false);
+
+  useEffect(() => {
+    if (getStudentsEffectRan.current === true || NODE_ENV !== "development") {
+      if (
+        data &&
+        ((data.user.role === "admin" && !data.user.nonTeaching) ||
+          data.user.role === "student")
+      ) {
+        axios
+          .get("/api/v1/students", {
+            params: {
+              section,
+            },
+          })
+          .then((res) => {
+            if (res.data.success) {
+              setStudents(res.data.students);
+              setIsStudentsReady(true);
+              console.log("students", students);
+            } else {
+              setToast({
+                message: "Failed to fetch students",
+                icon: "cross",
+              });
+            }
+          })
+          .catch((err) => {
+            console.log("(Fetch students) An error occured.");
+            console.error(err);
+          });
+      }
+    }
+    return () => {
+      getStudentsEffectRan.current = true;
+    };
+  }, [data]);
+
   const [isLocalDataReady, setIsLocalDataReady] = useState(false);
   const [subjects, setSubjects] = useState([]);
 
@@ -371,6 +423,11 @@ const SubjectClass = () => {
                   isScoresReportOpen={isScoresReportOpen}
                   setIsScoresReportOpen={setIsScoresReportOpen}
                 />
+                <Students
+                  students={students}
+                  isStudentsReady={isStudentsReady}
+                  section={section}
+                />
               </div>
             ) : data.user.role === "student" ? (
               <>
@@ -403,6 +460,11 @@ const SubjectClass = () => {
                   defaultTab={activitiesTab}
                   isScoresReportOpen={isScoresReportOpen}
                   setIsScoresReportOpen={setIsScoresReportOpen}
+                />
+                <Students
+                  students={students}
+                  isStudentsReady={isStudentsReady}
+                  section={section}
                 />
               </>
             ) : (

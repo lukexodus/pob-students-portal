@@ -209,7 +209,7 @@ const App = () => {
                 }
               />
               <Route
-                path="report-card"
+                path="report-card/:section/:_id"
                 element={
                   <Layout>
                     <Suspense fallback={<Loading />}>

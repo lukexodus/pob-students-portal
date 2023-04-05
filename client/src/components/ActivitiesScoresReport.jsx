@@ -116,8 +116,6 @@ const ActivitiesScoresReport = ({
       }
     }
 
-    // setIsActivitiesScoresReportReady(false);
-
     axios
       .patch(
         "/api/v1/activities",
