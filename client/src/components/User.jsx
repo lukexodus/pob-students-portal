@@ -44,6 +44,7 @@ const User = () => {
   const [userData, setUserData] = useState([]);
   const [isUserDataReady, setIsUserDataReady] = useState(false);
   const [basicInfo, setBasicInfo] = useState(null);
+  const [section, setSection] = useState(null);
   const [personalInfo, setPersonalInfo] = useState(null);
   const [contactInfo, setContactInfo] = useState(null);
   const [bio, setBio] = useState(null);
@@ -62,11 +63,17 @@ const User = () => {
       .then((res) => {
         if (res.data.success) {
           let userData = res.data.userData;
+
           setIsUserDataReady(true);
           setUserData(userData);
           console.log(res.data.userData);
 
           let userBasicInfo = userData.find((obj) => obj.type === "basic");
+          if (userBasicInfo.section) {
+            setSection(userBasicInfo.section);
+          } else if (userBasicInfo.adviseeSection) {
+            setSection(userBasicInfo.adviseeSection);
+          }
           setBasicInfo(userBasicInfo);
           setPersonalInfo(userData.find((obj) => obj.type === "personalInfo"));
           setContactInfo(userData.find((obj) => obj.type === "contact"));
@@ -96,13 +103,13 @@ const User = () => {
                 <h1 className="text-transparent bg-clip-text bg-gradient-to-l from-purple-500 to-sky-600 my-1">
                   {basicInfo.firstName} {basicInfo.lastName}
                 </h1>
-                <span className="rounded-full px-3 py-1 text-base bg-indigo-400 w-max text-white font-semibold">
-                  {
-                    data.map.sections.find(
-                      (obj) => obj.value === basicInfo.section
-                    ).name
-                  }
-                </span>
+                {section ? (
+                  <span className="rounded-full px-3 py-1 text-base bg-indigo-400 w-max text-white font-semibold">
+                    {section}
+                  </span>
+                ) : (
+                  <></>
+                )}
               </span>
             </div>
             {personalInfo ? (

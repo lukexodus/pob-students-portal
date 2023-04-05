@@ -10,6 +10,7 @@ import Spinner from "./Spinner";
 import axios from "axios";
 import { useToast } from "./contexts/ToastContext";
 import { subjectIconsForSidebar } from "../config/icons";
+import { addSwipeUpListener } from "./utils/swipe";
 
 const AccordionReed = ({ section, i, isLast, ...props }) => {
   const { data } = useData();
@@ -138,10 +139,14 @@ const AccordionReed = ({ section, i, isLast, ...props }) => {
                         </span>
                         <span className="flex items-center space-x-2">
                           {/* <GiTeacher size={13} /> */}
-                          <span className="text-sm font-extralight">
+                          <a
+                            className="text-sm font-extralight text-white hover:underline"
+                            href={`/dashboard/user/${subject.subjectTeacher._id}`}
+                            target="_blank"
+                          >
                             {subject.subjectTeacher.firstName}{" "}
                             {subject.subjectTeacher.lastName}
-                          </span>
+                          </a>
                         </span>
                       </span>
                     </span>
@@ -163,6 +168,7 @@ const AccordionReed = ({ section, i, isLast, ...props }) => {
                         <a
                           href={`/dashboard/user/${student._id}`}
                           className="text-white"
+                          target="_blank"
                         >
                           {student.firstName} {student.lastName}
                         </a>

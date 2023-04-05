@@ -1183,6 +1183,7 @@ router.get(
               firstName: 1,
               lastName: 1,
               section: 1,
+              adviseeSection: 1,
               hasProfilePic: 1,
               ext: 1,
               _id: 0,
