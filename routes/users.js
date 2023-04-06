@@ -17,6 +17,9 @@ require("dotenv").config();
 const { DateTime, IANAZone } = require("luxon");
 const phTimeZone = IANAZone.create("Asia/Manila");
 const { isTokenExpired } = require("../lib/utils");
+const qr = require("qr-image");
+const fs = require("fs");
+const path = require("path");
 
 let mailTransporter = nodemailer.createTransport({
   service: "gmail",
@@ -228,6 +231,15 @@ router.post("/register", async (req, res, next) => {
       `${await getSchoolYear()}.subjects`
     );
     if (id) {
+      if (role === "student") {
+        const qrSvg = qr.image(String(id), { type: "svg" });
+        qrSvg.pipe(
+          fs.createWriteStream(
+            path.resolve(`./client/public/user/qrcodes/${String(id)}.svg`)
+          )
+        );
+      }
+
       let subjectsList = [];
       if (role === "student") {
         const upsertResult = await sectionsCollection.updateOne(
@@ -762,6 +774,13 @@ router.patch(
       );
 
       if (updateAdminResult.modifiedCount) {
+        const qrSvg = qr.image(String(userID), { type: "svg" });
+        qrSvg.pipe(
+          fs.createWriteStream(
+            path.resolve(`./client/public/user/qrcodes/${String(userID)}.svg`)
+          )
+        );
+
         res.json({ success: true, msg: "Account successfully approved" });
       } else {
         res.json({ success: false, msg: "An error occured" });

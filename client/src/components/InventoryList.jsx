@@ -103,7 +103,7 @@ const InventoryList = ({ ...props }) => {
                   return (
                     <li
                       key={i}
-                      className="xl:w-1/2 2xl:w-1/3 xl:pr-2 xl:pb-2 content-box xl:h-12 space-y-2 "
+                      className="xl:w-1/2 2xl:w-1/3 xl:pr-2 xl:pb-2 content-box xl:h-max space-y-2 "
                       onClick={() => {
                         setCategory(categoryObj.value);
                         setInInventoryListByCategoryMode(true);

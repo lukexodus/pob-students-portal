@@ -109,14 +109,6 @@ const Main = () => {
                         <LinkButton link="/dashboard/admin/lrn" name="LRNs" />
                       </div>
                     </div>
-                    <Announcements
-                      announcements={announcements}
-                      isAnnouncementsReady={isAnnouncementsReady}
-                      user={data.user}
-                      mode="main"
-                      setAnnouncements={setAnnouncements}
-                      setRefetch={setRefetch}
-                    />
                   </>
                 )
               ) : data.user.role === "superadmin" ? (
@@ -140,33 +132,18 @@ const Main = () => {
                       />
                     </div>
                   </div>
-                  <Announcements
-                    announcements={announcements}
-                    isAnnouncementsReady={isAnnouncementsReady}
-                    user={data.user}
-                    mode="main"
-                    setAnnouncements={setAnnouncements}
-                    setRefetch={setRefetch}
-                  />
                 </>
               ) : (
-                <>
-                  {data.user.role === "student" ? (
-                    <>
-                      <Announcements
-                        announcements={announcements}
-                        isAnnouncementsReady={isAnnouncementsReady}
-                        user={data.user}
-                        mode="main"
-                        setAnnouncements={setAnnouncements}
-                        setRefetch={setRefetch}
-                      />
-                    </>
-                  ) : (
-                    <></>
-                  )}
-                </>
+                <></>
               )}
+              <Announcements
+                announcements={announcements}
+                isAnnouncementsReady={isAnnouncementsReady}
+                user={data.user}
+                mode="main"
+                setAnnouncements={setAnnouncements}
+                setRefetch={setRefetch}
+              />
               <Events />
             </div>
           </div>

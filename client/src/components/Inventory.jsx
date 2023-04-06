@@ -56,8 +56,8 @@ const Sections = () => {
       {isLocalDataReady ? (
         <div className="flex flex-col space-y-10">
           <div className="flex flex-col space-y-1">
-            <h1 className="flex">
-              <span className="mr-3 my-0 py-0">
+            <h1 className="flex space-x-3 md:space-x-4">
+              <span className="my-0 py-0">
                 <MdInventory2 />
               </span>
               <span>Inventory</span>

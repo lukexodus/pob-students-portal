@@ -67,19 +67,10 @@ const bottomLinks = [
       />
     ),
   },
-  {
-    link: "/dashboard/attendance",
-    name: "Attendance",
-    component: (
-      <BsFillCalendarCheckFill
-        size={32}
-        className="text-indigo-600 hover:text-indigo-400"
-      />
-    ),
-  },
 ];
 
 let reportCardLinkAdded = false;
+let attendanceLinkAdded = false;
 
 function Sidebar({ open, toggleSidebar }) {
   const { data } = useData();
@@ -122,9 +113,25 @@ function Sidebar({ open, toggleSidebar }) {
         }
       }
 
+      if (data.user.role === "admin" && !data.user.nonTeaching) {
+        if (!attendanceLinkAdded) {
+          bottomLinks.push({
+            link: "/dashboard/attendance",
+            name: "Attendance",
+            component: (
+              <BsFillCalendarCheckFill
+                size={32}
+                className="text-indigo-600 hover:text-indigo-400"
+              />
+            ),
+          });
+          attendanceLinkAdded = true;
+        }
+      }
+
       let subjectClassesLinksObjects = [];
 
-      if (data.user.role === "admin") {
+      if (data.user.role === "admin" && !data.user.nonTeaching) {
         const sections = Object.keys(data.user.subjectClasses);
         for (let section of sections) {
           const subject = data.user.subjectClasses[section][0];
@@ -149,6 +156,9 @@ function Sidebar({ open, toggleSidebar }) {
           subjectClassesLinksObjects.push(subjectClassLink);
         }
         setIconsLinks(subjectClassesLinksObjects);
+        setIsSidebarIconsReady(true);
+      } else if (data.user.role === "admin" && data.user.nonTeaching) {
+        setIconsLinks([]);
         setIsSidebarIconsReady(true);
       } else if (data.user.role === "superadmin") {
         setIconsLinks(adminLinks);

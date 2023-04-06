@@ -2393,10 +2393,10 @@ router.get(
 
     if (req.user.role === "admin" && req.user.nonTeaching) {
       res.json({ success: false, msg: "Unauthorized" });
-      return
+      return;
     } else if (req.user.role === "student" && _id !== String(req.user._id)) {
       res.json({ success: false, msg: "Unauthorized" });
-      return
+      return;
     }
 
     try {
