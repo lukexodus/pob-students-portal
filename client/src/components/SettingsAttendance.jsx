@@ -4,10 +4,13 @@ import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
 import axios from "axios";
 import { useCustomModal } from "./contexts/CustomModalContext";
+import { usePopupModal } from "./contexts/PopupModalContext";
+import { useToast } from "./contexts/ToastContext";
 import Tooltip from "./Tooltip";
 import { useData } from "./contexts/DataContext";
 import ExcludeDay from "./ExcludeDay";
 import Exclusion from "./Exclusion";
+import Button from "./Button";
 
 import { BsCalendar2RangeFill, BsCalendarMinusFill } from "react-icons/bs";
 import { MdOutlineRemove } from "react-icons/md";
@@ -15,6 +18,8 @@ import { MdOutlineRemove } from "react-icons/md";
 const SettingsAttendance = () => {
   const calendarRef = useRef(null);
   const { setCustomModal } = useCustomModal();
+  const { setPopupModal } = usePopupModal();
+  const { setToast } = useToast();
   const { data } = useData();
 
   const [exclusions, setExclusions] = useState([]);
@@ -66,23 +71,92 @@ const SettingsAttendance = () => {
     setCustomModal(<Exclusion exclusion={exclusion} refetch={refetch} />);
   };
 
+  const submitRangeSettings = () => {
+    console.log("submit range settings");
+
+    if (!fromDay || !toDay) {
+      setToast({
+        message: "Some of the required fields are empty",
+        icon: "cross",
+      });
+      return;
+    }
+
+    if (new Date(fromDay) > new Date(toDay)) {
+      setToast({
+        message:
+          "The 'To' date inputted is earlier than the 'From' date inputted",
+        icon: "cross",
+      });
+      return;
+    }
+
+    setToast(null);
+
+    console.log("formState", { fromDay, toDay });
+
+    axios
+      .post(
+        "/api/v1/attendance/settings",
+        { from: fromDay, to: toDay },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      )
+      .then((res) => {
+        if (res.data.success) {
+          setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
+        } else {
+          setToast({ message: res.data.msg, icon: "cross" });
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+        setToast({ message: "An error occured", icon: "cross" });
+      });
+  };
+
   return (
     <div className="flex flex-col space-y-16">
-      <div className="flex flex-col space-y-5">
-        <h2 className="flex items-center ">
-          <span className="mr-3">
-            <BsCalendar2RangeFill />
+      <div className="flex flex-col space-y-5 rounded-lg border-indigo-300 border-opacity-50 border-2 p-5 lg:p-6 xl:p-8 shadow-lg max-w-sm">
+        <h2 className="flex items-center  justify-between">
+          <span className="flex items-center flex-none">
+            <span className="mr-3 ">
+              <BsCalendar2RangeFill />
+            </span>
+            <span className="mr-1">Range</span>
+            <Tooltip
+              message="Select the duration within which attendance is tracked."
+              className="font-light"
+            />
           </span>
-          <span className="mr-1">Range</span>
-          <Tooltip
-            message="Select the duration within which attendance is tracked."
-            className="font-light"
-          />
+
+          <Button
+            variant="primary"
+            size="small"
+            className="h-min"
+            onClick={() => {
+              setPopupModal({
+                message: "Update range settings?",
+                primary: "Update",
+                handler: () => {
+                  submitRangeSettings();
+                },
+              });
+            }}
+          >
+            Save
+          </Button>
         </h2>
-        <div className="flex flex-wrap justify-between max-w-sm  ">
+        <div className="">
+          <hr className="opacity-40" />
+        </div>
+        <div className="flex flex-wrap justify-between  ">
           <div className="flex flex-col space-y-2 mr-10 mb-3">
             <span className="flex space-x-1 items-center justify-between">
-              <title>From </title>
+              <label>From </label>
               <Tooltip
                 message={
                   <>
@@ -107,7 +181,7 @@ const SettingsAttendance = () => {
           </div>
           <div className="flex flex-col space-y-1">
             <span className="flex space-x-1 items-center justify-between">
-              <title>To </title>
+              <label>To </label>
               <Tooltip
                 message={
                   <>
@@ -132,8 +206,8 @@ const SettingsAttendance = () => {
           </div>
         </div>
       </div>
-      <div className="flex flex-col space-y-3">
-        <div className="flex items-center justify-between">
+      <div className="flex flex-col space-y-5 ">
+        <div className="flex items-center justify-between px-5 lg:px-6 xl:px-8">
           <h2 className=" flex items-center">
             <span className="mr-3">
               <BsCalendarMinusFill />
@@ -155,7 +229,7 @@ const SettingsAttendance = () => {
               }}
             >
               <MdOutlineRemove size={20} />
-              <h5 className="my-0">Exclude Day</h5>
+              <h5 className="my-0">Exclude Day/s</h5>
             </span>
           ) : (
             <></>

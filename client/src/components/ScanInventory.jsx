@@ -44,7 +44,7 @@ const Scan = () => {
     <div className="flex flex-col space-y-3">
       <h2>Scan</h2>
       <div className="flex flex-col space-y-3 2xl:flex-row 2xl:space-x-3">
-        <div className="px-2 py-4 flex-none">
+        <div className="px-2 py-4 flex-none w-full">
           <QrcodeScanner onCodeScanned={handleCodeScanned} />
         </div>
         <div className="flex flex-col space-y-3 items-center justify-center w-full flex-auto max-w-[580px] 2xl:max-w-full">

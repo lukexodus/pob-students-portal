@@ -21,7 +21,7 @@ const AccordionReed = ({ section, i, isLast, ...props }) => {
   const [isSectionDataReady, setIsSectionDataReady] = useState(false);
 
   useUpdateEffect(() => {
-    if (!isSectionDataReady && !isInitialized) {
+    if (!isSectionDataReady && isInitialized) {
       axios
         .get("/api/v1/section", {
           params: {
@@ -31,6 +31,7 @@ const AccordionReed = ({ section, i, isLast, ...props }) => {
         .then((res) => {
           if (res.data.success) {
             setSectionData(res.data.section);
+            console.log("section", res.data.section);
             setIsSectionDataReady(true);
           } else {
             setToast({

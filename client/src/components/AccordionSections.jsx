@@ -1,5 +1,5 @@
 import React from "react";
-import AccordionReed from "./AccordionReed";
+import AccordionReedSections from "./AccordionReedSections";
 
 {
   /* <svg
@@ -19,7 +19,7 @@ import AccordionReed from "./AccordionReed";
           </svg> */
 }
 
-const Accordion = ({ sections, ...props }) => {
+const AccordionSections = ({ sections, ...props }) => {
   return (
     <div
       key={props.i}
@@ -27,7 +27,7 @@ const Accordion = ({ sections, ...props }) => {
     >
       {sections.map((section, i) => {
         return (
-          <AccordionReed
+          <AccordionReedSections
             section={section}
             i={i}
             corners={`${
@@ -45,4 +45,4 @@ const Accordion = ({ sections, ...props }) => {
   );
 };
 
-export default Accordion;
+export default AccordionSections;

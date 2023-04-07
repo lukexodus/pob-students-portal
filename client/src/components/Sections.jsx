@@ -4,7 +4,7 @@ import { useData } from "./contexts/DataContext";
 import ComingSoon from "./svgs/ComingSoon";
 import axios from "axios";
 
-import Accordion from "./Accordion";
+import AccordionSections from "./AccordionSections";
 import Loading from "./Loading";
 
 const Sections = () => {
@@ -49,13 +49,13 @@ const Sections = () => {
           <div className="flex items-start justify-center  flex-col space-y-7 xl:grid xl:grid-cols-2 xl:space-y-0 xl:gap-7 w-full">
             <div className="w-full flex flex-col space-y-6">
               <h2>Grade 11</h2>
-              <Accordion
+              <AccordionSections
                 sections={sections.filter((obj) => obj.gradeLevel === 11)}
               />
             </div>
             <div className="w-full flex flex-col space-y-6">
               <h2>Grade 12</h2>
-              <Accordion
+              <AccordionSections
                 sections={sections.filter((obj) => obj.gradeLevel === 12)}
               />
             </div>

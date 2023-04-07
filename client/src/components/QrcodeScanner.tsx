@@ -87,14 +87,14 @@ export const QrcodeScanner: React.FC<IQrcodeScannerProps> = ({
   }
 
   return (
-    <div className="flex flex-col space-y-3">
+    <div className="max-w-[580px] w-full h-full max-h-[580px]">
       <HtmlQrcodeAdvancedPlugin
         ref={ref}
         config={CONFIG}
         onCodeScanned={onCodeScanned}
         qrcodeRegionId={QRCODE_REGION}
         cameraId={selectedCameraId || cameraDevices[0].id}
-        className="max-w-[580px]"
+        className="max-w-[580px] w-full h-full max-h-[580px]"
       />
 
       {/* {cameraDevices.length > 1 && (

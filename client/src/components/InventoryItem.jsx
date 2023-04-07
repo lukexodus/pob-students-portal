@@ -38,9 +38,11 @@ const InventoryItem = ({ item, ...props }) => {
       .then((res) => {
         if (res.data.success) {
           setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
-          props.setInventoryItems(
-            props.inventoryItems.filter((itemObj) => itemObj._id !== _id)
-          );
+          if (props.setInventoryItems && props.inventoryItems) {
+            props.setInventoryItems(
+              props.inventoryItems.filter((itemObj) => itemObj._id !== _id)
+            );
+          }
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }
