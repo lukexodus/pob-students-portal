@@ -25,6 +25,7 @@ const phTimeZone = IANAZone.create("Asia/Manila");
 const multer = require("multer");
 
 router.use("/users", require("./users"));
+router.use("/attendance", require("./attendance"));
 
 router.post(
   "/schedule",
@@ -1554,8 +1555,18 @@ router.get("/events", async (req, res, next) => {
     const events = await eventsCollection
       .find({
         $or: [
-          { start: { $gte: new Date(start) } },
-          { end: { $lte: new Date(start) } },
+          {
+            $and: [
+              { start: { $gte: new Date(start) } },
+              { start: { $lte: new Date(end) } },
+            ],
+          },
+          {
+            $and: [
+              { end: { $gte: new Date(start) } },
+              { end: { $lte: new Date(end) } },
+            ],
+          },
           { start: { $lte: new Date(start) }, end: { $gte: new Date(start) } },
         ],
       })

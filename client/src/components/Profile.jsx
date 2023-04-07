@@ -21,6 +21,7 @@ import {
   isValidUrl,
   isValidNumber,
 } from "../utils/utils";
+import { useCustomModal } from "./contexts/CustomModalContext";
 
 const selectSex = "Sex";
 const selectVaccinationStatus = "Select vaccination status";
@@ -107,6 +108,7 @@ const Profile = () => {
   document.title = `Profile`;
 
   const { setPopupModal } = usePopupModal();
+  const { setCustomModal } = useCustomModal();
 
   const [isLocalDataReady, setIsLocalDataReady] = useState(false);
   const [userData, setUserData] = useState([]);
@@ -615,69 +617,105 @@ const Profile = () => {
       {isLocalDataReady && isUserDataReady ? (
         <div className="flex flex-col space-y-7">
           <h1 className="my-0">Profile</h1>
-          <div className={formContainerClassName}>
-            <label
-              htmlFor="fileInput"
-              className="flex items-center justify-between"
-            >
-              <h3 className="my-0">Profile Picture</h3>
-            </label>
-            <div className="py-1">
-              <hr className="opacity-40" />
+          <div className="flex flex-wrap xl:grid xl:grid-cols-2 xl:gap-8">
+            <div className={formContainerClassName}>
+              <label
+                htmlFor="fileInput"
+                className="flex items-center justify-between"
+              >
+                <h3 className="my-0">Profile Picture</h3>
+              </label>
+              <div className="py-1">
+                <hr className="opacity-40" />
+              </div>
+              {!data.user.hasProfilePic ? (
+                <div className="flex justify-between items-center space-x-3 max-w-lg">
+                  <Avatar user={data.user} className="flex-none" />
+                  <div className="flex space-x-3 items-center">
+                    <Input
+                      id="fileInput"
+                      name="fileInput"
+                      element="input"
+                      accept="image/*"
+                      type="file"
+                      ref={fileInputRef}
+                      variant="simple"
+                      size="small"
+                      onInput={() => {}}
+                      className="max-w-xs"
+                    />
+                    <Button
+                      variant="primary"
+                      size="small"
+                      className="h-min"
+                      onClick={() => {
+                        uploadProfilePicHandler();
+                      }}
+                    >
+                      Upload
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex justify-between items-center space-x-3 max-w-lg">
+                  <Avatar user={data.user} />
+                  <div className="flex space-x-2 items-center">
+                    <Button
+                      variant="secondary"
+                      size="small"
+                      className="h-min"
+                      onClick={() => {
+                        setPopupModal({
+                          message:
+                            "Are you sure you want to remove your profile picture?",
+                          variant: "danger",
+                          primary: "Remove",
+                          handler: () => {
+                            removeProfilePicHandler();
+                          },
+                        });
+                      }}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
-            {!data.user.hasProfilePic ? (
-              <div className="flex justify-between items-center space-x-3 max-w-lg">
-                <Avatar user={data.user} className="flex-none" />
-                <div className="flex space-x-3 items-center">
-                  <Input
-                    id="fileInput"
-                    name="fileInput"
-                    element="input"
-                    accept="image/*"
-                    type="file"
-                    ref={fileInputRef}
-                    variant="simple"
-                    size="small"
-                    onInput={() => {}}
-                    className="max-w-xs"
-                  />
-                  <Button
-                    variant="primary"
-                    size="small"
-                    className="h-min"
-                    onClick={() => {
-                      uploadProfilePicHandler();
-                    }}
-                  >
-                    Upload
-                  </Button>
+            <div className={formContainerClassName}>
+              <label
+                htmlFor="fileInput"
+                className="flex items-center justify-between"
+              >
+                <h3 className="my-0">QR Code ID</h3>
+              </label>
+              <div className="py-1">
+                <hr className="opacity-40" />
+              </div>
+              <div className="flex items-center justify-between w-full">
+                <img
+                  src={`/user/qrcodes/${data.user._id}.svg`}
+                  className="bg-white w-16 h-16 mr-3"
+                  onClick={() =>
+                    setCustomModal(
+                      <div className="w-full flex flex-col items-center justify-center">
+                        <img
+                          src={`/user/qrcodes/${data.user._id}.svg`}
+                          className="bg-white w-72 h-72"
+                        />
+                        <span className="text-black">
+                          {data.user.firstName} {data.user.lastName}
+                        </span>
+                      </div>
+                    )
+                  }
+                />
+                <div className="max-w-xs text-sm">
+                  Show this QR Code to the scanner for your attendance to be
+                  recorded.
                 </div>
               </div>
-            ) : (
-              <div className="flex justify-between items-center space-x-3 max-w-lg">
-                <Avatar user={data.user} />
-                <div className="flex space-x-2 items-center">
-                  <Button
-                    variant="secondary"
-                    size="small"
-                    className="h-min"
-                    onClick={() => {
-                      setPopupModal({
-                        message:
-                          "Are you sure you want to remove your profile picture?",
-                        variant: "danger",
-                        primary: "Remove",
-                        handler: () => {
-                          removeProfilePicHandler();
-                        },
-                      });
-                    }}
-                  >
-                    Remove
-                  </Button>
-                </div>
-              </div>
-            )}
+            </div>
           </div>
           <div className="flex rounded-lg flex-wrap xl:grid xl:grid-cols-2 xl:gap-8">
             <div className={formContainerClassName}>

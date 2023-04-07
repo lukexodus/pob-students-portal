@@ -14,7 +14,11 @@ import { MdSpaceDashboard, MdInventory } from "react-icons/md";
 import { SiGoogleclassroom } from "react-icons/si";
 import { FaIdCard, FaUserCircle } from "react-icons/fa";
 import { BiLogOut } from "react-icons/bi";
-import { BsFillCalendarCheckFill, BsCalendarXFill } from "react-icons/bs";
+import {
+  BsFillCalendarCheckFill,
+  BsFillCalendarXFill,
+  BsFillCalendarFill,
+} from "react-icons/bs";
 import { TbNumbers } from "react-icons/tb";
 import { GoRequestChanges } from "react-icons/go";
 import { IconContext } from "react-icons/lib";
@@ -113,7 +117,10 @@ function Sidebar({ open, toggleSidebar }) {
         }
       }
 
-      if (data.user.role === "admin" && !data.user.nonTeaching) {
+      if (
+        (data.user.role === "admin" && !data.user.nonTeaching) ||
+        data.user.role === "student"
+      ) {
         if (!attendanceLinkAdded) {
           bottomLinks.push({
             link: "/dashboard/attendance",

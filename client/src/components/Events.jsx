@@ -46,7 +46,7 @@ const Events = ({ bgBehindColor, showHeader, ...props }) => {
           setEvents(res.data.events);
           console.log(res.data.events);
         } else {
-          setToast({ message: res.data.mdg, icon: "cross" });
+          setToast({ message: res.data.msg, icon: "cross" });
         }
       })
       .catch((err) => {

@@ -4,7 +4,7 @@ import { useToast } from "./contexts/ToastContext";
 import LinkButton from "./LinkButton";
 import ButtonGroup from "./ButtonGroup";
 import { useData } from "./contexts/DataContext";
-import Scan from "./Scan";
+import ScanInventory from "./ScanInventory";
 import BorrowRequests from "./BorrowRequests";
 import InventoryList from "./InventoryList";
 import BorrowedItems from "./BorrowedItems";
@@ -64,7 +64,7 @@ const Sections = () => {
             </h1>
             <ButtonGroup options={options} stateHandler={setTab} state={tab} />
           </div>
-          {tab === "scan" ? <Scan /> : ""}
+          {tab === "scan" ? <ScanInventory /> : ""}
           {tab === "borrowRequests" ? <BorrowRequests /> : ""}
           {tab === "inventoryList" ? <InventoryList /> : ""}
           {tab === "borrowedItems" ? <BorrowedItems /> : ""}

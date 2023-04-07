@@ -72,6 +72,8 @@ const AddEvent = ({ onEventAdded, ...props }) => {
       processedFormStateConverted.end = endDate;
     }
 
+    console.log("processedFormStateConverted", processedFormStateConverted);
+
     axios
       .post("/api/v1/events", processedFormState, {
         headers: {

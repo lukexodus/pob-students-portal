@@ -21,7 +21,7 @@ const AccordionReed = ({ section, i, isLast, ...props }) => {
   const [isSectionDataReady, setIsSectionDataReady] = useState(false);
 
   useUpdateEffect(() => {
-    if (!isSectionDataReady) {
+    if (!isSectionDataReady && !isInitialized) {
       axios
         .get("/api/v1/section", {
           params: {
