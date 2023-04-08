@@ -71,7 +71,7 @@ const WhoCanSeeForm = ({ formState, inputHandler, defaultState, ...props }) => {
           />
           <Tooltip
             size={25}
-            message="Non-teaching staff of GARSHS, club officers, classroom officers, etc"
+            message="Non-teaching staff of GARSHS, club officers, etc."
             className="inline-block"
           />
         </span>

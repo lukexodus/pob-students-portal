@@ -9,6 +9,7 @@ const {
   getSubjects,
   getCategories,
   getPlaces,
+  getSchoolDays,
 } = require("../lib/services");
 const { syncHandler } = require("../lib/middlewares");
 const { generateCode } = require("../lib/utils");
@@ -238,6 +239,46 @@ router.post("/register", async (req, res, next) => {
             path.resolve(`./client/public/user/qrcodes/${String(id)}.svg`)
           )
         );
+
+        const attendanceSettingsCollection = db.collection(
+          `${newUser.schoolYear}.attendance.settings`
+        );
+
+        const initializedDoc = await attendanceSettingsCollection.findOne(
+          { name: "initialized" },
+          { projection: { value: 1, _id: 0 } }
+        );
+        const isInitialized = initializedDoc.value;
+
+        if (isInitialized) {
+          const rangeDoc = await attendanceSettingsCollection.findOne(
+            { name: "range" },
+            { projection: { value: 1, _id: 0 } }
+          );
+          const range = rangeDoc.value;
+
+          const schoolDays = await getSchoolDays(newUser.schoolYear, {
+            from: range.from,
+            to: range.to,
+          });
+
+          const attendanceCollection = db.collection(
+            `${newUser.schoolYear}.attendance`
+          );
+
+          const insertResult = await attendanceCollection.insertOne({
+            userId: id,
+            attendance: schoolDays.map((schoolDay) => {
+              return { title: "absent", start: schoolDay };
+            }),
+          });
+
+          if (!insertResult.insertedCount) {
+            res.json({ success: false, msg: "An error occured" });
+            console.log("Failed to initialize attendance records");
+            return;
+          }
+        }
       }
 
       let subjectsList = [];
@@ -780,6 +821,46 @@ router.patch(
             path.resolve(`./client/public/user/qrcodes/${String(userID)}.svg`)
           )
         );
+
+        const attendanceSettingsCollection = db.collection(
+          `${newUser.schoolYear}.attendance.settings`
+        );
+
+        const initializedDoc = await attendanceSettingsCollection.findOne(
+          { name: "initialized" },
+          { projection: { value: 1, _id: 0 } }
+        );
+        const isInitialized = initializedDoc.value;
+
+        if (isInitialized) {
+          const rangeDoc = await attendanceSettingsCollection.findOne(
+            { name: "range" },
+            { projection: { value: 1, _id: 0 } }
+          );
+          const range = rangeDoc.value;
+
+          const schoolDays = await getSchoolDays(newUser.schoolYear, {
+            from: range.from,
+            to: range.to,
+          });
+
+          const attendanceCollection = db.collection(
+            `${newUser.schoolYear}.attendance`
+          );
+
+          const insertResult = await attendanceCollection.insertOne({
+            userId: userID,
+            attendance: schoolDays.map((schoolDay) => {
+              return { title: "absent", start: schoolDay };
+            }),
+          });
+
+          if (!insertResult.insertedCount) {
+            res.json({ success: false, msg: "An error occured" });
+            console.log("Failed to initialize attendance records");
+            return;
+          }
+        }
 
         res.json({ success: true, msg: "Account successfully approved" });
       } else {

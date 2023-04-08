@@ -105,7 +105,7 @@ const ExcludeDay = ({ onExclusionAdded, ...props }) => {
           id="title"
           name="title"
           type="text"
-          placeholder="Enter label/reason"
+          placeholder="Enter label / reason"
           label="Label / Reason"
           labelStyle="block mb-2 text-sm font-medium text-gray-900"
           onInput={inputHandler}

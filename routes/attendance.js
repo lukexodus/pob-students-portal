@@ -6,14 +6,14 @@ require("dotenv").config();
 const { connectToDB } = require("../config/database");
 const { ObjectId } = require("mongodb");
 const {
-  getSchoolYear,
-  getSections,
-  getSubjects,
-  getCategories,
-  getPlaces,
+  getSchoolDays,
+  isSchoolDay,
+  getSchoolDaysCount,
+  isWeekday,
+  isPeriodExcluded,
 } = require("../lib/services");
 const { syncHandler } = require("../lib/middlewares");
-const { getWeekdaysBetween } = require("../lib/utils");
+const { iterateDates, isSameDate } = require("../lib/utils");
 
 router.post(
   "/exclusions",
@@ -23,28 +23,141 @@ router.post(
   }),
   syncHandler,
   async (req, res, next) => {
-    const { title, start, end } = req.body;
-
-    console.log("post exclusion", req.body);
-
-    const doc = {
-      title,
-      start: new Date(start),
-    };
-
-    if (end) {
-      doc.end = new Date(end);
-    }
-
     try {
+      const { title, start, end } = req.body;
+
+      console.log("post exclusion", req.body);
+
       const db = await connectToDB();
       const attendanceExclusionsCollection = db.collection(
         `${req.user.schoolYear}.attendance.exclusions`
       );
+      const attendanceSettingsCollection = db.collection(
+        `${req.user.schoolYear}.attendance.settings`
+      );
+
+      const startDate = DateTime.fromJSDate(new Date(start), {
+        zone: phTimeZone,
+      }).toJSDate();
+      let endDate;
+
+      if (end) {
+        endDate = DateTime.fromJSDate(new Date(end), {
+          zone: phTimeZone,
+        }).toJSDate();
+      }
+
+      if (await isPeriodExcluded(startDate, endDate, req.user.schoolYear)) {
+        res.json({
+          success: false,
+          msg: "The period inputted is already excluded",
+        });
+        return;
+      }
+
+      const initializedDoc = await attendanceSettingsCollection.findOne(
+        { name: "initialized" },
+        { projection: { value: 1, _id: 0 } }
+      );
+      const isInitialized = initializedDoc.value;
+
+      if (isInitialized) {
+        const attendanceCollection = db.collection(
+          `${req.user.schoolYear}.attendance`
+        );
+        const usersCollection = db.collection("users");
+        const users = await usersCollection
+          .find(
+            {
+              $or: [
+                { role: "student" },
+                { role: { $in: ["admin", "superadmin"] }, approved: true },
+              ],
+            },
+            { projection: { _id: 1 } }
+          )
+          .toArray();
+
+        const userIds = users.map((user) => user._id);
+
+        if (end) {
+          const updateUsersAttendanceResult =
+            await attendanceCollection.updateMany(
+              { userId: { $in: userIds } },
+              {
+                $pull: {
+                  attendance: {
+                    start: { $gte: startDate, $lte: endDate },
+                  },
+                },
+              }
+            );
+
+          // if (!updateUsersAttendanceResult.modifiedCount) {
+          //   res.json({ success: false, msg: "An error occured" });
+          //   console.log(`Failed to update attendance records of users`);
+          //   return;
+          // }
+        } else {
+          const dayCopy1After = new Date(startDate);
+          const dayCopy2Before = new Date(startDate);
+          dayCopy1After.setDate(dayCopy1After.getDate() + 1);
+          dayCopy2Before.setDate(dayCopy2Before.getDate() - 1);
+
+          const updateUsersAttendanceResult =
+            await attendanceCollection.updateMany(
+              { userId: { $in: userIds } },
+              {
+                $pull: {
+                  attendance: {
+                    start: { $gt: dayCopy2Before, $lt: dayCopy1After },
+                  },
+                },
+              }
+            );
+
+          // if (!updateUsersAttendanceResult.modifiedCount) {
+          //   res.json({ success: false, msg: "An error occured" });
+          //   console.log(`Failed to update attendance records of users`);
+          //   return;
+          // }
+        }
+      }
+
+      const doc = {
+        title,
+        start: DateTime.fromJSDate(new Date(start), {
+          zone: phTimeZone,
+        }).toJSDate(),
+      };
+
+      if (end) {
+        doc.end = DateTime.fromJSDate(new Date(end), {
+          zone: phTimeZone,
+        }).toJSDate();
+      }
 
       const insertResult = await attendanceExclusionsCollection.insertOne(doc);
 
       if (insertResult.insertedId) {
+        if (isInitialized) {
+          const rangeDoc = await attendanceSettingsCollection.findOne(
+            { name: "range" },
+            { projection: { value: 1, _id: 0 } }
+          );
+          const range = rangeDoc.value;
+
+          const updateTotalSchoolDaysResult =
+            await attendanceSettingsCollection.updateOne(
+              { name: "totalSchoolDays" },
+              {
+                $set: {
+                  value: await getSchoolDaysCount(req.user.schoolYear, range),
+                },
+              }
+            );
+        }
+
         res.json({ success: true, msg: "Exclusion added" });
       } else {
         res.json({ success: false, msg: "An error occured" });
@@ -119,15 +232,137 @@ router.delete(
 
     try {
       const db = await connectToDB();
+
       const exclusionsCollection = db.collection(
         `${req.user.schoolYear}.attendance.exclusions`
       );
+
+      const exclusionDoc = await exclusionsCollection.findOne(
+        {
+          _id: new ObjectId(_id),
+        },
+        { projection: { start: 1, end: 1, _id: 0 } }
+      );
+      if (!exclusionDoc) {
+        res.json({
+          success: false,
+          msg: "Exclusion already deleted. Please refresh the page.",
+        });
+        return;
+      }
+
+      const attendanceSettingsCollection = db.collection(
+        `${req.user.schoolYear}.attendance.settings`
+      );
+
+      const initializedDoc = await attendanceSettingsCollection.findOne(
+        { name: "initialized" },
+        { projection: { value: 1, _id: 0 } }
+      );
+      const isInitialized = initializedDoc.value;
+
+      const rangeDoc = await attendanceSettingsCollection.findOne(
+        { name: "range" },
+        { projection: { value: 1, _id: 0 } }
+      );
+      const range = rangeDoc.value;
+
+      if (isInitialized) {
+        const attendanceCollection = db.collection(
+          `${req.user.schoolYear}.attendance`
+        );
+
+        const usersCollection = db.collection("users");
+        const users = await usersCollection
+          .find(
+            {
+              $or: [
+                { role: "student" },
+                { role: { $in: ["admin", "superadmin"] }, approved: true },
+              ],
+            },
+            { projection: { _id: 1 } }
+          )
+          .toArray();
+
+        const userIds = users.map((user) => user._id);
+
+        const exclusionDocs = await exclusionsCollection.find({}).toArray();
+        if (exclusionDoc.end) {
+          const dates = iterateDates(exclusionDoc.start, exclusionDoc.end);
+          const records = [];
+
+          for (let i = 0; i < dates.length; i++) {
+            if (
+              isWeekday(dates[i]) &&
+              range.start <= dates[i] &&
+              dates[i] <= range.end
+            ) {
+              records.push({ title: "absent", start: dates[i] });
+            }
+          }
+
+          const updateUsersAttendanceResult =
+            await attendanceCollection.updateMany(
+              { userId: { $in: userIds } },
+              {
+                $push: {
+                  attendance: { $each: records },
+                },
+              }
+            );
+
+          if (!updateUsersAttendanceResult.modifiedCount) {
+            res.json({ success: false, msg: "An error occured" });
+            console.log(`Failed to update attendance records of users`);
+            return;
+          }
+        } else {
+          if (
+            isWeekday(exclusionDoc.start) &&
+            range.start <= exclusionDoc.start &&
+            exclusionDoc.start <= range.end
+          ) {
+            console.log("what is pushed", {
+              title: "absent",
+              start: exclusionDoc.start,
+            });
+            const updateUsersAttendanceResult =
+              await attendanceCollection.updateMany(
+                { userId: { $in: userIds } },
+                {
+                  $push: {
+                    attendance: { title: "absent", start: exclusionDoc.start },
+                  },
+                }
+              );
+
+            if (!updateUsersAttendanceResult.modifiedCount) {
+              res.json({ success: false, msg: "An error occured" });
+              console.log(`Failed to update attendance records of users`);
+              return;
+            }
+          }
+        }
+      }
 
       const deleteResult = await exclusionsCollection.deleteOne({
         _id: new ObjectId(_id),
       });
 
       if (deleteResult.deletedCount) {
+        if (isInitialized) {
+          const updateTotalSchoolDaysResult =
+            await attendanceSettingsCollection.updateOne(
+              { name: "totalSchoolDays" },
+              {
+                $set: {
+                  value: await getSchoolDaysCount(req.user.schoolYear, range),
+                },
+              }
+            );
+        }
+
         res.json({ success: true, msg: "Exclusion deleted" });
       } else {
         res.json({ success: false, msg: "Exclusion already deleted" });
@@ -150,6 +385,7 @@ router.post(
   async (req, res, next) => {
     const { from, to } = req.body;
 
+    const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
     console.log("post attendance setting", req.body);
 
     try {
@@ -158,26 +394,27 @@ router.post(
         `${req.user.schoolYear}.attendance.settings`
       );
 
-      const rangeDoc = await attendanceSettingsCollection.findOne(
-        { name: "range" },
-        { projection: { value: 1, _id: 0 } }
+      const attendanceExclusionsCollection = db.collection(
+        `${req.user.schoolYear}.attendance.exclusions`
       );
-      const range = rangeDoc.value;
 
-      const sameFromDate =
-        DateTime.fromJSDate(new Date(from), { zone: phTimeZone }).toJSDate() ===
-        range.from;
-      const sameToDate =
-        DateTime.fromJSDate(new Date(to), { zone: phTimeZone }).toJSDate() ===
-        range.to;
+      const exclusionDocs = await attendanceExclusionsCollection
+        .find({})
+        .toArray();
 
-      if (sameFromDate && sameToDate) {
-        res.json({
-          success: true,
-          msg: "Range settings inputted is the same as with the current settings",
-        });
-        return;
-      }
+      const schoolDays = await getSchoolDays(
+        req.user.schoolYear,
+        {
+          start: DateTime.fromJSDate(new Date(from), {
+            zone: phTimeZone,
+          }).toJSDate(),
+          end: DateTime.fromJSDate(new Date(to), {
+            zone: phTimeZone,
+          }).toJSDate(),
+        },
+        exclusionDocs
+      );
+      //   console.log("schoolDays", schoolDays.length, schoolDays);
 
       const initializedDoc = await attendanceSettingsCollection.findOne(
         { name: "initialized" },
@@ -185,15 +422,164 @@ router.post(
       );
       const isInitialized = initializedDoc.value;
 
+      const attendanceCollection = db.collection(
+        `${req.user.schoolYear}.attendance`
+      );
+
       if (isInitialized) {
+        const rangeDoc = await attendanceSettingsCollection.findOne(
+          { name: "range" },
+          { projection: { value: 1, _id: 0 } }
+        );
+        const range = rangeDoc.value;
+
+        const newFromDate = DateTime.fromJSDate(new Date(from), {
+          zone: phTimeZone,
+        }).toJSDate();
+
+        const newToDate = DateTime.fromJSDate(new Date(to), {
+          zone: phTimeZone,
+        }).toJSDate();
+
+        const sameFromDate = isSameDate(newFromDate, range.start);
+        const sameToDate = isSameDate(newToDate, range.end);
+
+        if (sameFromDate && sameToDate) {
+          res.json({
+            success: true,
+            msg: "No changes detected",
+          });
+          return;
+        }
+
+        const usersCollection = db.collection("users");
+        const users = await usersCollection
+          .find(
+            {
+              $or: [
+                { role: "student" },
+                { role: { $in: ["admin", "superadmin"] }, approved: true },
+              ],
+            },
+            { projection: { _id: 1 } }
+          )
+          .toArray();
+
+        const userIds = users.map((user) => user._id);
+
         if (!sameFromDate) {
+          if (newFromDate < range.start) {
+            const dates = iterateDates(newFromDate, range.start);
+            const records = [];
+            for (let i = 0; i < dates.length - 1; i++) {
+              if (
+                await isSchoolDay(dates[i], req.user.schoolYear, exclusionDocs)
+              ) {
+                records.push({ title: "absent", start: dates[i] });
+              }
+            }
+            const updateUsersAttendanceResult =
+              await attendanceCollection.updateMany(
+                { userId: { $in: userIds } },
+                { $push: { attendance: { $each: records } } }
+              );
+
+            if (!updateUsersAttendanceResult.modifiedCount) {
+              res.json({ success: false, msg: "An error occured" });
+              console.log(`Failed to update attendance records of users`);
+              return;
+            }
+          } else {
+            const updateUsersAttendanceResult =
+              await attendanceCollection.updateMany(
+                { userId: { $in: userIds } },
+                {
+                  $pull: { attendance: { start: { $lt: newFromDate } } },
+                }
+              );
+
+            if (!updateUsersAttendanceResult.modifiedCount) {
+              res.json({ success: false, msg: "An error occured" });
+              console.log(`Failed to update attendance records of users`);
+              return;
+            }
+          }
         }
 
         if (!sameToDate) {
+          if (newToDate < range.end) {
+            const updateUsersAttendanceResult =
+              await attendanceCollection.updateMany(
+                { userId: { $in: userIds } },
+                {
+                  $pull: { attendance: { start: { $gt: newToDate } } },
+                }
+              );
+
+            if (!updateUsersAttendanceResult.modifiedCount) {
+              res.json({ success: false, msg: "An error occured" });
+              console.log(`Failed to update attendance records of users`);
+              return;
+            }
+          } else {
+            const dates = iterateDates(range.end, newToDate);
+            const records = [];
+            for (let i = 1; i < dates.length; i++) {
+              if (
+                await isSchoolDay(dates[i], req.user.schoolYear, exclusionDocs)
+              ) {
+                records.push({ title: "absent", start: dates[i] });
+              }
+            }
+            const updateUsersAttendanceResult =
+              await attendanceCollection.updateMany(
+                { userId: { $in: userIds } },
+                { $push: { attendance: { $each: records } } }
+              );
+
+            if (!updateUsersAttendanceResult.modifiedCount) {
+              res.json({ success: false, msg: "An error occured" });
+              console.log(`Failed to update attendance records of users`);
+              return;
+            }
+          }
         }
       } else {
+        const usersCollection = db.collection("users");
+        const users = await usersCollection
+          .find(
+            {
+              $or: [
+                { role: "student" },
+                { role: { $in: ["admin", "superadmin"] }, approved: true },
+              ],
+            },
+            { projection: { _id: 1 } }
+          )
+          .toArray();
+
+        const userIds = users.map((user) => user._id);
+        const initialDocs = [];
+
+        for (let userId of userIds) {
+          initialDocs.push({
+            userId,
+            attendance: schoolDays.map((schoolDay) => {
+              return { title: "absent", start: schoolDay };
+            }),
+          });
+        }
+
+        const insertResult = await attendanceCollection.insertMany(initialDocs);
+
+        if (!insertResult.insertedCount) {
+          res.json({ success: false, msg: "An error occured" });
+          console.log("Failed to initialize attendance records");
+          return;
+        }
+
         const updateInitializedVariableResult =
-          await attendanceSettingsCollection.udpateOne(
+          await attendanceSettingsCollection.updateOne(
             { name: "initialized" },
             { $set: { value: true } }
           );
@@ -209,10 +595,10 @@ router.post(
         {
           $set: {
             value: {
-              start: DateTime.fromJSDate(new Date(start), {
+              start: DateTime.fromJSDate(new Date(from), {
                 zone: phTimeZone,
               }).toJSDate(),
-              end: DateTime.fromJSDate(new Date(end), {
+              end: DateTime.fromJSDate(new Date(to), {
                 zone: phTimeZone,
               }).toJSDate(),
             },
@@ -222,14 +608,91 @@ router.post(
       );
 
       if (!upsertResult.modifiedCount && !upsertResult.upsertedCount) {
-        res.json({ success: true, msg: "Settings updated" });
-      } else {
         res.json({ success: false, msg: "An error occured" });
       }
+
+      const updateTotalSchoolDaysVariableResult =
+        await attendanceSettingsCollection.updateOne(
+          { name: "totalSchoolDays" },
+          { $set: { value: schoolDays.length } },
+          { upsert: true }
+        );
+      //   if (
+      //     !updateTotalSchoolDaysVariableResult.modifiedCount &&
+      //     !updateTotalSchoolDaysVariableResult.upsertedCount
+      //   ) {
+      //     console.log("Error updating `totalSchoolDays` variable");
+      //     res.json({ success: false, msg: "An error occured" });
+      //     return;
+      //   }
+
+      //   const updateFinishedSchoolDaysVariableResult =
+      //     await attendanceSettingsCollection.updateOne(
+      //       { name: "finishedSchoolDays" },
+      //       {
+      //         $set: {
+      //           value: schoolDays.filter((schoolDay) => schoolDay <= currentDate)
+      //             .length,
+      //         },
+      //       },
+      //       { upsert: true }
+      //     );
+      //   if (
+      //     !updateFinishedSchoolDaysVariableResult.modifiedCount &&
+      //     !updateFinishedSchoolDaysVariableResult.upsertedCount
+      //   ) {
+      //     console.log("Error updating `finishedSchoolDays` variable");
+      //     res.json({ success: false, msg: "An error occured" });
+      //     return;
+      //   }
+
+      if (upsertResult.modifiedCount || upsertResult.upsertedCount) {
+        res.json({ success: true, msg: "Settings updated" });
+      }
     } catch (err) {
-      console.log("Error adding exclusion");
+      console.log("Error updating attendance settings");
       console.error(err);
       res.json({ succes: false, msg: "An error occured" });
+    }
+  }
+);
+
+router.get(
+  "/settings",
+  passport.authenticate("educators", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
+  syncHandler,
+  async (req, res, next) => {
+    console.log("(settings) fetch");
+
+    try {
+      const db = await connectToDB();
+      const attendanceSettingsCollection = db.collection(
+        `${req.user.schoolYear}.attendance.settings`
+      );
+
+      const initializedDoc = await attendanceSettingsCollection.findOne(
+        { name: "initialized" },
+        { projection: { value: 1, _id: 0 } }
+      );
+      const isInitialized = initializedDoc.value;
+
+      if (isInitialized) {
+        const rangeDoc = await attendanceSettingsCollection.findOne(
+          { name: "range" },
+          { projection: { value: 1, _id: 0 } }
+        );
+
+        res.json({ success: true, range: rangeDoc.value });
+      } else {
+        res.json({ success: true, msg: "Settings not yet initialized" });
+      }
+    } catch (err) {
+      console.log("Failed to fetch attendance settings");
+      console.error(err);
+      res.json({ success: false, msg: "An error occured" });
     }
   }
 );

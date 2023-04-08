@@ -91,7 +91,7 @@ const Main = () => {
                 ""
               )}
             </h1>
-            <div className="w-full flex flex-col space-y-5">
+            <div className="w-full flex flex-col space-y-12">
               {data.user.role === "admin" ? (
                 data.user.nonTeaching ? (
                   <></>
@@ -101,7 +101,7 @@ const Main = () => {
                       <div>
                         <h2>Manage</h2>
                       </div>
-                      <div className="py-4 flex flex-row flex-wrap">
+                      <div className="mt-4 flex flex-row flex-wrap">
                         <LinkButton
                           link="/dashboard/admin/requests"
                           name="Account&nbsp;Requests"
@@ -144,7 +144,7 @@ const Main = () => {
                 setAnnouncements={setAnnouncements}
                 setRefetch={setRefetch}
               />
-              <Events />
+              <Events headerStyle="px-5 lg:px-6 xl:px-8" />
             </div>
           </div>
         </>

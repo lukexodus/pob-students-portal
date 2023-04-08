@@ -54,19 +54,19 @@ const AccordionReed = ({ section, i, isLast, ...props }) => {
   return (
     <div className={`w-full ${props.className}`}>
       <h3
-        className={`my-0 focus:ring-4 focus:ring-gray-200 bg-indigo-500 hover:bg-indigo-400 font-medium text-left text-white text-2xl p-4 ${
+        className={`cursor-pointer my-0 focus:ring-4 focus:ring-gray-200 bg-indigo-500 hover:bg-indigo-400 font-medium text-left text-white text-2xl p-4 ${
           !isLast ? props.corners : isOpen ? "" : props.corners
         }`}
+        onClick={() => {
+          setIsOpen((prev) => !prev);
+          setIsInitialized(true);
+        }}
       >
         <button
           type="button"
           className={`flex items-center justify-between w-full ${
             !isLast ? props.corners : isOpen ? "" : props.corners
           }`}
-          onClick={() => {
-            setIsOpen((prev) => !prev);
-            setIsInitialized(true);
-          }}
         >
           <span className="flex  items-center justify-between w-full  ">
             <span className="text-sm font-light flex space-x-2 items-center">

@@ -76,11 +76,11 @@ const Events = ({ bgBehindColor, showHeader, ...props }) => {
   };
 
   return (
-    <div className={`flex flex-col space-y-3 ${props.className}`}>
+    <div className={`flex flex-col space-y-4 lg:space-y-5 ${props.className}`}>
       <div
         className={`flex flex-wrap ${textColors[bgBehindColor]} ${
           !showHeader ? "justify-start" : "justify-between"
-        }`}
+        } ${props.headerStyle ? props.headerStyle : ""}`}
       >
         {showHeader ? (
           <h2 className="pr-80 flex items-center">

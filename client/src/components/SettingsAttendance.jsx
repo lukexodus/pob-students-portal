@@ -58,7 +58,7 @@ const SettingsAttendance = () => {
 
   const refetch = () => {
     if (calendarRef.current) {
-      calendarRef.current.getApi().refetchExclusions();
+      calendarRef.current.getApi().refetchEvents();
     }
   };
 
@@ -117,6 +117,29 @@ const SettingsAttendance = () => {
         setToast({ message: "An error occured", icon: "cross" });
       });
   };
+
+  useEffect(() => {
+    axios
+      .get("/api/v1/attendance/settings")
+      .then((res) => {
+        if (res.data.success) {
+          console.log("res.data.range", res.data?.range);
+          if (res.data.range) {
+            setFromDay(
+              new Date(res.data.range.start).toISOString().slice(0, 10)
+            );
+            setToDay(new Date(res.data.range.end).toISOString().slice(0, 10));
+          }
+        } else {
+          setToast({ message: res.data.msg, icon: "cross" });
+        }
+      })
+      .catch((err) => {
+        console.log("Error fetching attendance settings");
+        setToast({ message: "An error occured", icon: "cross" });
+        console.error(err);
+      });
+  }, []);
 
   return (
     <div className="flex flex-col space-y-16">
@@ -214,7 +237,7 @@ const SettingsAttendance = () => {
             </span>
             <span className="mr-1">Blacklist</span>
             <Tooltip
-              message="Select which days are excluded in the tracking of attendance (Suspended classes, holidays, etc.). Attendance will not be tracked during Saturdays and Sundays so you don't have to blacklist them. "
+              message="Select which days are excluded for the tracking of attendance (Suspended classes, holidays, etc.). Attendance will not be tracked during Saturdays and Sundays so you don't have to blacklist them. "
               className="font-light"
             />
           </h2>

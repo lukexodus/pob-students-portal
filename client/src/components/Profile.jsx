@@ -836,7 +836,7 @@ const Profile = () => {
                     id="phoneNumber"
                     name="phoneNumber"
                     type="tel"
-                    label="Phone numbers:&nbsp;"
+                    label="Phone Numbers:&nbsp;"
                     labelStyle="flex-none"
                     onInput={contactInputMidHandler}
                     size="normalEven"

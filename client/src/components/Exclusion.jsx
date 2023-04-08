@@ -60,7 +60,7 @@ const Exclusion = ({ exclusion, refetch, ...props }) => {
         {data &&
         (data.user.role === "admin" || data.user.role === "superadmin") ? (
           <span
-            className={`bg-red-100 absolute invisible group-hover:visible top-2 right-0 p-1 rounded-full`}
+            className={`bg-red-100 absolute invisible group-hover:visible top-[0.1rem] right-0 p-1 rounded-full`}
           >
             <MdDeleteForever
               className="w-7 h-7 lg:w-[29px] lg:h-[29px] xl:w-9 xl:h-9 text-red-500 hover:text-red-600"
