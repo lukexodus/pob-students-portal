@@ -121,6 +121,7 @@ const Events = ({ bgBehindColor, showHeader, ...props }) => {
           handleDateClick(info);
         }}
         eventClick={handleEventClick}
+        displayEventTime={false}
       />
     </div>
   );

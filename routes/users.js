@@ -1416,4 +1416,44 @@ Please do not share this link with other people to protect your account.`,
   }
 });
 
+router.get(
+  "/user",
+  passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
+  syncHandler,
+  async (req, res, next) => {
+    const { fields, _id } = req.query;
+
+    console.log("(user) fetch");
+
+    try {
+      const db = await connectToDB();
+      const usersCollection = db.collection("users");
+
+      let projection = {};
+      if (fields) {
+        for (const field of fields) {
+          projection[field] = 1;
+        }
+      } else {
+        projection = { email: 0, pendingPasswordResetRequest: 0, hash: 0 };
+      }
+
+      const user = await usersCollection.findOne(
+        { _id: new ObjectId(_id) },
+        { projection: projection }
+      );
+
+      if (user) {
+        res.json({ success: true, user });
+      } else {
+        res.json({ success: false, msg: "An error occured" });
+      }
+    } catch (err) {
+      console.log("Error fetching user data");
+      console.error(err);
+      res.json({ succes: false, msg: "Error fetching user data" });
+    }
+  }
+);
+
 module.exports = router;

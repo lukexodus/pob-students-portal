@@ -18,8 +18,8 @@ const UserCardAttendance = ({ user, attendanceRecords, ...props }) => {
       </a>
       <span className="flex flex-col space-y-[0.07rem] w-full">
         <a
-          href={`/dashboard/user/${user._id}`}
-          className="text-white text-sm sm:text-base hover:underline"
+          href={`/dashboard/attendance/user/${user._id}`}
+          className="text-white text-sm sm:text-base hover:underline self-start"
           target="_blank"
           title={`${user.firstName}'s attendance records`}
         >

@@ -19,10 +19,11 @@ const Toggle = ({
   onInput,
   leftLabelStyle,
   rightLabelStyle,
+  defaultValue,
   ...props
 }) => {
   const [inputState, dispatch] = useReducer(inputReducer, {
-    value: false,
+    value: defaultValue !== undefined ? defaultValue : false,
   });
 
   useEffect(() => {
@@ -68,20 +69,24 @@ const Toggle = ({
             select
               ? "bg-sky-200 peer-checked:after:border-white after:bg-white after:border-sky-300"
               : "bg-gray-200 peer-checked:bg-blue-600 peer-checked:after:border-white after:bg-white after:border-gray-300 "
-          }  rounded-full peer peer-checked:after:translate-x-full  after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:border after:rounded-full after:h-5 after:w-5 after:transition-all `}
+          }  rounded-full peer  after:content-[''] after:absolute after:top-0.5 ${
+            defaultValue
+              ? "after:right-[2px] -peer-checked:after:translate-x-full"
+              : "after:left-[2px] peer-checked:after:translate-x-full"
+          } after:border after:rounded-full after:h-5 after:w-5 after:transition-all `}
         ></div>
-        {rightLabel ? (
-          <span
-            className={`ml-3 ${labelStyle} ${
-              rightLabelStyle ? rightLabelStyle : ""
-            }`}
-          >
-            {rightLabel}
-          </span>
-        ) : (
-          <></>
-        )}
       </span>
+      {rightLabel ? (
+        <span
+          className={`ml-3 ${labelStyle} ${
+            rightLabelStyle ? rightLabelStyle : ""
+          }`}
+        >
+          {rightLabel}
+        </span>
+      ) : (
+        <></>
+      )}
     </label>
   );
 };

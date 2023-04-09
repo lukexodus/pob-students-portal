@@ -178,7 +178,15 @@ router.get(
   }),
   syncHandler,
   async (req, res, next) => {
-    const { start, end } = req.query;
+    let { start, end } = req.query;
+
+    start = DateTime.fromJSDate(new Date(start), {
+      zone: phTimeZone,
+    }).toJSDate();
+
+    end = DateTime.fromJSDate(new Date(end), {
+      zone: phTimeZone,
+    }).toJSDate();
 
     console.log("(exclusions) fetch", req.query);
 
@@ -192,20 +200,14 @@ router.get(
         .find({
           $or: [
             {
-              $and: [
-                { start: { $gte: new Date(start) } },
-                { start: { $lte: new Date(end) } },
-              ],
+              $and: [{ start: { $gte: start } }, { start: { $lte: end } }],
             },
             {
-              $and: [
-                { end: { $gte: new Date(start) } },
-                { end: { $lte: new Date(end) } },
-              ],
+              $and: [{ end: { $gte: start } }, { end: { $lte: end } }],
             },
             {
-              start: { $lte: new Date(start) },
-              end: { $gte: new Date(start) },
+              start: { $lte: start },
+              end: { $gte: start },
             },
           ],
         })
@@ -441,6 +443,14 @@ router.post(
           zone: phTimeZone,
         }).toJSDate();
 
+        if (newFromDate > newToDate) {
+          res.json({
+            success: false,
+            msg: "`To` date is earlier than `from` date",
+          });
+          return;
+        }
+
         const sameFromDate = isSameDate(newFromDate, range.start);
         const sameToDate = isSameDate(newToDate, range.end);
 
@@ -467,80 +477,174 @@ router.post(
 
         const userIds = users.map((user) => user._id);
 
-        if (!sameFromDate) {
-          if (newFromDate < range.start) {
-            const dates = iterateDates(newFromDate, range.start);
+        if (newFromDate >= range.end || newToDate <= range.start) {
+          if (newFromDate >= range.end) {
+            const dates = iterateDates(newFromDate, newToDate);
             const records = [];
-            for (let i = 0; i < dates.length - 1; i++) {
+            for (let i = 0; i < dates.length; i++) {
               if (
                 await isSchoolDay(dates[i], req.user.schoolYear, exclusionDocs)
               ) {
                 records.push({ title: "absent", start: dates[i] });
               }
             }
-            const updateUsersAttendanceResult =
-              await attendanceCollection.updateMany(
-                { userId: { $in: userIds } },
-                { $push: { attendance: { $each: records } } }
-              );
 
-            if (!updateUsersAttendanceResult.modifiedCount) {
-              res.json({ success: false, msg: "An error occured" });
-              console.log(`Failed to update attendance records of users`);
-              return;
-            }
-          } else {
-            const updateUsersAttendanceResult =
+            const updateUsersAttendancePullResult =
               await attendanceCollection.updateMany(
                 { userId: { $in: userIds } },
                 {
-                  $pull: { attendance: { start: { $lt: newFromDate } } },
+                  $pull: { attendance: { start: { $lte: newFromDate } } },
                 }
               );
 
-            if (!updateUsersAttendanceResult.modifiedCount) {
+            if (!updateUsersAttendancePullResult.modifiedCount) {
               res.json({ success: false, msg: "An error occured" });
-              console.log(`Failed to update attendance records of users`);
+              console.log(
+                `Failed to update attendance records of users (pull)`
+              );
+              return;
+            }
+            const updateUsersAttendancePushResult =
+              await attendanceCollection.updateMany(
+                { userId: { $in: userIds } },
+                {
+                  $push: { attendance: { $each: records } },
+                }
+              );
+
+            if (!updateUsersAttendancePushResult.modifiedCount) {
+              res.json({ success: false, msg: "An error occured" });
+              console.log(
+                `Failed to update attendance records of users (push)`
+              );
+              return;
+            }
+          } else if (newToDate <= range.start) {
+            const dates = iterateDates(newFromDate, newToDate);
+            const records = [];
+            for (let i = 0; i < dates.length; i++) {
+              if (
+                await isSchoolDay(dates[i], req.user.schoolYear, exclusionDocs)
+              ) {
+                records.push({ title: "absent", start: dates[i] });
+              }
+            }
+            const updateUsersAttendancePullResult =
+              await attendanceCollection.updateMany(
+                { userId: { $in: userIds } },
+                {
+                  $pull: { attendance: { start: { $gte: newToDate } } },
+                }
+              );
+
+            if (!updateUsersAttendancePullResult.modifiedCount) {
+              res.json({ success: false, msg: "An error occured" });
+              console.log(
+                `Failed to update attendance records of users (pull)`
+              );
+              return;
+            }
+
+            const updateUsersAttendancePushResult =
+              await attendanceCollection.updateMany(
+                { userId: { $in: userIds } },
+                {
+                  $push: { attendance: { $each: records } },
+                }
+              );
+
+            if (!updateUsersAttendancePushResult.modifiedCount) {
+              res.json({ success: false, msg: "An error occured" });
+              console.log(
+                `Failed to update attendance records of users (push)`
+              );
               return;
             }
           }
-        }
-
-        if (!sameToDate) {
-          if (newToDate < range.end) {
-            const updateUsersAttendanceResult =
-              await attendanceCollection.updateMany(
-                { userId: { $in: userIds } },
-                {
-                  $pull: { attendance: { start: { $gt: newToDate } } },
+        } else {
+          if (!sameFromDate) {
+            if (newFromDate < range.start) {
+              const dates = iterateDates(newFromDate, range.start);
+              const records = [];
+              for (let i = 0; i < dates.length - 1; i++) {
+                if (
+                  await isSchoolDay(
+                    dates[i],
+                    req.user.schoolYear,
+                    exclusionDocs
+                  )
+                ) {
+                  records.push({ title: "absent", start: dates[i] });
                 }
-              );
+              }
+              const updateUsersAttendanceResult =
+                await attendanceCollection.updateMany(
+                  { userId: { $in: userIds } },
+                  { $push: { attendance: { $each: records } } }
+                );
 
-            if (!updateUsersAttendanceResult.modifiedCount) {
-              res.json({ success: false, msg: "An error occured" });
-              console.log(`Failed to update attendance records of users`);
-              return;
-            }
-          } else {
-            const dates = iterateDates(range.end, newToDate);
-            const records = [];
-            for (let i = 1; i < dates.length; i++) {
-              if (
-                await isSchoolDay(dates[i], req.user.schoolYear, exclusionDocs)
-              ) {
-                records.push({ title: "absent", start: dates[i] });
+              if (!updateUsersAttendanceResult.modifiedCount) {
+                res.json({ success: false, msg: "An error occured" });
+                console.log(`Failed to update attendance records of users`);
+                return;
+              }
+            } else {
+              const updateUsersAttendanceResult =
+                await attendanceCollection.updateMany(
+                  { userId: { $in: userIds } },
+                  {
+                    $pull: { attendance: { start: { $lt: newFromDate } } },
+                  }
+                );
+
+              if (!updateUsersAttendanceResult.modifiedCount) {
+                res.json({ success: false, msg: "An error occured" });
+                console.log(`Failed to update attendance records of users`);
+                return;
               }
             }
-            const updateUsersAttendanceResult =
-              await attendanceCollection.updateMany(
-                { userId: { $in: userIds } },
-                { $push: { attendance: { $each: records } } }
-              );
+          }
 
-            if (!updateUsersAttendanceResult.modifiedCount) {
-              res.json({ success: false, msg: "An error occured" });
-              console.log(`Failed to update attendance records of users`);
-              return;
+          if (!sameToDate) {
+            if (newToDate < range.end) {
+              const updateUsersAttendanceResult =
+                await attendanceCollection.updateMany(
+                  { userId: { $in: userIds } },
+                  {
+                    $pull: { attendance: { start: { $gt: newToDate } } },
+                  }
+                );
+
+              if (!updateUsersAttendanceResult.modifiedCount) {
+                res.json({ success: false, msg: "An error occured" });
+                console.log(`Failed to update attendance records of users`);
+                return;
+              }
+            } else {
+              const dates = iterateDates(range.end, newToDate);
+              const records = [];
+              for (let i = 1; i < dates.length; i++) {
+                if (
+                  await isSchoolDay(
+                    dates[i],
+                    req.user.schoolYear,
+                    exclusionDocs
+                  )
+                ) {
+                  records.push({ title: "absent", start: dates[i] });
+                }
+              }
+              const updateUsersAttendanceResult =
+                await attendanceCollection.updateMany(
+                  { userId: { $in: userIds } },
+                  { $push: { attendance: { $each: records } } }
+                );
+
+              if (!updateUsersAttendanceResult.modifiedCount) {
+                res.json({ success: false, msg: "An error occured" });
+                console.log(`Failed to update attendance records of users`);
+                return;
+              }
             }
           }
         }
@@ -864,6 +968,206 @@ router.get(
       }
     } catch (err) {
       console.log("Failed to fetch attendance overview");
+      console.error(err);
+      res.json({ success: false, msg: "An error occured" });
+    }
+  }
+);
+
+router.get(
+  "/",
+  passport.authenticate("user", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
+  syncHandler,
+  async (req, res, next) => {
+    try {
+      const { _id } = req.query;
+      let { start, end } = req.query;
+
+      console.log("(attendance records) fetch", req.query);
+
+      start = DateTime.fromJSDate(new Date(start), {
+        zone: phTimeZone,
+      }).toJSDate();
+
+      end = DateTime.fromJSDate(new Date(end), {
+        zone: phTimeZone,
+      }).toJSDate();
+
+      const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+
+      const dayCopyAfter = new Date(currentDate);
+      dayCopyAfter.setDate(dayCopyAfter.getDate() + 1);
+      dayCopyAfter.setHours(0, 0, 0, 0);
+      const endDateCopyAfter = new Date(end);
+      endDateCopyAfter.setDate(endDateCopyAfter.getDate() + 1);
+      endDateCopyAfter.setHours(0, 0, 0, 0);
+
+      const endDate =
+        endDateCopyAfter > dayCopyAfter ? dayCopyAfter : endDateCopyAfter;
+
+      console.log("endDate", endDate);
+
+      const db = await connectToDB();
+      const attendanceCollection = db.collection(
+        `${req.user.schoolYear}.attendance`
+      );
+
+      const attendanceRecords = await attendanceCollection
+        .aggregate([
+          {
+            $match: {
+              userId: new ObjectId(_id),
+              attendance: { $exists: true },
+            },
+          },
+          {
+            $project: {
+              attendance: {
+                $filter: {
+                  input: "$attendance",
+                  as: "record",
+                  cond: {
+                    $and: [
+                      { $gte: ["$$record.start", start] },
+                      { $lt: ["$$record.start", endDate] },
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        ])
+        .toArray();
+
+      if (!Array.isArray(attendanceRecords)) {
+        console.log("Failed to fetch attendance records");
+        console.error(
+          `Error ${attendanceRecords.code}: ${attendanceRecords.errmsg}`
+        );
+        res.json({ success: false, msg: "An error occured" });
+        return;
+      }
+
+      res.json({ success: true, attendanceRecords });
+    } catch (err) {
+      console.log("Failed to fetch attendance records");
+      console.error(err);
+      res.json({ success: false, msg: "An error occured" });
+    }
+  }
+);
+
+router.patch(
+  "/record",
+  passport.authenticate("user", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
+  syncHandler,
+  async (req, res, next) => {
+    try {
+      const { _id, status, time, date } = req.body;
+
+      console.log("(attendance records) patch", req.body);
+
+      //   const datePh = DateTime.fromJSDate(new Date(date), {
+      //     zone: phTimeZone,
+      //   }).toJSDate();
+
+      const datePh = new Date(date);
+
+      const dayCopyAfter = new Date(datePh);
+      dayCopyAfter.setDate(dayCopyAfter.getDate() + 1);
+      //   dayCopyAfter.setHours(0, 0, 0, 0);
+      const dayCopyBefore = new Date(datePh);
+      dayCopyBefore.setDate(dayCopyBefore.getDate() - 1);
+      //   dayCopyBefore.setHours(0, 0, 0, 0);
+
+      const db = await connectToDB();
+      const attendanceCollection = db.collection(
+        `${req.user.schoolYear}.attendance`
+      );
+
+      let setData = { "attendance.$.title": status ? "present" : "absent" };
+      if (time) {
+        setData["attendance.$.time"] = time;
+      }
+
+      let update = { $set: setData };
+
+      const updateResult = await attendanceCollection.updateOne(
+        {
+          userId: new ObjectId(_id),
+          "attendance.start": { $gt: dayCopyBefore, $lt: dayCopyAfter },
+        },
+        update
+      );
+
+      console.log("(edit attendance record) updateResult", updateResult);
+
+      res.json({
+        success: true,
+        msg: "Record updated successfully",
+      });
+    } catch (err) {
+      console.log("Failed to fetch attendance records");
+      console.error(err);
+      res.json({ success: false, msg: "An error occured" });
+    }
+  }
+);
+
+router.get(
+  "/record",
+  passport.authenticate("user", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
+  syncHandler,
+  async (req, res, next) => {
+    try {
+      const { _id, date } = req.query;
+
+      console.log("(attendance record) get", req.query);
+
+      const datePh = new Date(date);
+
+      const dayCopyAfter = new Date(datePh);
+      dayCopyAfter.setDate(dayCopyAfter.getDate() + 1);
+      const dayCopyBefore = new Date(datePh);
+      dayCopyBefore.setDate(dayCopyBefore.getDate() - 1);
+
+      const db = await connectToDB();
+      const attendanceCollection = db.collection(
+        `${req.user.schoolYear}.attendance`
+      );
+
+      const recordDoc = await attendanceCollection.findOne(
+        {
+          userId: new ObjectId(_id),
+          "attendance.start": { $gt: dayCopyBefore, $lt: dayCopyAfter },
+        },
+        { projection: { "attendance.$": 1, _id: 0 } }
+      );
+
+      if (!recordDoc) {
+        res.json({
+          success: false,
+          msg: "An error occured",
+        });
+        console.log("Failed to fetch attendance record");
+        return;
+      }
+
+      res.json({
+        success: true,
+        record: recordDoc.attendance[0],
+      });
+    } catch (err) {
+      console.log("Failed to fetch attendance record");
       console.error(err);
       res.json({ success: false, msg: "An error occured" });
     }

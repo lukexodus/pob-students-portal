@@ -5,7 +5,6 @@ import { useToast } from "./contexts/ToastContext";
 import { useData } from "./contexts/DataContext";
 import axios from "axios";
 import Loading from "./Loading";
-import SectionIcon from "./SectionIcon";
 import Avatar from "./Avatar";
 
 import { CgPhone } from "react-icons/cg";
@@ -105,7 +104,11 @@ const User = () => {
                 </h1>
                 {section ? (
                   <span className="rounded-full px-3 py-1 text-base bg-indigo-400 w-max text-white font-semibold">
-                    {section}
+                    {
+                      data.map.sections.find(
+                        (sectionObj) => sectionObj.value === section
+                      ).name
+                    }
                   </span>
                 ) : (
                   <></>

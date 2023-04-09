@@ -313,6 +313,8 @@ const SubjectClass = () => {
     }
   }, [data]);
 
+  const contentStyle = "w-full flex flex-col space-y-7 lg:space-y-7";
+
   return (
     <>
       {isLocalDataReady ? (
@@ -382,7 +384,7 @@ const SubjectClass = () => {
             </div>
 
             {data.user.role === "admin" ? (
-              <div className="w-full flex flex-col space-y-7 lg:space-y-7">
+              <div className={contentStyle}>
                 {/* <div>
                   <h2>Add</h2>
                   <div className="pt-3 flex flex-row flex-wrap">
@@ -430,7 +432,7 @@ const SubjectClass = () => {
                 />
               </div>
             ) : data.user.role === "student" ? (
-              <>
+              <div className={contentStyle}>
                 <Announcements
                   announcements={announcements}
                   isAnnouncementsReady={isAnnouncementsReady}
@@ -466,7 +468,7 @@ const SubjectClass = () => {
                   isStudentsReady={isStudentsReady}
                   section={section}
                 />
-              </>
+              </div>
             ) : (
               <></>
             )}

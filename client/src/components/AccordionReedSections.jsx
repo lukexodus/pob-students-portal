@@ -164,7 +164,11 @@ const AccordionReed = ({ section, i, isLast, ...props }) => {
                   <h4 className="my-1 font-semibold">Students</h4>
                   <div className="grid grid-cols-2 gap-4 ">
                     {sectionData.students.map((student, i) => (
-                      <span className="flex items-center space-x-2 hover:bg-indigo-400 w-full rounded-full p-[0.4rem]">
+                      <a
+                        className=" cursor-pointer flex items-center space-x-2 hover:bg-indigo-400 w-full rounded-full p-[0.4rem]"
+                        href={`/dashboard/user/${student._id}`}
+                        target="_blank"
+                      >
                         <Avatar user={student} size={4} path="/user/" />
                         <a
                           href={`/dashboard/user/${student._id}`}
@@ -173,7 +177,7 @@ const AccordionReed = ({ section, i, isLast, ...props }) => {
                         >
                           {student.firstName} {student.lastName}
                         </a>
-                      </span>
+                      </a>
                     ))}
                   </div>
                 </>

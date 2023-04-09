@@ -136,7 +136,9 @@ const Home = ({ ...props }) => {
             } else {
               noMoreItemsRef.current = false;
             }
-            setPreviousLastId(res.data.posts[res.data.posts.length - 1]._id);
+            if (res.data.posts && res.data.posts.length !== 0) {
+              setPreviousLastId(res.data.posts[res.data.posts.length - 1]._id);
+            }
           } else {
             setToast({ message: res.data.msg, icon: "cross" });
           }

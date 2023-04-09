@@ -93,10 +93,10 @@ const Activities = ({
           activities.length !== 0 ? (
             <div className="flex flex-col items-center justify-center">
               <ul
-                className={`flex flex-col space-y-3 2xl:space-y-0 2xl:flex-row 2xl:flex-wrap w-full`}
+                className={`flex flex-col space-y-3 2xl:space-y-0 2xl:grid 2xl:grid-cols-2 2xl:gap-4 w-full h-full`}
               >
                 {activities.map((activityObj, i) => (
-                  <li key={i} className="w-full 2xl:w-1/2 ">
+                  <li key={i} className="w-full h-full relative group ">
                     {user.role === "admin" ? (
                       <ActivityAdmin
                         activity={activityObj}

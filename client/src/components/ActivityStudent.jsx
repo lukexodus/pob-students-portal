@@ -25,8 +25,10 @@ const ActivityStudent = ({ activity, params, ...props }) => {
     endDateTimeString = endDateTime.toLocaleString("en-US", options);
   }
 
+  // h-[calc(100%-1rem)]
+
   return (
-    <div className="mx-auto bg-[#5355e0] shadow-lg rounded-lg h-[calc(100%-1rem)] 2xl:mr-4 2xl:mb-4 px-6 py-5 flex items-start space-x-3 xl:space-x-4">
+    <div className="mx-auto bg-[#5355e0] shadow-lg rounded-lg px-6 py-5 flex items-start space-x-3 xl:space-x-4 h-full">
       <div className="h-full flex flex-none py-[4px] xl:mt-[1.2px]">
         {activity.type === "activity" ? (
           <FaPencilRuler className="xl:w-[19px] xl:h-[19px]" />
@@ -38,7 +40,7 @@ const ActivityStudent = ({ activity, params, ...props }) => {
       </div>
       <div className="flex-grow flex justify-between">
         <div>
-          <div className="w-full flex flex-row flex-nowrap justify-between items-center mb-3 ">
+          <div className="w-full flex flex-row flex-nowrap justify-between items-center ">
             <span className="flex flex-col space-y-0">
               <h4 className="text-xl xl:text-2xl leading-snug font-semibold lg:font-bold text-gray-50 mb-[2px] sm:mb-[3px] flex-shrink my-0 flex-auto ">
                 {activity.activity}

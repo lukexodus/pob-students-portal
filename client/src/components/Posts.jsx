@@ -49,6 +49,7 @@ const Posts = ({ ...props }) => {
           handleDateClick(info);
         }}
         eventClick={handleEventClick}
+        displayEventTime={false}
       />
     </div>
   );

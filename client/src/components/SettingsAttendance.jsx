@@ -16,6 +16,8 @@ import { BsCalendar2RangeFill, BsCalendarMinusFill } from "react-icons/bs";
 import { MdOutlineRemove } from "react-icons/md";
 
 const SettingsAttendance = () => {
+  document.title = `Attendance | Settings`;
+
   const calendarRef = useRef(null);
   const { setCustomModal } = useCustomModal();
   const { setPopupModal } = usePopupModal();
@@ -272,6 +274,7 @@ const SettingsAttendance = () => {
             events={exclusions}
             datesSet={(interval) => handleDatesSet(interval)}
             eventClick={handleExclusionClick}
+            displayEventTime={false}
           />
         </div>
       </div>

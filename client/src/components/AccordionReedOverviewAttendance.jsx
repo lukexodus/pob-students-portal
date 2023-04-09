@@ -56,8 +56,11 @@ const AccordionReedOverviewAttendance = ({ group, i, isLast, ...props }) => {
     }
   }, [isInitialized]);
 
+  const gridStyle =
+    "grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2 gap-4";
+
   return (
-    <div className={`w-full ${props.className}`} key={i}>
+    <div className={`w-full ${props.className ? props.className : ""}`} key={i}>
       <h3
         className={`cursor-pointer my-0 focus:ring-4 focus:ring-gray-200 bg-indigo-500 hover:bg-indigo-400 font-medium text-left text-white text-2xl p-4 ${
           !isLast ? props.corners : isOpen ? "" : props.corners
@@ -159,7 +162,7 @@ const AccordionReedOverviewAttendance = ({ group, i, isLast, ...props }) => {
                     {adviser ? (
                       <div className="flex flex-col space-y-3">
                         <h4 className="my-1 font-semibold">Adviser</h4>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-2 gap-4">
+                        <div className={gridStyle}>
                           <UserCardAttendance
                             user={adviser}
                             attendanceRecords={attendanceRecords}
@@ -184,7 +187,7 @@ const AccordionReedOverviewAttendance = ({ group, i, isLast, ...props }) => {
                           /{users.length}
                         </span>
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-2 gap-4 ">
+                      <div className={gridStyle}>
                         {users.map((user, i) => (
                           <UserCardAttendance
                             user={user}
@@ -201,7 +204,7 @@ const AccordionReedOverviewAttendance = ({ group, i, isLast, ...props }) => {
                 {["teaching", "nonTeaching", "superadmin"].includes(
                   group.type
                 ) ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-2 gap-4 ">
+                  <div className={gridStyle}>
                     {users.map((user, i) => (
                       <UserCardAttendance
                         user={user}

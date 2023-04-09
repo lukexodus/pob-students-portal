@@ -10,6 +10,8 @@ import UserCardAttendance from "./UserCardAttendance";
 import CircularProgress from "./CircularProgress";
 
 const OverviewAttendance = () => {
+  document.title = `Attendance | Overview`;
+
   const { data } = useData();
   const { setToast } = useToast();
 
@@ -99,6 +101,9 @@ const OverviewAttendance = () => {
     }
   }, []);
 
+  const gridStyle =
+    "grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4";
+
   return (
     <div className="w-full">
       {isStatusReady ? (
@@ -119,6 +124,9 @@ const OverviewAttendance = () => {
                       min={0}
                       max={totalSchoolDays}
                       value={finishedSchoolDays}
+                      radiusParam={46}
+                      strokeParam={4}
+                      normRadiusParam={8}
                     />
                   </span>
                 </div>
@@ -168,7 +176,7 @@ const OverviewAttendance = () => {
                                     <h4 className="my-1 font-semibold">
                                       Adviser
                                     </h4>
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-2 gap-4">
+                                    <div className={gridStyle}>
                                       <UserCardAttendance
                                         user={adviser}
                                         attendanceRecords={attendanceRecords}
@@ -184,7 +192,7 @@ const OverviewAttendance = () => {
                                   <h4 className="my-1 font-semibold">
                                     Students
                                   </h4>
-                                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4 ">
+                                  <div className={gridStyle}>
                                     {users.map((user, i) => (
                                       <UserCardAttendance
                                         user={user}

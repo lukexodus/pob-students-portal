@@ -1,10 +1,17 @@
-import React from 'react';
+import React from "react";
 
-export default function CircularProgress({ min, max, value }) {
+const CircularProgress = ({
+  min,
+  max,
+  value,
+  radiusParam,
+  strokeParam,
+  normRadiusParam,
+}) => {
   const current = Math.ceil((value / (max - min)) * 100);
-  const radius = 70;
-  const stroke = 5;
-  const normRadius = radius - stroke * 11;
+  const radius = radiusParam;
+  const stroke = strokeParam;
+  const normRadius = radius - stroke * normRadiusParam;
   const circumference = normRadius * 2 * Math.PI;
   const strokeDashoffset = circumference - (current / 100) * circumference;
 
@@ -26,7 +33,7 @@ export default function CircularProgress({ min, max, value }) {
         />
         <circle
           className="stroke-blue-400 fill-transparent"
-          strokeDasharray={circumference + ' ' + circumference}
+          strokeDasharray={circumference + " " + circumference}
           style={{ strokeDashoffset }}
           transform={`rotate(-90 ${radius} ${radius})`}
           r={normRadius}
@@ -39,4 +46,12 @@ export default function CircularProgress({ min, max, value }) {
       </span> */}
     </div>
   );
-}
+};
+
+CircularProgress.defaultProps = {
+  radiusParam: 70,
+  strokeParam: 5,
+  normRadiusParam: 11,
+};
+
+export default CircularProgress;

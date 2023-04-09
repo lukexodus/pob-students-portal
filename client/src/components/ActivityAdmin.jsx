@@ -69,7 +69,7 @@ const ActivityAdmin = ({
   const bgColor = "bg-[#5355e0]";
 
   return (
-    <div className="relative group">
+    <>
       <span
         className={`${bgColor} absolute top-5 left-[1.1rem] md:left-[0.906rem] lg:left-[0.93rem] xl:left-[0.75rem] invisible group-hover:visible px-0 py-0 md:px-1 rounded`}
       >
@@ -87,8 +87,9 @@ const ActivityAdmin = ({
           }}
         />
       </span>
+      {/* h-[calc(100%-1rem)] */}
       <div
-        className={`mx-auto ${bgColor} shadow-lg rounded-lg h-[calc(100%-1rem)] 2xl:mr-4 2xl:mb-4 px-6 py-5 flex items-start space-x-3 xl:space-x-4 `}
+        className={`mx-auto ${bgColor} shadow-lg rounded-lg  px-6 py-5 flex items-start space-x-3 xl:space-x-4 h-full`}
       >
         <div className="h-full flex flex-none py-[4px] xl:mt-[1.2px]">
           {activity.type === "activity" ? (
@@ -135,7 +136,7 @@ const ActivityAdmin = ({
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 
