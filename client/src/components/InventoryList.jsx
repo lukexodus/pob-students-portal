@@ -40,7 +40,7 @@ const categoryIcons = [
 ];
 
 const InventoryList = ({ ...props }) => {
-  document.title = `Inventory List`;
+  document.title = `Inventory | Inventory List`;
   const { setCustomModal } = useCustomModal();
   const [inInventoryListByCategoryMode, setInInventoryListByCategoryMode] =
     useState(false);

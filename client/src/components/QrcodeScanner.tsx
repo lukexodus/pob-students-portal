@@ -34,6 +34,7 @@ interface IQrcodeScannerProps {
 
 export const QrcodeScanner: React.FC<IQrcodeScannerProps> = ({
   onCodeScanned,
+  className,
 }: IQrcodeScannerProps) => {
   const {
     fetchCameras,
@@ -87,14 +88,14 @@ export const QrcodeScanner: React.FC<IQrcodeScannerProps> = ({
   }
 
   return (
-    <div className="max-w-[580px] w-full h-full max-h-[580px]">
+    <div className={`w-full h-full ${className ? className : ""}`}>
       <HtmlQrcodeAdvancedPlugin
         ref={ref}
         config={CONFIG}
         onCodeScanned={onCodeScanned}
         qrcodeRegionId={QRCODE_REGION}
         cameraId={selectedCameraId || cameraDevices[0].id}
-        className="max-w-[580px] w-full h-full max-h-[580px]"
+        className={`w-full h-full ${className ? className : ""}`}
       />
 
       {/* {cameraDevices.length > 1 && (

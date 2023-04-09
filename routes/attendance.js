@@ -869,11 +869,11 @@ router.get(
 
       console.log("(attendance overview) fetch", req.query);
 
-      const currentDate = DateTime.fromJSDate(new Date("2023-04-10"), {
-        zone: phTimeZone,
-      }).toJSDate();
+      //   const currentDate = DateTime.fromJSDate(new Date("2023-04-10"), {
+      //     zone: phTimeZone,
+      //   }).toJSDate();
 
-      //   const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+      const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
 
       const dayCopy1After = new Date(currentDate);
       const dayCopy2Before = new Date(currentDate);
@@ -1069,7 +1069,7 @@ router.patch(
   syncHandler,
   async (req, res, next) => {
     try {
-      const { _id, status, time, date } = req.body;
+      const { _id, status, time, date, returnData } = req.body;
 
       console.log("(attendance records) patch", req.body);
 
@@ -1078,6 +1078,7 @@ router.patch(
       //   }).toJSDate();
 
       const datePh = new Date(date);
+      //   const datePh = new Date("2023-04-04");
 
       const dayCopyAfter = new Date(datePh);
       dayCopyAfter.setDate(dayCopyAfter.getDate() + 1);
@@ -1106,11 +1107,29 @@ router.patch(
         update
       );
 
-      console.log("(edit attendance record) updateResult", updateResult);
+      if (!updateResult.matchedCount) {
+        res.json({ success: false, msg: "User not found" });
+        return;
+      }
+
+      let userDoc;
+
+      console.log("returnData");
+      const usersCollection = db.collection("users");
+      userDoc = await usersCollection.findOne(
+        { _id: new ObjectId(_id) },
+        { projection: { _id: 0, firstName: 1, lastName: 1 } }
+      );
+
+      if (!userDoc) {
+        res.json({ success: false, msg: "An error occured" });
+        return;
+      }
 
       res.json({
         success: true,
-        msg: "Record updated successfully",
+        msg: "Attendance recorded",
+        user: userDoc,
       });
     } catch (err) {
       console.log("Failed to fetch attendance records");
@@ -1168,6 +1187,80 @@ router.get(
       });
     } catch (err) {
       console.log("Failed to fetch attendance record");
+      console.error(err);
+      res.json({ success: false, msg: "An error occured" });
+    }
+  }
+);
+
+router.get(
+  "/day",
+  passport.authenticate("educators", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
+  syncHandler,
+  async (req, res, next) => {
+    try {
+      const { date } = req.query;
+
+      console.log("(attendance for a day) get", req.query);
+
+      const datePh = new Date(date);
+      //   const datePh = new Date("2023-04-04");
+
+      const dayCopyAfter = new Date(datePh);
+      dayCopyAfter.setDate(dayCopyAfter.getDate() + 1);
+      const dayCopyBefore = new Date(datePh);
+      dayCopyBefore.setDate(dayCopyBefore.getDate() - 1);
+
+      const db = await connectToDB();
+      const attendanceCollection = db.collection(
+        `${req.user.schoolYear}.attendance`
+      );
+
+      const recordDocs = await attendanceCollection
+        .find(
+          {
+            attendance: {
+              $elemMatch: {
+                start: { $gt: dayCopyBefore, $lt: dayCopyAfter },
+                title: "present",
+              },
+            },
+          },
+          { projection: { "attendance.$": 1, userId: 1, _id: 0 } }
+        )
+        .toArray();
+
+      if (!recordDocs) {
+        res.json({
+          success: false,
+          msg: "An error occured",
+        });
+        console.log("Failed to fetch attendance records");
+        return;
+      }
+
+      const userIds = recordDocs.map((recordDoc) => {
+        return recordDoc.userId;
+      });
+
+      const usersCollection = db.collection("users");
+      const users = await usersCollection
+        .find(
+          { _id: { $in: userIds } },
+          { projection: { firstName: 1, lastName: 1, _id: 1 } }
+        )
+        .toArray();
+
+      res.json({
+        success: true,
+        records: recordDocs,
+        users,
+      });
+    } catch (err) {
+      console.log("Failed to fetch attendance records");
       console.error(err);
       res.json({ success: false, msg: "An error occured" });
     }

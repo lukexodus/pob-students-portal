@@ -69,7 +69,7 @@ const Toggle = ({
             select
               ? "bg-sky-200 peer-checked:after:border-white after:bg-white after:border-sky-300"
               : "bg-gray-200 peer-checked:bg-blue-600 peer-checked:after:border-white after:bg-white after:border-gray-300 "
-          }  rounded-full peer  after:content-[''] after:absolute after:top-0.5 ${
+          }  rounded-full peer after:content-[''] after:absolute after:top-0.5 ${
             defaultValue
               ? "after:right-[2px] -peer-checked:after:translate-x-full"
               : "after:left-[2px] peer-checked:after:translate-x-full"

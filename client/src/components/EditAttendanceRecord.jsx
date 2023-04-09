@@ -73,24 +73,24 @@ const EditAttendanceRecord = ({ record, _id, ...props }) => {
 
     setToast(null);
 
-    // axios
-    //   .patch("/api/v1/attendance/record", processedFormState, {
-    //     headers: {
-    //       "Content-Type": "application/json",
-    //     },
-    //   })
-    //   .then((res) => {
-    //     if (res.data.success) {
-    //       setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
-    //     } else {
-    //       setToast({ message: res.data.msg, icon: "cross" });
-    //     }
-    //   })
-    //   .catch((error) => {
-    //     console.log("Failed to update record");
-    //     console.error(error);
-    //     setToast({ message: "Failed to update record", icon: "cross" });
-    //   });
+    axios
+      .patch("/api/v1/attendance/record", processedFormState, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+      .then((res) => {
+        if (res.data.success) {
+          setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
+        } else {
+          setToast({ message: res.data.msg, icon: "cross" });
+        }
+      })
+      .catch((error) => {
+        console.log("Failed to update record");
+        console.error(error);
+        setToast({ message: "Failed to update record", icon: "cross" });
+      });
   };
 
   return (

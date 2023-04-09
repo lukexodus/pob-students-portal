@@ -79,8 +79,6 @@ const InventoryItem = ({ item, ...props }) => {
       requestData = { ...requestData, borrowingUserId: data.user._id };
     }
 
-    console.log("requestData", requestData);
-
     axios
       .patch("/api/v1/inventory", requestData, {
         headers: {
@@ -92,10 +90,19 @@ const InventoryItem = ({ item, ...props }) => {
           setToast({
             message,
             icon: "check",
-            lifetime: 7000,
+            lifetime: 10000,
           });
           if (props.setRefetch) {
             props.setRefetch((prev) => !prev);
+          }
+          if (mode === "borrow" && props.hasBorrowed) {
+            props.hasBorrowed((prev) => !prev);
+          }
+          if (mode === "return" && props.hasReturned) {
+            props.hasReturned((prev) => !prev);
+          }
+          if (mode === "cancel" && props.hasCanceled) {
+            props.hasCanceled((prev) => !prev);
           }
           setCustomModal(null);
         } else {
@@ -113,7 +120,11 @@ const InventoryItem = ({ item, ...props }) => {
   };
 
   return (
-    <div className="bg-[#5355e0] shadow-lg  rounded-lg px-4 py-5 2xl:mr-4 2xl:mb-4 flex group">
+    <div
+      className={`bg-[#5355e0] shadow-lg  rounded-lg px-4 py-5 2xl:mr-4 2xl:mb-4 flex group w-full ${
+        props.className ? props.className : ""
+      }`}
+    >
       <span className="flex-none flex flex-col justify-between items-center h-full">
         <img
           src={`/qrcodes/${item._id}.svg`}
