@@ -71,6 +71,16 @@ const bottomLinks = [
       />
     ),
   },
+  {
+    link: "/dashboard/attendance",
+    name: "Attendance",
+    component: (
+      <BsFillCalendarCheckFill
+        size={32}
+        className="text-indigo-600 hover:text-indigo-400"
+      />
+    ),
+  },
 ];
 
 let reportCardLinkAdded = false;
@@ -117,24 +127,15 @@ function Sidebar({ open, toggleSidebar }) {
         }
       }
 
-      if (
-        (data.user.role === "admin" && !data.user.nonTeaching) ||
-        data.user.role === "student"
-      ) {
-        if (!attendanceLinkAdded) {
-          bottomLinks.push({
-            link: "/dashboard/attendance",
-            name: "Attendance",
-            component: (
-              <BsFillCalendarCheckFill
-                size={32}
-                className="text-indigo-600 hover:text-indigo-400"
-              />
-            ),
-          });
-          attendanceLinkAdded = true;
-        }
-      }
+      // if (
+      //   (data.user.role === "admin" && !data.user.nonTeaching) ||
+      //   data.user.role === "student" || data.user.role === 'superadmin'
+      // ) {
+      //   if (!attendanceLinkAdded) {
+      //     bottomLinks.push();
+      //     attendanceLinkAdded = true;
+      //   }
+      // }
 
       let subjectClassesLinksObjects = [];
 

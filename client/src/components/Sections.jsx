@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useToast } from "./contexts/ToastContext";
 import { useData } from "./contexts/DataContext";
-import ComingSoon from "./svgs/ComingSoon";
 import axios from "axios";
+
+import { SiGoogleclassroom } from "react-icons/si";
 
 import AccordionSections from "./AccordionSections";
 import Loading from "./Loading";
@@ -43,9 +44,14 @@ const Sections = () => {
 
   return (
     <>
-      {isLocalDataReady ? (
+      {isLocalDataReady && isSectionsReady ? (
         <div className="flex items-start justify-center p-8 md:py-12 lg:px-10 2xl:px-14 flex-col space-y-6 text-white">
-          <h1>Sections</h1>
+          <h1 className="flex space-x-3 md:space-x-5">
+            <span className="my-0 py-0">
+              <SiGoogleclassroom />
+            </span>
+            <span>Sections</span>
+          </h1>
           <div className="flex items-start justify-center  flex-col space-y-7 xl:grid xl:grid-cols-2 xl:space-y-0 xl:gap-7 w-full">
             <div className="w-full flex flex-col space-y-6">
               <h2>Grade 11</h2>

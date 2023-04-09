@@ -6,7 +6,7 @@ const sizes = {
   2: "w-6 h-6 ",
   3: "w-7 h-7 text-[0.8rem]",
   4: "w-8 h-8 text-[0.87rem]",
-  5: "w-10 h-10",
+  5: "w-10 h-10 text-[1rem]",
   6: "w-12 h-12 text-xl",
   7: "w-14 h-14 text-[1.35rem]",
   8: "w-16 h-16",

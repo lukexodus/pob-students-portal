@@ -64,38 +64,57 @@ const vaccinationStatuses = [
   },
 ];
 
+// const bloodTypes = [
+//   {
+//     value: "a+",
+//     name: "A+",
+//   },
+//   {
+//     value: "b+",
+//     name: "B+",
+//   },
+//   {
+//     value: "ab+",
+//     name: "AB+",
+//   },
+//   {
+//     value: "o+",
+//     name: "O+",
+//   },
+//   {
+//     value: "a-",
+//     name: "A-",
+//   },
+//   {
+//     value: "b-",
+//     name: "B-",
+//   },
+//   {
+//     value: "ab-",
+//     name: "AB-",
+//   },
+//   {
+//     value: "o-",
+//     name: "O-",
+//   },
+// ];
+
 const bloodTypes = [
   {
-    value: "a+",
-    name: "A+",
+    value: "a",
+    name: "A",
   },
   {
-    value: "b+",
-    name: "B+",
+    value: "b",
+    name: "B",
   },
   {
-    value: "ab+",
-    name: "AB+",
+    value: "ab",
+    name: "AB",
   },
   {
-    value: "o+",
-    name: "O+",
-  },
-  {
-    value: "a-",
-    name: "A-",
-  },
-  {
-    value: "b-",
-    name: "B-",
-  },
-  {
-    value: "ab-",
-    name: "AB-",
-  },
-  {
-    value: "o-",
-    name: "O-",
+    value: "o",
+    name: "O",
   },
 ];
 

@@ -249,10 +249,8 @@ const Auth = (props) => {
       formState.inputs.subjectClasses.value = {};
     }
     let processedFormState = processFormState(formState.inputs);
-    console.log("formState", formState);
 
     const validationStr = validateForm(processedFormState, isLoginMode);
-    console.log("validationStr", validationStr);
     if (validationStr) {
       setToast({ message: validationStr, icon: "cross" });
       return;
@@ -300,8 +298,6 @@ const Auth = (props) => {
 
     delete processedFormState.confirmPassword;
 
-    console.log("processedFormState ", processedFormState);
-
     axios
       .post(authRoute, JSON.stringify(processedFormState), {
         headers: {
@@ -309,7 +305,6 @@ const Auth = (props) => {
         },
       })
       .then((res) => {
-        console.log("res.data ", res.data);
         if (res.data.success) {
           if (res.data.role === "student") {
             storeToken(res.data);

@@ -142,130 +142,138 @@ const SettingsAttendance = () => {
   }, []);
 
   return (
-    <div className="flex flex-col space-y-16">
-      <div className="flex flex-col space-y-5 rounded-lg border-indigo-300 border-opacity-50 border-2 p-5 lg:p-6 xl:p-8 shadow-lg max-w-sm">
-        <h2 className="flex items-center  justify-between">
-          <span className="flex items-center flex-none">
-            <span className="mr-3 ">
-              <BsCalendar2RangeFill />
-            </span>
-            <span className="mr-1">Range</span>
-            <Tooltip
-              message="Select the duration within which attendance is tracked."
-              className="font-light"
-            />
-          </span>
-
-          <Button
-            variant="primary"
-            size="small"
-            className="h-min"
-            onClick={() => {
-              setPopupModal({
-                message: "Update range settings?",
-                primary: "Update",
-                handler: () => {
-                  submitRangeSettings();
-                },
-              });
-            }}
-          >
-            Save
-          </Button>
-        </h2>
+    <div className="flex flex-col space-y-8 w-full">
+      <div className="flex flex-col space-y-5">
+        <h2 className="my-0 py-0">SETTINGS</h2>
         <div className="">
           <hr className="opacity-40" />
         </div>
-        <div className="flex flex-wrap justify-between  ">
-          <div className="flex flex-col space-y-2 mr-10 mb-3">
-            <span className="flex space-x-1 items-center justify-between">
-              <label>From </label>
-              <Tooltip
-                message={
-                  <>
-                    Ex.
-                    <br />
-                    The first day of classes
-                  </>
-                }
-                className="font-light"
-              />
-            </span>
-            <input
-              id="fromDay"
-              name="fromDay"
-              type="date"
-              onChange={(exclusion) => {
-                setFromDay(exclusion.target.value);
-              }}
-              value={fromDay}
-              className="transition ease-in-out duration-300 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block max-w-[7rem] p-[0.625rem]"
-            />
-          </div>
-          <div className="flex flex-col space-y-1">
-            <span className="flex space-x-1 items-center justify-between">
-              <label>To </label>
-              <Tooltip
-                message={
-                  <>
-                    Ex.
-                    <br />
-                    The day before the closing day
-                  </>
-                }
-                className="font-light"
-              />
-            </span>
-            <input
-              id="toDay"
-              name="toDay"
-              type="date"
-              onChange={(exclusion) => {
-                setToDay(exclusion.target.value);
-              }}
-              value={toDay}
-              className="transition ease-in-out duration-300 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block max-w-[7rem] p-[0.625rem]"
-            />
-          </div>
-        </div>
       </div>
-      <div className="flex flex-col space-y-5 ">
-        <div className="flex items-center justify-between px-5 lg:px-6 xl:px-8">
-          <h2 className=" flex items-center">
-            <span className="mr-3">
-              <BsCalendarMinusFill />
+      <div className="flex flex-col space-y-16">
+        <div className="flex flex-col space-y-5 rounded-lg border-indigo-300 border-opacity-50 border-2 p-5 lg:p-6 xl:p-8 shadow-lg max-w-sm self-center w-full 3xl:self-start">
+          <h2 className="flex items-center  justify-between">
+            <span className="flex items-center flex-none">
+              <span className="mr-3 ">
+                <BsCalendar2RangeFill />
+              </span>
+              <span className="mr-1">Range</span>
+              <Tooltip
+                message="Select the duration within which attendance is tracked."
+                className="font-light"
+              />
             </span>
-            <span className="mr-1">Blacklist</span>
-            <Tooltip
-              message="Select which days are excluded for the tracking of attendance (Suspended classes, holidays, etc.). Attendance will not be tracked during Saturdays and Sundays so you don't have to blacklist them. "
-              className="font-light"
-            />
-          </h2>
-          {(data.user.role === "admin" && !data.user.nonTeaching) ||
-          data.user.role === "superadmin" ? (
-            <span
-              className="flex items-center hover:underline"
+
+            <Button
+              variant="primary"
+              size="small"
+              className="h-min"
               onClick={() => {
-                setCustomModal(
-                  <ExcludeDay onExclusionAdded={onExclusionAdded} />
-                );
+                setPopupModal({
+                  message: "Update range settings?",
+                  primary: "Update",
+                  handler: () => {
+                    submitRangeSettings();
+                  },
+                });
               }}
             >
-              <MdOutlineRemove size={20} />
-              <h5 className="my-0">Exclude Day/s</h5>
-            </span>
-          ) : (
-            <></>
-          )}
+              Save
+            </Button>
+          </h2>
+          <div className="">
+            <hr className="opacity-40" />
+          </div>
+          <div className="flex flex-wrap justify-between  ">
+            <div className="flex flex-col space-y-2 mr-10 mb-3">
+              <span className="flex space-x-1 items-center justify-between">
+                <label>From </label>
+                <Tooltip
+                  message={
+                    <>
+                      Ex.
+                      <br />
+                      The first day of classes
+                    </>
+                  }
+                  className="font-light"
+                />
+              </span>
+              <input
+                id="fromDay"
+                name="fromDay"
+                type="date"
+                onChange={(exclusion) => {
+                  setFromDay(exclusion.target.value);
+                }}
+                value={fromDay}
+                className="transition ease-in-out duration-300 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block max-w-[7rem] p-[0.625rem]"
+              />
+            </div>
+            <div className="flex flex-col space-y-1">
+              <span className="flex space-x-1 items-center justify-between">
+                <label>To </label>
+                <Tooltip
+                  message={
+                    <>
+                      Ex.
+                      <br />
+                      The day before the closing day
+                    </>
+                  }
+                  className="font-light"
+                />
+              </span>
+              <input
+                id="toDay"
+                name="toDay"
+                type="date"
+                onChange={(exclusion) => {
+                  setToDay(exclusion.target.value);
+                }}
+                value={toDay}
+                className="transition ease-in-out duration-300 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block max-w-[7rem] p-[0.625rem]"
+              />
+            </div>
+          </div>
         </div>
-        <FullCalendar
-          ref={calendarRef}
-          plugins={[dayGridPlugin, interactionPlugin]}
-          initialView="dayGridMonth"
-          events={exclusions}
-          datesSet={(interval) => handleDatesSet(interval)}
-          eventClick={handleExclusionClick}
-        />
+        <div className="flex flex-col space-y-5 ">
+          <div className="flex items-center justify-between px-5 lg:px-6 xl:px-8">
+            <h2 className=" flex items-center">
+              <span className="mr-3">
+                <BsCalendarMinusFill />
+              </span>
+              <span className="mr-1">Blacklist</span>
+              <Tooltip
+                message="Select which days are excluded for the tracking of attendance (Suspended classes, holidays, etc.). Attendance will not be tracked during Saturdays and Sundays so you don't have to blacklist them. "
+                className="font-light"
+              />
+            </h2>
+            {(data.user.role === "admin" && !data.user.nonTeaching) ||
+            data.user.role === "superadmin" ? (
+              <span
+                className="flex items-center hover:underline"
+                onClick={() => {
+                  setCustomModal(
+                    <ExcludeDay onExclusionAdded={onExclusionAdded} />
+                  );
+                }}
+              >
+                <MdOutlineRemove size={20} />
+                <h5 className="my-0">Exclude Day/s</h5>
+              </span>
+            ) : (
+              <></>
+            )}
+          </div>
+          <FullCalendar
+            ref={calendarRef}
+            plugins={[dayGridPlugin, interactionPlugin]}
+            initialView="dayGridMonth"
+            events={exclusions}
+            datesSet={(interval) => handleDatesSet(interval)}
+            eventClick={handleExclusionClick}
+          />
+        </div>
       </div>
     </div>
   );

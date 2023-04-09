@@ -1,7 +1,7 @@
 import React from "react";
 
 const ScanAttendance = () => {
-  return <div>ScanAttendance</div>;
+  return <div className="w-full">ScanAttendance</div>;
 };
 
 export default ScanAttendance;

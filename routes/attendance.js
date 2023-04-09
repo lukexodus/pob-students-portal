@@ -697,4 +697,177 @@ router.get(
   }
 );
 
+router.get(
+  "/status",
+  passport.authenticate("user", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
+  syncHandler,
+  async (req, res, next) => {
+    console.log("(attendance status) fetch");
+
+    const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+
+    try {
+      const db = await connectToDB();
+      const attendanceSettingsCollection = db.collection(
+        `${req.user.schoolYear}.attendance.settings`
+      );
+      const initializedDoc = await attendanceSettingsCollection.findOne(
+        { name: "initialized" },
+        { projection: { _id: 0, value: 1 } }
+      );
+      const isInitialized = initializedDoc.value;
+      if (isInitialized) {
+        const totalSchoolDaysDoc = await attendanceSettingsCollection.findOne(
+          { name: "totalSchoolDays" },
+          { projection: { _id: 0, value: 1 } }
+        );
+        const totalSchoolDays = totalSchoolDaysDoc.value;
+        const rangeDoc = await attendanceSettingsCollection.findOne(
+          { name: "range" },
+          { projection: { _id: 0, value: 1 } }
+        );
+        const range = rangeDoc.value;
+
+        const schoolDays = await getSchoolDays(req.user.schoolYear, range);
+
+        res.json({
+          success: true,
+          isInitialized,
+          totalSchoolDays,
+          finishedSchoolDays: schoolDays.filter(
+            (schoolDay) => schoolDay <= currentDate
+          ).length,
+        });
+      } else {
+        res.json({ success: true, isInitialized });
+      }
+    } catch (err) {
+      console.log("Failed to fetch attendance status");
+      console.error(err);
+      res.json({ success: false, msg: "An error occured" });
+    }
+  }
+);
+
+router.get(
+  "/overview",
+  passport.authenticate("user", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
+  syncHandler,
+  async (req, res, next) => {
+    try {
+      const { type, section } = req.query;
+
+      console.log("(attendance overview) fetch", req.query);
+
+      const currentDate = DateTime.fromJSDate(new Date("2023-04-10"), {
+        zone: phTimeZone,
+      }).toJSDate();
+
+      //   const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+
+      const dayCopy1After = new Date(currentDate);
+      const dayCopy2Before = new Date(currentDate);
+      dayCopy1After.setDate(dayCopy1After.getDate() + 1);
+      dayCopy2Before.setDate(dayCopy2Before.getDate() - 1);
+
+      const db = await connectToDB();
+      const attendanceCollection = db.collection(
+        `${req.user.schoolYear}.attendance`
+      );
+      if (type === "section") {
+        const sectionsCollection = db.collection(
+          `${req.user.schoolYear}.sections`
+        );
+        const sectionDoc = await sectionsCollection.findOne(
+          { section },
+          { projection: { students: 1, _id: 0, adviser: 1 } }
+        );
+
+        let userIds = [];
+        if (sectionDoc?.students) {
+          userIds = sectionDoc.students.map((studentObj) => studentObj._id);
+        }
+
+        if (sectionDoc?.adviser) {
+          userIds = [...userIds, sectionDoc.adviser._id];
+        }
+
+        // if (!sectionDoc) {
+        //   res.json({ success: false, msg: "An error occured" });
+        //   console.log("Failed to fetch sectionDoc");
+        //   return;
+        // }
+
+        let attendanceRecords = [];
+
+        if (userIds.length !== 0) {
+          attendanceRecords = await attendanceCollection
+            .find(
+              {
+                userId: { $in: userIds },
+                attendance: {
+                  $elemMatch: {
+                    start: { $gt: dayCopy2Before, $lt: dayCopy1After },
+                  },
+                },
+              },
+              { projection: { userId: 1, _id: 0, "attendance.$": 1 } }
+            )
+            .toArray();
+        }
+
+        res.json({
+          success: true,
+          users: sectionDoc?.students ? sectionDoc.students : [],
+          attendanceRecords,
+          adviser: sectionDoc?.adviser,
+        });
+      } else if (["teaching", "nonTeaching", "superadmin"].includes(type)) {
+        const usersCollection = db.collection("users");
+        let query = { approved: true, role: "admin" };
+        if (type === "teaching") {
+          query = { ...query, nonTeaching: false };
+        } else if (type === "nonTeaching") {
+          query = { ...query, nonTeaching: true };
+        } else if (type === "superadmin") {
+          query = { ...query, role: "superadmin" };
+        }
+
+        const users = await usersCollection.find(query).toArray();
+        const userIds = users.map((userObj) => userObj._id);
+
+        const attendanceRecords = await attendanceCollection
+          .find(
+            {
+              userId: { $in: userIds },
+              attendance: {
+                $elemMatch: {
+                  start: { $gt: dayCopy2Before, $lt: dayCopy1After },
+                },
+              },
+            },
+            { projection: { userId: 1, _id: 0, "attendance.$": 1 } }
+          )
+          .toArray();
+
+        res.json({
+          success: true,
+          users,
+          attendanceRecords,
+        });
+      }
+    } catch (err) {
+      console.log("Failed to fetch attendance overview");
+      console.error(err);
+      res.json({ success: false, msg: "An error occured" });
+    }
+  }
+);
+
 module.exports = router;
