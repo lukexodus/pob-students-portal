@@ -83,7 +83,7 @@ const Events = ({ bgBehindColor, showHeader, ...props }) => {
         } ${props.headerStyle ? props.headerStyle : ""}`}
       >
         {showHeader ? (
-          <h2 className="pr-80 flex items-center">
+          <h2 className="pr-12 flex items-center">
             <span className="mr-3">
               <IoCalendar />
             </span>

@@ -54,25 +54,26 @@ function Header({ links }) {
       } z-10`}
     >
       <div className="flex items-center justify-between py-[0.4rem] px-4 ">
-        <div className="font-bold text-3xl cursor-pointer flex items-center text-indigo-600 z-20 space-x-2 md:space-x-3">
+        <div className="font-bold text-3xl cursor-pointer flex items-center text-indigo-600 z-20 space-x-2">
           <span className="text-3xl text-indigo-600">
             <a href="/">
               <img
-                src={`/garshs.png`}
-                alt="GARSHS Logo"
+                src={`/cbnhspob.png`}
+                alt="CBNHS Poblacion Logo"
                 className="w-11 h-11"
-                // md:h-[3.2rem] md:w-[3.2rem]
               />
             </a>
           </span>
           <span className="tracking-wide md:tracking-widest">
             <a
               href="/"
-              className="font-bold md:font-extrabold text-transparent bg-clip-text bg-gradient-to-r hover:bg-gradient-to-l from-indigo-600 to-sky-400 flex flex-col"
+              className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r hover:bg-gradient-to-l from-indigo-600 to-sky-400 flex flex-col space-y-[0.2rem]"
             >
-              <span className="text-xl h-[1.47rem]">GARSHS</span>
-              <span className="text-xs  h-4 tracking-[0.45rem] md:tracking-[0.6rem] pl-[0.13rem]">
-                PORTAL
+              <span className="text-2xl h-[1.47rem] tracking-[0.35rem]">
+                CBNHS
+              </span>
+              <span className="text-xs  h-4 tracking-[0.25rem] pl-[0.13rem]">
+                POBLACION
               </span>
             </a>
           </span>

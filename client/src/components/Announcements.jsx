@@ -12,6 +12,7 @@ const Announcements = ({
   isAnnouncementsReady,
   user,
   mode,
+  setRefetch,
   ...props
 }) => {
   const { setCustomModal } = useCustomModal();
@@ -24,7 +25,7 @@ const Announcements = ({
       } rounded-lg border-indigo-300 border-opacity-50 border-2 p-5 lg:p-6 xl:p-8 shadow-lg `}
     >
       <div className="flex justify-between flex-wrap">
-        <h2 className="pr-16 flex items-center">
+        <h2 className="pr-12 flex items-center">
           <span className="mr-3">
             <TfiAnnouncement />
           </span>
@@ -37,7 +38,7 @@ const Announcements = ({
               setCustomModal(
                 <AddAnnouncement
                   mode={mode}
-                  setRefetch={props.setRefetch}
+                  setRefetch={setRefetch}
                   params={props.params}
                 />
               );
@@ -67,6 +68,7 @@ const Announcements = ({
                     user={user}
                     announcements={announcements}
                     setAnnouncements={props.setAnnouncements}
+                    setRefetch={setRefetch}
                   />
                 </li>
               ))}

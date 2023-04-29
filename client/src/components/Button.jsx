@@ -2,13 +2,13 @@ import React, { forwardRef } from "react";
 import { cls } from "../utils/utils";
 
 const classes = {
-  base: "focus:outline-none transition ease-in-out duration-300 m-1 shadow-md font-medium",
+  base: "focus:outline-none transition ease-in-out duration-300 shadow-md font-medium",
   disabled: "opacity-50 cursor-not-allowed",
   pill: "rounded-full",
   size: {
     small: "px-2 py-1 text-sm rounded-md",
     smallResponsive: "px-1 py-1 md:px-2 md:py-1 text-sm rounded-md",
-    normal: "px-5 py-[0.625rem] text-sm rounded-lg",
+    normal: "px-3 sm:px-5 py-[0.625rem] text-xs sm:text-sm rounded-lg",
     withIcon: "py-2 px-3 text-sm rounded-lg",
     large: "px-8 py-3 text-lg rounded-2xl",
   },

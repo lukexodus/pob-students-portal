@@ -41,7 +41,6 @@ const tabs = [
 ];
 
 const Home = ({ ...props }) => {
-  // document.title = "GARSHS Portal | Home";
   const [isAddPostOpen, setIsAddPostOpen] = useState(false);
   const [canAddPost, setCanAddPost] = useState(false);
   const [previousLastId, setPreviousLastId] = useState(null);
@@ -88,7 +87,7 @@ const Home = ({ ...props }) => {
 
   useUpdateEffect(() => {
     if (isPostsReady && orgPostsCount.length !== 0 && author) {
-      document.title = `GARSHS Portal | ${
+      document.title = `CBNHS Poblacion Portal | ${
         orgPostsCount.find((obj) => obj.name.short === author).name.long
       }`;
     }
@@ -234,7 +233,7 @@ const Home = ({ ...props }) => {
                     setIsAddPostOpen(true);
                   }}
                   className="cursor-pointer hover:bg-gray-200"
-                  placeholder={`What's up at GARSHS, ${data.user.firstName}?`}
+                  placeholder={`What's up at CBNHS Poblacion, ${data.user.firstName}?`}
                 />
               </div>
             ) : (

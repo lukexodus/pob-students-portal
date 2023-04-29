@@ -1,62 +1,122 @@
 [
     {
         "value": "mathematics",
-        "name": "Mathematics"
+        "name": "Mathematics",
+        "semesters": [
+            1,
+            2
+        ]
     },
     {
         "value": "english",
-        "name": "English"
+        "name": "English",
+        "semesters": [
+            1,
+            2
+        ]
     },
     {
         "value": "science",
-        "name": "Science"
+        "name": "Science",
+        "semesters": [
+            1,
+            2
+        ]
     },
     {
-        "value": "environmental_science",
-        "name": "Environmental Science"
+        "value": "environmentalScience",
+        "name": "Environmental Science",
+        "semesters": [
+            1,
+            2
+        ]
     },
     {
         "value": "research",
-        "name": "Research"
+        "name": "Research",
+        "semesters": [
+            1,
+            2
+        ]
     },
     {
         "value": "ict",
-        "name": "ICT"
+        "name": "ICT",
+        "semesters": [
+            1,
+            2
+        ]
     },
     {
         "value": "filipino",
-        "name": "Filipino"
+        "name": "Filipino",
+        "semesters": [
+            1,
+            2
+        ]
     },
     {
         "value": "ap",
-        "name": "AP"
+        "name": "AP",
+        "semesters": [
+            1,
+            2
+        ]
     },
     {
         "value": "mapeh",
-        "name": "MAPEH"
+        "name": "MAPEH",
+        "semesters": [
+            1,
+            2
+        ]
     },
     {
         "value": "esp",
-        "name": "ESP"
+        "name": "ESP",
+        "semesters": [
+            1,
+            2
+        ]
     },
     {
         "value": "tle",
-        "name": "TLE"
+        "name": "TLE",
+        "semesters": [
+            1,
+            2
+        ]
     },
     {
         "value": "add-on",
-        "name": "ADD ON"
+        "name": "ADD ON",
+        "semesters": [
+            1,
+            2
+        ]
     },
     {
         "value": "major",
-        "name": "Major"
+        "name": "Major",
+        "semesters": [
+            1,
+            2
+        ]
     },
     {
         "value": "biotechnology",
-        "name": "Biotechnology"
+        "name": "Biotechnology",
+        "semesters": [
+            1,
+            2
+        ]
     },
     {
         "value": "electronics",
-        "name": "Electronics"
+        "name": "Electronics",
+        "semesters": [
+            1,
+            2
+        ]
     }
 ]

@@ -1,10 +1,10 @@
 const postAsOptions = [
   {
     value: JSON.stringify({
-      long: "General Artemio Ricarte Senior High School",
-      short: "garshs",
+      long: "City of Batac National High School Poblacion",
+      short: "cbnhspob",
     }),
-    name: "GARSHS",
+    name: "CBNHS Poblacion",
   },
   {
     value: JSON.stringify({ long: "Supreme Student Government", short: "ssg" }),
@@ -12,10 +12,10 @@ const postAsOptions = [
   },
   {
     value: JSON.stringify({
-      long: "Lupon ng mga Makatang Saludo sa Wika",
-      short: "lmsw",
+      long: "4H Poblacion WHITE CUBS",
+      short: "4h",
     }),
-    name: "LMSW",
+    name: "4H",
   },
   {
     value: JSON.stringify({
@@ -25,46 +25,48 @@ const postAsOptions = [
     name: "Yes-O",
   },
   {
-    value: JSON.stringify({ long: "Barkada Kontra Droga", short: "bkd" }),
-    name: "BKD",
+    value: JSON.stringify({ long: "Social Reformist Club", short: "src" }),
+    name: "SRC",
   },
   {
-    value: JSON.stringify({ long: "Peer Counselors Club", short: "pcc" }),
-    name: "PCC",
+    value: JSON.stringify({
+      long: "Language and Literature Society",
+      short: "lls",
+    }),
+    name: "LLS",
   },
   {
     value: JSON.stringify({ long: "Math Club", short: "math" }),
     name: "Math Club",
   },
   {
-    value: JSON.stringify({ long: "Social Chronicles Guild", short: "scg" }),
-    name: "SCG",
+    value: JSON.stringify({
+      long: "Young Technopreneurs Society",
+      short: "yts",
+    }),
+    name: "YTS",
   },
   {
-    value: JSON.stringify({ long: "Business Students Circle", short: "bsc" }),
-    name: "BSC",
+    value: JSON.stringify({ long: "MAPEH Club", short: "mapeh" }),
+    name: "MAPEH Club",
   },
   {
-    value: JSON.stringify({ long: "Health & Wellness Club", short: "hwc" }),
-    name: "HWC",
-  },
-  {
-    value: JSON.stringify({ long: "Performing Arts Guild", short: "pag" }),
-    name: "PAG",
+    value: JSON.stringify({ long: "Kapisanang Inang Wika", short: "kiw" }),
+    name: "KIW",
   },
   {
     value: JSON.stringify({
-      long: "Society of Students in English and Literature",
-      short: "sseal",
+      long: "Alliance of Valiant Mathematicians Club",
+      short: "Alliance of Valiant Mathematicians Club",
     }),
-    name: "SSEAL",
+    name: "AVMC",
   },
   {
     value: JSON.stringify({
-      long: "Information Technology Society",
-      short: "its",
+      long: "The Scroll Photo Board",
+      short: "thescroll",
     }),
-    name: "ITS",
+    name: "The Scroll",
   },
 ];
 

@@ -26,7 +26,6 @@ const ScanAttendance = () => {
     axios
       .get("/api/v1/attendance/day", {
         params: {
-          // date: currentDate.toLocaleDateString(),
           date: "2023-04-10",
         },
       })
@@ -64,21 +63,14 @@ const ScanAttendance = () => {
 
   useEffect(() => {
     if (lastScannedCode) {
-      console.log({
-        _id: sanitizeString(lastScannedCode),
-        status: "present",
-        date: currentDate.toLocaleDateString(),
-        time: timeString,
-      });
       axios
         .patch(
           "/api/v1/attendance/record",
           {
             _id: lastScannedCode,
-            status: "present",
-            date: currentDate.toLocaleDateString(),
+            status: true,
+            date: currentDate,
             time: timeString,
-            returnData: true,
           },
           {
             headers: {

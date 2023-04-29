@@ -1,5 +1,5 @@
 const { connectToDB } = require("./config/database");
-const subjects = require("./subjects.json");
+const subjects = require("./subjects_pob.json");
 
 async function addSubjects() {
   const db = await connectToDB();

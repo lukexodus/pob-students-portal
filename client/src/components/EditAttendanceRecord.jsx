@@ -18,8 +18,6 @@ const EditAttendanceRecord = ({ record, _id, ...props }) => {
   const options = { month: "short", day: "numeric", year: "numeric" };
   // hour: 'numeric', minute: 'numeric'
   const dateTimeString = date.toLocaleString("en-US", options);
-  const [isRecordReady, setIsRecordReady] = useState(false);
-  const [recordDoc, setRecordDoc] = useState(false);
 
   const [formState, inputHandler, setFormData] = useForm({
     status: { value: record.title.toLowerCase() === "present" },

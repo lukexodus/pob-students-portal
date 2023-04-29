@@ -27,7 +27,7 @@ const WhoCanSeeForm = ({ formState, inputHandler, defaultState, ...props }) => {
           />
           <Tooltip
             size={25}
-            message="All students of GARSHS. Both those who are currently studying and those who have graduated."
+            message="All students of CBNHS Poblacion. Both those who are currently studying and those who have graduated."
             className="inline-block"
           />
         </span>
@@ -49,7 +49,7 @@ const WhoCanSeeForm = ({ formState, inputHandler, defaultState, ...props }) => {
           />
           <Tooltip
             size={25}
-            message="Teachers of GARSHS."
+            message="Teachers of CBNHS Poblacion."
             className="inline-block"
           />
         </span>
@@ -71,7 +71,7 @@ const WhoCanSeeForm = ({ formState, inputHandler, defaultState, ...props }) => {
           />
           <Tooltip
             size={25}
-            message="Non-teaching staff of GARSHS, club officers, etc."
+            message="Non-teaching staff of CBNHS Poblacion, club officers, etc."
             className="inline-block"
           />
         </span>

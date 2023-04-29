@@ -66,7 +66,7 @@ const Requirements = ({
       } border-indigo-300 border-opacity-50 border-2 p-5 lg:p-6 xl:p-8 shadow-lg rounded-lg`}
     >
       <div className="flex justify-between flex-wrap">
-        <h2 className="pr-28 flex items-center">
+        <h2 className="pr-12 flex items-center">
           <span className="mr-3">
             <BsCardChecklist />
           </span>

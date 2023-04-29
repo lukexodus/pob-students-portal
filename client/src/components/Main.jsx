@@ -31,15 +31,7 @@ const Main = () => {
 
   useUpdateEffect(() => {
     if (data) {
-      if (data.user.role === "student") {
-        document.title = `Dashboard`;
-      } else if (
-        data.user.role === "admin" &&
-        data.user.nonTeaching === false &&
-        data.user.adviseeSection
-      ) {
-        document.title = `Dashboard`;
-      }
+      document.title = `Dashboard`;
 
       axios
         .get("/api/v1/announcements", {

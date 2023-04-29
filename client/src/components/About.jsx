@@ -2,7 +2,7 @@ import React from "react";
 import ComingSoon from "./svgs/ComingSoon";
 
 const About = () => {
-  document.title = `About GARSHS`;
+  document.title = `About CBNHS Poblacion`;
 
   return (
     <>

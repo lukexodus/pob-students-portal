@@ -83,7 +83,7 @@ axios.interceptors.response.use(
   }
 );
 
-document.title = "GARSHS | Quality is our Mandate";
+document.title = "CBNHS Poblacion Portal";
 
 const App = () => {
   return (

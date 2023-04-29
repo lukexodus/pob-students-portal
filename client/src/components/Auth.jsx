@@ -402,7 +402,8 @@ const Auth = (props) => {
       });
   };
 
-  const inputClassName = "max-w-xs font-light text-xs";
+  const inputClassName =
+    "max-w-[13rem] sm:max-w-[14.5rem] sm:max-w-xs font-light text-xs";
 
   return (
     <div className="xl:min-h-full bg-indigo-600 flex xl:grid xl:grid-cols-5">
@@ -417,7 +418,7 @@ const Auth = (props) => {
         </span>
       </div>
 
-      <div className="w-full xl:w-auto flex items-start xl:items-center justify-center flex-none py-10  px-16 xl:pl-0 xl:pr-16 xl:pt-16  2xl:pr-20 xl:col-span-2">
+      <div className="w-full xl:w-auto flex items-start xl:items-center justify-center flex-none py-7 sm:py-10 px-6 sm:px-16 xl:pl-0 xl:pr-16 xl:pt-16 2xl:pr-20 xl:col-span-2">
         <div className="max-w-xl w-full  bg-white text-sm text-gray-900 p-8 rounded-xl shadow-sm xs:w-4/5 min-w-2/3">
           {isInResetPasswordMode ? (
             <span
@@ -593,7 +594,8 @@ const Auth = (props) => {
                         onSelect={midInputHandler}
                         display="inline-block"
                         disabled={isNonTeaching}
-                        className="w-auto mx-1"
+                        className="w-auto mx-1 max-w-full truncate"
+                        containerClassName="max-w-full truncate"
                         variant="simple"
                         size="small"
                       />
@@ -607,7 +609,7 @@ const Auth = (props) => {
                         onSelect={midInputHandler}
                         display="inline-block"
                         disabled={isNonTeaching}
-                        className="w-autoo mx-1"
+                        className="w-auto mx-1"
                         variant="simple"
                         size="small"
                       />
@@ -773,15 +775,16 @@ const Auth = (props) => {
                   sitekey={RECAPTCHA_SITE_KEY}
                   ref={captchaRef}
                   className=""
+                  size="compact"
                 />
               </div>
             ) : (
               <></>
             )}
 
-            <div className="pt-4 flex items-center justify-between">
+            <div className="pt-4 flex flex-col space-y-5 self-start sm:self-stretch sm:space-y-0 sm:flex-row items-center justify-between space-x-[0.15rem] sm:space-x-5">
               {isInResetPasswordMode ? (
-                <div>
+                <div className="flex-none">
                   <Button
                     type="submit"
                     variant="primary"
@@ -792,7 +795,7 @@ const Auth = (props) => {
                 </div>
               ) : (
                 <>
-                  <div className="">
+                  <div className="flex-none flex space-x-2">
                     <Button type="submit" variant="primary">
                       {isLoginMode ? "LOGIN" : "SIGN UP"}
                     </Button>
@@ -806,7 +809,7 @@ const Auth = (props) => {
                   </div>
                   {isLoginMode ? (
                     <a
-                      className="cursor-pointer hover:underline"
+                      className="cursor-pointer hover:underline text-[0.8rem] leading-3 sm:leading-4 sm:text-sm self-start sm:self-center"
                       onClick={() => setIsInResetPasswordMode(true)}
                     >
                       Forgot password

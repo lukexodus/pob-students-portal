@@ -138,7 +138,6 @@ router.post("/register", async (req, res, next) => {
 
     const db = await connectToDB();
     let findQuery = { email: newUser.email };
-    let userID = null;
 
     const sectionsCollection = db.collection(
       `${await getSchoolYear()}.sections`
@@ -257,10 +256,11 @@ router.post("/register", async (req, res, next) => {
           );
           const range = rangeDoc.value;
 
-          const schoolDays = await getSchoolDays(newUser.schoolYear, {
-            from: range.from,
-            to: range.to,
-          });
+          console.log("range", range);
+
+          const schoolDays = await getSchoolDays(newUser.schoolYear, range);
+
+          console.log("schoolDays", schoolDays);
 
           const attendanceCollection = db.collection(
             `${newUser.schoolYear}.attendance`
@@ -273,7 +273,9 @@ router.post("/register", async (req, res, next) => {
             }),
           });
 
-          if (!insertResult.insertedCount) {
+          console.log("insertResult", insertResult);
+
+          if (!insertResult.insertedId) {
             res.json({ success: false, msg: "An error occured" });
             console.log("Failed to initialize attendance records");
             return;
@@ -823,7 +825,7 @@ router.patch(
         );
 
         const attendanceSettingsCollection = db.collection(
-          `${newUser.schoolYear}.attendance.settings`
+          `${userDoc.schoolYear}.attendance.settings`
         );
 
         const initializedDoc = await attendanceSettingsCollection.findOne(
@@ -839,13 +841,13 @@ router.patch(
           );
           const range = rangeDoc.value;
 
-          const schoolDays = await getSchoolDays(newUser.schoolYear, {
-            from: range.from,
-            to: range.to,
+          const schoolDays = await getSchoolDays(userDoc.schoolYear, {
+            start: range.start,
+            end: range.end,
           });
 
           const attendanceCollection = db.collection(
-            `${newUser.schoolYear}.attendance`
+            `${userDoc.schoolYear}.attendance`
           );
 
           const insertResult = await attendanceCollection.insertOne({
@@ -855,7 +857,7 @@ router.patch(
             }),
           });
 
-          if (!insertResult.insertedCount) {
+          if (!insertResult.insertedId) {
             res.json({ success: false, msg: "An error occured" });
             console.log("Failed to initialize attendance records");
             return;
@@ -987,10 +989,6 @@ router.delete(
             $pull: { students: { _id: { $in: targetObjectIdsList } } },
           }
         );
-
-        console.log("sections", sections);
-        console.log("targetObjectIdsList", targetObjectIdsList);
-        console.log("updateResult.modifiedCount", updateResult.modifiedCount);
 
         if (!updateResult.modifiedCount) {
           console.log("Failed to remove user/s from sections collections");
@@ -1136,9 +1134,11 @@ router.delete(
           });
           const sectionsObjects = await cursor.toArray();
           for (let sectionObject of sectionsObjects) {
-            for (const objectId of sectionObject.students) {
-              if (!involvedObjectIdsList.includes(objectId)) {
-                involvedObjectIdsList.push(objectId);
+            if (sectionObject.students) {
+              for (const studentDoc of sectionObject.students) {
+                if (!involvedObjectIdsList.includes(studentDoc._id)) {
+                  involvedObjectIdsList.push(studentDoc._id);
+                }
               }
             }
           }
@@ -1167,25 +1167,41 @@ router.delete(
 
           for (const section of Object.keys(sectionsTabulationSubjects)) {
             for (const subject of sectionsTabulationSubjects[section]) {
-              const requirementsCollection = db.collection(
-                `${await getSchoolYear()}.${section}.${subject}.requirements`
-              );
-              const dropResult = await requirementsCollection.drop();
-              if (!dropResult) {
-                console.log("Failed to remove requirements");
-                res.json({ success: false, msg: "An error occured" });
-                return;
+              const requirementsCollectionExists = await db
+                .listCollections({
+                  name: `${await getSchoolYear()}.${section}.${subject}.requirements`,
+                })
+                .hasNext();
+
+              if (requirementsCollectionExists) {
+                const requirementsCollection = db.collection(
+                  `${await getSchoolYear()}.${section}.${subject}.requirements`
+                );
+                const dropResult = await requirementsCollection.drop();
+                if (!dropResult) {
+                  console.log("Failed to remove requirements");
+                  res.json({ success: false, msg: "An error occured" });
+                  return;
+                }
               }
 
-              const activitiesCollection = db.collection(
-                `${await getSchoolYear()}.${section}.${subject}.activities`
-              );
-              const dropActivitiesCollectionResult =
-                await activitiesCollection.drop();
-              if (!dropActivitiesCollectionResult) {
-                console.log("Failed to remove activities");
-                res.json({ success: false, msg: "An error occured" });
-                return;
+              const activitiesCollectionExists = await db
+                .listCollections({
+                  name: `${await getSchoolYear()}.${section}.${subject}.activities`,
+                })
+                .hasNext();
+
+              if (activitiesCollectionExists) {
+                const activitiesCollection = db.collection(
+                  `${await getSchoolYear()}.${section}.${subject}.activities`
+                );
+                const dropActivitiesCollectionResult =
+                  await activitiesCollection.drop();
+                if (!dropActivitiesCollectionResult) {
+                  console.log("Failed to remove activities");
+                  res.json({ success: false, msg: "An error occured" });
+                  return;
+                }
               }
             }
           }

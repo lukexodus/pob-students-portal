@@ -10,7 +10,7 @@ import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { TabIndentationPlugin } from "@lexical/react/LexicalTabIndentationPlugin";
 import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 
 import AutoEmbedPlugin from "./plugins/AutoEmbedPlugin";
 import AutoLinkPlugin from "./plugins/AutoLinkPlugin";
@@ -79,7 +79,7 @@ const AddPost = ({
   const { setToast } = useToast();
   const [isReadyToSubmit, setIsReadyToSubmit] = useState(true);
 
-  useUpdateEffect(() => {
+  useEffect(() => {
     if (data) {
       if (["admin", "superadmin"].push(data.user.role)) {
         if (!postAsOptions.find((obj) => obj.value === data.user._id))
@@ -122,6 +122,7 @@ const AddPost = ({
   };
 
   const postHandler = async () => {
+    setIsReadyToSubmit(false);
     if (editorStateRef.current) {
       formState.inputs.body.value = JSON.stringify(editorStateRef.current);
     }
@@ -158,8 +159,6 @@ const AddPost = ({
     }
 
     if (hasImages) {
-      setIsReadyToSubmit(false);
-
       try {
         console.log("fetching");
         const res = await axios.get("/api/v1/data", {
@@ -182,8 +181,6 @@ const AddPost = ({
               return;
             }
           }
-
-          setIsReadyToSubmit(true);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }
@@ -326,6 +323,7 @@ const AddPost = ({
                 event.preventDefault();
                 postHandler();
               }}
+              disabled={!isReadyToSubmit}
             >
               <MdPostAdd size={18} /> Post
             </Button>

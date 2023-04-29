@@ -26,7 +26,6 @@ const ActivitiesScoresReport = ({
   const [activityDoc, setActivityDoc] = useState([]);
   const [isActivitiesScoresReportReady, setIsActivitiesScoresReportReady] =
     useState(false);
-  const [shouldRender, setShouldRender] = useState(false);
 
   const { setToast } = useToast();
   const { section, subject } = params;
@@ -59,8 +58,6 @@ const ActivitiesScoresReport = ({
     dispatch({ type: "CHANGE", studentId, score });
   };
 
-  let initialScores = {};
-
   useEffect(() => {
     axios
       .get("/api/v1/activities", {
@@ -79,7 +76,6 @@ const ActivitiesScoresReport = ({
 
           for (const studentScoreObj of res.data.activityDoc.scoresReport) {
             setStudentScore(studentScoreObj._id, studentScoreObj.score);
-            // initialScores[studentScoreObj._id] = studentScoreObj.score;
           }
         } else {
           setToast({
@@ -210,7 +206,6 @@ const ActivitiesScoresReport = ({
                 onClick={() => {
                   submitScores();
                 }}
-                shouldRender={shouldRender}
               >
                 Submit scores
               </Button>

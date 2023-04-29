@@ -211,15 +211,20 @@ function Sidebar({ open, toggleSidebar }) {
             >
               {/* md:p-3 */}
               <img
-                src={`/garshs.png`}
+                src={`/cbnhspob.png`}
                 alt=""
                 className={`w-10 h-10 md:w-16 md:h-16 ${
                   open ? "w-14 h-14" : ""
                 } transition-all duration-300`}
               />
               {/* md:h-12 md:w-12 */}
-              <span className="font-extrabold text-3xl pl-3 tracking-wider text-transparent bg-clip-text bg-gradient-to-r hover:bg-gradient-to-l from-indigo-600 to-sky-400">
-                GARSHS
+              <span className="font-extrabold pl-3 text-transparent bg-clip-text bg-gradient-to-r hover:bg-gradient-to-l from-indigo-600 to-sky-400 flex flex-col space-y-0 pt-[0.3rem]">
+                <span className="h-[1.65rem] text-[1.7rem] tracking-[0.6rem] flex items-center justify-start">
+                  CBNHS
+                </span>
+                <span className="pl-[0.1rem] h-[1.65rem] tracking-[0.29rem] flex items-center justify-start">
+                  POBLACION
+                </span>
               </span>
             </span>
           </a>

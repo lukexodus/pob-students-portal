@@ -2,11 +2,11 @@
     {
         "value": "7-aristotle",
         "name": "7-Aristotle",
-        "alpha2": "12"
+        "alpha2": ""
     },
     {
-        "value": "7-f.r.aquino",
-        "name": "7-F.R.Aquino",
+        "value": "7-fr.aquino",
+        "name": "7-Fr.Aquino",
         "alpha2": ""
     },
     {
@@ -42,11 +42,6 @@
     {
         "value": "7-aquamarine",
         "name": "7-Aquamarine",
-        "alpha2": ""
-    },
-    {
-        "value": "7-spa",
-        "name": "7-SPA",
         "alpha2": ""
     },
     {
@@ -115,18 +110,13 @@
         "alpha2": ""
     },
     {
-        "value": "9-famorsolo",
-        "name": "9-Famorsolo",
+        "value": "9-f.amorsolo",
+        "name": "9-F.Amorsolo",
         "alpha2": ""
     },
     {
         "value": "9-quartz",
         "name": "9-Quartz",
-        "alpha2": ""
-    },
-    {
-        "value": "9-spa",
-        "name": "9-SPA",
         "alpha2": ""
     },
     {
@@ -167,11 +157,6 @@
     {
         "value": "10-tourmaline",
         "name": "10-Tourmaline",
-        "alpha2": ""
-    },
-    {
-        "value": "10-spa",
-        "name": "10-SPA",
         "alpha2": ""
     }
 ]

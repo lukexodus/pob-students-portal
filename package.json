@@ -1,7 +1,7 @@
 {
   "name": "pob_students_portal",
   "version": "1.0.0",
-  "description": "A student's portal website for GARSHS.",
+  "description": "A student's portal website for CBNHS Poblacion.",
   "main": "server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",

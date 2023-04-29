@@ -45,7 +45,7 @@ const Sections = () => {
   return (
     <>
       {isLocalDataReady && isSectionsReady ? (
-        <div className="flex items-start justify-center p-8 md:py-12 lg:px-10 2xl:px-14 flex-col space-y-6 text-white">
+        <div className="flex items-start justify-center p-6 sm:p-8 md:py-12 lg:px-10 2xl:px-14 flex-col space-y-6 text-white">
           <h1 className="flex space-x-3 md:space-x-5">
             <span className="my-0 py-0">
               <SiGoogleclassroom />
@@ -54,15 +54,27 @@ const Sections = () => {
           </h1>
           <div className="flex items-start justify-center  flex-col space-y-7 xl:grid xl:grid-cols-2 xl:space-y-0 xl:gap-7 w-full">
             <div className="w-full flex flex-col space-y-6">
-              <h2>Grade 11</h2>
+              <h2>Grade 7</h2>
               <AccordionSections
-                sections={sections.filter((obj) => obj.gradeLevel === 11)}
+                sections={sections.filter((obj) => obj.gradeLevel === 7)}
               />
             </div>
             <div className="w-full flex flex-col space-y-6">
-              <h2>Grade 12</h2>
+              <h2>Grade 8</h2>
               <AccordionSections
-                sections={sections.filter((obj) => obj.gradeLevel === 12)}
+                sections={sections.filter((obj) => obj.gradeLevel === 8)}
+              />
+            </div>
+            <div className="w-full flex flex-col space-y-6">
+              <h2>Grade 9</h2>
+              <AccordionSections
+                sections={sections.filter((obj) => obj.gradeLevel === 9)}
+              />
+            </div>
+            <div className="w-full flex flex-col space-y-6">
+              <h2>Grade 10</h2>
+              <AccordionSections
+                sections={sections.filter((obj) => obj.gradeLevel === 10)}
               />
             </div>
           </div>

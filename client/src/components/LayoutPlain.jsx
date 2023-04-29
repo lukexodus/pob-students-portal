@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 
 const LayoutPlain = ({ children }) => {
-  document.title = "GARSHS Portal";
+  document.title = "CBNHS Poblacion Portal";
 
   let location = useLocation();
 

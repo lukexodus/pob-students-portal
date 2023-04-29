@@ -11,6 +11,7 @@ import Announcements from "./Announcements";
 import Requirements from "./Requirements";
 import Activities from "./Activities";
 import Students from "./Students";
+import Lessons from "./Lessons";
 import axios from "axios";
 
 import { FaChalkboardTeacher } from "react-icons/fa";
@@ -20,7 +21,6 @@ const SubjectClass = () => {
   const params = useParams();
   const section = params?.section;
   const subject = params?.subject;
-  console.log(section, subject);
 
   const { setToast } = useToast();
   const { data } = useData();
@@ -53,15 +53,21 @@ const SubjectClass = () => {
   const [activitiesRefetch, setActivitiesRefetch] = useState(false);
   const [startActivitiesRefetch, setStartActivitiesRefetch] = useState(false);
 
+  const [lessonTitles, setLessonTitles] = useState([]);
+  const [isLessonTitlesReady, setIsLessonTitlesReady] = useState(false);
+  const [lessonTitlesRefetch, setLessonTitlesRefetch] = useState(false);
+
   const [isStatusReportOpen, setIsStatusReportOpen] = useState(false);
   const [isScoresReportOpen, setIsScoresReportOpen] = useState(false);
+  const [isLessonViewOpen, setIsLessonViewOpen] = useState(false);
 
   const [navigateSubject, setNavigateSubject] = useState(false);
 
   const navigate = useNavigate();
 
-  useUpdateEffect(() => {
+  useEffect(() => {
     if (data) {
+      console.log("announcements fetch");
       axios
         .get("/api/v1/announcements", {
           params: {
@@ -92,6 +98,33 @@ const SubjectClass = () => {
         });
     }
   }, [announcementsRefetch, data, navigateSubject]);
+
+  useEffect(() => {
+    if (data) {
+      axios
+        .get("/api/v1/lessons", {
+          params: {
+            subject,
+          },
+        })
+        .then((res) => {
+          if (res.data.success) {
+            console.log(`res.data`, res.data);
+            setLessonTitles(res.data.lessons);
+            setIsLessonTitlesReady(true);
+          } else {
+            setToast({
+              message: "Failed to fetch lesson titles",
+              icon: "cross",
+            });
+          }
+        })
+        .catch((err) => {
+          console.log("(Fetch lesson titles) An error occured.");
+          console.error(err);
+        });
+    }
+  }, [lessonTitlesRefetch, data, navigateSubject]);
 
   useEffect(() => {
     if (data) {
@@ -210,10 +243,6 @@ const SubjectClass = () => {
   const getActivitiesEffectRan = useRef(false);
 
   useEffect(() => {
-    console.log("activitiesTab", activitiesTab);
-    console.log("data", data);
-    console.log("startActivitiesRefetch", startActivitiesRefetch);
-    console.log("         ");
     if (getActivitiesEffectRan.current === true || NODE_ENV !== "development") {
       if (data) {
         if (activitiesTab === "upcoming" && upcomingActivities) {
@@ -328,7 +357,7 @@ const SubjectClass = () => {
                 {data.user.role === "admin" || data.user.role === "student" ? (
                   <ul className="flex flex-wrap">
                     {subjects.map((subjectItem, i) => (
-                      <li key={i}>
+                      <li key={i} className="mr-2 mt-2">
                         <Button
                           variant="transparent"
                           size="smallResponsive"
@@ -425,11 +454,6 @@ const SubjectClass = () => {
                   isScoresReportOpen={isScoresReportOpen}
                   setIsScoresReportOpen={setIsScoresReportOpen}
                 />
-                <Students
-                  students={students}
-                  isStudentsReady={isStudentsReady}
-                  section={section}
-                />
               </div>
             ) : data.user.role === "student" ? (
               <div className={contentStyle}>
@@ -463,15 +487,24 @@ const SubjectClass = () => {
                   isScoresReportOpen={isScoresReportOpen}
                   setIsScoresReportOpen={setIsScoresReportOpen}
                 />
-                <Students
-                  students={students}
-                  isStudentsReady={isStudentsReady}
-                  section={section}
-                />
               </div>
             ) : (
               <></>
             )}
+            <Lessons
+              lessonTitles={lessonTitles}
+              isLessonTitlesReady={isLessonTitlesReady}
+              setRefetch={setLessonTitlesRefetch}
+              isLessonViewOpen={isLessonViewOpen}
+              setIsLessonViewOpen={setIsLessonViewOpen}
+              setLessonTitles={setLessonTitles}
+              params={params}
+            />
+            <Students
+              students={students}
+              isStudentsReady={isStudentsReady}
+              section={section}
+            />
           </div>
         </>
       ) : (
