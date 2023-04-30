@@ -20,6 +20,7 @@ const {
   getFileExtension,
   extractFileName,
   getCurrentDateTimeString,
+  createDirectoryIfNotExist,
 } = require("../lib/utils");
 const axios = require("axios");
 
@@ -324,6 +325,10 @@ router.post(
       doc.details = details;
     }
 
+    createDirectoryIfNotExist(
+      `./client/public/requirements/${section}/${subject}`
+    );
+
     try {
       const db = await connectToDB();
       const sectionsCollection = db.collection(
@@ -361,7 +366,13 @@ router.post(
       );
       const students = await cursor.toArray();
       const studentsWithInitialScores = students.map((student) => {
-        return { ...student, passed: false, confirmedPassed: false };
+        return {
+          ...student,
+          passed: false,
+          confirmedPassed: false,
+          links: [],
+          files: [],
+        };
       });
 
       doc.statusReport = studentsWithInitialScores;
@@ -440,6 +451,23 @@ router.get(
           query.statusReport = {
             $elemMatch: { _id: req.user._id, confirmedPassed: true },
           };
+        } else if (mode === "attachments") {
+          const requirementDoc = await requirementsCollection.findOne(
+            {
+              _id: new ObjectId(requirementId),
+              statusReport: { $elemMatch: { _id: req.user._id } },
+            },
+            { projection: { "statusReport.$": 1, _id: 0 } }
+          );
+
+          if (!requirementDoc) {
+            console.log("requirementDoc not found");
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
+
+          res.json({ success: true, requirementDoc });
+          return;
         }
         projection = {
           "statusReport.$": 1,
@@ -479,14 +507,52 @@ router.get(
   }
 );
 
+const requirementFilesStorage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(
+      null,
+      path.resolve(
+        `./client/public/requirements/${req.body.section}/${req.body.subject}`
+      )
+    );
+  },
+  filename: function (req, file, cb) {
+    cb(
+      null,
+      `${extractFileName(
+        file.originalname
+      )}_${getCurrentDateTimeString()}.${getFileExtension(file.originalname)}`
+    );
+  },
+});
+
+const uploadRequirementFiles = multer({
+  storage: requirementFilesStorage,
+  limits: { fieldSize: 100 * 1024 * 1024 },
+});
+
 router.patch(
   "/requirements",
   passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
   syncHandler,
+  uploadRequirementFiles.array("files"),
   async (req, res, next) => {
-    const { requirementId, userId, userIds, mode, subject, section } = req.body;
-
+    const {
+      requirementId,
+      userIds,
+      mode,
+      subject,
+      section,
+      passedDateTime,
+      filesToBeDeleted,
+      links,
+    } = req.body;
     try {
+      if (req instanceof multer.MulterError) {
+        res.json({ success: false, msg: req.message });
+        return;
+      }
+
       const db = await connectToDB();
 
       const requirementsCollection = db.collection(
@@ -495,20 +561,101 @@ router.patch(
       const requirementObjectId = new ObjectId(requirementId);
 
       if (mode === "setAsPassed") {
-        const userObjectId = new ObjectId(userId);
+        let setObject = {
+          "statusReport.$.passed": true,
+          "statusReport.$.passedDateTime": new Date(passedDateTime),
+        };
+
+        if (links) {
+          setObject = { ...setObject, "statusReport.$.links": links };
+        }
+
+        let files = [];
+        if (req.files && Array.isArray(req.files) && req.files.length !== 0) {
+          files = req.files.map((obj) => obj.filename);
+        }
+
+        if (files.length !== 0) {
+          setObject = { ...setObject, "statusReport.$.files": files };
+        }
 
         const updateResult = await requirementsCollection.updateOne(
           {
             _id: requirementObjectId,
-            statusReport: { $elemMatch: { _id: userObjectId } },
+            statusReport: { $elemMatch: { _id: req.user._id } },
           },
-          { $set: { "statusReport.$.passed": true } }
+          {
+            $set: setObject,
+          }
         );
 
         if (updateResult.modifiedCount) {
           res.json({ success: true, msg: "Requirement updated" });
         } else {
           res.json({ success: false, msg: "An error occured" });
+        }
+      } else if (mode === "editAttachments") {
+        let files = [];
+        if (req.files && Array.isArray(req.files) && req.files.length !== 0) {
+          files = req.files.map((obj) => obj.filename);
+        }
+
+        let updateQuery = {
+          $set: { "statusReport.$.links": JSON.parse(links) },
+        };
+
+        if (files.length !== 0) {
+          updateQuery = {
+            ...updateQuery,
+            $push: { "statusReport.$.files": { $each: files } },
+          };
+        }
+
+        const updateResult = await requirementsCollection.updateOne(
+          {
+            _id: requirementObjectId,
+            statusReport: { $elemMatch: { _id: req.user._id } },
+          },
+          updateQuery
+        );
+
+        let filesToBeDeletedList = [];
+
+        if (filesToBeDeleted) {
+          filesToBeDeletedList = JSON.parse(filesToBeDeleted);
+        }
+
+        if (filesToBeDeleted && filesToBeDeletedList.length !== 0) {
+          const removeFilesResult = await requirementsCollection.updateOne(
+            {
+              _id: requirementObjectId,
+              statusReport: { $elemMatch: { _id: req.user._id } },
+            },
+            { $pull: { "statusReport.$.files": { $in: filesToBeDeletedList } } }
+          );
+
+          for (const filename of filesToBeDeletedList) {
+            fs.unlink(
+              path.resolve(
+                `./client/public/requirements/${section}/${subject}/${filename}`
+              ),
+              (err) => {
+                if (err) {
+                  console.error(err);
+                  console.log(`Failed to delete file ${filename}`);
+                  res.json({ success: false, msg: "An error occured" });
+                  return;
+                }
+              }
+            );
+          }
+
+          if (!removeFilesResult.modifiedCount) {
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
+
+          res.json({ success: true, msg: "Requirement files updated" });
         }
       } else if (mode === "confirmAsPassed") {
         const userObjectIds = userIds.map((userId) => new ObjectId(userId));
@@ -539,9 +686,69 @@ router.patch(
         } else {
           res.json({ success: false, msg: "An error occured" });
         }
+      } else if (mode === "unsubmit") {
+        const requirementDoc = await requirementsCollection.findOne(
+          {
+            _id: new ObjectId(requirementId),
+            statusReport: { $elemMatch: { _id: req.user._id } },
+          },
+          { projection: { "statusReport.$": 1, _id: 0 } }
+        );
+
+        if (!requirementDoc) {
+          console.log("requirementDoc not found");
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
+
+        const updateResult = await requirementsCollection.updateOne(
+          {
+            _id: new ObjectId(requirementId),
+            statusReport: { $elemMatch: { _id: req.user._id } },
+          },
+          {
+            $set: {
+              "statusReport.$.passed": false,
+              "statusReport.$.confirmedPassed": false,
+              "statusReport.$.links": [],
+              "statusReport.$.files": [],
+            },
+            $unset: {
+              "statusReport.$.passedDateTime": 1,
+            },
+          }
+        );
+
+        if (
+          requirementDoc.statusReport[0].files &&
+          requirementDoc.statusReport[0].files.length !== 0
+        ) {
+          for (const filename of requirementDoc.statusReport[0].files) {
+            fs.unlink(
+              path.resolve(
+                `./client/public/requirements/${section}/${subject}/${filename}`
+              ),
+              (err) => {
+                if (err) {
+                  console.error(err);
+                  console.log(`Failed to delete file ${filename}`);
+                  res.json({ success: false, msg: "An error occured" });
+                  return;
+                }
+              }
+            );
+          }
+        }
+
+        if (updateResult.modifiedCount) {
+          res.json({ success: true, msg: "Requirement unsubmitted" });
+        } else {
+          res.json({ success: false, msg: "An error occured" });
+        }
       }
     } catch (err) {
       console.log("Error updating requirement");
+      console.error(err);
       res.json({ succes: false, msg: "Error updating requirement" });
     }
   }

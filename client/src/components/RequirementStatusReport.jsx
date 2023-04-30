@@ -182,12 +182,12 @@ const RequirementStatusReport = ({
         {isRequirementStatusReportReady ? (
           <>
             <Table
-              headersList={["Name", "Status", "Select"]}
+              headersList={["Name", "Status", "Attachments", "Select"]}
               itemsList={requirementDoc.statusReport.map((studentStatusObj) => {
                 const lastCell =
                   studentStatusObj.passed &&
                   studentStatusObj.confirmedPassed ? (
-                    "Confirmed"
+                    `Confirmed`
                   ) : (
                     <input
                       type="checkbox"
@@ -203,10 +203,63 @@ const RequirementStatusReport = ({
                   `${
                     studentStatusObj.passed
                       ? studentStatusObj.confirmedPassed
-                        ? "Passed"
-                        : "Passed (Unconfirmed)"
-                      : "Not passed"
+                        ? studentStatusObj.passedDateTime
+                          ? `Passed on ${new Date(
+                              studentStatusObj.passedDateTime
+                            ).toLocaleString("en-US", options)} (${
+                              new Date(studentStatusObj.passedDateTime) >
+                              new Date(deadlineDateTime)
+                                ? `Late`
+                                : `On Time`
+                            })`
+                          : `Passed`
+                        : studentStatusObj.passedDateTime
+                        ? `Passed on ${new Date(
+                            studentStatusObj.passedDateTime
+                          ).toLocaleString("en-US", options)} (${
+                            new Date(studentStatusObj.passedDateTime) >
+                            new Date(deadlineDateTime)
+                              ? `Late`
+                              : `On Time`
+                          }) (Unconfirmed)`
+                        : `Passed (Unconfirmed)`
+                      : "Not yet passed"
                   }`,
+                  <span className="flex flex-col space-y-2">
+                    {studentStatusObj.files.length === 0 &&
+                    studentStatusObj.links.length === 0 ? (
+                      <span className="">No attachments</span>
+                    ) : (
+                      ""
+                    )}
+                    {studentStatusObj.files &&
+                    studentStatusObj.files.length !== 0 ? (
+                      <ul className="flex flex-col space-y-2">
+                        {studentStatusObj.files.map((filename, i) => (
+                          <a
+                            href={`/requirements/${section}/${subject}/${filename}`}
+                            key={i}
+                          >
+                            {filename}
+                          </a>
+                        ))}
+                      </ul>
+                    ) : (
+                      ""
+                    )}
+                    {studentStatusObj.links &&
+                    studentStatusObj.links.length !== 0 ? (
+                      <ul className="flex flex-col space-y-2">
+                        {studentStatusObj.links.map((link, i) => (
+                          <a href={"https://" + link} key={i}>
+                            {link}
+                          </a>
+                        ))}
+                      </ul>
+                    ) : (
+                      ""
+                    )}
+                  </span>,
                   lastCell,
                 ];
               })}
