@@ -326,7 +326,7 @@ router.post(
     }
 
     createDirectoryIfNotExist(
-      `./client/public/requirements/${section}/${subject}`
+      `./client/public/requirements/${req.user.schoolYear}/${section}/${subject}`
     );
 
     try {
@@ -512,7 +512,7 @@ const requirementFilesStorage = multer.diskStorage({
     cb(
       null,
       path.resolve(
-        `./client/public/requirements/${req.body.section}/${req.body.subject}`
+        `./client/public/requirements/${req.user.schoolYear}/${req.body.section}/${req.body.subject}`
       )
     );
   },
@@ -601,7 +601,10 @@ router.patch(
         }
 
         let updateQuery = {
-          $set: { "statusReport.$.links": JSON.parse(links) },
+          $set: {
+            "statusReport.$.links":
+              links && links.length !== 0 ? JSON.parse(links) : [],
+          },
         };
 
         if (files.length !== 0) {
@@ -637,7 +640,7 @@ router.patch(
           for (const filename of filesToBeDeletedList) {
             fs.unlink(
               path.resolve(
-                `./client/public/requirements/${section}/${subject}/${filename}`
+                `./client/public/requirements/${req.user.schoolYear}/${section}/${subject}/${filename}`
               ),
               (err) => {
                 if (err) {
@@ -654,9 +657,8 @@ router.patch(
             res.json({ success: false, msg: "An error occured" });
             return;
           }
-
-          res.json({ success: true, msg: "Requirement files updated" });
         }
+        res.json({ success: true, msg: "Requirement files updated" });
       } else if (mode === "confirmAsPassed") {
         const userObjectIds = userIds.map((userId) => new ObjectId(userId));
 
@@ -770,11 +772,40 @@ router.delete(
       const requirementsCollection = db.collection(
         `${req.user.schoolYear}.${section}.${subject}.requirements`
       );
+
+      const requirementDoc = await requirementsCollection.findOne(
+        { _id: new ObjectId(requirementId) },
+        { projection: { _id: 0, statusReport: 1 } }
+      );
+      const statusReportList = requirementDoc.statusReport;
+      const files = [];
+      for (let statusReport of statusReportList) {
+        for (const filename of statusReport.files) {
+          if (!files.includes(filename)) {
+            files.push(filename);
+          }
+        }
+      }
+
+      for (const filename of files) {
+        fs.unlink(
+          path.resolve(
+            `./client/public/requirements/${req.user.schoolYear}/${section}/${subject}/${filename}`
+          ),
+          (err) => {
+            if (err) {
+              console.error(err);
+              console.log(`Failed to delete file ${filename}`);
+              res.json({ success: false, msg: "An error occured" });
+              return;
+            }
+          }
+        );
+      }
+
       const deleteResult = await requirementsCollection.deleteOne({
         _id: new ObjectId(requirementId),
       });
-
-      console.log("deleteResult", deleteResult);
 
       if (deleteResult.deletedCount) {
         res.json({ success: true, msg: "Requirement deleted" });
