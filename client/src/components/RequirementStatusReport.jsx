@@ -21,7 +21,7 @@ const RequirementStatusReport = ({
   const [isRequirementStatusReportReady, setIsRequirementStatusReportReady] =
     useState(false);
   const [shouldRender, setShouldRender] = useState(false);
-  const [usersToBeUpdatedIdsLength, setusersToBeUpdatedIdsLength] = useState(0);
+  const [usersToBeUpdatedIdsLength, setUsersToBeUpdatedIdsLength] = useState(0);
 
   const options = {
     month: "short",
@@ -45,7 +45,7 @@ const RequirementStatusReport = ({
     } else {
       usersToBeUpdatedIds.splice(usersToBeUpdatedIds.indexOf(studentId), 1);
     }
-    setusersToBeUpdatedIdsLength(usersToBeUpdatedIds.length);
+    setUsersToBeUpdatedIdsLength(usersToBeUpdatedIds.length);
     setShouldRender(!shouldRender);
   };
 
@@ -108,7 +108,7 @@ const RequirementStatusReport = ({
         console.error(err);
       })
       .finally(() => {
-        setusersToBeUpdatedIdsLength(0);
+        setUsersToBeUpdatedIdsLength(0);
         usersToBeUpdatedIds = [];
         setIsRequirementStatusReportReady(true);
       });
@@ -191,7 +191,7 @@ const RequirementStatusReport = ({
                   ) : (
                     <input
                       type="checkbox"
-                      className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+                      className="w-4 h-4"
                       onClick={(event) =>
                         selectHandler(event, studentStatusObj._id)
                       }

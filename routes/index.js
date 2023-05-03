@@ -399,14 +399,11 @@ router.get(
   passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
   syncHandler,
   async (req, res, next) => {
-    const mode = req.query?.mode;
-    const subject = req.query.subject;
-    const section = req.query.section;
     const user = req.user;
-    const requirementId = req.query.requirementId;
-    const status = req.query.status;
+    const { mode, subject, section, requirementId, requirementIds, status } =
+      req.query;
 
-    console.log("(requirements) status", status);
+    console.log("(requirements) status", mode, status);
 
     try {
       const db = await connectToDB();
@@ -439,6 +436,51 @@ router.get(
               requirementDoc,
             });
           } else {
+            console.log("Failed to fetch requirementDoc");
+            res.json({ success: false, msg: "An error occured" });
+          }
+        } else if (mode === "statusReports") {
+          console.log("requirementIds", requirementIds);
+          const requirementObjectIds = requirementIds.map(
+            (id) => new ObjectId(id)
+          );
+
+          const requirementDocs = await requirementsCollection
+            .find(
+              { _id: { $in: requirementObjectIds } },
+              {
+                projection: {
+                  requirement: 1,
+                  statusReport: 1,
+                  deadlineDateTime: 1,
+                },
+              }
+            )
+            .toArray();
+
+          if (requirementDocs) {
+            res.json({
+              success: true,
+              msg: "Requirements data fetched",
+              requirementDocs,
+            });
+          } else {
+            console.log("Failed to fetch requirementDocs");
+            res.json({ success: false, msg: "An error occured" });
+          }
+        } else if (mode === "list") {
+          const requirementDocs = await requirementsCollection
+            .find({}, { projection: { requirement: 1 } })
+            .toArray();
+
+          if (requirementDocs) {
+            res.json({
+              success: true,
+              msg: "Requirements list fetched",
+              requirementDocs,
+            });
+          } else {
+            console.log("Failed to fetch requirements list");
             res.json({ success: false, msg: "An error occured" });
           }
         }

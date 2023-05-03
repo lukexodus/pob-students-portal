@@ -21,6 +21,7 @@
     "@lexical/text": "^0.9.1",
     "bcryptjs": "^2.4.3",
     "crypto-browserify": "^3.12.0",
+    "exceljs": "^4.3.0",
     "html5-qrcode": "^2.3.7",
     "katex": "^0.16.4",
     "lexical": "^0.9.1",
