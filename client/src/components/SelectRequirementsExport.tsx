@@ -38,10 +38,7 @@ const SelectRequirementsExport = ({ section, subject, ...props }) => {
   };
 
   const generateFile = () => {
-    console.log("generateFile");
     setIsProcessing(true);
-
-    console.log("requirementsToBeExported", requirementsToBeExported);
 
     axios
       .get("/api/v1/requirements", {

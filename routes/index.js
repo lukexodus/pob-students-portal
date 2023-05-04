@@ -1570,14 +1570,11 @@ router.get(
   passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
   syncHandler,
   async (req, res, next) => {
-    const mode = req.query?.mode;
-    const subject = req.query.subject;
-    const section = req.query.section;
     const user = req.user;
-    const activityId = req.query.activityId;
-    const status = req.query.status;
+    const { mode, subject, section, activityId, status, activityIds } =
+      req.query;
 
-    console.log("(activities) status", status);
+    console.log("(activities) status", mode, status);
 
     const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
 
@@ -1613,6 +1610,47 @@ router.get(
               activityDoc,
             });
           } else {
+            res.json({ success: false, msg: "An error occured" });
+          }
+        } else if (mode === "scoreReports") {
+          console.log("activityIds", activityIds);
+          const activityObjectIds = activityIds.map((id) => new ObjectId(id));
+
+          const activityDocs = await activitiesCollection
+            .find(
+              { _id: { $in: activityObjectIds } },
+              {
+                projection: {
+                  activity: 1,
+                  scoresReport: 1,
+                },
+              }
+            )
+            .toArray();
+
+          if (activityDocs) {
+            res.json({
+              success: true,
+              msg: "Activities data fetched",
+              activityDocs,
+            });
+          } else {
+            console.log("Failed to fetch activityDocs");
+            res.json({ success: false, msg: "An error occured" });
+          }
+        } else if (mode === "list") {
+          const activityDocs = await activitiesCollection
+            .find({ trackScores: true }, { projection: { activity: 1 } })
+            .toArray();
+
+          if (activityDocs) {
+            res.json({
+              success: true,
+              msg: "Activities list fetched",
+              activityDocs,
+            });
+          } else {
+            console.log("Failed to fetch activitys list");
             res.json({ success: false, msg: "An error occured" });
           }
         }
