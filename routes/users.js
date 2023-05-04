@@ -1208,6 +1208,14 @@ router.delete(
         }
       }
 
+      const attendanceCollection = db.collection(
+        `${req.user.schoolYear}.attendance`
+      );
+      const deleteAttendanceRecordsResult =
+        await attendanceCollection.deleteMany({
+          userId: { $in: targetObjectIdsList },
+        });
+
       const deleteResult = await usersCollection.deleteMany({
         _id: { $in: targetObjectIdsList },
       });
