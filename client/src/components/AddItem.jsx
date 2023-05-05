@@ -162,7 +162,6 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
 
   const submitHandler = () => {
     const processedFormState = processFormState(formState.inputs);
-    console.log("processedFormState", processedFormState);
 
     const validationMsg = validateForm(processedFormState);
     if (validationMsg) {
@@ -175,6 +174,10 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
     processedFormState.placeToFind = processedFormState.placeToFind.map(
       (placeDoc) => placeDoc.value
     );
+
+    console.log("processedFormState", processedFormState);
+
+    return;
 
     axios
       .post("/api/v1/inventory", JSON.stringify(processedFormState), {
