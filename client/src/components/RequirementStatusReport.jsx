@@ -285,7 +285,6 @@ const RequirementStatusReport = ({
                   setAsPassedHandler(usersToBeUpdatedIds);
                 }}
                 disabled={usersToBeUpdatedIdsLength === 0}
-                shouldRender={shouldRender}
               >
                 Set as passed
               </Button>
