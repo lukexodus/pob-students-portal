@@ -87,14 +87,22 @@ async function addInventoryItemsFromSheet() {
       borrowers: [],
     };
 
+    const objInList = data.find((obj) => obj.item === item);
+
+    if (!objInList) {
+      data.push(doc);
+    } else {
+      objInList.totalItemsNum = objInList.totalItemsNum + doc.totalItemsNum;
+    }
+
     // console.log(item, totalItemsNum, category, placeToFind, personInCharge);
     console.log(doc);
   }
 
-  // fs.writeFile("itemsToBeAdded.json", JSON.stringify(data), (err) => {
-  //   if (err) throw err;
-  //   console.log("Data written to file");
-  // });
+  fs.writeFile("itemsToBeAdded.json", JSON.stringify(data), (err) => {
+    if (err) throw err;
+    console.log("Data written to file");
+  });
 }
 
 addInventoryItemsFromSheet();
