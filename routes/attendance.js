@@ -869,16 +869,14 @@ router.get(
 
       console.log("(attendance overview) fetch", req.query);
 
-      //   const currentDate = DateTime.fromJSDate(new Date("2023-04-10"), {
-      //     zone: phTimeZone,
-      //   }).toJSDate();
-
       const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
 
       const dayCopy1After = new Date(currentDate);
       const dayCopy2Before = new Date(currentDate);
       dayCopy1After.setDate(dayCopy1After.getDate() + 1);
+      dayCopy1After.setHours(8, 0, 0, 0);
       dayCopy2Before.setDate(dayCopy2Before.getDate() - 1);
+      dayCopy2Before.setHours(8, 0, 0, 0);
 
       const db = await connectToDB();
       const attendanceCollection = db.collection(
@@ -909,6 +907,8 @@ router.get(
         // }
 
         let attendanceRecords = [];
+
+        console.log(dayCopy2Before, currentDate, dayCopy1After);
 
         if (userIds.length !== 0) {
           attendanceRecords = await attendanceCollection
@@ -1095,7 +1095,7 @@ router.patch(
       let update = { $set: setData };
 
       if (!status) {
-        update = {...update, $unset: {"attendance.$.time": 1}}
+        update = { ...update, $unset: { "attendance.$.time": 1 } };
       }
 
       const updateResult = await attendanceCollection.updateOne(

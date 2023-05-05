@@ -35,6 +35,10 @@ const AccordionReedOverviewAttendance = ({ group, i, isLast, ...props }) => {
           if (res.data.success) {
             setUsers(res.data.users);
             setAttendanceRecords(res.data.attendanceRecords);
+            console.log(
+              "res.data.attendanceRecords",
+              res.data.attendanceRecords
+            );
             setAdviser(res.data?.adviser);
             console.log("res.data", res.data);
             setIsGroupDataReady(true);

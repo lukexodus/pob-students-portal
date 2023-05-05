@@ -218,7 +218,7 @@ const OverviewAttendance = () => {
               )}
               {data.user.role === "admin" || data.user.role === "superadmin" ? (
                 <div className="flex items-start justify-center flex-col space-y-10 xl:grid xl:grid-cols-2 xl:space-y-0 xl:gap-7 w-full">
-                  {!data.user.nonTeaching ? (
+                  {!data.user.nonTeaching || data.user.role === "superadmin" ? (
                     <div className="w-full flex flex-col space-y-6">
                       <h2>Sections</h2>
                       <AccordionOverviewAttendance groups={sectionGroups} />
