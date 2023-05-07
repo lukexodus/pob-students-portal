@@ -2,6 +2,7 @@ import React, { useEffect, useState, lazy, Suspense, useRef } from "react";
 import { useData } from "./contexts/DataContext";
 import Events from "./Events";
 import { useCustomModal } from "./contexts/CustomModalContext";
+import { useToast } from "./contexts/ToastContext";
 import Spinner from "./Spinner";
 import Input from "./Input";
 import Avatar from "./Avatar";
@@ -61,6 +62,7 @@ const Home = ({ ...props }) => {
   let skipFirstLoadMore = useRef(true);
 
   const { data } = useData();
+  const { setToast } = useToast();
   const { setCustomModal } = useCustomModal();
 
   const offset = 1000;

@@ -2,3 +2,6 @@ node_modules
 .vscode
 client/public/
 .env
+config/config.js
+package-lock.json
+*.log

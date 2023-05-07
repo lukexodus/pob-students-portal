@@ -1,7 +1,5 @@
 const router = require("express").Router();
 const passport = require("passport");
-const { DateTime, IANAZone } = require("luxon");
-const phTimeZone = IANAZone.create("Asia/Manila");
 require("dotenv").config();
 const { connectToDB } = require("../config/database");
 const { ObjectId } = require("mongodb");
@@ -126,15 +124,11 @@ router.post(
 
       const doc = {
         title,
-        start: DateTime.fromJSDate(new Date(start), {
-          zone: phTimeZone,
-        }).toJSDate(),
+        start: new Date(start),
       };
 
       if (end) {
-        doc.end = DateTime.fromJSDate(new Date(end), {
-          zone: phTimeZone,
-        }).toJSDate();
+        doc.end = new Date(end);
       }
 
       const insertResult = await attendanceExclusionsCollection.insertOne(doc);
@@ -180,13 +174,9 @@ router.get(
   async (req, res, next) => {
     let { start, end } = req.query;
 
-    start = DateTime.fromJSDate(new Date(start), {
-      zone: phTimeZone,
-    }).toJSDate();
+    start = new Date(start);
 
-    end = DateTime.fromJSDate(new Date(end), {
-      zone: phTimeZone,
-    }).toJSDate();
+    end = new Date(end);
 
     console.log("(exclusions) fetch", req.query);
 
@@ -387,7 +377,7 @@ router.post(
   async (req, res, next) => {
     const { from, to } = req.body;
 
-    const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+    const currentDate = new Date();
     console.log("post attendance setting", req.body);
 
     try {
@@ -407,16 +397,11 @@ router.post(
       const schoolDays = await getSchoolDays(
         req.user.schoolYear,
         {
-          start: DateTime.fromJSDate(new Date(from), {
-            zone: phTimeZone,
-          }).toJSDate(),
-          end: DateTime.fromJSDate(new Date(to), {
-            zone: phTimeZone,
-          }).toJSDate(),
+          start: new Date(from),
+          end: new Date(to),
         },
         exclusionDocs
       );
-      //   console.log("schoolDays", schoolDays.length, schoolDays);
 
       const initializedDoc = await attendanceSettingsCollection.findOne(
         { name: "initialized" },
@@ -435,13 +420,9 @@ router.post(
         );
         const range = rangeDoc.value;
 
-        const newFromDate = DateTime.fromJSDate(new Date(from), {
-          zone: phTimeZone,
-        }).toJSDate();
+        const newFromDate = new Date(from);
 
-        const newToDate = DateTime.fromJSDate(new Date(to), {
-          zone: phTimeZone,
-        }).toJSDate();
+        const newToDate = new Date(to);
 
         if (newFromDate > newToDate) {
           res.json({
@@ -699,12 +680,8 @@ router.post(
         {
           $set: {
             value: {
-              start: DateTime.fromJSDate(new Date(from), {
-                zone: phTimeZone,
-              }).toJSDate(),
-              end: DateTime.fromJSDate(new Date(to), {
-                zone: phTimeZone,
-              }).toJSDate(),
+              start: new Date(from),
+              end: new Date(to),
             },
           },
         },
@@ -811,7 +788,7 @@ router.get(
   async (req, res, next) => {
     console.log("(attendance status) fetch");
 
-    const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+    const currentDate = new Date();
 
     try {
       const db = await connectToDB();
@@ -869,7 +846,7 @@ router.get(
 
       console.log("(attendance overview) fetch", req.query);
 
-      const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+      const currentDate = new Date();
 
       const dayCopy1After = new Date(currentDate);
       const dayCopy2Before = new Date(currentDate);
@@ -907,8 +884,6 @@ router.get(
         // }
 
         let attendanceRecords = [];
-
-        console.log(dayCopy2Before, currentDate, dayCopy1After);
 
         if (userIds.length !== 0) {
           attendanceRecords = await attendanceCollection
@@ -988,15 +963,11 @@ router.get(
 
       console.log("(attendance records) fetch", req.query);
 
-      start = DateTime.fromJSDate(new Date(start), {
-        zone: phTimeZone,
-      }).toJSDate();
+      start = new Date(start);
 
-      end = DateTime.fromJSDate(new Date(end), {
-        zone: phTimeZone,
-      }).toJSDate();
+      end = new Date(end);
 
-      const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+      const currentDate = new Date();
 
       const dayCopyAfter = new Date(currentDate);
       dayCopyAfter.setDate(dayCopyAfter.getDate() + 1);
@@ -1007,8 +978,6 @@ router.get(
 
       const endDate =
         endDateCopyAfter > dayCopyAfter ? dayCopyAfter : endDateCopyAfter;
-
-      console.log("endDate", endDate);
 
       const db = await connectToDB();
       const attendanceCollection = db.collection(
@@ -1261,6 +1230,76 @@ router.get(
         records: recordDocs,
         users,
       });
+    } catch (err) {
+      console.log("Failed to fetch attendance records");
+      console.error(err);
+      res.json({ success: false, msg: "An error occured" });
+    }
+  }
+);
+
+router.get(
+  "/records",
+  passport.authenticate("admins", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
+  syncHandler,
+  async (req, res, next) => {
+    try {
+      const { userIds } = req.query;
+      const userObjectIds = userIds.map((id) => new ObjectId(id));
+
+      console.log("(attendance records) fetch", req.query);
+
+      const currentDate = new Date();
+
+      const dayCopyAfter = new Date(currentDate);
+      dayCopyAfter.setDate(dayCopyAfter.getDate() + 1);
+      dayCopyAfter.setHours(0, 0, 0, 0);
+
+      const endDate = dayCopyAfter;
+
+      const db = await connectToDB();
+      const attendanceCollection = db.collection(
+        `${req.user.schoolYear}.attendance`
+      );
+
+      const attendanceRecords = await attendanceCollection
+        .aggregate([
+          {
+            $match: {
+              userId: { $in: userObjectIds },
+              attendance: { $exists: true },
+            },
+          },
+          {
+            $project: {
+              userId: 1,
+              attendance: {
+                $filter: {
+                  input: "$attendance",
+                  as: "record",
+                  cond: {
+                    $and: [{ $lt: ["$$record.start", endDate] }],
+                  },
+                },
+              },
+            },
+          },
+        ])
+        .toArray();
+
+      if (!Array.isArray(attendanceRecords)) {
+        console.log("Failed to fetch attendance records");
+        console.error(
+          `Error ${attendanceRecords.code}: ${attendanceRecords.errmsg}`
+        );
+        res.json({ success: false, msg: "An error occured" });
+        return;
+      }
+
+      res.json({ success: true, attendanceRecords });
     } catch (err) {
       console.log("Failed to fetch attendance records");
       console.error(err);

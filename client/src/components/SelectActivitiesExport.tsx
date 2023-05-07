@@ -51,7 +51,6 @@ const SelectActivitiesExport = ({ section, subject, ...props }) => {
       })
       .then((res) => {
         if (res.data.success) {
-          console.log("res.data.activityDocs", res.data.activityDocs);
           const activityDocs = res.data.activityDocs;
           setToast({ message: res.data.msg, icon: "check", lifetime: 7000 });
           const workbook = new ExcelJS.Workbook();

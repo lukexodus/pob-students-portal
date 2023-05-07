@@ -80,8 +80,6 @@ const PassRequirement = ({
       }
     }
 
-    console.log("processedFormState", processedFormState);
-
     axios
       .patch("/api/v1/requirements", formData, {
         headers: {

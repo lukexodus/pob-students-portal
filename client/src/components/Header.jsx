@@ -54,7 +54,7 @@ function Header({ links }) {
       } z-10`}
     >
       <div className="flex items-center justify-between py-[0.4rem] px-4 ">
-        <div className="font-bold text-3xl cursor-pointer flex items-center text-indigo-600 z-20 space-x-2">
+        <div className="font-bold text-3xl cursor-pointer flex items-center text-indigo-600 z-20 space-x-2 md:space-x-3">
           <span className="text-3xl text-indigo-600">
             <a href="/">
               <img

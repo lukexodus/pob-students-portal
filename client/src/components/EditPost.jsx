@@ -84,7 +84,7 @@ const EditPost = ({
 
   const [isReadyToSubmit, setIsReadyToSubmit] = useState(true);
 
-  useUpdateEffect(() => {
+  useEffect(() => {
     if (data) {
       if (["admin", "superadmin"].push(data.user.role)) {
         if (!postAsOptions.find((obj) => obj.value === data.user._id))

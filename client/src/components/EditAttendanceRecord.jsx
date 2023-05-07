@@ -67,8 +67,6 @@ const EditAttendanceRecord = ({ record, _id, ...props }) => {
       });
     }
 
-    console.log("processedFormState", processedFormState);
-
     setToast(null);
 
     axios

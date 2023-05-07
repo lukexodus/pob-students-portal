@@ -171,7 +171,7 @@ const AccordionReedSections = ({ section, i, isLast, ...props }) => {
               {sectionData.students && sectionData.students.length !== 0 ? (
                 <>
                   <h4 className="my-1 font-semibold">Students</h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-4 ">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-4">
                     {sectionData.students.map((student, i) => (
                       <a
                         className=" cursor-pointer flex items-center space-x-2 hover:bg-indigo-400 w-full rounded-full p-[0.4rem]"

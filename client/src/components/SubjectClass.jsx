@@ -67,7 +67,6 @@ const SubjectClass = () => {
 
   useEffect(() => {
     if (data) {
-      console.log("announcements fetch");
       axios
         .get("/api/v1/announcements", {
           params: {
@@ -175,7 +174,7 @@ const SubjectClass = () => {
     }
   }, [requirementsRefetch, navigateSubject]);
 
-  useUpdateEffect(() => {
+  useEffect(() => {
     if (data && requirementsTab) {
       if (
         (requirementsTab === "incomplete" ||

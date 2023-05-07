@@ -3,6 +3,7 @@ const cors = require("cors");
 const path = require("path");
 const passport = require("passport");
 require("dotenv").config();
+process.env.TZ = 'Asia/Manila';
 
 const PORT = 5000;
 
@@ -17,6 +18,7 @@ app.use(express.urlencoded({ extended: true }));
 
 const corsOptions = {
   origin: [process.env.CLIENT_URL, "http://google.com", "https://google.com"],
+  credentials: true
 };
 app.use(cors(corsOptions));
 

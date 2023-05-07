@@ -1,8 +1,9 @@
 const ExcelJS = require("exceljs");
 const fs = require("fs");
 const { connectToDB } = require("./config/database");
-const { swapKeysAndValues } = require("./lib/utils");
 const { ObjectId } = require("mongodb");
+const qr = require("qr-image");
+const path = require("path");
 
 const users = {
   "Roger Dancel": {
@@ -91,18 +92,38 @@ async function addInventoryItemsFromSheet() {
 
     if (!objInList) {
       data.push(doc);
+
+      const insertResult = await inventoryCollection.insertOne(doc);
+      const id = insertResult.insertedId;
+      if (id) {
+        const qrSvg = qr.image(String(id), { type: "svg" });
+        qrSvg.pipe(
+          fs.createWriteStream(
+            path.resolve(`./client/public/qrcodes/${String(id)}.svg`)
+          )
+        );
+        console.log("Item added", item);
+      } else {
+        console.log("Failed to add item", item);
+      }
     } else {
       objInList.totalItemsNum = objInList.totalItemsNum + doc.totalItemsNum;
-    }
 
-    // console.log(item, totalItemsNum, category, placeToFind, personInCharge);
-    console.log(doc);
+      const updateResult = await inventoryCollection.updateOne(
+        { item: item },
+        { $inc: { totalItemsNum: doc.totalItemsNum } }
+      );
+
+      if (!updateResult.modifiedCount) {
+        console.log("Failed to update item", item);
+      }
+    }
   }
 
-  fs.writeFile("itemsToBeAdded.json", JSON.stringify(data), (err) => {
-    if (err) throw err;
-    console.log("Data written to file");
-  });
+  // fs.writeFile("itemsToBeAdded.json", JSON.stringify(data), (err) => {
+  //   if (err) throw err;
+  //   console.log("Data written to file");
+  // });
 }
 
 addInventoryItemsFromSheet();

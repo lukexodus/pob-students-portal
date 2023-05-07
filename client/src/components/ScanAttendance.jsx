@@ -26,7 +26,7 @@ const ScanAttendance = () => {
     axios
       .get("/api/v1/attendance/day", {
         params: {
-          date: "2023-04-10",
+          date: currentDate.toLocaleDateString(),
         },
       })
       .then((res) => {

@@ -1,5 +1,4 @@
-import React, { useEffect, useState } from "react";
-import Avatar from "./Avatar";
+import React, { useState } from "react";
 import { useData } from "./contexts/DataContext";
 import useUpdateEffect from "./hooks/useUpdateEffect";
 import { FaChalkboardTeacher, FaPeopleCarry } from "react-icons/fa";
@@ -7,14 +6,19 @@ import { RiAdminFill } from "react-icons/ri";
 import UserCardAttendance from "./UserCardAttendance";
 
 import SectionIcon from "./SectionIcon";
+import SelectUsersExport from "./SelectUsersExport";
 
 import Spinner from "./Spinner";
+import Button from "./Button";
 import axios from "axios";
 import { useToast } from "./contexts/ToastContext";
+import { useCustomModal } from "./contexts/CustomModalContext";
 
 const AccordionReedOverviewAttendance = ({ group, i, isLast, ...props }) => {
   const { data } = useData();
   const { setToast } = useToast();
+  const { setCustomModal } = useCustomModal();
+
   const [isOpen, setIsOpen] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
   const [users, setUsers] = useState([]);
@@ -33,14 +37,9 @@ const AccordionReedOverviewAttendance = ({ group, i, isLast, ...props }) => {
         })
         .then((res) => {
           if (res.data.success) {
-            setUsers(res.data.users);
+            setUsers(res.data.users.sort((a, b) => a.lastName > b.lastName));
             setAttendanceRecords(res.data.attendanceRecords);
-            console.log(
-              "res.data.attendanceRecords",
-              res.data.attendanceRecords
-            );
             setAdviser(res.data?.adviser);
-            console.log("res.data", res.data);
             setIsGroupDataReady(true);
           } else {
             setToast({
@@ -231,6 +230,22 @@ const AccordionReedOverviewAttendance = ({ group, i, isLast, ...props }) => {
                 )}
               </>
             )}
+            <Button
+              size="small"
+              variant="secondary"
+              className="w-auto self-end"
+              onClick={() => {
+                setCustomModal(
+                  <SelectUsersExport
+                    type={group.type}
+                    section={group.section}
+                    users={users}
+                  />
+                );
+              }}
+            >
+              Export&nbsp;Data
+            </Button>
           </div>
         ) : (
           <Spinner bgColor="bg-indigo-500 " />

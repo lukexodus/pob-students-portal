@@ -24,4 +24,5 @@ dist-ssr
 *.sw?
 .env
 
-config/config.js
+package-lock.json
+src/config/config.js

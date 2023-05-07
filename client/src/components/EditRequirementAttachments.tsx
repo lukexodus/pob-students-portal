@@ -47,7 +47,6 @@ const EditRequirementAttachments = ({
       .then((res) => {
         if (res.data.success) {
           setRequirementDoc(res.data.requirementDoc);
-          console.log("res.data.requirementDoc)", res.data.requirementDoc);
           formState.inputs.links.value =
             res.data.requirementDoc.statusReport[0].links;
           formState.inputs.files.value =
@@ -125,8 +124,6 @@ const EditRequirementAttachments = ({
         JSON.stringify(processedFormState.filesToBeDeleted)
       );
     }
-
-    console.log("processedFormState", processedFormState);
 
     axios
       .patch("/api/v1/requirements", formData, {

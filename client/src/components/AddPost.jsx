@@ -123,6 +123,7 @@ const AddPost = ({
 
   const postHandler = async () => {
     setIsReadyToSubmit(false);
+	setToast({icon: "check", message: "Posting..."});
     if (editorStateRef.current) {
       formState.inputs.body.value = JSON.stringify(editorStateRef.current);
     }
@@ -216,6 +217,7 @@ const AddPost = ({
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }
+        setIsReadyToSubmit(true);
       })
       .catch((error) => {
         console.log("Failed to add post");

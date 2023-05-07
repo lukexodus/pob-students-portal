@@ -15,8 +15,6 @@ const { syncHandler } = require("../lib/middlewares");
 const { generateCode } = require("../lib/utils");
 const nodemailer = require("nodemailer");
 require("dotenv").config();
-const { DateTime, IANAZone } = require("luxon");
-const phTimeZone = IANAZone.create("Asia/Manila");
 const { isTokenExpired } = require("../lib/utils");
 const qr = require("qr-image");
 const fs = require("fs");
@@ -99,7 +97,8 @@ router.post("/login", async (req, res, next) => {
       }
     }
   } catch (err) {
-    next(err);
+    console.error(err);
+    res.json({ success: false, msg: "An error occured" });
   }
 });
 
@@ -256,11 +255,7 @@ router.post("/register", async (req, res, next) => {
           );
           const range = rangeDoc.value;
 
-          console.log("range", range);
-
           const schoolDays = await getSchoolDays(newUser.schoolYear, range);
-
-          console.log("schoolDays", schoolDays);
 
           const attendanceCollection = db.collection(
             `${newUser.schoolYear}.attendance`
@@ -272,8 +267,6 @@ router.post("/register", async (req, res, next) => {
               return { title: "absent", start: schoolDay };
             }),
           });
-
-          console.log("insertResult", insertResult);
 
           if (!insertResult.insertedId) {
             res.json({ success: false, msg: "An error occured" });
@@ -406,6 +399,7 @@ router.post("/register", async (req, res, next) => {
       res.json({ success: false, msg: "An error occured" });
     }
   } catch (err) {
+    res.json({ success: false, msg: "An error occured" });
     next(err);
   }
 });
@@ -430,7 +424,8 @@ router.get(
         res.json({ success: false, msg: "No LRNs found" });
       }
     } catch (err) {
-      next(err);
+      console.error(err);
+      res.json({ success: false, msg: "An error occured" });
     }
   }
 );
@@ -464,7 +459,8 @@ router.post(
           LRNs: LRNs,
         });
       } else {
-        next(err);
+        console.error(err);
+        res.json({ success: false, msg: "An error occured" });
       }
     }
   }
@@ -490,7 +486,8 @@ router.delete(
         msg: `${deleteResult.deletedCount} LRNs were deleted.`,
       });
     } catch (err) {
-      next(err);
+      console.error(err);
+      res.json({ success: false, msg: "An error occured" });
     }
   }
 );
@@ -526,8 +523,8 @@ router.get(
         });
       }
     } catch (err) {
-      console.log(err);
-      next(err);
+      console.error(err);
+      res.json({ success: false, msg: "An error occured" });
     }
   }
 );
@@ -869,7 +866,8 @@ router.patch(
         res.json({ success: false, msg: "An error occured" });
       }
     } catch (err) {
-      next(err);
+      console.error(err);
+      res.json({ success: false, msg: "An error occured" });
     }
   }
 );
@@ -893,7 +891,8 @@ router.delete(
         res.json({ success: false, msg: "An error occured" });
       }
     } catch (err) {
-      next(err);
+      console.error(err);
+      res.json({ success: false, msg: "An error occured" });
     }
   }
 );
@@ -1226,7 +1225,8 @@ router.delete(
         res.json({ success: false, msg: "An error occured" });
       }
     } catch (err) {
-      next(err);
+      console.error(err);
+      res.json({ success: false, msg: "An error occured" });
     }
   }
 );
@@ -1263,11 +1263,11 @@ router.post(
 
       res.json({ success: true, msg: "Profile updated" });
     } catch (err) {
+      console.error(err);
       res.json({
         success: false,
         msg: "An error occured",
       });
-      console.error(err);
     }
   }
 );
@@ -1363,7 +1363,7 @@ router.post("/reset-password", async (req, res, next) => {
       res.json({ success: false, msg: "An error occured" });
     }
   } catch (err) {
-    next(err);
+    res.json({ success: false, msg: "An error occured" });
     console.error(err);
   }
 });
@@ -1400,7 +1400,7 @@ router.post("/request-reset-password", async (req, res, next) => {
         minute: "numeric",
       };
 
-      const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+      const currentDate = new Date();
 
       let mailData = {
         from: "garshs.portal@gmail.com",
@@ -1436,7 +1436,8 @@ Please do not share this link with other people to protect your account.`,
       });
     }
   } catch (err) {
-    next(err);
+    console.error(err);
+    res.json({ success: false, msg: "An error occured" });
   }
 });
 

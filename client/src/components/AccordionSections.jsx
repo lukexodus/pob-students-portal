@@ -23,9 +23,9 @@ const AccordionSections = ({ sections, ...props }) => {
   return (
     <div
       key={props.i}
-      className="w-full divide-y-[1px] divide-gray-100 divide-opacity-40 shadow-md"
+      className={`w-full divide-y-[1px] divide-gray-100 divide-opacity-40 ${sections.length === 0 ? '' : 'shadow-md'}`}
     >
-      {sections.length === 0 ? <>There are no students yet here.</> : <></>}
+      {sections.length === 0 ? <span className="text-sm font-light">There are no students yet here.</span> : <></>}
       {sections.map((section, i) => {
         return (
           <AccordionReedSections

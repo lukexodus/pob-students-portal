@@ -175,10 +175,6 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
       (placeDoc) => placeDoc.value
     );
 
-    console.log("processedFormState", processedFormState);
-
-    return;
-
     axios
       .post("/api/v1/inventory", JSON.stringify(processedFormState), {
         headers: {

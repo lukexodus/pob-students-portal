@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Carousel from "./Carousel";
 import Avatar from "./Avatar";
 import { isValidObjectIdString } from "../utils/utils";
@@ -40,7 +40,7 @@ const PostCard = ({
   const { setPopupModal } = usePopupModal();
   const { setToast } = useToast();
 
-  useUpdateEffect(() => {
+  useEffect(() => {
     if (data) {
       if (data.user._id === post.author._id) {
         setDropdownOptions(

@@ -3,9 +3,6 @@ import Avatar from "./Avatar";
 import { capitalizeFirstLetter } from "../utils/utils";
 
 const UserCardAttendance = ({ user, attendanceRecords, ...props }) => {
-  console.log("attendanceRecords", attendanceRecords);
-  console.log("user", user);
-
   return (
     <span
       className="flex items-center space-x-2 w-full rounded-full p-[0.4rem]"

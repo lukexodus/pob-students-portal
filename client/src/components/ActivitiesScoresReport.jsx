@@ -26,6 +26,7 @@ const ActivitiesScoresReport = ({
   const [activityDoc, setActivityDoc] = useState([]);
   const [isActivitiesScoresReportReady, setIsActivitiesScoresReportReady] =
     useState(false);
+  const [shouldRender, setShouldRender] = useState(false);
 
   const { setToast } = useToast();
   const { section, subject } = params;
@@ -206,6 +207,7 @@ const ActivitiesScoresReport = ({
                 onClick={() => {
                   submitScores();
                 }}
+                shouldRender={shouldRender}
               >
                 Submit scores
               </Button>

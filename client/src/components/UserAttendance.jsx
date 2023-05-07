@@ -25,7 +25,7 @@ const UserAttendance = () => {
 
   const calendarRef = useRef(null);
 
-  useUpdateEffect(() => {
+  useEffect(() => {
     if (data) {
       setIsLocalDataReady(true);
     }
@@ -87,6 +87,10 @@ const UserAttendance = () => {
       })
       .catch((err) => {
         console.log("Failed to fetch attendance records");
+        setToast({
+          icon: "cross",
+          message: "Failed to fetch attendance records",
+        });
         console.error(err);
       });
   };

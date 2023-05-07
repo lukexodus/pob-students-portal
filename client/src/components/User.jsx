@@ -50,7 +50,7 @@ const User = () => {
   const [educationInfo, setEducationInfo] = useState(null);
   const [healthInfo, setHealthInfo] = useState(null);
 
-  useUpdateEffect(() => {
+  useEffect(() => {
     if (data) {
       setIsLocalDataReady(true);
     }
