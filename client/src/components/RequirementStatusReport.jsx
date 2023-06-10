@@ -229,8 +229,10 @@ const RequirementStatusReport = ({
                       : "Not yet passed"
                   }`,
                   <span className="flex flex-col space-y-2">
-                    {studentStatusObj.files.length === 0 &&
-                    studentStatusObj.links.length === 0 ? (
+                    {(!studentStatusObj.files ||
+                      studentStatusObj.files.length === 0) &&
+                    (!studentStatusObj.links ||
+                      studentStatusObj.links.length === 0) ? (
                       <span className="">No attachments</span>
                     ) : (
                       ""
