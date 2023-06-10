@@ -59,6 +59,7 @@ const ActivitiesScoresReport = ({
     dispatch({ type: "CHANGE", studentId, score });
   };
 
+
   useEffect(() => {
     axios
       .get("/api/v1/activities", {

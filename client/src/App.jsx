@@ -40,6 +40,8 @@ const About = lazy(() => import("./components/About"));
 const Contact = lazy(() => import("./components/Contact"));
 const PasswordReset = lazy(() => import("./components/PasswordReset"));
 const LayoutPlain = lazy(() => import("./components/LayoutPlain"));
+const PrivacyPolicy = lazy(() => import("./components/PrivacyPolicy"));
+const TermsOfUse = lazy(() => import("./components/TermsOfUse"));
 
 axios.defaults.baseURL = API_URL;
 
@@ -119,6 +121,28 @@ const App = () => {
                 <Layout>
                   <Suspense fallback={<Loading />}>
                     <About />
+                  </Suspense>
+                </Layout>
+              }
+            />
+
+            <Route
+              path="/privacy-policy"
+              element={
+                <Layout>
+                  <Suspense fallback={<Loading />}>
+                    <PrivacyPolicy />
+                  </Suspense>
+                </Layout>
+              }
+            />
+
+            <Route
+              path="/terms-of-use"
+              element={
+                <Layout>
+                  <Suspense fallback={<Loading />}>
+                    <TermsOfUse />
                   </Suspense>
                 </Layout>
               }

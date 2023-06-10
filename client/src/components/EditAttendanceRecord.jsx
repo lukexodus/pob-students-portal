@@ -67,6 +67,7 @@ const EditAttendanceRecord = ({ record, _id, ...props }) => {
       });
     }
 
+
     setToast(null);
 
     axios

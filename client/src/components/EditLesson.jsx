@@ -161,7 +161,7 @@ const EditLesson = ({
       );
     }
 
-    console.log("processedFormState", processedFormState);
+
     setToast(null);
 
     axios

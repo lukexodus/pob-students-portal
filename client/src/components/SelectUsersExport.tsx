@@ -55,13 +55,6 @@ const SelectUsersExport = ({ type, section, users, ...props }) => {
             usersToBeExported.includes(obj._id)
           );
 
-          console.log("attendanceRecords", attendanceRecords);
-          console.log("userDocs", userDocs);
-
-          //   setIsProcessing(false);
-
-          //   return;
-
           const workbook = new ExcelJS.Workbook();
           const sheet = workbook.addWorksheet("First Sheet", {
             views: [{ state: "frozen", xSplit: 1, ySplit: 1 }],
@@ -79,16 +72,12 @@ const SelectUsersExport = ({ type, section, users, ...props }) => {
             });
           }
 
-          console.log("columns", columns);
-
           sheet.columns = columns;
 
           const studentObjs = userDocs.map((user) => [
             user._id,
             `${user.lastName}, ${user.firstName}`,
           ]);
-
-          console.log("studentObjs", studentObjs);
 
           const rows = [];
 

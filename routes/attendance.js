@@ -34,15 +34,11 @@ router.post(
         `${req.user.schoolYear}.attendance.settings`
       );
 
-      const startDate = DateTime.fromJSDate(new Date(start), {
-        zone: phTimeZone,
-      }).toJSDate();
+      const startDate = new Date(start)
       let endDate;
 
       if (end) {
-        endDate = DateTime.fromJSDate(new Date(end), {
-          zone: phTimeZone,
-        }).toJSDate();
+        endDate = new Date(end)
       }
 
       if (await isPeriodExcluded(startDate, endDate, req.user.schoolYear)) {

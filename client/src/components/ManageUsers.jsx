@@ -148,16 +148,18 @@ const ManageUsers = () => {
                 someAreAdvisers = true;
               }
             }
-            for (const section of Object.keys(userDoc.subjectClasses)) {
-              for (const subject of userDoc.subjectClasses[section]) {
-                if (!subjects.includes(subject)) {
-                  subjects.push(subject);
-                }
-                if (typeof sectionsTabulation[section] === "undefined") {
-                  sectionsTabulation[section] = [subject];
-                } else {
-                  if (!sectionsTabulation[section].includes(subject)) {
-                    sectionsTabulation[section].push(subject);
+            if (userDoc.subjectClasses) {
+              for (const section of Object.keys(userDoc.subjectClasses)) {
+                for (const subject of userDoc.subjectClasses[section]) {
+                  if (!subjects.includes(subject)) {
+                    subjects.push(subject);
+                  }
+                  if (typeof sectionsTabulation[section] === "undefined") {
+                    sectionsTabulation[section] = [subject];
+                  } else {
+                    if (!sectionsTabulation[section].includes(subject)) {
+                      sectionsTabulation[section].push(subject);
+                    }
                   }
                 }
               }

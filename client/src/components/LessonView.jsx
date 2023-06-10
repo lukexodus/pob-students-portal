@@ -48,7 +48,6 @@ const LessonView = ({
         if (res.data.success) {
           setLessonDoc(res.data.lesson);
           setIsLessonReady(true);
-          console.log("res.data.lesson", res.data.lesson);
         } else {
           setToast({
             message: "Failed to fetch lesson data",

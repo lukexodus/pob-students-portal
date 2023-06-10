@@ -27,10 +27,10 @@ const Main = () => {
   // }
 
   document.title = `Dashboard`;
+
   useEffect(() => {
     if (data) {
       setIsLocalDataReady(true);
-
       axios
         .get("/api/v1/announcements", {
           params: {

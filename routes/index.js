@@ -564,6 +564,7 @@ try {
         filesToBeDeleted,
         links,
       } = req.body;
+
       try {
         if (req instanceof multer.MulterError) {
           res.json({ success: false, msg: req.message });
@@ -2169,7 +2170,12 @@ try {
         }
 
         let trackCollection;
-        if (orgPost || (postDoc.images && postDoc.images.length !== 0)) {
+        if (
+          orgPost ||
+          (postDoc.images &&
+            Array.isArray(postDoc.images) &&
+            postDoc.images.length !== 0)
+        ) {
           trackCollection = db.collection(`track`);
         }
         if (postDoc.images && postDoc.images.length !== 0) {
@@ -2719,9 +2725,8 @@ try {
           { projection: { subjects: 1, _id: 0, "students.$": 1, adviser: 1 } }
         );
 
-        const subjects = sectionDoc.subjects;
-
         console.log("sectionDoc", sectionDoc);
+        const subjects = sectionDoc.subjects;
 
         if (sectionDoc) {
           res.json({
@@ -3034,8 +3039,6 @@ try {
 
       const { title, subject, body, _id } = req.body;
       let { attachmentsToBeDeleted } = req.body;
-
-      console.log("attachmentsToBeDeleted", attachmentsToBeDeleted);
 
       if (attachmentsToBeDeleted) {
         attachmentsToBeDeleted = JSON.parse(attachmentsToBeDeleted);
