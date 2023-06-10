@@ -118,7 +118,6 @@ router.post("/register", async (req, res, next) => {
     schoolYear: await getSchoolYear(),
     schoolYears: [await getSchoolYear()],
     hasProfilePic: false,
-    pendingPasswordResetRequest: false,
   };
 
   if (role === "student") {
@@ -1405,7 +1404,7 @@ router.post("/reset-password", async (req, res, next) => {
 
     const updateResult = await usersCollection.updateOne(
       { _id: new ObjectId(id) },
-      { $set: { pendingPasswordResetRequest: false, hash: newHashedPassword } }
+      { $set: { hash: newHashedPassword } }
     );
     if (updateResult.modifiedCount) {
       res.json({ success: true, msg: "Password has been reset" });
@@ -1424,13 +1423,12 @@ router.post("/request-reset-password", async (req, res, next) => {
     const usersCollection = db.collection("users");
     const email = req.body.email;
 
-    const findOneAndUpdateResult = await usersCollection.findOneAndUpdate(
+    const findOneResult = await usersCollection.findOne(
       { email: email },
-      { $set: { pendingPasswordResetRequest: true } },
       { projection: { _id: 1, role: 1, approved: 1 }, returnNewDocument: true }
     );
 
-    let user = findOneAndUpdateResult.value;
+    let user = findOneResult;
 
     if (!user) {
       res.json({ success: false, msg: "Could not find user" });
@@ -1511,7 +1509,7 @@ router.get(
           projection[field] = 1;
         }
       } else {
-        projection = { email: 0, pendingPasswordResetRequest: 0, hash: 0 };
+        projection = { email: 0, hash: 0 };
       }
 
       const user = await usersCollection.findOne(
