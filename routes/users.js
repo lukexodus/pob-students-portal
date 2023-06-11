@@ -128,6 +128,7 @@ router.post("/register", async (req, res, next) => {
       newUser.adviseeSection = req.body.adviseeSection;
     }
     newUser.nonTeaching = req.body.nonTeaching;
+    newUser.isCustodian = req.body.isCustodian;
     newUser.subjectClasses = req.body.subjectClasses;
   } else if (role === "parent") {
   }
@@ -136,7 +137,6 @@ router.post("/register", async (req, res, next) => {
     const sections = await getSections();
 
     const db = await connectToDB();
-    let findQuery = { email: newUser.email };
 
     const sectionsCollection = db.collection(
       `${await getSchoolYear()}.sections`
@@ -844,6 +844,31 @@ router.patch(
           )
         );
 
+        if (userDoc.isCustodian && userDoc.isCustodian === true) {
+          const inventoryCollection = db.collection("inventory");
+          const updatePersonInChargeResult =
+            await inventoryCollection.updateMany(
+              {},
+              {
+                $push: {
+                  personInCharge: {
+                    _id: userDoc._id,
+                    firstName: userDoc.firstName,
+                    lastName: userDoc.lastName,
+                  },
+                },
+              }
+            );
+
+          if (!updatePersonInChargeResult.modifiedCount) {
+            console.log(
+              "Failed to add custodian as person in charge of school equipment"
+            );
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
+        }
+
         const attendanceSettingsCollection = db.collection(
           `${userDoc.schoolYear}.attendance.settings`
         );
@@ -954,6 +979,8 @@ router.get(
           firstName: 1,
           lastName: 1,
           _id: 1,
+          role: 1,
+          isCustodian: 1,
         };
       } else {
         projection = { hash: 0, approved: 0, logoutRequired: 0 };
