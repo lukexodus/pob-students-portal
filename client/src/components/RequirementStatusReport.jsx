@@ -63,7 +63,6 @@ const RequirementStatusReport = ({
       })
       .then((res) => {
         if (res.data.success) {
-          console.log("res.data.requirementDoc", res.data.requirementDoc);
           setRequirementDoc(res.data.requirementDoc);
           setIsRequirementStatusReportReady(true);
         } else {

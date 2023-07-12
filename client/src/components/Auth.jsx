@@ -349,36 +349,6 @@ const Auth = (props) => {
                   "Account requested. Please ask for the approval of your account from the school admins",
                 icon: "check",
               });
-              // formRef.current.reset();
-              // const textInputs = document.querySelectorAll('input[type="text"]');
-              // const numInputs = document.querySelectorAll('input[type="number"]');
-              // const selects = document.querySelectorAll('select');
-
-              // for (let i = 0; i < textInputs.length; i++) {
-              //     textInputs[i].value = '';
-              // }
-
-              // for (let i = 0; i < numInputs.length; i++) {
-              //     numInputs[i].value = 0;
-              // }
-
-              // for (let i = 0; i < selects.length; i++) {
-              //     selects[i].selectedIndex = 0;
-              // }
-              // setFormData({
-              //     email: { value: ''},
-              //     password: {value: ''},
-              //     firstName: {value: ''},
-              //     lastName: {value: ''},
-              //     role: {value: ''},
-              //     LRN: {value: 0},
-              //     section: { value: '' },
-              //     adviseeSection: { value: '' },
-              //     subjectClasses: { value: {} },
-              //     gradeLevel: { value: '' },
-              //     nonTeaching: { value: '' }
-              //     isCustodian: { value: '' }
-              // })
             }
           }
         } else {
@@ -841,18 +811,19 @@ const Auth = (props) => {
                     }}
                   />
                 </div>
-                <div className="">
-                  <ReCAPTCHA
-                    sitekey={RECAPTCHA_SITE_KEY}
-                    ref={captchaRef}
-                    className=""
-                    size="compact"
-                  />
-                </div>
               </>
             ) : (
               <></>
             )}
+
+            <div className={`${isLoginMode ? "hidden" : ""}`}>
+              <ReCAPTCHA
+                sitekey={RECAPTCHA_SITE_KEY}
+                ref={captchaRef}
+                className=""
+                size="compact"
+              />
+            </div>
 
             <div className="pt-4 flex flex-col space-y-5 self-start sm:self-stretch sm:space-y-0 sm:flex-row items-center justify-between space-x-[0.15rem] sm:space-x-5">
               {isInResetPasswordMode ? (

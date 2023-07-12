@@ -8,7 +8,7 @@ import { useCustomModal } from "./contexts/CustomModalContext";
 import ExcelJS from "exceljs";
 import { capitalizeFirstLetter } from "../utils/utils";
 
-let usersToBeExported: string[] = [];
+let usersToBeExported = [];
 
 const options = {
   month: "short",
@@ -27,7 +27,7 @@ const SelectUsersExport = ({ type, section, users, ...props }) => {
   const { setToast } = useToast();
   const { setCustomModal } = useCustomModal();
 
-  const selectHandler = (event, id: string) => {
+  const selectHandler = (event, id) => {
     if (event.target.checked) {
       usersToBeExported.push(id);
     } else {

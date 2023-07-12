@@ -107,7 +107,7 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
 
   useEffect(() => {
     if (isAdminUsersReady && isPlacesReady && isCategoriesReady) {
-      console.log("personInCharge", formState.inputs.personInCharge.value);
+
       setIsFormReady(true);
     }
   }, [isAdminUsersReady, isPlacesReady, isCategoriesReady]);

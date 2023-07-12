@@ -127,15 +127,16 @@ function Sidebar({ open, toggleSidebar }) {
         }
       }
 
-      // if (
-      //   (data.user.role === "admin" && !data.user.nonTeaching) ||
-      //   data.user.role === "student" || data.user.role === 'superadmin'
-      // ) {
-      //   if (!attendanceLinkAdded) {
-      //     bottomLinks.push();
-      //     attendanceLinkAdded = true;
-      //   }
-      // }
+      if (
+        (data.user.role === "admin" && !data.user.nonTeaching) ||
+        data.user.role === "student" ||
+        data.user.role === "superadmin"
+      ) {
+        if (!attendanceLinkAdded) {
+          bottomLinks.push();
+          attendanceLinkAdded = true;
+        }
+      }
 
       let subjectClassesLinksObjects = [];
 
