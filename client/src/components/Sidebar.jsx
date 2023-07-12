@@ -102,7 +102,8 @@ function Sidebar({ open, toggleSidebar }) {
   useEffect(() => {
     if (!isLoggedIn()) {
       logout();
-      navigate("/");
+      // navigate("/");
+      window.location.href = "/";
     }
   }, []);
 
@@ -398,7 +399,8 @@ function Sidebar({ open, toggleSidebar }) {
                     className="ml-auto p-1"
                     onClick={() => {
                       logout();
-                      navigate("/");
+                      // navigate("/");
+                      window.location.href = "/";
                     }}
                   >
                     <BiLogOut size={28} />
