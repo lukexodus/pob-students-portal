@@ -7,7 +7,7 @@ import axios from "axios";
 import { useCustomModal } from "./contexts/CustomModalContext";
 import ExcelJS from "exceljs";
 
-let activitiesToBeExported: string[] = [];
+let activitiesToBeExported = [];
 
 const options = {
   month: "short",
@@ -27,7 +27,7 @@ const SelectActivitiesExport = ({ section, subject, ...props }) => {
   const { setToast } = useToast();
   const { setCustomModal } = useCustomModal();
 
-  const selectHandler = (event, id: string) => {
+  const selectHandler = (event, id) => {
     if (event.target.checked) {
       activitiesToBeExported.push(id);
     } else {
@@ -80,7 +80,7 @@ const SelectActivitiesExport = ({ section, subject, ...props }) => {
             let rowObj = { student: name };
             for (let activityDoc of activityDocs) {
               const studentReport = activityDoc.scoresReport.find(
-                (report: string) => report._id === studentId
+                (report) => report._id === studentId
               );
               rowObj[activityDoc._id] = studentReport.score;
             }
@@ -173,7 +173,7 @@ const SelectActivitiesExport = ({ section, subject, ...props }) => {
                     />,
                   ];
                 })}
-                className="w-full"
+                className="w-full overflow-y-auto md:h-[80vh]"
               />
               {isProcessing ? (
                 <Loading />

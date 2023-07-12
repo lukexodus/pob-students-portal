@@ -175,7 +175,7 @@ const SelectUsersExport = ({ type, section, users, ...props }) => {
                 />,
               ];
             })}
-            className="w-full"
+            className="w-full overflow-y-auto md:h-[80vh]"
           />
           {isProcessing ? (
             <Loading />

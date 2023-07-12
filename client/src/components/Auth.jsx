@@ -303,21 +303,21 @@ const Auth = (props) => {
       const token = captchaRef.current.getValue();
       captchaRef.current.reset();
 
-      if (token) {
-        let validToken = await verifyToken(token);
-        setValidToken(validToken);
+      // if (token) {
+      //   let validToken = await verifyToken(token);
+      //   setValidToken(validToken);
 
-        if (validToken[0].success === true) {
-          console.log("verified");
-        } else {
-          console.log("not verified");
-          setToast({ icon: "cross", message: "Verify you are not a bot" });
-          return;
-        }
-      } else {
-        setToast({ icon: "cross", message: "Verify you are not a bot" });
-        return;
-      }
+      //   if (validToken[0].success === true) {
+      //     console.log("verified");
+      //   } else {
+      //     console.log("not verified");
+      //     setToast({ icon: "cross", message: "Verify you are not a bot" });
+      //     return;
+      //   }
+      // } else {
+      //   setToast({ icon: "cross", message: "Verify you are not a bot" });
+      //   return;
+      // }
     }
 
     delete processedFormState.confirmPassword;
