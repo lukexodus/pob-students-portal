@@ -359,52 +359,78 @@ function Sidebar({ open, toggleSidebar }) {
               <div className="py-3"></div>
 
               <div
-                className={`bg-gray-200 max-w-full w-full flex items-center pl-2 md:pl-6 pr-4 py-5 shadow-lg ${
-                  open ? "pl-[1.5rem]" : ""
-                } transition-all duration-300`}
+                className={`bg-gray-200 max-w-full w-full flex flex-col items-center   shadow-lg space-y-2 divide-y-[1px] divide-gray-300 divide-opacity-90 transition-all duration-300 pt-5 pb-32 md:pb-0 ${
+                  open ? "pb-0" : ""
+                }`}
               >
-                <div className="rounded-full flex-none">
-                  <a href="/dashboard/profile">
-                    {profilePic ? (
-                      <img
-                        className={` rounded-full w-10 h-10 md:w-12 md:h-12 ${
-                          open ? "w-12 h-12" : ""
-                        } transition-all duration-300 cursor-pointer shadow-lg border-[0.5px]`}
-                        src={profilePic}
-                        alt={data.user.firstName + " " + data.user.lastName}
-                      />
-                    ) : (
-                      <div className="text-indigo-600 hover:text-indigo-400">
-                        <FaUserCircle
-                          className={`w-10 h-10 md:w-12 md:h-12 ${
+                <div
+                  className={`flex items-center w-full pl-2 md:pl-6 pr-4 pb-2 ${
+                    open ? "pl-[1.5rem]" : ""
+                  }`}
+                >
+                  <div className="rounded-full flex-none">
+                    <a href="/dashboard/profile">
+                      {profilePic ? (
+                        <img
+                          className={` rounded-full w-10 h-10 md:w-12 md:h-12 ${
                             open ? "w-12 h-12" : ""
-                          } transition-all duration-300 cursor-pointer`}
+                          } transition-all duration-300 cursor-pointer shadow-lg border-[0.5px]`}
+                          src={profilePic}
+                          alt={data.user.firstName + " " + data.user.lastName}
                         />
+                      ) : (
+                        <div className="text-indigo-600 hover:text-indigo-400">
+                          <FaUserCircle
+                            className={`w-10 h-10 md:w-12 md:h-12 ${
+                              open ? "w-12 h-12" : ""
+                            } transition-all duration-300 cursor-pointer`}
+                          />
+                        </div>
+                      )}
+                    </a>
+                  </div>
+                  <div className="flex flex-col pl-3 cursor-pointer flex-auto overflow-x-hidden max-w-[152px]">
+                    <a href="/dashboard/profile">
+                      <div className="text-xl font-semibold truncate">
+                        {data.user.firstName} {data.user.lastName}
                       </div>
-                    )}
-                  </a>
+                      <div className="text-sm font-light tracking-tight truncate">
+                        {data.user.email}
+                      </div>
+                    </a>
+                  </div>
+                  <div className="text-indigo-600 hover:text-indigo-400 flex cursor-pointer flex-none ml-auto">
+                    <span
+                      className="ml-auto p-1"
+                      onClick={() => {
+                        logout();
+                        // navigate("/");
+                        window.location.href = "/";
+                      }}
+                    >
+                      <BiLogOut size={28} />
+                    </span>
+                  </div>
                 </div>
-                <div className="flex flex-col pl-3 cursor-pointer flex-auto overflow-x-hidden max-w-[152px]">
-                  <a href="/dashboard/profile">
-                    <div className="text-xl font-semibold truncate">
-                      {data.user.firstName} {data.user.lastName}
-                    </div>
-                    <div className="text-sm font-light tracking-tight truncate">
-                      {data.user.email}
-                    </div>
-                  </a>
-                </div>
-                <div className="text-indigo-600 hover:text-indigo-400 flex cursor-pointer flex-none">
-                  <span
-                    className="ml-auto p-1"
-                    onClick={() => {
-                      logout();
-                      // navigate("/");
-                      window.location.href = "/";
-                    }}
+                <div
+                  className={`w-full items-center px-3 text-[0.7rem] shadow-md justify-center space-x-4 pl-2 md:pl-6 pr-4 py-2 ${
+                    open ? "flex pl-[1.5rem]" : "hidden"
+                  } md:flex`}
+                >
+                  <a
+                    href="/terms-of-use"
+                    target="_blank"
+                    className="hover:underline opacity-50 hover:opacity-100"
                   >
-                    <BiLogOut size={28} />
-                  </span>
+                    Terms of Use
+                  </a>
+                  <a
+                    href="/privacy-policy"
+                    target="_blank"
+                    className="hover:underline opacity-50 hover:opacity-100"
+                  >
+                    Privacy Policy
+                  </a>
                 </div>
               </div>
             </div>

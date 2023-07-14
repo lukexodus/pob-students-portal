@@ -7,7 +7,7 @@ import axios from "axios";
 import { useCustomModal } from "./contexts/CustomModalContext";
 import ExcelJS from "exceljs";
 
-let requirementsToBeExported: string[] = [];
+let requirementsToBeExported = [];
 
 const options = {
   month: "short",
@@ -27,7 +27,7 @@ const SelectRequirementsExport = ({ section, subject, ...props }) => {
   const { setToast } = useToast();
   const { setCustomModal } = useCustomModal();
 
-  const selectHandler = (event, id: string) => {
+  const selectHandler = (event, id) => {
     if (event.target.checked) {
       requirementsToBeExported.push(id);
     } else {
@@ -81,7 +81,7 @@ const SelectRequirementsExport = ({ section, subject, ...props }) => {
             for (let requirementDoc of requirementDocs) {
               const deadlineDateTime = requirementDoc.deadlineDateTime;
               const studentReport = requirementDoc.statusReport.find(
-                (report: string) => report._id === studentId
+                (report) => report._id === studentId
               );
               rowObj[requirementDoc._id] = studentReport.passed
                 ? studentReport.confirmedPassed

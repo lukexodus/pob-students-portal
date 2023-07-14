@@ -958,6 +958,7 @@ try {
           }
           res.json({ success: true, inventoryItems });
         } else if (mode === "requests") {
+          // TODO: Show all with borrowers; add the option to set as returned
           const cursor = inventoryCollection.find({
             personInCharge: {
               $elemMatch: { _id: req.user._id },
@@ -1133,7 +1134,6 @@ try {
             {
               projection: {
                 _id: 0,
-                borrowedItemsNum: 1,
                 item: 1,
                 "borrowers.$": 1,
                 "personInCharge._id": 1,
@@ -1161,6 +1161,8 @@ try {
               );
           }
 
+          // Decrement equipment borrowed items num
+
           const decrementBorrowedItemsNumResult =
             await inventoryCollection.updateOne(
               {
@@ -1180,6 +1182,8 @@ try {
           }
 
           if (!returnAll) {
+            // Decrement equipment borrowed items num under the borrower
+
             const decrementItemsToBorrowNumResult =
               await inventoryCollection.updateOne(
                 {
