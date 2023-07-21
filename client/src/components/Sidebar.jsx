@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import MenuBar from "./MenuBar";
 import { useData } from "./contexts/DataContext";
 import { isLoggedIn } from "../services/auth";
@@ -86,10 +86,10 @@ const bottomLinks = [
 let reportCardLinkAdded = false;
 let attendanceLinkAdded = false;
 
+let interSubjectNavigateCount = 0;
+
 function Sidebar({ open, toggleSidebar }) {
   const { data } = useData();
-
-  const navigate = useNavigate();
 
   const [isSidebarIconsReady, setIsSidebarIconsReady] = useState(false);
   const [iconsLinks, setIconsLinks] = useState([]);
@@ -242,7 +242,7 @@ function Sidebar({ open, toggleSidebar }) {
           <div className="h-max flex flex-col flex-auto justify-between overflow-y-auto overflow-x-hidden">
             <div className="flex-auto overflow-y-auto overflow-x-hidden max-h-[505px]">
               <div className="mb-3">
-                <a href="/dashboard">
+                <Link to="/dashboard">
                   <span
                     className={`flex items-center justify-center space-x-4 overflow-x-hidden w-max md:ml-5 px-2 ${
                       open ? "ml-5" : ""
@@ -256,7 +256,7 @@ function Sidebar({ open, toggleSidebar }) {
                     </span>
                     <span className={`text-xl`}>Dashboard</span>
                   </span>
-                </a>
+                </Link>
               </div>
 
               {/* <SidebarIcon component={<SectionIcon alpha2="Et"/>} fallback={<SidebarIconFallback/>} isComponentReady={isSidebarIconsReady} /> */}
@@ -281,9 +281,18 @@ function Sidebar({ open, toggleSidebar }) {
                           key={i}
                           className="flex items-center justify-center max-w-full"
                         >
-                          <a
-                            href={subject.link}
+                          <Link
+                            to={subject.link}
                             className="truncate flex space-x-4"
+                            state={{
+                              interSubjectNavigate: interSubjectNavigateCount++,
+                            }}
+                            onClick={() => {
+                              console.log(
+                                "interSubjectNavigate passed",
+                                interSubjectNavigateCount++
+                              );
+                            }}
                           >
                             <span className="flex items-center justify-center space-x-4 ">
                               {subject.component}
@@ -295,7 +304,7 @@ function Sidebar({ open, toggleSidebar }) {
                             >
                               {subject.name}
                             </span>
-                          </a>
+                          </Link>
                         </li>
                       ))}
                     </ul>
@@ -311,8 +320,8 @@ function Sidebar({ open, toggleSidebar }) {
                         key={i}
                         className="flex items-center justify-center max-w-full"
                       >
-                        <a
-                          href={section.link}
+                        <Link
+                          to={section.link}
                           className="truncate flex space-x-4"
                         >
                           <span className="flex items-center justify-center space-x-4">
@@ -325,7 +334,7 @@ function Sidebar({ open, toggleSidebar }) {
                           >
                             {section.name}
                           </span>
-                        </a>
+                        </Link>
                       </li>
                     ))}
                   </ul>
@@ -344,14 +353,14 @@ function Sidebar({ open, toggleSidebar }) {
               >
                 {bottomLinks.map((link, i) => (
                   <li key={i} className="">
-                    <a href={link.link}>
+                    <Link to={link.link}>
                       <span className="flex items-center justify-center space-x-4 overflow-x-hidden w-max">
                         <span className="w-10 flex items-center justify-center">
                           {link.component}
                         </span>
                         <span className={`text-xl`}>{link.name}</span>
                       </span>
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -359,8 +368,8 @@ function Sidebar({ open, toggleSidebar }) {
               <div className="py-3"></div>
 
               <div
-                className={`bg-gray-200 max-w-full w-full flex flex-col items-center   shadow-lg space-y-2 divide-y-[1px] divide-gray-300 divide-opacity-90 transition-all duration-300 pt-5 pb-32 md:pb-0 ${
-                  open ? "pb-0" : ""
+                className={`bg-gray-200 max-w-full w-full flex flex-col items-center   shadow-lg space-y-2 divide-y-[1px] divide-gray-300 divide-opacity-90 transition-all duration-300 pt-5 md:pb-0 ${
+                  open ? "pb-0" : "pb-3"
                 }`}
               >
                 <div
@@ -369,7 +378,7 @@ function Sidebar({ open, toggleSidebar }) {
                   }`}
                 >
                   <div className="rounded-full flex-none">
-                    <a href="/dashboard/profile">
+                    <Link to="/dashboard/profile">
                       {profilePic ? (
                         <img
                           className={` rounded-full w-10 h-10 md:w-12 md:h-12 ${
@@ -387,17 +396,17 @@ function Sidebar({ open, toggleSidebar }) {
                           />
                         </div>
                       )}
-                    </a>
+                    </Link>
                   </div>
                   <div className="flex flex-col pl-3 cursor-pointer flex-auto overflow-x-hidden max-w-[152px]">
-                    <a href="/dashboard/profile">
+                    <Link to="/dashboard/profile">
                       <div className="text-xl font-semibold truncate">
                         {data.user.firstName} {data.user.lastName}
                       </div>
                       <div className="text-sm font-light tracking-tight truncate">
                         {data.user.email}
                       </div>
-                    </a>
+                    </Link>
                   </div>
                   <div className="text-indigo-600 hover:text-indigo-400 flex cursor-pointer flex-none ml-auto">
                     <span

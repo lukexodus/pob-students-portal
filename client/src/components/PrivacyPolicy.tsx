@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 const PrivacyPolicy = ({ ...props }) => {
   document.title = `Privacy Policy - GARSHS`;
@@ -72,9 +73,9 @@ const PrivacyPolicy = ({ ...props }) => {
           <p>
             If you have any questions or concerns about our privacy policy,
             please don't hesitate to{" "}
-            <a href="/contact" className="text-blue-200 hover:underline">
+            <Link to="/contact" className="text-blue-200 hover:underline">
               contact us
-            </a>
+            </Link>
             .
           </p>
         </section>

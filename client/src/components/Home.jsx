@@ -328,7 +328,7 @@ const Home = ({ ...props }) => {
                 />
               ))}
           </div>
-          <div className="absolute bottom-14 flex items-center justify-center w-full py-3 overflow-x-auto text-[0.7rem] space-x-5">
+          {/* <div className="absolute bottom-14 flex items-center justify-center w-full py-3 overflow-x-auto text-[0.7rem] space-x-5">
             <a
               className=" hover:underline cursor-pointer font-light text-gray-500"
               href="/terms-of-use"
@@ -343,7 +343,7 @@ const Home = ({ ...props }) => {
             >
               Privacy Policy
             </a>
-          </div>
+          </div> */}
         </div>
       ) : (
         <></>

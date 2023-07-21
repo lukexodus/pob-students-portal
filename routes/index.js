@@ -1251,9 +1251,6 @@ try {
             }
           );
 
-          const itemsBorrowedNum =
-            inventoryItemDocInitial.borrowers[0].itemsToBorrowNum;
-
           if (inventoryItemDocInitial.borrowers[0].approved) {
             res.json({
               success: false,
@@ -1261,6 +1258,9 @@ try {
             });
             return;
           }
+
+          const itemsBorrowedNum =
+            inventoryItemDocInitial.borrowers[0].itemsToBorrowNum;
 
           const findOneAndUpdateResult =
             await inventoryCollection.findOneAndUpdate(
@@ -1330,7 +1330,7 @@ try {
             if (!inventoryItemDocInitial) {
               res.json({
                 success: false,
-                msg: "Borrow request has been already cancelled by the user. Approval failed.",
+                msg: "Borrow request has been already cancelled by the user. Please refresh the page.",
               });
               console.log(
                 "Approving borrow request that has been already cancelled. Aborting..."
@@ -1605,7 +1605,7 @@ try {
           .sort({ date: -1 })
           .limit(10)
           .toArray();
-
+                 
         if (historyRecords) {
           res.json({ success: true, historyRecords });
         } else {

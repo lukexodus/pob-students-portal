@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from "react";
-import MenuBar from "./MenuBar";
+import React, { useState } from "react";
 import Button from "./Button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { isLoggedIn } from "../services/auth";
 
 import { MdSpaceDashboard } from "react-icons/md";
@@ -84,14 +83,14 @@ function Header({ links }) {
           >
             {links.map((link, i) => (
               <li key={i} className="md:ml-7 text-[1.3rem] ">
-                <a
-                  href={link.link}
+                <Link
+                  to={link.link}
                   className={`hover:text-indigo-400 duration-300 opacity-100 duration-150"
                   } md:opacity-100 font-semibold`}
                   onClick={() => setOpen(false)}
                 >
                   {link.name}
-                </a>
+                </Link>
               </li>
             ))}
             <Button

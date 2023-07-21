@@ -1,11 +1,10 @@
 import React, { useEffect, useState, useRef } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import useUpdateEffect from "./hooks/useUpdateEffect";
 import { useData } from "./contexts/DataContext";
 import { subjectIcons } from "../config/icons";
 import PageFallback1 from "./PageFallback1";
 import Button from "./Button";
-import { useCustomModal } from "./contexts/CustomModalContext";
 import { useToast } from "./contexts/ToastContext";
 import Announcements from "./Announcements";
 import Requirements from "./Requirements";
@@ -17,14 +16,19 @@ import axios from "axios";
 import { FaChalkboardTeacher } from "react-icons/fa";
 import { NODE_ENV } from "../config/config";
 
+let navigationMode = "interSubjectClass"; // switch between 'interSubjectClass' and 'tab'
+
 const SubjectClass = () => {
   const params = useParams();
   const section = params?.section;
   const subject = params?.subject;
 
+  const location = useLocation();
+
   const { setToast } = useToast();
   const { data } = useData();
-  const { setCustomModal } = useCustomModal();
+
+  const [interSubjectNavigate, setInterSubjectNavigate] = useState(null);
 
   const [announcements, setAnnouncements] = useState([]);
   const [isAnnouncementsReady, setIsAnnouncementsReady] = useState(false);
@@ -63,7 +67,28 @@ const SubjectClass = () => {
 
   const [navigateSubject, setNavigateSubject] = useState(false);
 
+  const setRequirementsTabWrapper = (state) => {
+    setRequirementsTab(state);
+    navigationMode = "tab";
+  };
+
+  const setActivitiesTabWrapper = (state) => {
+    setActivitiesTab(state);
+    navigationMode = "tab";
+  };
+
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (location?.state?.interSubjectNavigate) {
+      setInterSubjectNavigate(location.state.interSubjectNavigate);
+    }
+  }, [location.pathname]);
+
+  useEffect(() => {
+    console.log("interSubjectNavigate", interSubjectNavigate);
+    navigationMode = "interSubjectClass";
+  }, [interSubjectNavigate]);
 
   useEffect(() => {
     if (data) {
@@ -96,7 +121,7 @@ const SubjectClass = () => {
           console.error(err);
         });
     }
-  }, [announcementsRefetch, data, navigateSubject]);
+  }, [announcementsRefetch, data, navigateSubject, interSubjectNavigate]);
 
   useEffect(() => {
     if (data) {
@@ -123,7 +148,7 @@ const SubjectClass = () => {
           console.error(err);
         });
     }
-  }, [lessonTitlesRefetch, data, navigateSubject]);
+  }, [lessonTitlesRefetch, data, navigateSubject, interSubjectNavigate]);
 
   useEffect(() => {
     if (data) {
@@ -176,19 +201,29 @@ const SubjectClass = () => {
 
   useEffect(() => {
     if (data && requirementsTab) {
-      if (
-        (requirementsTab === "incomplete" ||
-          requirementsTab === "unfinished") &&
-        unifinishedIncompleteReqs
-      ) {
-        setRequirements(unifinishedIncompleteReqs);
-        return;
-      } else if (
-        (requirementsTab === "completed" || requirementsTab === "finished") &&
+      console.log(
+        "fetch requirements effect | unifinishedIncompleteReqs",
+        unifinishedIncompleteReqs,
+        "| finishedCompletedReqs",
         finishedCompletedReqs
-      ) {
-        setRequirements(finishedCompletedReqs);
-        return;
+      );
+      if (navigationMode === "tab") {
+        if (
+          (requirementsTab === "incomplete" ||
+            requirementsTab === "unfinished") &&
+          Array.isArray(unifinishedIncompleteReqs) &&
+          unifinishedIncompleteReqs.length !== 0
+        ) {
+          setRequirements(unifinishedIncompleteReqs);
+          return;
+        } else if (
+          (requirementsTab === "completed" || requirementsTab === "finished") &&
+          Array.isArray(finishedCompletedReqs) &&
+          finishedCompletedReqs.length !== 0
+        ) {
+          setRequirements(finishedCompletedReqs);
+          return;
+        }
       }
       axios
         .get("/api/v1/requirements", {
@@ -227,7 +262,13 @@ const SubjectClass = () => {
           console.error(err);
         });
     }
-  }, [requirementsTab, data, startRequirementsRefetch, navigateSubject]);
+  }, [
+    requirementsTab,
+    data,
+    startRequirementsRefetch,
+    navigateSubject,
+    interSubjectNavigate,
+  ]);
 
   useUpdateEffect(() => {
     if (activitiesTab === "upcoming") {
@@ -243,13 +284,29 @@ const SubjectClass = () => {
 
   useEffect(() => {
     if (getActivitiesEffectRan.current === true || NODE_ENV !== "development") {
+      console.log(
+        "fetch activities effect | upcomingActivities",
+        upcomingActivities,
+        "| pastActivities",
+        pastActivities
+      );
       if (data) {
-        if (activitiesTab === "upcoming" && upcomingActivities) {
-          setActivities(upcomingActivities);
-          return;
-        } else if (activitiesTab === "past" && pastActivities) {
-          setActivities(pastActivities);
-          return;
+        if (navigationMode === "tab") {
+          if (
+            activitiesTab === "upcoming" &&
+            Array.isArray(upcomingActivities) &&
+            upcomingActivities.length !== 0
+          ) {
+            setActivities(upcomingActivities);
+            return;
+          } else if (
+            activitiesTab === "past" &&
+            Array.isArray(pastActivities) &&
+            pastActivities.length !== 0
+          ) {
+            setActivities(pastActivities);
+            return;
+          }
         }
         axios
           .get("/api/v1/activities", {
@@ -287,7 +344,13 @@ const SubjectClass = () => {
     return () => {
       getActivitiesEffectRan.current = true;
     };
-  }, [activitiesTab, data, startActivitiesRefetch, navigateSubject]);
+  }, [
+    activitiesTab,
+    data,
+    startActivitiesRefetch,
+    navigateSubject,
+    interSubjectNavigate,
+  ]);
 
   const getStudentsEffectRan = useRef(false);
 
@@ -325,7 +388,7 @@ const SubjectClass = () => {
     return () => {
       getStudentsEffectRan.current = true;
     };
-  }, [data]);
+  }, [data, interSubjectNavigate]);
 
   const [isLocalDataReady, setIsLocalDataReady] = useState(false);
   const [subjects, setSubjects] = useState([]);
@@ -339,7 +402,7 @@ const SubjectClass = () => {
       }
       setIsLocalDataReady(true);
     }
-  }, [data]);
+  }, [data, interSubjectNavigate]);
 
   const contentStyle = "w-full flex flex-col space-y-7 lg:space-y-7";
 
@@ -435,7 +498,7 @@ const SubjectClass = () => {
                   studentsNum={studentsNum}
                   setRefetch={setRequirementsRefetch}
                   tab={requirementsTab}
-                  setTab={setRequirementsTab}
+                  setTab={setRequirementsTabWrapper}
                   isStatusReportOpen={isStatusReportOpen}
                   setIsStatusReportOpen={setIsStatusReportOpen}
                   setRequirements={setRequirements}
@@ -445,7 +508,7 @@ const SubjectClass = () => {
                   isActivitiesReady={isActivitiesReady}
                   studentsNum={studentsNum}
                   tab={activitiesTab}
-                  setTab={setActivitiesTab}
+                  setTab={setActivitiesTabWrapper}
                   setRefetch={setActivitiesRefetch}
                   params={params}
                   setActivities={setActivities}
@@ -471,7 +534,7 @@ const SubjectClass = () => {
                   studentsNum={studentsNum}
                   setRefetch={setRequirementsRefetch}
                   tab={requirementsTab}
-                  setTab={setRequirementsTab}
+                  setTab={setRequirementsTabWrapper}
                   isStatusReportOpen={isStatusReportOpen}
                 />
                 <Activities
@@ -479,7 +542,7 @@ const SubjectClass = () => {
                   isActivitiesReady={isActivitiesReady}
                   studentsNum={studentsNum}
                   tab={activitiesTab}
-                  setTab={setActivitiesTab}
+                  setTab={setActivitiesTabWrapper}
                   params={params}
                   setActivities={setActivities}
                   defaultTab={activitiesTab}
