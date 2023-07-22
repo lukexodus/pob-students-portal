@@ -20,7 +20,8 @@ const validateForm = (formState) => {
     !formState.placeToFind ||
     !formState.category ||
     formState.category === selectCategory ||
-    !formState.totalItemsNum
+    !formState.totalItemsNum ||
+    !formState.duration
   ) {
     return fieldEmptyMsg;
   }
@@ -48,6 +49,7 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
     personInCharge: { value: [] },
     placeToFind: { value: [] },
     category: { value: "" },
+    duration: { value: 2 },
     totalItemsNum: { value: 1 },
   });
 
@@ -107,7 +109,6 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
 
   useEffect(() => {
     if (isAdminUsersReady && isPlacesReady && isCategoriesReady) {
-
       setIsFormReady(true);
     }
   }, [isAdminUsersReady, isPlacesReady, isCategoriesReady]);
@@ -391,6 +392,20 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
                   size="normal2"
                 />
               </div>
+            </div>
+            <div>
+              <Input
+                element="input"
+                id="duration"
+                name="duration"
+                type="number"
+                label="Duration"
+                labelStyle="block mb-2 text-sm font-medium text-gray-900"
+                onInput={inputHandler}
+                size="normalEven"
+                variant="simple"
+                defaultValue={2}
+              />
             </div>
             <div>
               <Input

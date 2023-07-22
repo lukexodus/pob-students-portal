@@ -42,6 +42,7 @@ const PasswordReset = lazy(() => import("./components/PasswordReset"));
 const LayoutPlain = lazy(() => import("./components/LayoutPlain"));
 const PrivacyPolicy = lazy(() => import("./components/PrivacyPolicy"));
 const TermsOfUse = lazy(() => import("./components/TermsOfUse"));
+const InventoryItemPage = lazy(() => import("./components/InventoryItemPage"));
 
 axios.defaults.baseURL = API_URL;
 
@@ -224,6 +225,16 @@ const App = () => {
                   <Layout>
                     <Suspense fallback={<Loading />}>
                       <Inventory />
+                    </Suspense>
+                  </Layout>
+                }
+              />
+              <Route
+                path="inventory/:itemId"
+                element={
+                  <Layout>
+                    <Suspense fallback={<Loading />}>
+                      <InventoryItemPage />
                     </Suspense>
                   </Layout>
                 }

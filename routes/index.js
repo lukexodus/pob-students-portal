@@ -858,8 +858,14 @@ try {
     }),
     syncHandler,
     async (req, res, next) => {
-      const { item, category, personInCharge, placeToFind, totalItemsNum } =
-        req.body;
+      const {
+        item,
+        category,
+        personInCharge,
+        placeToFind,
+        totalItemsNum,
+        duration,
+      } = req.body;
       let doc = {
         item,
         category,
@@ -870,6 +876,7 @@ try {
         totalItemsNum,
         borrowedItemsNum: 0,
         borrowers: [],
+        duration,
       };
 
       const currentDate = new Date();
@@ -1605,7 +1612,7 @@ try {
           .sort({ date: -1 })
           .limit(10)
           .toArray();
-                 
+
         if (historyRecords) {
           res.json({ success: true, historyRecords });
         } else {
