@@ -173,7 +173,7 @@ const SelectActivitiesExport = ({ section, subject, ...props }) => {
                     />,
                   ];
                 })}
-                className="w-full overflow-y-auto md:h-[min(80vh, 100%)]"
+                className="w-full"
               />
               {isProcessing ? (
                 <Loading />

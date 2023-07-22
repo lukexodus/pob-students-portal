@@ -8,8 +8,8 @@ const CustomModal = ({ children }) => {
 
   return (
     <div className="fixed top-0 bottom-0 left-0 right-0 bg-gray-700 bg-opacity-30 flex items-center justify-center z-40 max-h-screen overflow-y-auto">
-      <div className="relative w-full h-full max-w-xl md:h-auto">
-        <div className="relative bg-white rounded-lg shadow">
+      <div className="flex w-full h-full max-h-screen max-w-xl items-end md:items-center">
+        <div className="relative bg-white rounded-lg shadow w-full max-h-full overflow-y-auto">
           <button
             type="button"
             className="absolute top-3 right-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center"
@@ -33,10 +33,7 @@ const CustomModal = ({ children }) => {
             </svg>
             <span className="sr-only">Close modal</span>
           </button>
-          <div className="px-6 py-6 lg:px-8">
-            {/* CONTENT */}
-            {children}
-          </div>
+          <div className="px-6 py-6 lg:px-8">{children}</div>
         </div>
       </div>
     </div>
