@@ -177,11 +177,11 @@ const InventoryItemManage = ({ item, ...props }) => {
   };
 
   return (
-    <div className="bg-[#5355e0] shadow-lg  rounded-lg px-3 sm:px-4 py-4 sm:py-5 2xl:mr-4 2xl:mb-4 flex group space-x-3">
-      <span className="flex-none flex flex-col justify-between items-center h-full mr-1">
+    <div className="bg-[#5355e0] shadow-lg  rounded-lg px-3 sm:px-4 py-4 sm:py-5 flex group space-x-3">
+      <span className="flex-none flex flex-col justify-between items-center h-full mr-1 space-y-3">
         <img
           src={`/qrcodes/${item._id}.svg`}
-          className="bg-white w-16 h-16 mb-3"
+          className="bg-white w-16 h-16"
           onClick={() =>
             setCustomModal(
               <div className="w-full flex flex-col items-center justify-center">
@@ -267,6 +267,41 @@ const InventoryItemManage = ({ item, ...props }) => {
             Borrow
           </Button>
         )}
+        <span className="flex-none flex sm:hidden items-center">
+          <span className="flex flex-col justify-center items-center space-y-3 relative h-min">
+            {Boolean(
+              item.personInCharge.find(
+                (personObj) => personObj._id === data.user._id
+              )
+            ) && (
+              <span
+                className={`bg-[#5355e0] absolute invisible -top-[4px] -right-[5px] group-hover:visible px-1 py-6 rounded-full z-10`}
+              >
+                <MdDeleteForever
+                  className="w-10 h-10 text-red-300 hover:text-red-500"
+                  onClick={() => {
+                    setPopupModal({
+                      message: "Are you sure you want to delete this item?",
+                      variant: "danger",
+                      primary: "Delete",
+                      handler: () => {
+                        deleteItemHandler(item);
+                      },
+                    });
+                  }}
+                />
+              </span>
+            )}
+            <CircularProgress
+              min={0}
+              max={item.totalItemsNum}
+              value={item.borrowedItemsNum}
+            />
+            <span className="text-xs">
+              {item.borrowedItemsNum}/{item.totalItemsNum}
+            </span>
+          </span>
+        </span>
       </span>
       <div className="flex-auto ml-3 sm:ml-5 flex space-y-[0.65rem] flex-col">
         <h4 className="text-lg xl:text-xl leading-snug font-semibold lg:font-bold text-gray-50 mb-[2px] sm:mb-[3px] my-0">
@@ -374,7 +409,7 @@ const InventoryItemManage = ({ item, ...props }) => {
           </div>
         )}
       </div>
-      <span className="flex-none flex items-center">
+      <span className="flex-none hidden sm:flex items-center">
         <span className="flex flex-col justify-center items-center space-y-3 relative h-min">
           {Boolean(
             item.personInCharge.find(

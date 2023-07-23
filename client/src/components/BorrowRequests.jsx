@@ -38,12 +38,12 @@ const BorrowRequests = ({ ...props }) => {
     <>
       {isListReady ? (
         <div className="flex flex-col space-y-40">
-          <ul className="flex flex-col space-y-3 2xl:space-y-0 2xl:flex-row 2xl:flex-wrap w-full">
+          <ul className="grid grid-cols-1 2xl:grid-cols-2 gap-3 lg:gap-4 grid-rows-[masonry] w-full">
             {inventoryItems.length === 0 ? (
               <p>No borrow requests</p>
             ) : (
               inventoryItems.map((item, i) => (
-                <li key={i} className="w-full 2xl:w-1/2">
+                <li key={i} className="w-full">
                   <InventoryItemManage
                     item={item}
                     inventoryItems={inventoryItems}

@@ -150,7 +150,7 @@ const InventoryItemPage = ({ ...props }) => {
   return (
     <div className="flex justify-center items-center w-full">
       {isLoaded ? (
-        <div className="flex flex-col bg-[#5355e0] shadow-lg text-sm text-white py-7 sm:py-10 px-6 sm:px-16 rounded-xl space-y-6 max-w-5xl">
+        <div className="flex flex-col bg-[#5355e0] shadow-lg text-sm text-white py-7 sm:py-10 px-3 sm:px-10 md:px-6 lg:px-12 rounded-xl space-y-6 max-w-5xl">
           {itemFound ? (
             <>
               <div className="flex">
@@ -166,107 +166,12 @@ const InventoryItemPage = ({ ...props }) => {
                   </span>
                 </Link>
               </div>
-              <div className="flex group">
-                <span className="flex-none flex flex-col justify-between items-center h-full">
-                  <img
-                    src={`/qrcodes/${itemObj._id}.svg`}
-                    className="bg-white w-16 h-16 mb-3"
-                    onClick={() =>
-                      setCustomModal(
-                        <div className="w-full flex flex-col items-center justify-center">
-                          <img
-                            src={`/qrcodes/${itemObj._id}.svg`}
-                            className="bg-white w-72 h-72"
-                          />
-                          <span className="text-black">{itemObj.item}</span>
-                        </div>
-                      )
-                    }
-                  />
-                  {Boolean(
-                    itemObj.borrowers.find((borrowerObj) => {
-                      return (
-                        borrowerObj._id === data.user._id &&
-                        borrowerObj.approved === true
-                      );
-                    })
-                  ) ? (
-                    <Button
-                      variant="secondary"
-                      size="small"
-                      type="button"
-                      onClick={() => {
-                        setCustomModal(
-                          <BorrowOrReturn
-                            item={itemObj}
-                            mode="return"
-                            borrowCancelReturnHandler={
-                              borrowCancelReturnHandler
-                            }
-                            userId={data.user._id}
-                          />
-                        );
-                      }}
-                      pill={true}
-                      className="text-xs m-0"
-                    >
-                      Return
-                    </Button>
-                  ) : Boolean(
-                      itemObj.borrowers.find((borrowerObj) => {
-                        return (
-                          borrowerObj._id === data.user._id &&
-                          borrowerObj.approved === false
-                        );
-                      })
-                    ) ? (
-                    <Button
-                      variant="transparent"
-                      size="small"
-                      type="button"
-                      onClick={() => {
-                        setPopupModal({
-                          message: `Remove borrow request for ${itemObj.item}?`,
-                          primary: "Remove",
-                          handler: () => {
-                            borrowCancelReturnHandler(itemObj, "cancel");
-                          },
-                        });
-                      }}
-                      pill={true}
-                      className="text-xs m-0"
-                    >
-                      Cancel
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="primary"
-                      size="small"
-                      type="button"
-                      onClick={() => {
-                        setCustomModal(
-                          <BorrowOrReturn
-                            item={itemObj}
-                            mode="borrow"
-                            borrowCancelReturnHandler={
-                              borrowCancelReturnHandler
-                            }
-                            userId={data.user._id}
-                          />
-                        );
-                      }}
-                      pill={true}
-                      className="text-xs m-0"
-                    >
-                      Borrow
-                    </Button>
-                  )}
-                </span>
-                <div className="flex-auto ml-3 sm:ml-5 flex space-y-[0.65rem] flex-col">
+              <div className="flex group space-x-8 lg:space-x-20">
+                <div className="flex-auto ml-3 sm:ml-5 flex space-y-[0.65rem] md:space-y-4 lg:space-y-5 flex-col">
                   <h4 className="text-lg xl:text-xl leading-snug font-semibold lg:font-bold text-gray-50 mb-[2px] sm:mb-[3px] my-0">
                     {itemObj.item}
                   </h4>
-                  <div className="flex text-xs lg:text-sm flex-col items-start sm:items-center sm:flex-row self-start space-x-0 sm:space-x-1 space-y-2 sm:space-y-0">
+                  <div className="flex text-xs lg:text-sm flex-col items-start self-start space-x-0 sm:space-x-1 space-y-2 xl:space-y-3">
                     <span className="flex bg-indigo-500 p-1 rounded pr-[7px] mr-1 space-x-[2px] items-center">
                       <MdLocationPin size={19} />
                       <span className="">Location</span>
@@ -286,7 +191,7 @@ const InventoryItemPage = ({ ...props }) => {
                       ))}
                     </ul>
                   </div>
-                  <div className="flex text-xs lg:text-sm flex-col items-start sm:items-center sm:flex-row self-start space-x-0 sm:space-x-1 space-y-2 sm:space-y-0">
+                  <div className="flex text-xs lg:text-sm flex-col items-start self-start space-x-0 sm:space-x-1 space-y-2 xl:space-y-3">
                     <span className="flex bg-indigo-500 p-1 rounded pr-[7px] mr-1 space-x-[2px] items-center">
                       <MdOutlinePersonPinCircle size={19} />
                       <span className="">In&nbsp;charge</span>
@@ -325,39 +230,134 @@ const InventoryItemPage = ({ ...props }) => {
                     </div>
                   )}
                 </div>
-                <span className="flex-none flex items-center">
-                  <span className="flex flex-col justify-center items-center space-y-3 relative h-min">
-                    {Boolean(
-                      itemObj.personInCharge.find(
-                        (personObj) => personObj._id === data.user._id
+                <span className="flex-none flex flex-col space-y-4 justify-between items-center h-full">
+                  <img
+                    src={`/qrcodes/${itemObj._id}.svg`}
+                    className="bg-white w-16 h-16"
+                    onClick={() =>
+                      setCustomModal(
+                        <div className="w-full flex flex-col items-center justify-center">
+                          <img
+                            src={`/qrcodes/${itemObj._id}.svg`}
+                            className="bg-white w-72 h-72"
+                          />
+                          <span className="text-black">{itemObj.item}</span>
+                        </div>
                       )
-                    ) && (
-                      <span
-                        className={`bg-[#5355e0] absolute invisible -top-[4px] -right-[5px] group-hover:visible px-1 py-6 rounded-full z-10`}
-                      >
-                        <MdDeleteForever
-                          className="w-10 h-10 text-red-300 hover:text-red-500"
-                          onClick={() => {
-                            setPopupModal({
-                              message:
-                                "Are you sure you want to delete this item?",
-                              variant: "danger",
-                              primary: "Delete",
-                              handler: () => {
-                                deleteItemHandler(itemObj);
-                              },
-                            });
-                          }}
-                        />
+                    }
+                  />
+                  {Boolean(
+                    itemObj.borrowers.find((borrowerObj) => {
+                      return (
+                        borrowerObj._id === data.user._id &&
+                        borrowerObj.approved === true
+                      );
+                    })
+                  ) ? (
+                    <Button
+                      variant="secondary"
+                      size="small"
+                      type="button"
+                      onClick={() => {
+                        setCustomModal(
+                          <BorrowOrReturn
+                            item={itemObj}
+                            mode="return"
+                            borrowCancelReturnHandler={
+                              borrowCancelReturnHandler
+                            }
+                            userId={data.user._id}
+                          />
+                        );
+                      }}
+                      pill={true}
+                      className="text-xs m-0 z-10"
+                    >
+                      Return
+                    </Button>
+                  ) : Boolean(
+                      itemObj.borrowers.find((borrowerObj) => {
+                        return (
+                          borrowerObj._id === data.user._id &&
+                          borrowerObj.approved === false
+                        );
+                      })
+                    ) ? (
+                    <Button
+                      variant="transparent"
+                      size="small"
+                      type="button"
+                      onClick={() => {
+                        setPopupModal({
+                          message: `Remove borrow request for ${itemObj.item}?`,
+                          primary: "Remove",
+                          handler: () => {
+                            borrowCancelReturnHandler(itemObj, "cancel");
+                          },
+                        });
+                      }}
+                      pill={true}
+                      className="text-xs m-0 z-10"
+                    >
+                      Cancel
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="primary"
+                      size="small"
+                      type="button"
+                      onClick={() => {
+                        setCustomModal(
+                          <BorrowOrReturn
+                            item={itemObj}
+                            mode="borrow"
+                            borrowCancelReturnHandler={
+                              borrowCancelReturnHandler
+                            }
+                            userId={data.user._id}
+                          />
+                        );
+                      }}
+                      pill={true}
+                      className="text-xs m-0 z-10"
+                    >
+                      Borrow
+                    </Button>
+                  )}
+                  <span className="flex-none flex items-center">
+                    <span className="flex flex-col justify-center items-center space-y-3 relative h-min">
+                      {Boolean(
+                        itemObj.personInCharge.find(
+                          (personObj) => personObj._id === data.user._id
+                        )
+                      ) && (
+                        <span
+                          className={`bg-[#5355e0] absolute invisible -top-[4px] -right-[5px] group-hover:visible px-1 py-6 rounded-full z-10`}
+                        >
+                          <MdDeleteForever
+                            className="w-10 h-10 text-red-300 hover:text-red-500"
+                            onClick={() => {
+                              setPopupModal({
+                                message:
+                                  "Are you sure you want to delete this item?",
+                                variant: "danger",
+                                primary: "Delete",
+                                handler: () => {
+                                  deleteItemHandler(itemObj);
+                                },
+                              });
+                            }}
+                          />
+                        </span>
+                      )}
+                      <CircularProgress
+                        min={0}
+                        max={itemObj.totalItemsNum}
+                        value={itemObj.borrowedItemsNum}
+                      />
+                      <span className="text-xs">
+                        {itemObj.borrowedItemsNum}/{itemObj.totalItemsNum}
                       </span>
-                    )}
-                    <CircularProgress
-                      min={0}
-                      max={itemObj.totalItemsNum}
-                      value={itemObj.borrowedItemsNum}
-                    />
-                    <span className="text-xs">
-                      {itemObj.borrowedItemsNum}/{itemObj.totalItemsNum}
                     </span>
                   </span>
                 </span>

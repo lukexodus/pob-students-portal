@@ -65,12 +65,12 @@ const InventoryListByCategory = ({
               }
             </h3>
           </div>
-          <ul className="flex flex-col space-y-3 2xl:space-y-0 2xl:flex-row 2xl:flex-wrap w-full">
+          <ul className="grid grid-cols-1 2xl:grid-cols-2 gap-3 lg:gap-4 w-full grid-rows-[masonry]">
             {inventoryItems.length === 0 ? (
               <p>No items found under this category</p>
             ) : (
               inventoryItems.map((item, i) => (
-                <li key={i} className="w-full 2xl:w-[48.25%] 2xl:mx-2">
+                <li key={i} className="w-full ">
                   <InventoryItem
                     item={item}
                     inventoryItems={inventoryItems}
