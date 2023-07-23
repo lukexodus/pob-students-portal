@@ -8,6 +8,7 @@ import { usePopupModal } from "./contexts/PopupModalContext";
 import { useToast } from "./contexts/ToastContext";
 import axios from "axios";
 import Button from "./Button";
+import BorrowOrReturn from "./BorrowOrReturn";
 
 import { HiBadgeCheck } from "react-icons/hi";
 
@@ -216,7 +217,7 @@ const InventoryItemManage = ({ item, ...props }) => {
               );
             }}
             pill={true}
-            className="text-xs m-0"
+            className="text-xs m-0 z-10"
           >
             Return
           </Button>
@@ -242,7 +243,7 @@ const InventoryItemManage = ({ item, ...props }) => {
               });
             }}
             pill={true}
-            className="text-xs m-0"
+            className="text-xs m-0 z-10"
           >
             Cancel
           </Button>
@@ -262,7 +263,7 @@ const InventoryItemManage = ({ item, ...props }) => {
               );
             }}
             pill={true}
-            className="text-xs m-0"
+            className="text-xs m-0 z-10"
           >
             Borrow
           </Button>
