@@ -1,4 +1,4 @@
-import React, { useReducer, useEffect, forwardRef } from "react";
+import React, { useState, useReducer, useEffect, forwardRef } from "react";
 import { cls } from "../utils/utils";
 
 const classes = {
@@ -44,6 +44,7 @@ const Input = (
     defaultValue,
     multiple,
     accept,
+    dynamicValue,
     ...props
   },
   ref
@@ -96,9 +97,12 @@ const Input = (
   });
 
   const { id, onInput, checked } = props;
-  const { value } = inputState;
+
+  // onChange -> onChangeHandler -> dispatch
+  // -> inputState -> onInput
 
   // Update the state of this component
+  // (Has only one-way connection to onInput)
   let onChangeHandler = (event) => {
     dispatch({ type: "CHANGE", val: event.target.value });
   };
@@ -109,14 +113,29 @@ const Input = (
     };
   }
 
+  const [inputValue, setInputValue] = useState(defaultVal);
+  const [isInputStateValueChange, setIsInputStateValueChanged] =
+    useState(false);
+  const [isDynamicValueChange, setIsDynamicValueChanged] = useState(false);
+
+  useEffect(() => {
+    setInputValue(dynamicValue ? dynamicValue : defaultVal);
+    setIsDynamicValueChanged((prev) => !prev);
+  }, [dynamicValue]);
+
+  useEffect(() => {
+    setInputValue(inputState.value);
+    setIsInputStateValueChanged((prev) => !prev);
+  }, [inputState.value]);
+
   // Update the state of the form outside
   useEffect(() => {
     if (props.type === "number") {
-      onInput(id, parseInt(value));
+      onInput(id, parseInt(inputValue));
     } else {
-      onInput(id, value);
+      onInput(id, inputValue);
     }
-  }, [id, onInput, value, checked]);
+  }, [id, onInput, checked, isInputStateValueChange, isDynamicValueChange]);
 
   const element =
     props.element === "input" ? (
@@ -126,7 +145,7 @@ const Input = (
         type={props.type}
         placeholder={props.placeholder}
         onChange={onChangeHandler}
-        value={inputState.value}
+        value={inputValue}
         ref={ref}
         disabled={disabled}
         onClick={props.onClick}
@@ -151,7 +170,7 @@ const Input = (
         rows={props.rows || 3}
         placeholder={props.placeholder}
         onChange={onChangeHandler}
-        value={inputState.value}
+        value={inputValue}
         ref={ref}
         disabled={disabled}
         onClick={props.onClick}

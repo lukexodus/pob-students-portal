@@ -66,6 +66,11 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
   const [availableNum, setAvailableNum] = useState(1);
   const [totalItemsIsLessThanOne, setTotalItemsIsLessThanOne] = useState(false);
 
+  const [underMaintenanceNum, setUnderMaintenanceNum] = useState(null);
+  const [inRepairNum, setInRepairNum] = useState(null);
+  const [lostNum, setLostNum] = useState(null);
+  const [damagedNum, setDamagedNum] = useState(null);
+
   const [formStateMid, inputHandlerMid, setFormDataMid] = useForm({
     personInChargeId: { value: "" },
     placeValue: { value: "" },
@@ -73,7 +78,7 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
 
   useEffect(() => {
     console.log("less than 1");
-    inputHandler("totalItemsNum", 1);
+    // inputHandler("totalItemsNum", 1);
   }, [totalItemsIsLessThanOne]);
 
   useEffect(() => {
@@ -93,14 +98,23 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
         damagedNum.value;
       console.log("unusableTotalNum", unusableTotalNum);
       if (totalItemsNum <= unusableTotalNum) {
-        const newFormInputs = { ...formState.inputs };
-        newFormInputs.underMaintenanceNum.value = 0;
-        newFormInputs.inRepairNum.value = 0;
-        newFormInputs.lostNum.value = 0;
-        newFormInputs.damagedNum.value = 0;
-        setFormData(newFormInputs);
+        setAvailableNum(totalItemsNum);
+        // inputHandler("underMaintenanceNum", 0);
+        // inputHandler("inRepairNum", 0);
+        // inputHandler("lostNum", 0);
+        // inputHandler("damagedNum", 0);
+        // const newFormInputs = { ...formState.inputs };
+        // newFormInputs.underMaintenanceNum.value = 0;
+        // newFormInputs.inRepairNum.value = 0;
+        // newFormInputs.lostNum.value = 0;
+        // newFormInputs.damagedNum.value = 0;
+        // console.log("newFormInputs", newFormInputs);
+        // setFormData(newFormInputs);
+        setUnderMaintenanceNum(0);
+        setInRepairNum(0);
+        setLostNum(0);
+        setDamagedNum(0);
       } else {
-        console.log("setNewAvailableNum");
         setAvailableNum(availableNum - (availableNum - totalItemsNum));
       }
     }
@@ -116,15 +130,15 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
       })
       .then((res) => {
         if (res.data.success) {
-          setAdminUsers(res.data.users);
-          console.log("setting admin users");
-          formState.inputs.personInCharge.value = [
-            ...formState.inputs.personInCharge.value,
-            ...res.data.users.filter(
-              (adminObj) =>
-                adminObj.isCustodian && adminObj.isCustodian === true
-            ),
-          ];
+          // setAdminUsers(res.data.users);
+          // console.log("setting admin users");
+          // formState.inputs.personInCharge.value = [
+          //   ...formState.inputs.personInCharge.value,
+          //   ...res.data.users.filter(
+          //     (adminObj) =>
+          //       adminObj.isCustodian && adminObj.isCustodian === true
+          //   ),
+          // ];
           setIsAdminUsersReady(true);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
@@ -229,9 +243,11 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
     //   setToast(null);
     // }
 
-    processedFormState.placeToFind = processedFormState.placeToFind.map(
-      (placeDoc) => placeDoc.value
-    );
+    // processedFormState.placeToFind = processedFormState.placeToFind.map(
+    //   (placeDoc) => placeDoc.value
+    // );
+
+    processedFormState.availableNum = availableNum;
 
     console.log("processedFormState", processedFormState);
     return;
@@ -512,6 +528,7 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
                   defaultValue={0}
                   variant="simple"
                   containerClassName="flex w-full items-center justify-between space-x-3"
+                  dynamicValue={underMaintenanceNum}
                 />
                 <Input
                   element="input"
@@ -530,6 +547,7 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
                   defaultValue={0}
                   variant="simple"
                   containerClassName="flex w-full items-center justify-between space-x-3"
+                  dynamicValue={inRepairNum}
                 />
                 <Input
                   element="input"
@@ -548,6 +566,7 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
                   defaultValue={0}
                   variant="simple"
                   containerClassName="flex w-full items-center justify-between space-x-3"
+                  dynamicValue={lostNum}
                 />
                 <Input
                   element="input"
@@ -566,6 +585,7 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
                   defaultValue={0}
                   variant="simple"
                   containerClassName="flex w-full items-center justify-between space-x-3"
+                  dynamicValue={damagedNum}
                 />
               </div>
             </div>
