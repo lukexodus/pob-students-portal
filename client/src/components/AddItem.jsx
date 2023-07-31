@@ -7,6 +7,11 @@ import Select from "./Select";
 import axios from "axios";
 import { useCustomModal } from "./contexts/CustomModalContext";
 import Loading from "./Loading";
+import { AiOutlineCheckSquare } from "react-icons/ai";
+import { GrHostMaintenance } from "react-icons/gr";
+import { GiAutoRepair, GiConsoleController } from "react-icons/gi";
+import { SlMagnifierRemove } from "react-icons/sl";
+import { MdBrokenImage } from "react-icons/md";
 
 const selectPerson = "Select Person";
 const selectPlace = "Select Place";
@@ -43,6 +48,7 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
   const [categories, setCategories] = useState([]);
   const [isCategoriesReady, setIsCategoriesReady] = useState(false);
   const [isFormReady, setIsFormReady] = useState(false);
+  const [isStatusFormOpen, setIsStatusFormOpen] = useState(false);
 
   const [formState, inputHandler, setFormData] = useForm({
     item: { value: "" },
@@ -51,12 +57,54 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
     category: { value: "" },
     duration: { value: 2 },
     totalItemsNum: { value: 1 },
+    underMaintenanceNum: { value: 0 },
+    inRepairNum: { value: 0 },
+    lostNum: { value: 0 },
+    damagedNum: { value: 0 },
   });
+
+  const [availableNum, setAvailableNum] = useState(1);
+  const [totalItemsIsLessThanOne, setTotalItemsIsLessThanOne] = useState(false);
 
   const [formStateMid, inputHandlerMid, setFormDataMid] = useForm({
     personInChargeId: { value: "" },
     placeValue: { value: "" },
   });
+
+  useEffect(() => {
+    console.log("less than 1");
+    inputHandler("totalItemsNum", 1);
+  }, [totalItemsIsLessThanOne]);
+
+  useEffect(() => {
+    let totalItemsNum = formState.inputs.totalItemsNum.value;
+    if (totalItemsNum < 1) {
+      setTotalItemsIsLessThanOne((prev) => !prev);
+    }
+    if (totalItemsNum > availableNum) {
+      setAvailableNum(availableNum + (totalItemsNum - availableNum));
+    } else if (totalItemsNum < availableNum) {
+      const { underMaintenanceNum, inRepairNum, lostNum, damagedNum } =
+        formState.inputs;
+      const unusableTotalNum =
+        underMaintenanceNum.value +
+        inRepairNum.value +
+        lostNum.value +
+        damagedNum.value;
+      console.log("unusableTotalNum", unusableTotalNum);
+      if (totalItemsNum <= unusableTotalNum) {
+        const newFormInputs = { ...formState.inputs };
+        newFormInputs.underMaintenanceNum.value = 0;
+        newFormInputs.inRepairNum.value = 0;
+        newFormInputs.lostNum.value = 0;
+        newFormInputs.damagedNum.value = 0;
+        setFormData(newFormInputs);
+      } else {
+        console.log("setNewAvailableNum");
+        setAvailableNum(availableNum - (availableNum - totalItemsNum));
+      }
+    }
+  }, [formState.inputs.totalItemsNum.value]);
 
   useEffect(() => {
     axios
@@ -173,17 +221,20 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
   const submitHandler = () => {
     const processedFormState = processFormState(formState.inputs);
 
-    const validationMsg = validateForm(processedFormState);
-    if (validationMsg) {
-      setToast({ message: validationMsg, icon: "cross" });
-      return;
-    } else {
-      setToast(null);
-    }
+    // const validationMsg = validateForm(processedFormState);
+    // if (validationMsg) {
+    //   setToast({ message: validationMsg, icon: "cross" });
+    //   return;
+    // } else {
+    //   setToast(null);
+    // }
 
     processedFormState.placeToFind = processedFormState.placeToFind.map(
       (placeDoc) => placeDoc.value
     );
+
+    console.log("processedFormState", processedFormState);
+    return;
 
     axios
       .post("/api/v1/inventory", JSON.stringify(processedFormState), {
@@ -399,7 +450,7 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
                 id="duration"
                 name="duration"
                 type="number"
-                label="Duration"
+                label="Duration (Days)"
                 labelStyle="block mb-2 text-sm font-medium text-gray-900"
                 onInput={inputHandler}
                 size="normalEven"
@@ -407,7 +458,12 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
                 defaultValue={2}
               />
             </div>
-            <div>
+            <div
+              className=""
+              onFocus={() => {
+                setIsStatusFormOpen(true);
+              }}
+            >
               <Input
                 element="input"
                 id="totalItemsNum"
@@ -420,6 +476,98 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
                 variant="simple"
                 defaultValue={1}
               />
+            </div>
+            <div
+              className={`shadow-sm ring-1 ring-gray-300 ring-opacity-50 rounded-lg py-3 px-4 m-2 text-black ${
+                isStatusFormOpen ? "" : "hidden"
+              }`}
+            >
+              <h5 className="mb-4 text-sm font-medium text-gray-900">
+                Items Status
+              </h5>
+              <div className="flex flex-col space-y-3">
+                <span className="h-[42px] flex items-center space-x-3">
+                  <span className="text-sm font-medium text-gray-900 flex space-x-1 items-center w-full">
+                    <AiOutlineCheckSquare size={20} />
+                    <span>Available</span>
+                  </span>
+                  <span className="p-[0.625rem] border border-gray-200 text-gray-900 text-sm rounded-lg w-full">
+                    {availableNum}
+                  </span>
+                </span>
+                <Input
+                  element="input"
+                  id="underMaintenanceNum"
+                  name="underMaintenanceNum"
+                  type="number"
+                  label={
+                    <span className="flex space-x-1 items-center">
+                      <GrHostMaintenance size={20} />
+                      <span>Under Maintenance</span>
+                    </span>
+                  }
+                  labelStyle="text-sm font-medium text-gray-900 w-full"
+                  onInput={inputHandler}
+                  size="normalEven"
+                  defaultValue={0}
+                  variant="simple"
+                  containerClassName="flex w-full items-center justify-between space-x-3"
+                />
+                <Input
+                  element="input"
+                  id="inRepairNum"
+                  name="inRepairNum"
+                  type="number"
+                  label={
+                    <span className="flex space-x-1 items-center">
+                      <GiAutoRepair size={20} />
+                      <span>In Repair</span>
+                    </span>
+                  }
+                  labelStyle="text-sm font-medium text-gray-900 w-full"
+                  onInput={inputHandler}
+                  size="normalEven"
+                  defaultValue={0}
+                  variant="simple"
+                  containerClassName="flex w-full items-center justify-between space-x-3"
+                />
+                <Input
+                  element="input"
+                  id="lostNum"
+                  name="lostNum"
+                  type="number"
+                  label={
+                    <span className="flex space-x-1 items-center">
+                      <SlMagnifierRemove size={20} />
+                      <span>Lost</span>
+                    </span>
+                  }
+                  labelStyle="text-sm font-medium text-gray-900 w-full"
+                  onInput={inputHandler}
+                  size="normalEven"
+                  defaultValue={0}
+                  variant="simple"
+                  containerClassName="flex w-full items-center justify-between space-x-3"
+                />
+                <Input
+                  element="input"
+                  id="damagedNum"
+                  name="damagedNum"
+                  type="number"
+                  label={
+                    <span className="flex space-x-1 items-center">
+                      <MdBrokenImage size={20} />
+                      <span>Damaged</span>
+                    </span>
+                  }
+                  labelStyle="text-sm font-medium text-gray-900 w-full"
+                  onInput={inputHandler}
+                  size="normalEven"
+                  defaultValue={0}
+                  variant="simple"
+                  containerClassName="flex w-full items-center justify-between space-x-3"
+                />
+              </div>
             </div>
             <Button
               variant="blue"

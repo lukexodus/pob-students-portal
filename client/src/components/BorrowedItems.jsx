@@ -56,7 +56,7 @@ const BorrowedItems = ({ ...props }) => {
           <InventoryHistory mode="borrowedItems" />
         </div>
       ) : (
-        <Spinner />
+        <Spinner className="pt-2" />
       )}
     </>
   );

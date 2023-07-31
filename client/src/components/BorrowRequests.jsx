@@ -57,7 +57,7 @@ const BorrowRequests = ({ ...props }) => {
           <InventoryHistory mode="borrowRequests" />
         </div>
       ) : (
-        <Spinner />
+        <Spinner className="pt-2" />
       )}
     </>
   );

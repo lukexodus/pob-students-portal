@@ -65,7 +65,7 @@ const InventoryListByCategory = ({
               }
             </h3>
           </div>
-          <ul className="grid grid-cols-1 2xl:grid-cols-2 gap-3 lg:gap-4 w-full grid-rows-[masonry]">
+          <ul className="grid grid-cols-1 2xl:grid-cols-2 gap-3 lg:gap-4 grid-rows-[masonry] w-full">
             {inventoryItems.length === 0 ? (
               <p>No items found under this category</p>
             ) : (
@@ -86,7 +86,7 @@ const InventoryListByCategory = ({
           </ul>
         </div>
       ) : (
-        <Spinner />
+        <Spinner className="pt-2" />
       )}
     </>
   );
