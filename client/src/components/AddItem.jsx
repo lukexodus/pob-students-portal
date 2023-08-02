@@ -35,6 +35,8 @@ const validateForm = (formState) => {
   }
 };
 
+console.log("------------------");
+
 const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
   const { setToast } = useToast();
   const { setCustomModal } = useCustomModal();
@@ -64,7 +66,8 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
   });
 
   const [availableNum, setAvailableNum] = useState(1);
-  const [totalItemsIsLessThanOne, setTotalItemsIsLessThanOne] = useState(false);
+
+  const [totalNumDynamicValue, setTotalNumDynamicValue] = useState(null);
 
   const [underMaintenanceNum, setUnderMaintenanceNum] = useState(null);
   const [inRepairNum, setInRepairNum] = useState(null);
@@ -77,14 +80,10 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
   });
 
   useEffect(() => {
-    console.log("less than 1");
-    // inputHandler("totalItemsNum", 1);
-  }, [totalItemsIsLessThanOne]);
-
-  useEffect(() => {
     let totalItemsNum = formState.inputs.totalItemsNum.value;
     if (totalItemsNum < 1) {
-      setTotalItemsIsLessThanOne((prev) => !prev);
+      setTotalNumDynamicValue(1);
+      inputHandler("totalItemsNum", 1);
     }
     if (totalItemsNum > availableNum) {
       setAvailableNum(availableNum + (totalItemsNum - availableNum));
@@ -99,10 +98,6 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
       console.log("unusableTotalNum", unusableTotalNum);
       if (totalItemsNum <= unusableTotalNum) {
         setAvailableNum(totalItemsNum);
-        // inputHandler("underMaintenanceNum", 0);
-        // inputHandler("inRepairNum", 0);
-        // inputHandler("lostNum", 0);
-        // inputHandler("damagedNum", 0);
         // const newFormInputs = { ...formState.inputs };
         // newFormInputs.underMaintenanceNum.value = 0;
         // newFormInputs.inRepairNum.value = 0;
@@ -119,6 +114,10 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
       }
     }
   }, [formState.inputs.totalItemsNum.value]);
+
+  useEffect(() => {
+    console.log("formState.inputs", formState.inputs);
+  }, [formState]);
 
   useEffect(() => {
     axios
@@ -491,6 +490,7 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
                 size="normalEven"
                 variant="simple"
                 defaultValue={1}
+                dynamicValue={totalNumDynamicValue}
               />
             </div>
             <div

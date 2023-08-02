@@ -29,11 +29,12 @@ export const useForm = (initialInput) => {
   });
 
   const inputHandler = useCallback((id, value) => {
-    console.log(id, value);
+    console.log("inputHandler", id, value);
     dispatch({ type: "INPUT_CHANGE", value: value, inputId: id });
   }, []);
 
   const setFormData = useCallback((inputData) => {
+    console.log("setFormData", inputData);
     dispatch({ type: "SET_DATA", inputs: inputData });
   }, []);
 
