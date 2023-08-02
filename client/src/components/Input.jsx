@@ -104,7 +104,6 @@ const Input = (
   // Update the state of this component
   // (Has only one-way connection to onInput)
   let onChangeHandler = (event) => {
-    console.log("onChangeHandler | event.target.value", event.target.value);
     dispatch({ type: "CHANGE", val: event.target.value });
   };
 
@@ -122,21 +121,11 @@ const Input = (
   const [dynamicValueState, setDynamicValueState] = useState(dynamicValue);
 
   useEffect(() => {
-    console.log(id, "dynamicValue EFFECT", dynamicValue);
     setIsDynamicValueChanged((prev) => !prev);
     setDynamicValueState(dynamicValue);
   }, [dynamicValue]);
 
   useEffect(() => {
-    console.log(
-      id,
-      "isDynamicValueChange EFFECT | dynamicValueState",
-      typeof dynamicValueState,
-      dynamicValueState
-    );
-    console.log(
-      dynamicValueState ? "dynamicValueState" : `defaultVal ${defaultVal}`
-    );
     setInputValue(
       // typeof dynamicValueState === "string" ||
       //   typeof dynamicValueState === "boolean" ||
@@ -147,14 +136,12 @@ const Input = (
   }, [isDynamicValueChange]);
 
   useEffect(() => {
-    console.log(id, "inputState.value EFFECT", inputState.value);
     setInputValue(inputState.value);
     setIsInputStateValueChanged((prev) => !prev);
   }, [inputState]);
 
   // Update the state of the form outside
   useEffect(() => {
-    console.log(id, "onInput EFFECT | inputValue", inputValue);
     if (props.type === "number") {
       onInput(id, parseInt(inputValue));
     } else {

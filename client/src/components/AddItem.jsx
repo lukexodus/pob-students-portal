@@ -12,6 +12,7 @@ import { GrHostMaintenance } from "react-icons/gr";
 import { GiAutoRepair, GiConsoleController } from "react-icons/gi";
 import { SlMagnifierRemove } from "react-icons/sl";
 import { MdBrokenImage } from "react-icons/md";
+import Tooltip from "./Tooltip";
 
 const selectPerson = "Select Person";
 const selectPlace = "Select Place";
@@ -30,12 +31,25 @@ const validateForm = (formState) => {
   ) {
     return fieldEmptyMsg;
   }
+
+  const negativeValueMsg = " cannot be a negative value";
+
   if (parseInt(formState.totalItemsNum) < 0) {
-    return "Total number cannot be a negative value";
+    return "Total number" + negativeValueMsg;
+  }
+  if (parseInt(formState.underMaintenanceNum) < 0) {
+    return "Under maintenance items number" + negativeValueMsg;
+  }
+  if (parseInt(formState.inRepairNum) < 0) {
+    return "In repair items number" + negativeValueMsg;
+  }
+  if (parseInt(formState.lostNum) < 0) {
+    return "Lost items number" + negativeValueMsg;
+  }
+  if (parseInt(formState.damagedNum) < 0) {
+    return "Damaged items number" + negativeValueMsg;
   }
 };
-
-console.log("------------------");
 
 const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
   const { setToast } = useToast();
@@ -63,6 +77,7 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
     inRepairNum: { value: 0 },
     lostNum: { value: 0 },
     damagedNum: { value: 0 },
+    description: { value: "" },
   });
 
   const [availableNum, setAvailableNum] = useState(1);
@@ -83,7 +98,6 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
     let totalItemsNum = formState.inputs.totalItemsNum.value;
     if (totalItemsNum < 1) {
       setTotalNumDynamicValue(1);
-      inputHandler("totalItemsNum", 1);
     }
     if (totalItemsNum > availableNum) {
       setAvailableNum(availableNum + (totalItemsNum - availableNum));
@@ -95,16 +109,8 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
         inRepairNum.value +
         lostNum.value +
         damagedNum.value;
-      console.log("unusableTotalNum", unusableTotalNum);
       if (totalItemsNum <= unusableTotalNum) {
         setAvailableNum(totalItemsNum);
-        // const newFormInputs = { ...formState.inputs };
-        // newFormInputs.underMaintenanceNum.value = 0;
-        // newFormInputs.inRepairNum.value = 0;
-        // newFormInputs.lostNum.value = 0;
-        // newFormInputs.damagedNum.value = 0;
-        // console.log("newFormInputs", newFormInputs);
-        // setFormData(newFormInputs);
         setUnderMaintenanceNum(0);
         setInRepairNum(0);
         setLostNum(0);
@@ -116,10 +122,6 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
   }, [formState.inputs.totalItemsNum.value]);
 
   useEffect(() => {
-    console.log("formState.inputs", formState.inputs);
-  }, [formState]);
-
-  useEffect(() => {
     axios
       .get("/api/v1/users/users", {
         params: {
@@ -129,15 +131,14 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
       })
       .then((res) => {
         if (res.data.success) {
-          // setAdminUsers(res.data.users);
-          // console.log("setting admin users");
-          // formState.inputs.personInCharge.value = [
-          //   ...formState.inputs.personInCharge.value,
-          //   ...res.data.users.filter(
-          //     (adminObj) =>
-          //       adminObj.isCustodian && adminObj.isCustodian === true
-          //   ),
-          // ];
+          setAdminUsers(res.data.users);
+          formState.inputs.personInCharge.value = [
+            ...formState.inputs.personInCharge.value,
+            ...res.data.users.filter(
+              (adminObj) =>
+                adminObj.isCustodian && adminObj.isCustodian === true
+            ),
+          ];
           setIsAdminUsersReady(true);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
@@ -198,7 +199,6 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
   const addPlaceHandler = () => {
     const placeValue = formStateMid.inputs.placeValue.value;
     const placeDoc = places.find((place) => place.value === placeValue);
-    console.log("placeDoc", placeDoc);
     if (!placeDoc || placeDoc.value === selectPerson) {
       setToast({
         message: "Please select a place",
@@ -234,22 +234,21 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
   const submitHandler = () => {
     const processedFormState = processFormState(formState.inputs);
 
-    // const validationMsg = validateForm(processedFormState);
-    // if (validationMsg) {
-    //   setToast({ message: validationMsg, icon: "cross" });
-    //   return;
-    // } else {
-    //   setToast(null);
-    // }
+    const validationMsg = validateForm(processedFormState);
+    if (validationMsg) {
+      setToast({ message: validationMsg, icon: "cross" });
+      return;
+    } else {
+      setToast(null);
+    }
 
-    // processedFormState.placeToFind = processedFormState.placeToFind.map(
-    //   (placeDoc) => placeDoc.value
-    // );
+    processedFormState.placeToFind = processedFormState.placeToFind.map(
+      (placeDoc) => placeDoc.value
+    );
 
     processedFormState.availableNum = availableNum;
 
     console.log("processedFormState", processedFormState);
-    return;
 
     axios
       .post("/api/v1/inventory", JSON.stringify(processedFormState), {
@@ -465,7 +464,12 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
                 id="duration"
                 name="duration"
                 type="number"
-                label="Duration (Days)"
+                label={
+                  <span className="flex items-center space-x-1">
+                    <span className="">Duration (Days)</span>
+                    <Tooltip message="Borrowing period of the item" />
+                  </span>
+                }
                 labelStyle="block mb-2 text-sm font-medium text-gray-900"
                 onInput={inputHandler}
                 size="normalEven"
@@ -484,7 +488,12 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
                 id="totalItemsNum"
                 name="totalItemsNum"
                 type="number"
-                label="Total number"
+                label={
+                  <span className="flex items-center space-x-1">
+                    <span className="">Total Number</span>
+                    <Tooltip message="Total number of items that can be used." />
+                  </span>
+                }
                 labelStyle="block mb-2 text-sm font-medium text-gray-900"
                 onInput={inputHandler}
                 size="normalEven"
@@ -588,6 +597,25 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
                   dynamicValue={damagedNum}
                 />
               </div>
+            </div>
+            <div>
+              <Input
+                element="textarea"
+                id="description"
+                name="description"
+                onInput={inputHandler}
+                size="normalEven"
+                variant="simple"
+                label="Description (Optional)"
+                labelStyle="block mb-2 text-sm font-medium text-gray-900"
+                placeholder="Tell something about the status of the items.
+                
+- Describe the damages, if there are.
+- Details on the exact location.
+- Instructions on its usage.
+- Additional instructions on how to borrow an item.
+- And the like..."
+              />
             </div>
             <Button
               variant="blue"
