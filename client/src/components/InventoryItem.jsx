@@ -211,85 +211,120 @@ const InventoryItem = ({ item, ...props }) => {
         </span>
       </span>
       <div className="flex-auto ml-3 sm:ml-5 flex space-y-[0.65rem] flex-col">
-        <div className="flex items-center justify-between">
-          <h4 className="text-lg xl:text-xl leading-snug font-semibold lg:font-bold text-gray-50 mb-[2px] sm:mb-[3px] my-0">
-            {item.item}
-          </h4>
-          <div className="flex justify-center items-start flex-none relative">
-            <BsThreeDots
-              size={30}
-              className={`text-white hover:bg-[#7577f4] hover:bg-opacity-85 rounded-full p-[0.45rem] w-9 h-9 ${
-                isDropdownOpen ? "invisible" : ""
-              }`}
-              onClick={() => setIsDropdownOpen((prev) => !prev)}
-            />
-            <Dropdown
-              className="absolute top-9 right-2 z-20"
-              isOpen={isDropdownOpen}
-              ref={dropdownNode}
-              items={dropdownOptions}
-            />
+        <div className="flex flex-col space-y-1">
+          <div className="flex items-center justify-between">
+            <h4 className="text-lg xl:text-xl leading-snug font-semibold lg:font-bold text-gray-50  my-0">
+              {item.item}
+            </h4>
+            <div className="flex justify-center items-start flex-none relative">
+              <BsThreeDots
+                size={30}
+                className={`text-white hover:bg-[#7577f4] hover:bg-opacity-85 rounded-full p-[0.45rem] w-9 h-9 ${
+                  isDropdownOpen ? "invisible" : ""
+                }`}
+                onClick={() => setIsDropdownOpen((prev) => !prev)}
+              />
+              <Dropdown
+                className="absolute top-9 right-2 z-20"
+                isOpen={isDropdownOpen}
+                ref={dropdownNode}
+                items={dropdownOptions}
+              />
+            </div>
           </div>
-        </div>
 
-        <div className="relative">
-          <div className="flex items-center justify-start flex-wrap relative -top-2">
-            {Boolean(
-              item.borrowers.find((borrowerObj) => {
-                return (
-                  borrowerObj._id === data.user._id &&
-                  borrowerObj.approved === true
-                );
-              })
-            ) ? (
+          <div className="relative p-0">
+            <div className="flex items-center justify-start flex-wrap relative -top-2">
+              {Boolean(
+                item.borrowers.find((borrowerObj) => {
+                  return (
+                    borrowerObj._id === data.user._id &&
+                    borrowerObj.approved === true
+                  );
+                })
+              ) ? (
+                <Button
+                  variant="secondary"
+                  size="small"
+                  type="button"
+                  onClick={() => {
+                    setCustomModal(
+                      <BorrowOrReturn
+                        item={item}
+                        mode="return"
+                        borrowCancelReturnHandler={borrowCancelReturnHandler}
+                        userId={data.user._id}
+                      />
+                    );
+                  }}
+                  pill={true}
+                  className="text-xs z-10 w-min mr-2 mt-2"
+                >
+                  Return
+                </Button>
+              ) : Boolean(
+                  item.borrowers.find((borrowerObj) => {
+                    return (
+                      borrowerObj._id === data.user._id &&
+                      borrowerObj.approved === false
+                    );
+                  })
+                ) ? (
+                <Button
+                  variant="transparent"
+                  size="small"
+                  type="button"
+                  onClick={() => {
+                    setPopupModal({
+                      message: `Remove borrow request for ${item.item}?`,
+                      primary: "Remove",
+                      handler: () => {
+                        borrowCancelReturnHandler(item, "cancel");
+                      },
+                    });
+                  }}
+                  pill={true}
+                  className="text-xs z-10 w-min mr-2 mt-2"
+                >
+                  Cancel
+                </Button>
+              ) : (
+                <Button
+                  variant="primary"
+                  size="small"
+                  type="button"
+                  onClick={() => {
+                    setCustomModal(
+                      <BorrowOrReturn
+                        item={item}
+                        mode="borrow"
+                        borrowCancelReturnHandler={borrowCancelReturnHandler}
+                        userId={data.user._id}
+                      />
+                    );
+                  }}
+                  pill={true}
+                  className="text-xs z-10 w-min mr-2 mt-2"
+                >
+                  Borrow
+                </Button>
+              )}
               <Button
                 variant="secondary"
                 size="small"
                 type="button"
                 onClick={() => {
                   setCustomModal(
-                    <BorrowOrReturn
-                      item={item}
-                      mode="return"
-                      borrowCancelReturnHandler={borrowCancelReturnHandler}
-                      userId={data.user._id}
-                    />
+                    <ItemStatus item={item} userId={data.user._id} />
                   );
                 }}
                 pill={true}
                 className="text-xs z-10 w-min mr-2 mt-2"
               >
-                Return
+                Status
               </Button>
-            ) : Boolean(
-                item.borrowers.find((borrowerObj) => {
-                  return (
-                    borrowerObj._id === data.user._id &&
-                    borrowerObj.approved === false
-                  );
-                })
-              ) ? (
               <Button
-                variant="transparent"
-                size="small"
-                type="button"
-                onClick={() => {
-                  setPopupModal({
-                    message: `Remove borrow request for ${item.item}?`,
-                    primary: "Remove",
-                    handler: () => {
-                      borrowCancelReturnHandler(item, "cancel");
-                    },
-                  });
-                }}
-                pill={true}
-                className="text-xs z-10 w-min mr-2 mt-2"
-              >
-                Cancel
-              </Button>
-            ) : (
-              <Button
-                variant="primary"
+                variant="secondary"
                 size="small"
                 type="button"
                 onClick={() => {
@@ -305,42 +340,9 @@ const InventoryItem = ({ item, ...props }) => {
                 pill={true}
                 className="text-xs z-10 w-min mr-2 mt-2"
               >
-                Borrow
+                History
               </Button>
-            )}
-            <Button
-              variant="secondary"
-              size="small"
-              type="button"
-              onClick={() => {
-                setCustomModal(
-                  <ItemStatus item={item} userId={data.user._id} />
-                );
-              }}
-              pill={true}
-              className="text-xs z-10 w-min mr-2 mt-2"
-            >
-              Status
-            </Button>
-            <Button
-              variant="secondary"
-              size="small"
-              type="button"
-              onClick={() => {
-                setCustomModal(
-                  <BorrowOrReturn
-                    item={item}
-                    mode="borrow"
-                    borrowCancelReturnHandler={borrowCancelReturnHandler}
-                    userId={data.user._id}
-                  />
-                );
-              }}
-              pill={true}
-              className="text-xs z-10 w-min mr-2 mt-2"
-            >
-              History
-            </Button>
+            </div>
           </div>
         </div>
         <div className="flex text-xs lg:text-sm flex-col items-start sm:items-center sm:flex-row self-start space-x-0 sm:space-x-1 space-y-2 sm:space-y-0">

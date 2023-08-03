@@ -882,17 +882,19 @@ try {
         borrowedItemsNum: 0,
         borrowers: [],
         duration,
-        description: description ? description : "",
         underMaintenanceNum: underMaintenanceNum || 0,
         inRepairNum: inRepairNum || 0,
         damagedNum: damagedNum || 0,
         lostNum: lostNum || 0,
       };
 
+      if (description) {
+        doc.description = description;
+      }
+
       console.log("doc", doc);
 
       const currentDate = new Date();
-      return
 
       try {
         const db = await connectToDB();
@@ -965,9 +967,42 @@ try {
           }
           res.json({ success: true, inventoryItems });
         } else if (mode === "category") {
-          const cursor = inventoryCollection.find({ category: category });
+          const cursor = inventoryCollection.find(
+            { category: category },
+            {
+              projection: {
+                description: 0,
+                underMaintenanceNum: 0,
+                inRepairNum: 0,
+                lostNum: 0,
+                damagedNum: 0,
+              },
+            }
+          );
           const inventoryItems = await cursor.toArray();
           res.json({ success: true, inventoryItems });
+        } else if (mode === "status") {
+          const inventoryItem = await inventoryCollection.findOne(
+            {
+              _id: new ObjectId(_id),
+            },
+            {
+              projection: {
+                description: 1,
+                underMaintenanceNum: 1,
+                inRepairNum: 1,
+                lostNum: 1,
+                damagedNum: 1,
+              },
+            }
+          );
+          if (inventoryItem) {
+            res.json({ success: true, inventoryItem });
+            return;
+          } else {
+            res.json({ success: false, msg: "Item not found" });
+            return;
+          }
         } else if (mode === "borrowed") {
           const cursor = inventoryCollection.find({
             borrowers: { $elemMatch: { _id: req.user._id } },
