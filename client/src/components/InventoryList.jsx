@@ -45,7 +45,6 @@ const InventoryList = ({ ...props }) => {
   const [inInventoryListByCategoryMode, setInInventoryListByCategoryMode] =
     useState(false);
   const [category, setCategory] = useState("");
-  const [refetch, setRefetch] = useState(false);
 
   const { data } = useData();
 
@@ -72,7 +71,6 @@ const InventoryList = ({ ...props }) => {
                         setInInventoryListByCategoryMode={
                           setInInventoryListByCategoryMode
                         }
-                        setRefetch={setRefetch}
                       />
                     )
                   }

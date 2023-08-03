@@ -11,6 +11,7 @@ import axios from "axios";
 import Button from "./Button";
 import BorrowOrReturn from "./BorrowOrReturn";
 import ItemStatus from "./ItemStatus";
+import EditItem from "./EditItem";
 
 import { BsThreeDots } from "react-icons/bs";
 import { VscChromeClose } from "react-icons/vsc";
@@ -41,14 +42,7 @@ const InventoryItem = ({ item, ...props }) => {
     {
       onClick: () => {
         if (userIsPersonInCharge) {
-          setPopupModal({
-            message: "Are you sure you want to delete this item?",
-            variant: "danger",
-            primary: "Delete",
-            handler: () => {
-              deleteItemHandler(item);
-            },
-          });
+          setCustomModal(<EditItem item={item} />);
         } else {
           setToast({
             message: "You cannot edit this item",

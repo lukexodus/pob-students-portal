@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { TbArrowBigUpLine } from "react-icons/tb";
 
-const ScrollToTopButton = ({ ...props }) => {
+const ScrollToTopButton = ({ bgColor, arrowColor, ...props }) => {
   const [isVisible, setIsVisible] = useState(true);
 
   const scrollToTop = () => {
@@ -28,17 +28,19 @@ const ScrollToTopButton = ({ ...props }) => {
 
   return (
     <div
-      className={`scroll-to-top bg-white p-2 rounded-full shadow-md transition-all duration-300 ${
+      className={`scroll-to-top ${bgColor} p-2 rounded-full shadow-md transition-all duration-300 ${
         isVisible ? "opacity-100" : "opacity-0"
       } ${props.className} z-20`}
       onClick={scrollToTop}
     >
-      <TbArrowBigUpLine
-        size={27}
-        className="bg-white fill-gray-400 stroke-gray-400"
-      />
+      <TbArrowBigUpLine size={27} className={`${bgColor} ${arrowColor}`} />
     </div>
   );
+};
+
+ScrollToTopButton.defaultProps = {
+  bgColor: "bg-white",
+  arrowColor: "fill-gray-400 stroke-gray-400",
 };
 
 export default ScrollToTopButton;

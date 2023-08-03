@@ -10,6 +10,7 @@ import InventoryList from "./InventoryList";
 import BorrowedItems from "./BorrowedItems";
 
 import { MdInventory2 } from "react-icons/md";
+import ScrollToTopButton from "./ScrollToTopButton";
 
 const options = [
   {
@@ -54,7 +55,7 @@ const Sections = () => {
   return (
     <>
       {isLocalDataReady ? (
-        <div className="flex flex-col space-y-10">
+        <div className="flex flex-col space-y-10 relative">
           <div className="flex flex-col space-y-1">
             <h1 className="flex space-x-3 md:space-x-4">
               <span className="my-0 py-0">
@@ -68,6 +69,11 @@ const Sections = () => {
           {tab === "borrowRequests" ? <BorrowRequests /> : ""}
           {tab === "inventoryList" ? <InventoryList /> : ""}
           {tab === "borrowedItems" ? <BorrowedItems /> : ""}
+          <ScrollToTopButton
+            className="fixed bottom-5 right-5 opacity-70"
+            bgColor="bg-indigo-100"
+            arrowColor="fill-zinc-400 stroke-zinc-400"
+          />
         </div>
       ) : (
         <PageFallback1 />

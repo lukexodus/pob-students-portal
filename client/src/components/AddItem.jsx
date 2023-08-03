@@ -53,7 +53,7 @@ const validateForm = (formState) => {
   }
 };
 
-const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
+const AddItem = ({ ...props }) => {
   const { setToast } = useToast();
   const { setCustomModal } = useCustomModal();
 
@@ -235,8 +235,6 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
       (placeDoc) => placeDoc.value
     );
 
-    processedFormState.availableNum = availableNum;
-
     console.log("processedFormState", processedFormState);
 
     axios
@@ -249,12 +247,11 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
         if (res.data.success) {
           setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
           setCustomModal(null);
-          setInInventoryListByCategoryMode(false);
+          if (props.setInInventoryListByCategoryMode) {
+            props.setInInventoryListByCategoryMode(false);
+          }
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
-          if (props.setRefetch) {
-            props.setRefetch((prev) => !prev);
-          }
         }
       })
       .catch((err) => {
@@ -480,7 +477,7 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
                 label={
                   <span className="flex items-center space-x-1">
                     <span className="">Total Number</span>
-                    <Tooltip message="Total number of items that can be used." />
+                    <Tooltip message="Total number of items that can be used" />
                   </span>
                 }
                 labelStyle="block mb-2 text-sm font-medium text-gray-900"

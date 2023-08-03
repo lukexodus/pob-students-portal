@@ -11,7 +11,6 @@ import { MdBrokenImage } from "react-icons/md";
 import Spinner from "./Spinner";
 
 const ItemStatus = ({ item, userId, ...props }) => {
-  console.log("item", item);
   const [itemDoc, setItemDoc] = useState(null);
   const [isItemReady, setIsItemReady] = useState(false);
 
