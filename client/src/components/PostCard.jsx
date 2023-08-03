@@ -6,8 +6,6 @@ import Reader from "./Reader";
 import Dropdown from "./Dropdown";
 import { useData } from "./contexts/DataContext";
 import useClickOutside from "./hooks/useClickOutside";
-import useUpdateEffect from "./hooks/useUpdateEffect";
-import { useCustomModal } from "./contexts/CustomModalContext";
 import { usePopupModal } from "./contexts/PopupModalContext";
 import { useToast } from "./contexts/ToastContext";
 import axios from "axios";
@@ -36,7 +34,6 @@ const PostCard = ({
   const [mode, setMode] = useState("view");
 
   const { data } = useData();
-  const { setCustomModal } = useCustomModal();
   const { setPopupModal } = usePopupModal();
   const { setToast } = useToast();
 

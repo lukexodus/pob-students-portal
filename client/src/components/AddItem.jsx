@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useForm, processFormState } from "./hooks/formHook";
 import { useToast } from "./contexts/ToastContext";
 import Input from "./Input";
@@ -13,6 +13,8 @@ import { GiAutoRepair, GiConsoleController } from "react-icons/gi";
 import { SlMagnifierRemove } from "react-icons/sl";
 import { MdBrokenImage } from "react-icons/md";
 import Tooltip from "./Tooltip";
+
+import { NODE_ENV } from "../config/config";
 
 const selectPerson = "Select Person";
 const selectPlace = "Select Place";
@@ -84,11 +86,6 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
 
   const [totalNumDynamicValue, setTotalNumDynamicValue] = useState(null);
 
-  const [underMaintenanceNum, setUnderMaintenanceNum] = useState(null);
-  const [inRepairNum, setInRepairNum] = useState(null);
-  const [lostNum, setLostNum] = useState(null);
-  const [damagedNum, setDamagedNum] = useState(null);
-
   const [formStateMid, inputHandlerMid, setFormDataMid] = useForm({
     personInChargeId: { value: "" },
     placeValue: { value: "" },
@@ -99,74 +96,66 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
     if (totalItemsNum < 1) {
       setTotalNumDynamicValue(1);
     }
-    if (totalItemsNum > availableNum) {
-      setAvailableNum(availableNum + (totalItemsNum - availableNum));
-    } else if (totalItemsNum < availableNum) {
-      const { underMaintenanceNum, inRepairNum, lostNum, damagedNum } =
-        formState.inputs;
-      const unusableTotalNum =
-        underMaintenanceNum.value +
-        inRepairNum.value +
-        lostNum.value +
-        damagedNum.value;
-      if (totalItemsNum <= unusableTotalNum) {
-        setAvailableNum(totalItemsNum);
-        setUnderMaintenanceNum(0);
-        setInRepairNum(0);
-        setLostNum(0);
-        setDamagedNum(0);
-      } else {
-        setAvailableNum(availableNum - (availableNum - totalItemsNum));
-      }
-    }
+    setAvailableNum(totalItemsNum);
   }, [formState.inputs.totalItemsNum.value]);
 
-  useEffect(() => {
-    axios
-      .get("/api/v1/users/users", {
-        params: {
-          category: "admins",
-          mode: "inventory",
-        },
-      })
-      .then((res) => {
-        if (res.data.success) {
-          setAdminUsers(res.data.users);
-          formState.inputs.personInCharge.value = [
-            ...formState.inputs.personInCharge.value,
-            ...res.data.users.filter(
-              (adminObj) =>
-                adminObj.isCustodian && adminObj.isCustodian === true
-            ),
-          ];
-          setIsAdminUsersReady(true);
-        } else {
-          setToast({ message: res.data.msg, icon: "cross" });
-        }
-      })
-      .catch((err) => {
-        console.log("Failed to fetch admin users");
-        console.error(err);
-      });
+  const getInChargeUsersEffectRan = useRef(false);
 
-    axios
-      .get("/api/v1/data", {
-        params: { dataToFetch: JSON.stringify(["categories", "places"]) },
-      })
-      .then((res) => {
-        if (res.data.success) {
-          setCategories(res.data.categories);
-          setIsCategoriesReady(true);
-          setPlaces(res.data.places);
-          setIsPlacesReady(true);
-        } else {
-          setToast({ message: res.data.msg, icon: "cross" });
-        }
-      })
-      .catch((err) => {
-        console.log("Failed to fetch categories and places");
-        console.error(err);
-      });
+  useEffect(() => {
+    if (
+      getInChargeUsersEffectRan.current === true ||
+      NODE_ENV !== "development"
+    ) {
+      axios
+        .get("/api/v1/users/users", {
+          params: {
+            category: "admins",
+            mode: "inventory",
+          },
+        })
+        .then((res) => {
+          if (res.data.success) {
+            setAdminUsers(res.data.users);
+            formState.inputs.personInCharge.value = [
+              ...formState.inputs.personInCharge.value,
+              ...res.data.users.filter(
+                (adminObj) =>
+                  adminObj.isCustodian && adminObj.isCustodian === true
+              ),
+            ];
+            setIsAdminUsersReady(true);
+          } else {
+            setToast({ message: res.data.msg, icon: "cross" });
+          }
+        })
+        .catch((err) => {
+          console.log("Failed to fetch admin users");
+          console.error(err);
+        });
+
+      axios
+        .get("/api/v1/data", {
+          params: { dataToFetch: JSON.stringify(["categories", "places"]) },
+        })
+        .then((res) => {
+          if (res.data.success) {
+            setCategories(res.data.categories);
+            setIsCategoriesReady(true);
+            setPlaces(res.data.places);
+            setIsPlacesReady(true);
+          } else {
+            setToast({ message: res.data.msg, icon: "cross" });
+          }
+        })
+        .catch((err) => {
+          console.log("Failed to fetch categories and places");
+          console.error(err);
+        });
+    }
+
+    return () => {
+      getInChargeUsersEffectRan.current = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -510,6 +499,9 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
               <h5 className="mb-4 text-sm font-medium text-gray-900">
                 Items Status
               </h5>
+              <div className="pb-4">
+                <hr />
+              </div>
               <div className="flex flex-col space-y-3">
                 <span className="h-[42px] flex items-center space-x-3">
                   <span className="text-sm font-medium text-gray-900 flex space-x-1 items-center w-full">
@@ -520,6 +512,9 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
                     {availableNum}
                   </span>
                 </span>
+                <h6 className="mb-4 text-sm font-medium text-gray-900">
+                  Unavailable Items
+                </h6>
                 <Input
                   element="input"
                   id="underMaintenanceNum"
@@ -536,8 +531,7 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
                   size="normalEven"
                   defaultValue={0}
                   variant="simple"
-                  containerClassName="flex w-full items-center justify-between space-x-3"
-                  dynamicValue={underMaintenanceNum}
+                  containerClassName="flex w-full items-center justify-between space-x-3 pl-3"
                 />
                 <Input
                   element="input"
@@ -555,8 +549,7 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
                   size="normalEven"
                   defaultValue={0}
                   variant="simple"
-                  containerClassName="flex w-full items-center justify-between space-x-3"
-                  dynamicValue={inRepairNum}
+                  containerClassName="flex w-full items-center justify-between space-x-3 pl-3"
                 />
                 <Input
                   element="input"
@@ -574,8 +567,7 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
                   size="normalEven"
                   defaultValue={0}
                   variant="simple"
-                  containerClassName="flex w-full items-center justify-between space-x-3"
-                  dynamicValue={lostNum}
+                  containerClassName="flex w-full items-center justify-between space-x-3 pl-3"
                 />
                 <Input
                   element="input"
@@ -593,8 +585,7 @@ const AddItem = ({ setInInventoryListByCategoryMode, ...props }) => {
                   size="normalEven"
                   defaultValue={0}
                   variant="simple"
-                  containerClassName="flex w-full items-center justify-between space-x-3"
-                  dynamicValue={damagedNum}
+                  containerClassName="flex w-full items-center justify-between space-x-3 pl-3"
                 />
               </div>
             </div>

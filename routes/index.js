@@ -865,6 +865,11 @@ try {
         placeToFind,
         totalItemsNum,
         duration,
+        description,
+        underMaintenanceNum,
+        inRepairNum,
+        damagedNum,
+        lostNum,
       } = req.body;
       let doc = {
         item,
@@ -877,9 +882,17 @@ try {
         borrowedItemsNum: 0,
         borrowers: [],
         duration,
+        description: description ? description : "",
+        underMaintenanceNum: underMaintenanceNum || 0,
+        inRepairNum: inRepairNum || 0,
+        damagedNum: damagedNum || 0,
+        lostNum: lostNum || 0,
       };
 
+      console.log("doc", doc);
+
       const currentDate = new Date();
+      return
 
       try {
         const db = await connectToDB();

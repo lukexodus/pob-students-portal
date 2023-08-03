@@ -12,7 +12,7 @@ function Dashboard() {
       <div
         className={`flex-auto h-screen w-[calc(100%-3.5rem)] absolute left-14 z-0 md:left-72 md:w-[calc(100%-18rem)] ${
           open ? "md:left-72 md:w-[calc(100%-18rem)]" : ""
-        } transition-all duration-300 flex flex-col`}
+        } transition-all duration-300 flex flex-col text-white`}
       >
         <span className="text-yellow-100 w-full text-center hidden">
           みんなとエテルの未来のため頑張って！

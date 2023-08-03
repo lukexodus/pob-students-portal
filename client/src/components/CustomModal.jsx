@@ -7,7 +7,7 @@ const CustomModal = ({ children }) => {
   const { setToast } = useToast();
 
   return (
-    <div className="fixed top-0 bottom-0 left-0 right-0 bg-gray-700 bg-opacity-30 flex items-center justify-center z-40 max-h-screen overflow-y-auto">
+    <div className="fixed top-0 bottom-0 left-0 right-0 bg-gray-700 text-gray-900 bg-opacity-30 flex items-center justify-center z-40 max-h-screen overflow-y-auto">
       <div className="flex w-full h-full max-h-screen max-w-xl items-end md:items-center">
         <div className="relative bg-white rounded-lg shadow w-full max-h-full md:max-h-[96%] overflow-y-auto">
           <button
