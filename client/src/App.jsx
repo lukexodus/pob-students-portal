@@ -43,6 +43,7 @@ const LayoutPlain = lazy(() => import("./components/LayoutPlain"));
 const PrivacyPolicy = lazy(() => import("./components/PrivacyPolicy"));
 const TermsOfUse = lazy(() => import("./components/TermsOfUse"));
 const InventoryItemPage = lazy(() => import("./components/InventoryItemPage"));
+const NotFound = lazy(() => import("./components/NotFound"));
 
 axios.defaults.baseURL = API_URL;
 
@@ -94,6 +95,16 @@ const App = () => {
       <Router>
         <ModalsSpace>
           <Routes>
+            <Route
+              path="*"
+              element={
+                <LayoutFixed>
+                  <Suspense fallback={<Loading />}>
+                    <NotFound />
+                  </Suspense>
+                </LayoutFixed>
+              }
+            />
             <Route
               path="/auth"
               element={

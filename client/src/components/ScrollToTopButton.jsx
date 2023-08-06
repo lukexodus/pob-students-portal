@@ -1,15 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { TbArrowBigUpLine } from "react-icons/tb";
+import { scrollToTop } from "../utils/utils";
 
 const ScrollToTopButton = ({ bgColor, arrowColor, ...props }) => {
   const [isVisible, setIsVisible] = useState(true);
-
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  };
 
   useEffect(() => {
     const toggleVisibility = () => {

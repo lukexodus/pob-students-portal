@@ -892,8 +892,6 @@ try {
         doc.description = description;
       }
 
-      console.log("doc", doc);
-
       const currentDate = new Date();
 
       try {
@@ -1029,7 +1027,7 @@ try {
       } catch (err) {
         console.log("Error fetching items");
         console.error(err);
-        res.json({ succes: false, msg: "Error fetching items" });
+        res.json({ success: false, msg: "Error fetching items" });
       }
     }
   );
@@ -1084,6 +1082,129 @@ try {
         console.log("Error deleting item");
         console.error(err);
         res.json({ succes: false, msg: "Error deleting item" });
+      }
+    }
+  );
+
+  router.put(
+    "/inventory",
+    passport.authenticate("admins", {
+      session: false,
+      failureRedirect: "/auth",
+    }),
+    syncHandler,
+    async (req, res, next) => {
+      const {
+        _id,
+        item,
+        personInCharge,
+        placeToFind,
+        category,
+        duration,
+        totalItemsNum,
+        underMaintenanceNum,
+        inRepairNum,
+        lostNum,
+        damagedNum,
+        description,
+      } = req.body;
+      const userId = req.user._id;
+
+      let doc = {
+        item,
+        category,
+        personInCharge,
+        placeToFind,
+        duration,
+        totalItemsNum,
+        underMaintenanceNum: underMaintenanceNum || 0,
+        inRepairNum: inRepairNum || 0,
+        lostNum: lostNum || 0,
+        damagedNum: damagedNum || 0,
+      };
+
+      if (description) {
+        doc.description = description;
+      }
+
+      console.log("put: /inventory");
+
+      const itemUserId = new ObjectId(_id);
+
+      try {
+        const db = await connectToDB();
+        const inventoryCollection = db.collection("inventory");
+
+        const inventoryItem = await inventoryCollection.findOne(
+          { _id: itemUserId },
+          {
+            projection: {
+              borrowedItemsNum: 1,
+              personInCharge: 1,
+              _id: 0,
+              borrowers: 1,
+              borrowedItemsNum: 1,
+            },
+          }
+        );
+
+        let personIsInCharge = false;
+        if (inventoryItem) {
+          console.log("userId", userId);
+          personIsInCharge = inventoryItem.personInCharge.find((_, i) => {
+            console.log(
+              i,
+              "_._id",
+              _._id,
+              "userId",
+              userId,
+              _._id.equals(userId)
+            );
+            return _._id.equals(userId);
+          });
+          if (!personIsInCharge) {
+            res.json({
+              success: false,
+              msg: "You are not a person in charge of this item. Update failed.",
+            });
+            return;
+          }
+        } else {
+          console.log("Item cannot be found");
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
+
+        const borrowedItemsNum = inventoryItem.borrowedItemsNum;
+
+        if (totalItemsNum < borrowedItemsNum) {
+          res.json({
+            success: false,
+            msg: `${borrowedItemsNum} items are currently borrowed. Total number cannot be lower than ${borrowedItemsNum}.`,
+          });
+          return;
+        }
+
+        doc.personInCharge = doc.personInCharge.map((_) => {
+          return { ..._, _id: new ObjectId(_._id) };
+        });
+        doc.borrowers = inventoryItem.borrowers;
+        doc.borrowedItemsNum = inventoryItem.borrowedItemsNum;
+
+        const updateResult = await inventoryCollection.replaceOne(
+          { _id: itemUserId },
+          doc
+        );
+
+        if (updateResult.modifiedCount) {
+          res.json({ success: true, msg: "Item updated" });
+        } else {
+          res.json({ success: false, msg: "An error occured" });
+        }
+      } catch (err) {
+        console.log("Error updating item");
+        console.error(err);
+        res.json({ succes: false, msg: "Error updating item" });
       }
     }
   );

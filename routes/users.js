@@ -313,7 +313,6 @@ router.post("/register", async (req, res, next) => {
             },
             $setOnInsert: {
               gradeLevel: parseInt(newUser.section.match(/^\d+/)[0]),
-              achievements: [],
               subjects: [],
             },
           },

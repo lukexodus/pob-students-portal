@@ -6,7 +6,6 @@ import Button from "./Button";
 import Select from "./Select";
 import axios from "axios";
 import { useCustomModal } from "./contexts/CustomModalContext";
-import { useData } from "./contexts/DataContext";
 import Loading from "./Loading";
 import { AiOutlineCheckSquare } from "react-icons/ai";
 import { GrHostMaintenance } from "react-icons/gr";
@@ -16,13 +15,12 @@ import { MdBrokenImage } from "react-icons/md";
 import Tooltip from "./Tooltip";
 
 import { NODE_ENV } from "../config/config";
-import { isMetaProperty } from "typescript";
 
 const selectPerson = "Select Person";
 const selectPlace = "Select Place";
 const selectCategory = "Select Category";
 
-const validateForm = (formState) => {
+const validateForm = (formState, item) => {
   const fieldEmptyMsg = "Some of the required fields are empty";
   if (
     !formState.item ||
@@ -56,10 +54,8 @@ const validateForm = (formState) => {
 };
 
 const EditItem = ({ item, ...props }) => {
-  console.log("item", item);
   const { setToast } = useToast();
   const { setCustomModal } = useCustomModal();
-  const { data } = useData();
 
   const [render, setRender] = useState(false);
 
@@ -70,7 +66,6 @@ const EditItem = ({ item, ...props }) => {
   const [categories, setCategories] = useState([]);
   const [isCategoriesReady, setIsCategoriesReady] = useState(false);
   const [isFormReady, setIsFormReady] = useState(false);
-  const [isStatusFormOpen, setIsStatusFormOpen] = useState(false);
 
   const [itemStatus, setItemStatus] = useState(null);
   const [isItemStatusReady, setIsItemStatusReady] = useState(false);
@@ -98,13 +93,88 @@ const EditItem = ({ item, ...props }) => {
     placeValue: { value: "" },
   });
 
-  useEffect(() => {
-    let totalItemsNum = formState.inputs.totalItemsNum.value;
-    if (totalItemsNum < 1) {
-      setTotalNumDynamicValue(1);
-    }
-    setAvailableNum(totalItemsNum);
-  }, [formState.inputs.totalItemsNum.value]);
+  // function calculateNewTotalItemsNum(
+  //   totalItemsNum,
+  //   totalItemsOrigNum,
+  //   currentNum,
+  //   origNum
+  // ) {
+  //   if (currentNum < origNum) {
+  //     setTotalNumDynamicValue(totalItemsNum + (origNum - currentNum));
+  //   } else if (currentNum === origNum) {
+  //     setTotalNumDynamicValue(origNum);
+  //   } else if (currentNum > origNum) {
+      
+  //   }
+  // }
+
+  // useEffect(() => {
+  //   if (itemStatus) {
+  //     let totalItemsNum = formState.inputs.totalItemsNum.value;
+
+  //     const underMaintenanceNum = formState.inputs.underMaintenanceNum.value;
+
+  //     calculateNewTotalItemsNum(
+  //       totalItemsNum,
+  //       item.totalItemsNum,
+  //       underMaintenanceNum,
+  //       itemStatus.underMaintenanceNum
+  //     );
+  //   }
+  // }, [formState.inputs.underMaintenanceNum]);
+
+  // useEffect(() => {
+  //   if (itemStatus) {
+  //     let totalItemsNum = formState.inputs.totalItemsNum.value;
+
+  //     const inRepairNum = formState.inputs.inRepairNum.value;
+
+  //     calculateNewTotalItemsNum(
+  //       totalItemsNum,
+  //       item.totalItemsNum,
+  //       inRepairNum,
+  //       itemStatus.inRepairNum
+  //     );
+  //   }
+  // }, [formState.inputs.inRepairNum]);
+
+  // useEffect(() => {
+  //   if (itemStatus) {
+  //     let totalItemsNum = formState.inputs.totalItemsNum.value;
+
+  //     const lostNum = formState.inputs.lostNum.value;
+
+  //     calculateNewTotalItemsNum(
+  //       totalItemsNum,
+  //       item.totalItemsNum,
+  //       lostNum,
+  //       itemStatus.lostNum
+  //     );
+  //   }
+  // }, [formState.inputs.lostNum]);
+
+  // useEffect(() => {
+  //   if (itemStatus) {
+  //     let totalItemsNum = formState.inputs.totalItemsNum.value;
+
+  //     const damagedNum = formState.inputs.damagedNum.value;
+
+  //     calculateNewTotalItemsNum(
+  //       totalItemsNum,
+  //       item.totalItemsNum,
+  //       damagedNum,
+  //       itemStatus.damagedNum
+  //     );
+  //   }
+  // }, [formState.inputs.damagedNum]);
+
+  // useEffect(() => {
+  //   let totalItemsNum = formState.inputs.totalItemsNum.value;
+  //   if (totalItemsNum < 1) {
+  //     setTotalNumDynamicValue(1);
+  //   }
+  //   setAvailableNum(totalItemsNum);
+  // }, [formState.inputs.totalItemsNum.value]);
 
   const getInChargeUsersEffectRan = useRef(false);
 
@@ -123,13 +193,6 @@ const EditItem = ({ item, ...props }) => {
         .then((res) => {
           if (res.data.success) {
             setAdminUsers(res.data.users);
-            formState.inputs.personInCharge.value = [
-              ...formState.inputs.personInCharge.value,
-              ...res.data.users.filter(
-                (adminObj) =>
-                  adminObj.isCustodian && adminObj.isCustodian === true
-              ),
-            ];
             setIsAdminUsersReady(true);
           } else {
             setToast({ message: res.data.msg, icon: "cross" });
@@ -179,7 +242,6 @@ const EditItem = ({ item, ...props }) => {
         .catch((err) => {
           console.log("Failed to fetch item status");
           console.error(err);
-          setToast({ message: "Failed to fetch item status", icon: "cross" });
         });
     }
 
@@ -233,8 +295,8 @@ const EditItem = ({ item, ...props }) => {
       setToast(null);
     }
 
-    if (!formState.inputs.placeToFind.value.includes(placeDoc)) {
-      formState.inputs.placeToFind.value.push(placeDoc);
+    if (!formState.inputs.placeToFind.value.includes(placeDoc.value)) {
+      formState.inputs.placeToFind.value.push(placeDoc.value);
       setRender((prev) => !prev);
     }
   };
@@ -250,7 +312,7 @@ const EditItem = ({ item, ...props }) => {
   const removePlaceFromListHandler = (value) => {
     formState.inputs.placeToFind.value =
       formState.inputs.placeToFind.value.filter(
-        (placeDoc) => placeDoc.value !== value
+        (placeValue) => placeValue !== value
       );
     setRender((prev) => !prev);
   };
@@ -258,20 +320,20 @@ const EditItem = ({ item, ...props }) => {
   const submitHandler = () => {
     const processedFormState = processFormState(formState.inputs);
 
-    // const validationMsg = validateForm(processedFormState);
-    // if (validationMsg) {
-    //   setToast({ message: validationMsg, icon: "cross" });
-    //   return;
-    // } else {
-    //   setToast(null);
-    // }
+    const validationMsg = validateForm(processedFormState, item);
+    if (validationMsg) {
+      setToast({ message: validationMsg, icon: "cross" });
+      return;
+    } else {
+      setToast(null);
+    }
+    console.log("formState.inputs", formState.inputs);
+    processedFormState._id = item._id;
 
     console.log("processedFormState", processedFormState);
-    console.log("formState.inputs", formState.inputs);
-    return;
 
     axios
-      .post("/api/v1/inventory", JSON.stringify(processedFormState), {
+      .put("/api/v1/inventory", processedFormState, {
         headers: {
           "Content-Type": "application/json",
         },
@@ -354,6 +416,18 @@ const EditItem = ({ item, ...props }) => {
                   <ul className="w-min mt-2 flex flex-col space-y-2">
                     {formState.inputs.personInCharge.value.map(
                       (personDoc, i) => {
+                        let isCustodian = false;
+                        let isSuperadmin = false;
+                        adminUsers.forEach((obj) => {
+                          if (obj._id === personDoc._id) {
+                            if (obj.isCustodian === true) {
+                              isCustodian = true;
+                            }
+                            if (obj.role === "superadmin") {
+                              isSuperadmin = true;
+                            }
+                          }
+                        });
                         return (
                           <li
                             key={i}
@@ -361,16 +435,18 @@ const EditItem = ({ item, ...props }) => {
                           >
                             <span className="text-sm font-light text-gray-900 pr-2 whitespace-nowrap">
                               {personDoc.firstName} {personDoc.lastName}
-                              {personDoc.role === "superadmin"
+                              {isSuperadmin
                                 ? ` (Superadmin)`
-                                : personDoc.isCustodian &&
-                                  personDoc.isCustodian === true
+                                : isCustodian
                                 ? ` (School custodian)`
                                 : ``}
                             </span>
-                            {(personDoc.isCustodian &&
-                              personDoc.isCustodian === true) ||
-                            personDoc.role === "superadmin" ? (
+                            {adminUsers.find((obj) => {
+                              return (
+                                obj._id === personDoc._id &&
+                                obj.isCustodian === true
+                              );
+                            }) ? (
                               <></>
                             ) : (
                               <Button
@@ -426,21 +502,24 @@ const EditItem = ({ item, ...props }) => {
               {formState.inputs.placeToFind.value.length !== 0 && (
                 <div>
                   <ul className="w-min mt-2 flex flex-col space-y-2">
-                    {formState.inputs.placeToFind.value.map((placeDoc, i) => {
+                    {formState.inputs.placeToFind.value.map((placeValue, i) => {
                       return (
                         <li
                           key={i}
                           className="flex justify-between items-center"
                         >
                           <span className="text-sm font-light text-gray-900 pr-2 whitespace-nowrap">
-                            {placeDoc.name}
+                            {
+                              places.find((obj) => obj.value === placeValue)
+                                .name
+                            }
                           </span>
                           <Button
                             variant="danger"
                             size="small"
                             type="button"
                             onClick={() => {
-                              removePlaceFromListHandler(placeDoc.value);
+                              removePlaceFromListHandler(placeValue);
                             }}
                             pill={true}
                             className="text-xs"
@@ -495,12 +574,7 @@ const EditItem = ({ item, ...props }) => {
                 defaultValue={item.duration}
               />
             </div>
-            <div
-              className=""
-              onFocus={() => {
-                setIsStatusFormOpen(true);
-              }}
-            >
+            <div className="">
               <Input
                 element="input"
                 id="totalItemsNum"

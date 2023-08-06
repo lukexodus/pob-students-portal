@@ -14,7 +14,7 @@ function Dashboard() {
           open ? "md:left-72 md:w-[calc(100%-18rem)]" : ""
         } transition-all duration-300 flex flex-col text-white`}
       >
-        <span className="text-yellow-100 w-full text-center hidden">
+        <span className="text-yellow-100 w-full text-center">
           みんなとエテルの未来のため頑張って！
         </span>
         <Outlet />

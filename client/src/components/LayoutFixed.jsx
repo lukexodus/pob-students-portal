@@ -7,7 +7,7 @@ const LayoutFixed = ({ children }) => {
   let location = useLocation();
 
   const wrapperClassName =
-    "flex flex-col items-center justify-between mx-auto bg-[#F0F2F5] text-black";
+    "flex flex-col items-center justify-between mx-auto bg-[#F0F2F5] text-black text-white";
   const mainClassName = "w-full";
 
   return (
