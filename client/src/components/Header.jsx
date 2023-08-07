@@ -9,9 +9,8 @@ import { RiContactsFill } from "react-icons/ri";
 import { FiLogIn } from "react-icons/fi";
 
 function Header({ links }) {
-  const [open, setOpen] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
-  const [prevScrollPos, setPrevScrollPos] = useState(0);
+  // const [prevScrollPos, setPrevScrollPos] = useState(0);
 
   let navigateURL;
 
@@ -87,7 +86,6 @@ function Header({ links }) {
                   to={link.link}
                   className={`hover:text-indigo-400 duration-300 opacity-100 duration-150"
                   } md:opacity-100 font-semibold`}
-                  onClick={() => setOpen(false)}
                 >
                   {link.name}
                 </Link>
@@ -99,7 +97,6 @@ function Header({ links }) {
               pill={true}
               onClick={() => {
                 navigate(navigateURL);
-                setOpen(false);
               }}
             >
               {!isLoggedIn() ? (

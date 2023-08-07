@@ -80,6 +80,12 @@ const SubjectClass = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    console.log(
+      "EFFECT | location.pathname",
+      location.pathname,
+      "location?.state?.interSubjectNavigate",
+      location?.state?.interSubjectNavigate
+    );
     if (location?.state?.interSubjectNavigate) {
       setInterSubjectNavigate(location.state.interSubjectNavigate);
     }
@@ -98,7 +104,6 @@ const SubjectClass = () => {
             mode: "subjectClass",
             section,
             subject,
-            _id: data.user._id,
           },
         })
         .then((res) => {

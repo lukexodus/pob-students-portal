@@ -35,7 +35,6 @@ const Main = () => {
         .get("/api/v1/announcements", {
           params: {
             mode: "main",
-            _id: data.user._id,
           },
         })
         .then((res) => {

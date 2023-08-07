@@ -323,6 +323,15 @@ function Sidebar({ open, toggleSidebar }) {
                         <Link
                           to={section.link}
                           className="truncate flex space-x-4"
+                          state={{
+                            interSubjectNavigate: interSubjectNavigateCount++,
+                          }}
+                          onClick={() => {
+                            console.log(
+                              "interSubjectNavigate passed",
+                              interSubjectNavigateCount++
+                            );
+                          }}
                         >
                           <span className="flex items-center justify-center space-x-4">
                             {section.component}

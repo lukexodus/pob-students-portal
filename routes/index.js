@@ -33,6 +33,7 @@ let mailTransporter = nodemailer.createTransport({
 });
 
 const multer = require("multer");
+
 try {
   router.use("/users", require("./users"));
   router.use("/attendance", require("./attendance"));
@@ -106,9 +107,6 @@ try {
       } = req.body;
       let author = req.body.author;
       author = { ...author, _id: new ObjectId(author._id) };
-      const user = req.user;
-
-      console.log("author", author);
 
       const currentDate = new Date();
 
@@ -121,20 +119,22 @@ try {
         createdDateTime: currentDate,
       };
       if (details) {
-        doc = { ...doc, details };
+        doc.details = details;
       }
       if (!indefinite) {
         const startDate = new Date(startDateTime);
         const endDate = new Date(endDateTime);
 
-        doc = { ...doc, startDateTime: startDate, endDateTime: endDate };
+        doc.startDateTime = startDate;
+        doc.endDateTime = endDate;
       }
       if (scope === "subjectClass") {
-        doc = { ...doc, section, subject };
+        doc.section = section;
+        doc.subject = subject;
       }
 
       if (scope === "adviseeSection") {
-        doc = { ...doc, section: req.user.adviseeSection };
+        doc.section = req.user.adviseeSection;
       }
 
       try {
@@ -163,10 +163,9 @@ try {
       console.log("(announcements) fetch");
 
       const db = await connectToDB();
-      const usersCollection = db.collection(`users`);
       let user;
-      if (userId) {
-        user = await usersCollection.findOne({ _id: new ObjectId(userId) });
+      if (mode !== "global") {
+        user = req.user;
       }
 
       let role;
