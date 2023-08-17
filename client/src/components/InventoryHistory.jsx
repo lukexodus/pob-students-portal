@@ -39,6 +39,7 @@ const InventoryHistory = ({ mode, ...props }) => {
       .catch((err) => {
         console.log("Error fetching inventory history records");
         console.error(err);
+        setToast({ message: "An error occured", icon: "cross" });
       });
   }, [loadMore]);
 

@@ -59,6 +59,8 @@ import { usePopupModal } from "./contexts/PopupModalContext";
 import axios from "axios";
 
 const selectSubject = "Select Subject";
+const text = "Enter lesson content...";
+const placeholder = <Placeholder>{text}</Placeholder>;
 
 const EditLesson = ({
   lesson,
@@ -68,9 +70,6 @@ const EditLesson = ({
   setIsLessonViewOpen,
   ...props
 }) => {
-  const text = "Enter lesson content...";
-  const placeholder = <Placeholder>{text}</Placeholder>;
-
   const editorStateRef = useRef(null);
   const attachmentsFileInputRef = useRef(null);
   const { data } = useData();
@@ -161,8 +160,7 @@ const EditLesson = ({
       );
     }
 
-
-    setToast(null);
+    setToast({ message: "Updating..." });
 
     axios
       .patch("/api/v1/lessons", formData, {
@@ -179,11 +177,14 @@ const EditLesson = ({
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }
-        setIsUploading(false);
       })
       .catch((error) => {
         console.log("Failed to update lesson");
         console.error(error);
+        setToast({ message: "An error occured", icon: "cross" });
+      })
+      .finally(() => {
+        setIsUploading(false);
       });
   };
 

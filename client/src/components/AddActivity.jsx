@@ -37,6 +37,7 @@ const validateForm = (formState) => {
 };
 
 const AddActivity = ({ params, setRefetch, setIsScoresReportOpen }) => {
+  const [isProcessing, setIsProcessing] = useState(false);
   const { setToast } = useToast();
   const { setCustomModal } = useCustomModal();
 
@@ -96,6 +97,9 @@ const AddActivity = ({ params, setRefetch, setIsScoresReportOpen }) => {
       setToast(null);
     }
 
+    setIsProcessing(true);
+    setToast({ message: "Adding activity..." });
+
     axios
       .post("/api/v1/activities", processedFormState, {
         headers: {
@@ -115,6 +119,10 @@ const AddActivity = ({ params, setRefetch, setIsScoresReportOpen }) => {
       .catch((err) => {
         console.log("(Add Activity) An error occured.");
         console.error(err);
+        setToast({ message: "Failed to add activity...", icon: "cross" });
+      })
+      .finally(() => {
+        setIsProcessing(false);
       });
   };
 
@@ -283,6 +291,7 @@ const AddActivity = ({ params, setRefetch, setIsScoresReportOpen }) => {
           onClick={() => {
             submitHandler();
           }}
+          disabled={isProcessing}
         >
           Add Activity
         </Button>

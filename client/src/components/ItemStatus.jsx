@@ -32,6 +32,7 @@ const ItemStatus = ({ item, userId, ...props }) => {
         console.log("Failed to fetch item status");
         console.error(err);
         setToast({ message: "Failed to fetch item status", icon: "cross" });
+        setToast({ message: "An error occured", icon: "cross" });
       });
   }, []);
 

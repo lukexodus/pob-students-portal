@@ -10,6 +10,8 @@ import Toggle from "./Toggle";
 const fieldEmptyMsg = "Some of the required fields are empty.";
 
 const AddEvent = ({ onEventAdded, ...props }) => {
+  const [isProcessing, setIsProcessing] = useState(false);
+
   const [formState, inputHandler] = useForm({
     title: { value: "" },
     details: { value: "" },
@@ -57,10 +59,6 @@ const AddEvent = ({ onEventAdded, ...props }) => {
       }
     }
 
-    setToast(null);
-
-    console.log("processedFormState", processedFormState);
-
     const startDate = new Date(processedFormState.start);
     const endDate = new Date(processedFormState.end);
 
@@ -72,7 +70,8 @@ const AddEvent = ({ onEventAdded, ...props }) => {
       processedFormStateConverted.end = endDate;
     }
 
-    console.log("processedFormStateConverted", processedFormStateConverted);
+    setIsProcessing(true);
+    setToast({ message: "Adding event..." });
 
     axios
       .post("/api/v1/events", processedFormState, {
@@ -92,6 +91,9 @@ const AddEvent = ({ onEventAdded, ...props }) => {
       .catch((err) => {
         console.error(err);
         setToast({ message: "Unauthorized", icon: "cross" });
+      })
+      .finally(() => {
+        setIsProcessing(false);
       });
   };
 
@@ -201,6 +203,7 @@ const AddEvent = ({ onEventAdded, ...props }) => {
           onClick={(event) => {
             submitHandler(event);
           }}
+          disabled={isProcessing}
         >
           Add Event
         </Button>

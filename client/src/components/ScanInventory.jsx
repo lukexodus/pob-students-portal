@@ -37,6 +37,7 @@ const ScanInventory = () => {
         .catch((err) => {
           console.log("Failed to fetch inventory items");
           console.error(err);
+          setToast({ message: "An error occured", icon: "cross" });
         });
     }
   }, [lastScannedCode, hasReturned, hasCanceled]);

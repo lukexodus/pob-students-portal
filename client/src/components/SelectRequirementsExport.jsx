@@ -6,8 +6,7 @@ import Loading from "./Loading";
 import axios from "axios";
 import { useCustomModal } from "./contexts/CustomModalContext";
 import ExcelJS from "exceljs";
-
-let requirementsToBeExported = [];
+import useSelectAll from "./hooks/useSelectAll";
 
 const options = {
   month: "short",
@@ -19,26 +18,61 @@ const options = {
 const SelectRequirementsExport = ({ section, subject, ...props }) => {
   const [requirementDocs, setRequirementDocs] = useState([]);
   const [isRequirementsListReady, setIsRequirementsListReady] = useState(false);
-  const [requirementsToBeExportedLength, setRequirementsToBeExportedLength] =
-    useState(0);
-  const [render, setRender] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
   const { setToast } = useToast();
   const { setCustomModal } = useCustomModal();
 
-  const selectHandler = (event, id) => {
-    if (event.target.checked) {
-      requirementsToBeExported.push(id);
-    } else {
-      requirementsToBeExported.splice(requirementsToBeExported.indexOf(id), 1);
-    }
-    setRequirementsToBeExportedLength(requirementsToBeExported.length);
-    setRender(!render);
-  };
+  const [
+    inputState,
+    setInputState,
+    selectAllValue,
+    selectHandler,
+    selectAllHandler,
+  ] = useSelectAll();
+
+  useEffect(() => {
+    axios
+      .get("/api/v1/requirements", {
+        params: {
+          mode: "list",
+          section,
+          subject,
+        },
+      })
+      .then((res) => {
+        if (res.data.success) {
+          setRequirementDocs(res.data.requirementDocs);
+          setIsRequirementsListReady(true);
+          const inputStateObj = {};
+          for (const obj of res.data.requirementDocs) {
+            inputStateObj[obj._id] = false;
+          }
+          setInputState(inputStateObj);
+        } else {
+          setToast({
+            message: "Failed to fetch requirements list  report",
+            icon: "cross",
+          });
+        }
+      })
+      .catch((err) => {
+        console.log("(Fetch requirements list report) An error occured.");
+        console.error(err);
+        setToast({ message: "An error occured", icon: "cross" });
+      });
+  }, []);
 
   const generateFile = () => {
+    const requirementsToBeExported = [];
+    for (const id in inputState) {
+      if (inputState[id]) {
+        requirementsToBeExported.push(id);
+      }
+    }
+
     setIsProcessing(true);
+    setToast({ message: "Processing..." });
 
     axios
       .get("/api/v1/requirements", {
@@ -107,8 +141,6 @@ const SelectRequirementsExport = ({ section, subject, ...props }) => {
                   : `Passed (Unconfirmed)`
                 : "Not yet passed";
             }
-
-            console.log(rowObj);
             rows.push(rowObj);
           }
 
@@ -140,40 +172,12 @@ const SelectRequirementsExport = ({ section, subject, ...props }) => {
       })
       .catch((err) => {
         console.error(err);
+        setToast({ message: "An error occured", icon: "cross" });
       })
       .finally(() => {
-        setRequirementsToBeExportedLength(0);
-        requirementsToBeExported = [];
         setIsProcessing(false);
       });
   };
-
-  useEffect(() => {
-    axios
-      .get("/api/v1/requirements", {
-        params: {
-          mode: "list",
-          section,
-          subject,
-        },
-      })
-      .then((res) => {
-        if (res.data.success) {
-          setRequirementDocs(res.data.requirementDocs);
-          setIsRequirementsListReady(true);
-          console.log("res.data.requirementDocs", res.data.requirementDocs);
-        } else {
-          setToast({
-            message: "Failed to fetch requirements list  report",
-            icon: "cross",
-          });
-        }
-      })
-      .catch((err) => {
-        console.log("(Fetch requirements list report) An error occured.");
-        console.error(err);
-      });
-  }, []);
 
   return (
     <div className="text-gray-900">
@@ -185,16 +189,23 @@ const SelectRequirementsExport = ({ section, subject, ...props }) => {
           {requirementDocs.length !== 0 ? (
             <>
               <Table
-                headersList={["Requirement", "Select"]}
+                headersList={[
+                  "Requirement",
+                  <input
+                    type="checkbox"
+                    className="w-4 h-4"
+                    onChange={(event) => selectAllHandler(event)}
+                    checked={selectAllValue}
+                  />,
+                ]}
                 itemsList={requirementDocs.map((requirementDoc) => {
                   return [
                     requirementDoc.requirement,
                     <input
                       type="checkbox"
                       className="w-4 h-4"
-                      onClick={(event) =>
-                        selectHandler(event, requirementDoc._id)
-                      }
+                      onChange={() => selectHandler(requirementDoc._id)}
+                      checked={inputState[requirementDoc._id]}
                     />,
                   ];
                 })}
@@ -209,7 +220,7 @@ const SelectRequirementsExport = ({ section, subject, ...props }) => {
                   onClick={() => {
                     generateFile();
                   }}
-                  disabled={requirementsToBeExportedLength === 0}
+                  disabled={!Object.values(inputState).find((_) => _ === true)}
                   className="w-min"
                   size="semiSmall"
                 >

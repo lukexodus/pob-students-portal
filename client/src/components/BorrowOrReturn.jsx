@@ -5,7 +5,13 @@ import Button from "./Button";
 import { useToast } from "./contexts/ToastContext";
 import { capitalizeFirstLetter } from "../utils/utils";
 
-const BorrowOrReturn = ({ item, mode, borrowCancelReturnHandler, userId }) => {
+const BorrowOrReturn = ({
+  item,
+  mode,
+  borrowCancelReturnHandler,
+  userId,
+  isBorrowingOrReturning,
+}) => {
   const { setToast } = useToast();
   const [borrowedItemsNum, setBorrowedItemsNum] = useState(0);
 
@@ -87,6 +93,7 @@ const BorrowOrReturn = ({ item, mode, borrowCancelReturnHandler, userId }) => {
           onClick={() => {
             submitHandler();
           }}
+          disabled={isBorrowingOrReturning}
         >
           {`${capitalizeFirstLetter(mode)}`} Item
         </Button>

@@ -50,6 +50,7 @@ const Event = ({ event, refetch, ...props }) => {
       })
       .catch((err) => {
         console.error(err);
+        setToast({ message: "Failed to delete event...", icon: "cross" });
       });
   };
 

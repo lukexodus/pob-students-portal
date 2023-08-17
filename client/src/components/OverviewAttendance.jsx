@@ -92,7 +92,7 @@ const OverviewAttendance = () => {
         .catch((err) => {
           console.log("(Fetch overview data) An error occured.");
           setToast({
-            message: "Failed to fetch overview data",
+            message: "An error occured...",
             icon: "cross",
           });
           console.error(err);

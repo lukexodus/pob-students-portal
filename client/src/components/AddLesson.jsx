@@ -172,6 +172,7 @@ const AddLesson = ({
       .catch((error) => {
         console.log("Failed to add post");
         console.error(error);
+        setToast({ message: "An error occured", icon: "cross" });
       });
   };
 

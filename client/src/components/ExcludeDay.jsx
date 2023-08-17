@@ -23,6 +23,8 @@ const ExcludeDay = ({ onExclusionAdded, ...props }) => {
   const { setToast } = useToast();
   const { setCustomModal } = useCustomModal();
 
+  const [isProcessing, setIsProcessing] = useState(false);
+
   useEffect(() => {
     if (!midFormState.inputs.dateOrDuration.value) {
       formState.inputs.end.value = "";
@@ -72,6 +74,8 @@ const ExcludeDay = ({ onExclusionAdded, ...props }) => {
     }
 
     console.log("processedFormStateConverted", processedFormStateConverted);
+    setIsProcessing(true);
+    setToast({ message: "Adding exclusion..." });
 
     axios
       .post("/api/v1/attendance/exclusions", processedFormState, {
@@ -91,6 +95,9 @@ const ExcludeDay = ({ onExclusionAdded, ...props }) => {
       .catch((err) => {
         console.error(err);
         setToast({ message: "Unauthorized", icon: "cross" });
+      })
+      .finally(() => {
+        setIsProcessing(false);
       });
   };
 
@@ -188,6 +195,7 @@ const ExcludeDay = ({ onExclusionAdded, ...props }) => {
           onClick={(event) => {
             submitHandler(event);
           }}
+          disabled={isProcessing}
         >
           Exclude Day/s
         </Button>

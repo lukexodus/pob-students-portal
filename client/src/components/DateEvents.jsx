@@ -54,6 +54,7 @@ const DateEvents = ({ dateString, events, refetch, ...props }) => {
       })
       .catch((err) => {
         console.error(err);
+        setToast({ message: "Failed to delete event...", icon: "cross" });
       });
   };
 

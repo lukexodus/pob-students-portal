@@ -287,12 +287,6 @@ function Sidebar({ open, toggleSidebar }) {
                             state={{
                               interSubjectNavigate: interSubjectNavigateCount++,
                             }}
-                            onClick={() => {
-                              console.log(
-                                "interSubjectNavigate passed",
-                                interSubjectNavigateCount++
-                              );
-                            }}
                           >
                             <span className="flex items-center justify-center space-x-4 ">
                               {subject.component}
@@ -325,12 +319,6 @@ function Sidebar({ open, toggleSidebar }) {
                           className="truncate flex space-x-4"
                           state={{
                             interSubjectNavigate: interSubjectNavigateCount++,
-                          }}
-                          onClick={() => {
-                            console.log(
-                              "interSubjectNavigate passed",
-                              interSubjectNavigateCount++
-                            );
                           }}
                         >
                           <span className="flex items-center justify-center space-x-4">

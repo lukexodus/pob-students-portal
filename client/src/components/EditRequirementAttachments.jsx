@@ -62,6 +62,7 @@ const EditRequirementAttachments = ({
       .catch((err) => {
         console.log("(Fetch requirement data) An error occured.");
         console.error(err);
+        setToast({ message: "An error occured", icon: "cross" });
       });
   }, []);
 
@@ -74,14 +75,14 @@ const EditRequirementAttachments = ({
     }
   };
 
-  const removeLink = (link: string) => {
+  const removeLink = (link) => {
     formState.inputs.links.value = formState.inputs.links.value.filter(
-      (linkInList: string) => linkInList !== link
+      (linkInList) => linkInList !== link
     );
     setRender((prev) => !prev);
   };
 
-  const removeFile = (filename: string) => {
+  const removeFile = (filename) => {
     formState.inputs.filesToBeDeleted.value.push(filename);
     setRender((prev) => !prev);
   };
@@ -138,8 +139,7 @@ const EditRequirementAttachments = ({
             icon: "check",
             lifetime: 5000,
           });
-          setRefetch((prev: boolean) => !prev);
-          setIsUploading(false);
+          setRefetch((prev) => !prev);
           setCustomModal(null);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
@@ -148,6 +148,10 @@ const EditRequirementAttachments = ({
       .catch((error) => {
         console.log("Failed to update requirement");
         console.error(error);
+        setToast({ message: "An error occured", icon: "cross" });
+      })
+      .finally(() => {
+        setIsUploading(false);
       });
   };
 
@@ -192,32 +196,30 @@ const EditRequirementAttachments = ({
               {formState.inputs.links.value.length !== 0 && (
                 <div>
                   <ul className="w-min mt-2 flex flex-col space-y-2">
-                    {formState.inputs.links.value.map(
-                      (link: string, i: number) => {
-                        return (
-                          <li
-                            key={i}
-                            className="flex justify-between items-center"
+                    {formState.inputs.links.value.map((link, i) => {
+                      return (
+                        <li
+                          key={i}
+                          className="flex justify-between items-center"
+                        >
+                          <span className="text-sm font-light text-gray-900 pr-2 whitespace-nowrap">
+                            {link}
+                          </span>
+                          <Button
+                            variant="danger"
+                            size="small"
+                            type="button"
+                            onClick={() => {
+                              removeLink(link);
+                            }}
+                            pill={true}
+                            className="text-xs"
                           >
-                            <span className="text-sm font-light text-gray-900 pr-2 whitespace-nowrap">
-                              {link}
-                            </span>
-                            <Button
-                              variant="danger"
-                              size="small"
-                              type="button"
-                              onClick={() => {
-                                removeLink(link);
-                              }}
-                              pill={true}
-                              className="text-xs"
-                            >
-                              x
-                            </Button>
-                          </li>
-                        );
-                      }
-                    )}
+                            x
+                          </Button>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               )}
@@ -248,46 +250,44 @@ const EditRequirementAttachments = ({
               {formState.inputs.files.value.length !== 0 && (
                 <div>
                   <ul className="w-min mt-2 flex flex-col space-y-2">
-                    {formState.inputs.files.value.map(
-                      (filename: string, i: number) => {
-                        return (
-                          <li
-                            key={i}
-                            className="flex justify-between items-center"
+                    {formState.inputs.files.value.map((filename, i) => {
+                      return (
+                        <li
+                          key={i}
+                          className="flex justify-between items-center"
+                        >
+                          <span
+                            className={`text-sm font-light text-gray-900 pr-2 whitespace-nowrap ${
+                              formState.inputs.filesToBeDeleted.value.includes(
+                                filename
+                              )
+                                ? "line-through"
+                                : ""
+                            }`}
                           >
-                            <span
-                              className={`text-sm font-light text-gray-900 pr-2 whitespace-nowrap ${
-                                formState.inputs.filesToBeDeleted.value.includes(
-                                  filename
-                                )
-                                  ? "line-through"
-                                  : ""
-                              }`}
+                            {filename}
+                          </span>
+                          {formState.inputs.filesToBeDeleted.value.includes(
+                            filename
+                          ) ? (
+                            <></>
+                          ) : (
+                            <Button
+                              variant="danger"
+                              size="small"
+                              type="button"
+                              onClick={() => {
+                                removeFile(filename);
+                              }}
+                              pill={true}
+                              className="text-xs"
                             >
-                              {filename}
-                            </span>
-                            {formState.inputs.filesToBeDeleted.value.includes(
-                              filename
-                            ) ? (
-                              <></>
-                            ) : (
-                              <Button
-                                variant="danger"
-                                size="small"
-                                type="button"
-                                onClick={() => {
-                                  removeFile(filename);
-                                }}
-                                pill={true}
-                                className="text-xs"
-                              >
-                                x
-                              </Button>
-                            )}
-                          </li>
-                        );
-                      }
-                    )}
+                              x
+                            </Button>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               )}

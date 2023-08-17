@@ -91,6 +91,7 @@ const PasswordReset = () => {
       .catch((err) => {
         console.error(err);
         console.log("Failed to request account password reset");
+        setToast({ message: "An error occured", icon: "cross" });
       });
   };
 

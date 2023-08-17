@@ -23,6 +23,8 @@ const AddRequirement = ({
   const { setToast } = useToast();
   const { setCustomModal } = useCustomModal();
 
+  const [isProcessing, setIsProcessing] = useState(false);
+
   const section = params?.section;
   const subject = params?.subject;
 
@@ -54,6 +56,9 @@ const AddRequirement = ({
     const finalFormState = JSON.stringify(processedFormState);
     console.log("finalFormState", finalFormState);
 
+    setIsProcessing(true);
+    setToast({ message: "Adding requirement..." });
+
     axios
       .post("/api/v1/requirements", finalFormState, {
         headers: {
@@ -72,6 +77,10 @@ const AddRequirement = ({
       })
       .catch((err) => {
         console.error(err);
+        setToast({ message: "Failed to add requirement...", icon: "cross" });
+      })
+      .finally(() => {
+        setIsProcessing(false);
       });
   };
 
@@ -126,6 +135,7 @@ const AddRequirement = ({
           onClick={(event) => {
             submitHandler(event);
           }}
+          disabled={isProcessing}
         >
           Add Requirement
         </Button>

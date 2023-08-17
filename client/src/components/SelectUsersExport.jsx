@@ -7,8 +7,7 @@ import axios from "axios";
 import { useCustomModal } from "./contexts/CustomModalContext";
 import ExcelJS from "exceljs";
 import { capitalizeFirstLetter } from "../utils/utils";
-
-let usersToBeExported = [];
+import useSelectAll from "./hooks/useSelectAll";
 
 const options = {
   month: "short",
@@ -20,25 +19,39 @@ const options = {
 const SelectUsersExport = ({ type, section, users, ...props }) => {
   const [userDocs, setUserDocs] = useState([]);
   const [isUsersListReady, setIsUsersListReady] = useState(false);
-  const [usersToBeExportedLength, setUsersToBeExportedLength] = useState(0);
-  const [render, setRender] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
   const { setToast } = useToast();
   const { setCustomModal } = useCustomModal();
 
-  const selectHandler = (event, id) => {
-    if (event.target.checked) {
-      usersToBeExported.push(id);
-    } else {
-      usersToBeExported.splice(usersToBeExported.indexOf(id), 1);
+  const [
+    inputState,
+    setInputState,
+    selectAllValue,
+    selectHandler,
+    selectAllHandler,
+  ] = useSelectAll();
+
+  useEffect(() => {
+    setUserDocs(users);
+    const inputStateObj = {};
+    for (const obj of users) {
+      inputStateObj[obj._id] = false;
     }
-    setUsersToBeExportedLength(usersToBeExported.length);
-    setRender(!render);
-  };
+    setInputState(inputStateObj);
+    setIsUsersListReady(true);
+  }, []);
 
   const generateFile = () => {
+    const usersToBeExported = [];
+    for (const id in inputState) {
+      if (inputState[id]) {
+        usersToBeExported.push(id);
+      }
+    }
+
     setIsProcessing(true);
+    setToast({ message: "Processing..." });
 
     axios
       .get("/api/v1/attendance/records", {
@@ -48,7 +61,11 @@ const SelectUsersExport = ({ type, section, users, ...props }) => {
       })
       .then((res) => {
         if (res.data.success) {
-          setToast({ message: res.data.msg, icon: "check", lifetime: 7000 });
+          setToast({
+            message: "Users attendance data fetched",
+            icon: "check",
+            lifetime: 7000,
+          });
 
           const attendanceRecords = res.data.attendanceRecords;
           const userDocs = users.filter((obj) =>
@@ -138,21 +155,14 @@ const SelectUsersExport = ({ type, section, users, ...props }) => {
         console.log("Failed to fetch attendance records");
         setToast({
           icon: "cross",
-          message: "Failed to fetch attendance records",
+          message: "Failed to fetch attendance records...",
         });
         console.error(err);
       })
       .finally(() => {
-        setUsersToBeExportedLength(0);
-        usersToBeExported = [];
         setIsProcessing(false);
       });
   };
-
-  useEffect(() => {
-    setUserDocs(users);
-    setIsUsersListReady(true);
-  }, []);
 
   return (
     <div className="text-gray-900">
@@ -162,7 +172,15 @@ const SelectUsersExport = ({ type, section, users, ...props }) => {
             Select Which User Data to Export
           </h3>
           <Table
-            headersList={["User", "Select"]}
+            headersList={[
+              "User",
+              <input
+                type="checkbox"
+                className="w-4 h-4"
+                onChange={(event) => selectAllHandler(event)}
+                checked={selectAllValue}
+              />,
+            ]}
             itemsList={userDocs.map((userDoc) => {
               return [
                 <span>
@@ -171,7 +189,8 @@ const SelectUsersExport = ({ type, section, users, ...props }) => {
                 <input
                   type="checkbox"
                   className="w-4 h-4"
-                  onClick={(event) => selectHandler(event, userDoc._id)}
+                  onClick={() => selectHandler(userDoc._id)}
+                  checked={inputState[userDoc._id]}
                 />,
               ];
             })}
@@ -186,7 +205,7 @@ const SelectUsersExport = ({ type, section, users, ...props }) => {
               onClick={() => {
                 generateFile();
               }}
-              disabled={usersToBeExportedLength === 0}
+              disabled={!Object.values(inputState).find((_) => _ === true)}
               className="w-min"
               size="semiSmall"
             >

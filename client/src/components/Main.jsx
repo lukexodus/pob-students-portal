@@ -55,6 +55,7 @@ const Main = () => {
         .catch((err) => {
           console.log("(Fetch announcements) An error occured.");
           console.error(err);
+          setToast({ message: "An error occured", icon: "cross" });
         });
     }
   }, [refetch, data]);

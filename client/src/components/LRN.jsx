@@ -46,6 +46,7 @@ const LRN = (props) => {
       })
       .catch((error) => {
         console.error(error);
+        setToast({ message: "An error occured", icon: "cross" });
       });
   }, [postSucess]);
 
@@ -85,6 +86,7 @@ const LRN = (props) => {
           .catch((error) => {
             console.log("(LRN) An error occured.");
             console.error(error);
+            setToast({ message: "An error occured", icon: "cross" });
           });
       } else if (mode === "remove") {
         axios
@@ -100,6 +102,7 @@ const LRN = (props) => {
           .catch((error) => {
             console.log("(LRN) An error occured.");
             console.error(error);
+            setToast({ message: "An error occured", icon: "cross" });
           });
       }
     }

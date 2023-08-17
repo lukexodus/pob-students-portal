@@ -52,6 +52,7 @@ const Events = ({ bgBehindColor, showHeader, ...props }) => {
       .catch((err) => {
         console.log("Failed to fetch events");
         console.error(err);
+        setToast({ message: "An error occured", icon: "cross" });
       });
   };
 

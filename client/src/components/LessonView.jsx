@@ -58,6 +58,7 @@ const LessonView = ({
       .catch((err) => {
         console.log("(Fetch lesson data) An error occured.");
         console.error(err);
+        setToast({ message: "An error occured", icon: "cross" });
       });
   }, []);
 
@@ -77,7 +78,7 @@ const LessonView = ({
       })
       .catch((err) => {
         console.error(err);
-        setToast({ message: "An errror occured", icon: "cross" });
+        setToast({ message: "Failed to delete lesson...", icon: "cross" });
         console.log("Failed to delete lesson");
       });
   };

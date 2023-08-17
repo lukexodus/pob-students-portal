@@ -83,8 +83,8 @@ const AddItem = ({ ...props }) => {
   });
 
   const [availableNum, setAvailableNum] = useState(1);
-
   const [totalNumDynamicValue, setTotalNumDynamicValue] = useState(null);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const [formStateMid, inputHandlerMid, setFormDataMid] = useForm({
     personInChargeId: { value: "" },
@@ -237,6 +237,9 @@ const AddItem = ({ ...props }) => {
 
     console.log("processedFormState", processedFormState);
 
+    setIsProcessing(true);
+    setToast({ message: "Adding activity..." });
+
     axios
       .post("/api/v1/inventory", JSON.stringify(processedFormState), {
         headers: {
@@ -257,6 +260,10 @@ const AddItem = ({ ...props }) => {
       .catch((err) => {
         console.log("Failed to add item");
         console.error(err);
+        setToast({ message: "Failed to add item...", icon: "cross" });
+      })
+      .finally(() => {
+        setIsProcessing(false);
       });
   };
 
@@ -476,7 +483,7 @@ const AddItem = ({ ...props }) => {
                 type="number"
                 label={
                   <span className="flex items-center space-x-1">
-                    <span className="">Total Number</span>
+                    <span className="">Total Number (Available)</span>
                     <Tooltip message="Total number of items that can be used" />
                   </span>
                 }
@@ -611,6 +618,7 @@ const AddItem = ({ ...props }) => {
               onClick={() => {
                 submitHandler();
               }}
+              disabled={isProcessing}
             >
               Add Item
             </Button>

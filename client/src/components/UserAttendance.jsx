@@ -58,7 +58,7 @@ const UserAttendance = () => {
         }
       })
       .catch((err) => {
-        setToast({ icon: "cross", message: "An error occured" });
+        setToast({ icon: "cross", message: "Failed to fetch user data..." });
         console.error(err);
         console.log("Failed to fetch user data");
       });
@@ -89,7 +89,7 @@ const UserAttendance = () => {
         console.log("Failed to fetch attendance records");
         setToast({
           icon: "cross",
-          message: "Failed to fetch attendance records",
+          message: "Failed to fetch attendance records...",
         });
         console.error(err);
       });

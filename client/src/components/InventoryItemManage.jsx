@@ -10,6 +10,8 @@ import useClickOutside from "./hooks/useClickOutside";
 import axios from "axios";
 import Button from "./Button";
 import BorrowOrReturn from "./BorrowOrReturn";
+import ItemStatus from "./ItemStatus";
+import EditItem from "./EditItem";
 
 import { HiBadgeCheck } from "react-icons/hi";
 
@@ -26,6 +28,7 @@ const InventoryItemManage = ({ item, ...props }) => {
   const { setToast } = useToast();
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isBorrowingOrReturning, setIsBorrowingOrReturning] = useState(false);
 
   const userIsPersonInCharge = item.personInCharge.some(
     (personObj) => personObj._id === data.user._id
@@ -35,14 +38,7 @@ const InventoryItemManage = ({ item, ...props }) => {
     {
       onClick: () => {
         if (userIsPersonInCharge) {
-          setPopupModal({
-            message: "Are you sure you want to delete this item?",
-            variant: "danger",
-            primary: "Delete",
-            handler: () => {
-              deleteItemHandler(item);
-            },
-          });
+          setCustomModal(<EditItem item={item} />);
         } else {
           setToast({
             message: "You cannot edit this item",
@@ -97,6 +93,7 @@ const InventoryItemManage = ({ item, ...props }) => {
       .catch((err) => {
         console.error(err);
         console.log("Failed to delete inventory item");
+        setToast({ message: "Failed to delete item...", icon: "cross" });
       });
   };
 
@@ -126,7 +123,10 @@ const InventoryItemManage = ({ item, ...props }) => {
       requestData = { ...requestData, borrowingUserId: data.user._id };
     }
 
-    console.log("requestData", requestData);
+    setIsBorrowingOrReturning(true);
+    setToast({
+      message: `${mode === "borrow" ? "Borrowing" : "Returning"} item...`,
+    });
 
     axios
       .patch("/api/v1/inventory", requestData, {
@@ -150,12 +150,15 @@ const InventoryItemManage = ({ item, ...props }) => {
         }
       })
       .catch((err) => {
-        console.log(
-          `Error ${mode === "cancel" ? "canceling" : ""}${
-            mode === "return" ? "returning" : ""
-          }${mode === "borrow" ? "borrowing" : ""} item`
-        );
+        const message = `Error ${mode === "cancel" ? "canceling" : ""}${
+          mode === "return" ? "returning" : ""
+        }${mode === "borrow" ? "borrowing" : ""} item`;
+        console.log(message);
         console.error(err);
+        setToast({ message: message, icon: "cross" });
+      })
+      .finally(() => {
+        setIsBorrowingOrReturning(false);
       });
   };
 
@@ -193,6 +196,7 @@ const InventoryItemManage = ({ item, ...props }) => {
       .catch((err) => {
         console.log("Error borrowing item");
         console.error(err);
+        setToast({ message: "Failed to borrow item...", icon: "cross" });
       });
   };
 
@@ -230,6 +234,7 @@ const InventoryItemManage = ({ item, ...props }) => {
       .catch((err) => {
         console.log("Error rejecting item");
         console.error(err);
+        setToast({ message: "An error occured", icon: "cross" });
       });
   };
 
@@ -308,6 +313,7 @@ const InventoryItemManage = ({ item, ...props }) => {
                       mode="return"
                       borrowCancelReturnHandler={borrowCancelReturnHandler}
                       userId={data.user._id}
+                      isBorrowingOrReturning={isBorrowingOrReturning}
                     />
                   );
                 }}
@@ -354,6 +360,7 @@ const InventoryItemManage = ({ item, ...props }) => {
                       mode="borrow"
                       borrowCancelReturnHandler={borrowCancelReturnHandler}
                       userId={data.user._id}
+                      isBorrowingOrReturning={isBorrowingOrReturning}
                     />
                   );
                 }}
@@ -369,12 +376,7 @@ const InventoryItemManage = ({ item, ...props }) => {
               type="button"
               onClick={() => {
                 setCustomModal(
-                  <BorrowOrReturn
-                    item={item}
-                    mode="borrow"
-                    borrowCancelReturnHandler={borrowCancelReturnHandler}
-                    userId={data.user._id}
-                  />
+                  <ItemStatus item={item} userId={data.user._id} />
                 );
               }}
               pill={true}
@@ -387,14 +389,7 @@ const InventoryItemManage = ({ item, ...props }) => {
               size="small"
               type="button"
               onClick={() => {
-                setCustomModal(
-                  <BorrowOrReturn
-                    item={item}
-                    mode="borrow"
-                    borrowCancelReturnHandler={borrowCancelReturnHandler}
-                    userId={data.user._id}
-                  />
-                );
+                setCustomModal(<>History</>);
               }}
               pill={true}
               className="text-xs mr-2 mt-2 z-10 w-min"
@@ -451,8 +446,10 @@ const InventoryItemManage = ({ item, ...props }) => {
                   className="mr-2 flex space-x-2 justify-between items-center pt-2"
                 >
                   <span>
-                    {borrowerDoc.firstName} {borrowerDoc.lastName} (
-                    {borrowerDoc.itemsToBorrowNum} items)
+                    {borrowerDoc.firstName} {borrowerDoc.lastName}{" "}
+                    {`(${borrowerDoc.itemsToBorrowNum} item${
+                      borrowerDoc.itemsToBorrowNum > 1 ? "s" : ""
+                    })`}
                   </span>
                   {borrowerDoc.approved ? (
                     <span className="flex space-x-1 items-center">

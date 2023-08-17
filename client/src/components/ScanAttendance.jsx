@@ -58,6 +58,7 @@ const ScanAttendance = () => {
           message: "Failed to fetch attendance records",
           icon: "cross",
         });
+        setToast({ message: "An error occured", icon: "cross" });
       });
   }, []);
 

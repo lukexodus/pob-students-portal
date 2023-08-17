@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import Table from "./Table";
 import { useToast } from "./contexts/ToastContext";
 import { useData } from "./contexts/DataContext";
+import { usePopupModal } from "./contexts/PopupModalContext";
 import Spinner from "./Spinner";
 import axios from "axios";
 import { IoMdArrowRoundBack } from "react-icons/io";
@@ -23,6 +24,8 @@ const RequirementStatusReport = ({
     useState(false);
   const [shouldRender, setShouldRender] = useState(false);
   const [usersToBeUpdatedIdsLength, setUsersToBeUpdatedIdsLength] = useState(0);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const { setPopupModal } = usePopupModal();
 
   const options = {
     month: "short",
@@ -75,11 +78,14 @@ const RequirementStatusReport = ({
       .catch((err) => {
         console.log("(Fetch requirement status report) An error occured.");
         console.error(err);
+        setToast({ message: "An error occured", icon: "cross" });
       });
   }, []);
 
-  const setAsPassedHandler = (userIds) => {
+  const setAsPassedHandler = () => {
     setIsRequirementStatusReportReady(false);
+    setIsProcessing(true);
+    setToast({ message: "Updating..." });
 
     axios
       .patch(
@@ -108,11 +114,13 @@ const RequirementStatusReport = ({
       })
       .catch((err) => {
         console.error(err);
+        setToast({ message: "An error occured", icon: "cross" });
       })
       .finally(() => {
         setUsersToBeUpdatedIdsLength(0);
         usersToBeUpdatedIds = [];
         setIsRequirementStatusReportReady(true);
+        setIsProcessing(false);
       });
   };
 
@@ -137,6 +145,7 @@ const RequirementStatusReport = ({
       .catch((err) => {
         console.log("(Delete requirement) An error occured");
         console.error(err);
+        setToast({ message: "Failed to delete requirement...", icon: "cross" });
       });
   };
 
@@ -274,7 +283,15 @@ const RequirementStatusReport = ({
                 size="small"
                 type="button"
                 onClick={() => {
-                  deleteRequirementHandler(requirement._id);
+                  setPopupModal({
+                    message:
+                      "Are you sure you want to delete this requirement?",
+                    variant: "danger",
+                    primary: "Delete",
+                    handler: () => {
+                      deleteRequirementHandler(requirement._id);
+                    },
+                  });
                 }}
                 shouldRender={shouldRender}
               >
@@ -286,9 +303,23 @@ const RequirementStatusReport = ({
                 size="small"
                 type="button"
                 onClick={() => {
-                  setAsPassedHandler(usersToBeUpdatedIds);
+                  const names = usersToBeUpdatedIds.map((id) => {
+                    const studentObj = requirementDoc.statusReport.find(
+                      (studentObj) => studentObj._id === id
+                    );
+                    return `${studentObj.firstName} ${studentObj.lastName}`;
+                  });
+                  setPopupModal({
+                    message: `Confirm that ${names.join(", ")} ${
+                      names.length > 1 ? "have" : "has"
+                    } passed the requirement?`,
+                    primary: "Confirm",
+                    handler: () => {
+                      setAsPassedHandler();
+                    },
+                  });
                 }}
-                disabled={usersToBeUpdatedIdsLength === 0}
+                disabled={usersToBeUpdatedIdsLength === 0 || isProcessing}
                 shouldRender={shouldRender}
               >
                 Set as passed

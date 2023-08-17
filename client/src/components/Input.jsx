@@ -114,8 +114,6 @@ const Input = (
   }
 
   const [inputValue, setInputValue] = useState(defaultVal);
-  const [isInputStateValueChange, setIsInputStateValueChanged] =
-    useState(false);
   const [isDynamicValueChange, setIsDynamicValueChanged] = useState(false);
 
   const [dynamicValueState, setDynamicValueState] = useState(dynamicValue);
@@ -137,7 +135,6 @@ const Input = (
 
   useEffect(() => {
     setInputValue(inputState.value);
-    setIsInputStateValueChanged((prev) => !prev);
   }, [inputState]);
 
   // Update the state of the form outside

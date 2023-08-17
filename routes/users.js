@@ -1848,6 +1848,20 @@ router.delete(
         userId: userId,
       });
 
+      if (
+        (req.user.isCustodian && req.user.isCustodian === true) ||
+        req.user.role === "superadmin"
+      ) {
+        const inventoryCollection = db.collection("inventory");
+        const removePersonInChargeResult = await inventoryCollection.updateMany(
+          { "personInCharge._id": userId },
+          { $pull: { personInCharge: { _id: userId } } }
+        );
+        if (!removePersonInChargeResult.modifiedCount) {
+          console.error("Cannot remove user from personInCharge of items");
+        }
+      }
+
       const deleteResult = await usersCollection.deleteOne({
         _id: userId,
       });
