@@ -14,6 +14,8 @@ const EditAttendanceRecord = ({ record, _id, ...props }) => {
   const { setCustomModal } = useCustomModal();
   const { data } = useData();
 
+  const [isProcessing, setIsProcessing] = useState(false);
+
   const date = new Date(record.start);
   const options = { month: "short", day: "numeric", year: "numeric" };
   // hour: 'numeric', minute: 'numeric'
@@ -67,8 +69,8 @@ const EditAttendanceRecord = ({ record, _id, ...props }) => {
       });
     }
 
-
-    setToast(null);
+    setIsProcessing(true);
+    setToast({ message: "Updating..." });
 
     axios
       .patch("/api/v1/attendance/record", processedFormState, {
@@ -79,6 +81,7 @@ const EditAttendanceRecord = ({ record, _id, ...props }) => {
       .then((res) => {
         if (res.data.success) {
           setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
+          location.reload(true);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }
@@ -86,7 +89,11 @@ const EditAttendanceRecord = ({ record, _id, ...props }) => {
       .catch((error) => {
         console.log("Failed to update record");
         console.error(error);
-        setToast({ message: "Failed to update record", icon: "cross" });
+        setToast({ message: "An error occured", icon: "cross" });
+      })
+      .finally(() => {
+        setCustomModal(null);
+        setIsProcessing(false);
       });
   };
 
@@ -160,6 +167,7 @@ const EditAttendanceRecord = ({ record, _id, ...props }) => {
               onClick={() => {
                 submitHandler();
               }}
+              disabled={isProcessing}
             >
               Update Record
             </Button>

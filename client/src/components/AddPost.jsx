@@ -78,6 +78,7 @@ const AddPost = ({
   const { data } = useData();
   const { setToast } = useToast();
   const [isReadyToSubmit, setIsReadyToSubmit] = useState(true);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
     if (data) {
@@ -201,7 +202,8 @@ const AddPost = ({
     }
 
     console.log("processedFormState", processedFormState);
-    // return;
+    setIsProcessing(true);
+    setToast({ message: "Posting..." });
 
     axios
       .post("/api/v1/posts", formData, {
@@ -222,6 +224,10 @@ const AddPost = ({
       .catch((error) => {
         console.log("Failed to add post");
         console.error(error);
+        setToast({ message: "Failed to add post...", icon: "cross" });
+      })
+      .finally(() => {
+        setIsProcessing(false);
       });
   };
 
@@ -325,7 +331,7 @@ const AddPost = ({
                 event.preventDefault();
                 postHandler();
               }}
-              disabled={!isReadyToSubmit}
+              disabled={!isReadyToSubmit || isProcessing}
             >
               <MdPostAdd size={18} /> Post
             </Button>

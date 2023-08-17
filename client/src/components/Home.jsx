@@ -147,6 +147,7 @@ const Home = ({ ...props }) => {
         .catch((err) => {
           console.log("Error fetching posts");
           console.error(err);
+          setToast({ message: "An error occured", icon: "cross" });
         });
     }
     return () => {

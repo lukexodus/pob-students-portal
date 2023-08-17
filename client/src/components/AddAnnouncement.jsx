@@ -40,6 +40,7 @@ const AddAnnouncement = ({ mode, params, setRefetch }) => {
 
   const [pin, setPin] = useState(false);
   const [indefinite, setIndefinite] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const { data } = useData();
 
   const section = params?.section;
@@ -128,6 +129,9 @@ const AddAnnouncement = ({ mode, params, setRefetch }) => {
       return;
     }
 
+    setIsProcessing(true);
+    setToast({ message: "Adding announcement..." });
+
     axios
       .post("/api/v1/announcements", allFormState, {
         headers: {
@@ -145,7 +149,11 @@ const AddAnnouncement = ({ mode, params, setRefetch }) => {
       })
       .catch((err) => {
         console.log("(Add Announcement) An error occured.");
+        setToast({ message: "Failed to add announcement...", icon: "cross" });
         console.error(err);
+      })
+      .finally(() => {
+        setIsProcessing(false);
       });
   };
 
@@ -303,6 +311,7 @@ const AddAnnouncement = ({ mode, params, setRefetch }) => {
           onClick={() => {
             submitHandler();
           }}
+          disabled={isProcessing}
         >
           Add Announcement
         </Button>

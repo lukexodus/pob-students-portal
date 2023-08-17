@@ -43,6 +43,7 @@ const Requests = () => {
       })
       .catch((error) => {
         console.error(error);
+        setToast({ message: "An error occured", icon: "cross" });
       });
   }, []);
 
@@ -93,6 +94,7 @@ const Requests = () => {
           })
           .catch((error) => {
             console.error(error);
+            setToast({ message: "An error occured", icon: "cross" });
           });
       },
     });
@@ -123,6 +125,7 @@ const Requests = () => {
           })
           .catch((error) => {
             console.error(error);
+            setToast({ message: "An error occured", icon: "cross" });
           });
       },
     });

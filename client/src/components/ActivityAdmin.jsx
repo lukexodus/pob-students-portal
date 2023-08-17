@@ -18,7 +18,6 @@ const ActivityAdmin = ({
   activities,
   ...props
 }) => {
-  const { data } = useData();
   const { setPopupModal } = usePopupModal();
   const { setToast } = useToast();
 
@@ -63,6 +62,7 @@ const ActivityAdmin = ({
       })
       .catch((err) => {
         console.error(err);
+        setToast({ message: "Failed to delete activity...", icon: "cross" });
       });
   };
 

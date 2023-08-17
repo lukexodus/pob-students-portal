@@ -3,7 +3,6 @@ import { BsPinAngleFill } from "react-icons/bs";
 import { VscGlobe } from "react-icons/vsc";
 import { MdDeleteForever } from "react-icons/md";
 import SectionIcon from "./SectionIcon";
-import { subjectIcons } from "../config/icons";
 import { useData } from "./contexts/DataContext";
 import { usePopupModal } from "./contexts/PopupModalContext";
 import axios from "axios";
@@ -120,6 +119,10 @@ const Announcement = ({
       })
       .catch((err) => {
         console.error(err);
+        setToast({
+          message: "Failed to delete announcement...",
+          icon: "cross",
+        });
       });
   };
 

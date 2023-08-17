@@ -43,6 +43,10 @@ const AnnouncementsGlobal = ({ bgBehindColor, ...props }) => {
         .catch((err) => {
           console.log("(Fetch announcements) An error occured.");
           console.error(err);
+          setToast({
+            message: "Failed to fetch announcements...",
+            icon: "cross",
+          });
         });
     }
 

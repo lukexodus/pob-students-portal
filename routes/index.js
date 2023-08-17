@@ -65,6 +65,7 @@ try {
       res.json(response);
     } catch (err) {
       console.error(err);
+      console.log("Error getting data (/data)");
       res.json({ success: false, msg: "An error occured" });
     }
   });
@@ -158,7 +159,6 @@ try {
   router.get("/announcements", async (req, res, next) => {
     try {
       const mode = req.query.mode;
-      const userId = req.query?._id;
 
       console.log("(announcements) fetch");
 
@@ -809,9 +809,11 @@ try {
         const statusReportList = requirementDoc.statusReport;
         const files = [];
         for (let statusReport of statusReportList) {
-          for (const filename of statusReport.files) {
-            if (!files.includes(filename)) {
-              files.push(filename);
+          if (statusReport.files && Array.isArray(statusReport.files)) {
+            for (const filename of statusReport.files) {
+              if (!files.includes(filename)) {
+                files.push(filename);
+              }
             }
           }
         }
@@ -2789,11 +2791,12 @@ try {
     syncHandler,
     async (req, res, next) => {
       const user = req.user;
-      const ext = user.ext;
 
       try {
         fs.unlink(
-          path.resolve(`./client/public/user/${String(user._id)}.${user.ext}`),
+          path.resolve(
+            `./client/public/user/${String(user._id)}.${req.user.ext}`
+          ),
           (err) => {
             if (err) {
               console.error(err);
@@ -2807,7 +2810,7 @@ try {
 
         const updateResult = await usersCollection.updateOne(
           {
-            _id: user._id,
+            _id: req.user._id,
           },
           { $set: { hasProfilePic: false }, $unset: { ext: 1 } }
         );
@@ -2821,15 +2824,12 @@ try {
         if (req.user.role === "student") {
           sectionsCollection = db.collection(`${req.user.schoolYear}.sections`);
           const updateSectionResult = await sectionsCollection.updateOne(
-            { "subjects.subjectTeacher._id": req.user._id },
+            { section: req.user.section, "students._id": req.user._id },
             {
               $set: {
-                "subjects.$[elem].subjectTeacher.hasProfilePic": false,
+                "students.$.hasProfilePic": false,
               },
-              $unset: { "subjects.$[elem].subjectTeacher.ext": 1 },
-            },
-            {
-              arrayFilters: [{ "elem.subjectTeacher._id": req.user._id }],
+              $unset: { "students.$.ext": 1 },
             }
           );
           if (!updateSectionResult.modifiedCount) {

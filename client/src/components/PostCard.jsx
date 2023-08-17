@@ -116,7 +116,7 @@ const PostCard = ({
       })
       .catch((err) => {
         console.error(err);
-        setToast({ message: "An errror occured", icon: "cross" });
+        setToast({ message: "Failed to delete post...", icon: "cross" });
         console.log("Failed to delete post");
       });
   };

@@ -156,6 +156,7 @@ const Auth = (props) => {
       })
       .catch((err) => {
         console.error(err);
+        setToast({ message: "An error occured", icon: "cross" });
       });
   }, []);
 
@@ -358,6 +359,7 @@ const Auth = (props) => {
       .catch((error) => {
         console.log("(Auth) An error occured.");
         console.error(error);
+        setToast({ message: "An error occured", icon: "cross" });
       });
   };
 
@@ -394,6 +396,10 @@ const Auth = (props) => {
       .catch((err) => {
         console.error(err);
         console.log("Failed to request account password reset");
+        setToast({
+          message: "Failed to request account password reset...",
+          icon: "cross",
+        });
       });
   };
 

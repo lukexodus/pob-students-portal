@@ -50,6 +50,7 @@ const Exclusion = ({ exclusion, refetch, ...props }) => {
       })
       .catch((err) => {
         console.error(err);
+        setToast({ message: "Failed to delete exclusion...", icon: "cross" });
       });
   };
 

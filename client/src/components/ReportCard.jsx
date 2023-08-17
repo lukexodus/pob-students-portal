@@ -41,6 +41,7 @@ const ReportCard = () => {
   const [adviser, setAdviser] = useState(null);
 
   const [isLocalDataReady, setIsLocalDataReady] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const cellInputStyle =
     "transition ease-in-out duration-300 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block max-w-[4.5rem] p-[0.625rem]";
@@ -70,6 +71,7 @@ const ReportCard = () => {
       })
       .catch((err) => {
         console.log("(Fetch subjects) An error occured.");
+        setToast({ message: "An error occured", icon: "cross" });
         console.error(err);
       });
   }, []);
@@ -153,6 +155,7 @@ const ReportCard = () => {
         .catch((err) => {
           console.log("(Fetch student grades) An error occured.");
           console.error(err);
+          setToast({ message: "An error occured", icon: "cross" });
         });
     }
   }, [isSubjectsReady]);
@@ -309,6 +312,9 @@ const ReportCard = () => {
       }
     }
 
+    setIsProcessing(true);
+    setToast({ message: "Updating..." });
+
     axios
       .post(
         "/api/v1/report-card",
@@ -330,6 +336,9 @@ const ReportCard = () => {
         console.log("(Submit report card) An error occured.");
         console.error(err);
         setToast({ message: "An error occured", icon: "cross" });
+      })
+      .finally(() => {
+        setIsProcessing(false);
       });
   };
 
@@ -620,6 +629,7 @@ const ReportCard = () => {
                     })
                   }
                   className="h-min"
+                  disabled={isProcessing}
                 >
                   Update Report Card
                 </Button>

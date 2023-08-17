@@ -80,19 +80,12 @@ const SubjectClass = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    console.log(
-      "EFFECT | location.pathname",
-      location.pathname,
-      "location?.state?.interSubjectNavigate",
-      location?.state?.interSubjectNavigate
-    );
     if (location?.state?.interSubjectNavigate) {
       setInterSubjectNavigate(location.state.interSubjectNavigate);
     }
   }, [location.pathname]);
 
   useEffect(() => {
-    console.log("interSubjectNavigate", interSubjectNavigate);
     navigationMode = "interSubjectClass";
   }, [interSubjectNavigate]);
 
@@ -124,6 +117,7 @@ const SubjectClass = () => {
         .catch((err) => {
           console.log("(Fetch announcements) An error occured.");
           console.error(err);
+          setToast({ message: "An error occured", icon: "cross" });
         });
     }
   }, [announcementsRefetch, data, navigateSubject, interSubjectNavigate]);
@@ -151,6 +145,7 @@ const SubjectClass = () => {
         .catch((err) => {
           console.log("(Fetch lesson titles) An error occured.");
           console.error(err);
+          setToast({ message: "An error occured", icon: "cross" });
         });
     }
   }, [lessonTitlesRefetch, data, navigateSubject, interSubjectNavigate]);
@@ -170,7 +165,6 @@ const SubjectClass = () => {
         data.user.nonTeaching === false
       ) {
         if (subject && section) {
-          console.log("subject", subject, "section", section);
           document.title = `${
             data.map.sections.find((obj) => obj.value === section).name
           } | ${data.map.subjects.find((obj) => obj.value === subject).name}`;
@@ -206,12 +200,6 @@ const SubjectClass = () => {
 
   useEffect(() => {
     if (data && requirementsTab) {
-      console.log(
-        "fetch requirements effect | unifinishedIncompleteReqs",
-        unifinishedIncompleteReqs,
-        "| finishedCompletedReqs",
-        finishedCompletedReqs
-      );
       if (navigationMode === "tab") {
         if (
           (requirementsTab === "incomplete" ||
@@ -265,6 +253,7 @@ const SubjectClass = () => {
         .catch((err) => {
           console.log("(Fetch requirements) An error occured.");
           console.error(err);
+          setToast({ message: "An error occured", icon: "cross" });
         });
     }
   }, [
@@ -289,12 +278,6 @@ const SubjectClass = () => {
 
   useEffect(() => {
     if (getActivitiesEffectRan.current === true || NODE_ENV !== "development") {
-      console.log(
-        "fetch activities effect | upcomingActivities",
-        upcomingActivities,
-        "| pastActivities",
-        pastActivities
-      );
       if (data) {
         if (navigationMode === "tab") {
           if (
@@ -343,6 +326,7 @@ const SubjectClass = () => {
           .catch((err) => {
             console.log("(Fetch activities) An error occured.");
             console.error(err);
+            setToast({ message: "An error occured", icon: "cross" });
           });
       }
     }
@@ -376,7 +360,6 @@ const SubjectClass = () => {
             if (res.data.success) {
               setStudents(res.data.students);
               setIsStudentsReady(true);
-              console.log("students", students);
             } else {
               setToast({
                 message: "Failed to fetch students",
@@ -387,6 +370,7 @@ const SubjectClass = () => {
           .catch((err) => {
             console.log("(Fetch students) An error occured.");
             console.error(err);
+            setToast({ message: "An error occured", icon: "cross" });
           });
       }
     }

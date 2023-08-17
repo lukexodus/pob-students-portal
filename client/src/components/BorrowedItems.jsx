@@ -30,6 +30,10 @@ const BorrowedItems = ({ ...props }) => {
       .catch((err) => {
         console.log("Failed to fetch inventory items");
         console.error(err);
+        setToast({
+          message: "Failed to fetch inventory items...",
+          icon: "cross",
+        });
       });
   }, [refetch]);
 

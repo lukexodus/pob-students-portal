@@ -91,6 +91,7 @@ const InventoryItemPage = ({ ...props }) => {
       .catch((err) => {
         console.error(err);
         console.log("Failed to delete inventory item");
+        setToast({ message: "Failed to delete item...", icon: "cross" });
       });
   };
 
@@ -138,12 +139,12 @@ const InventoryItemPage = ({ ...props }) => {
         }
       })
       .catch((err) => {
-        console.log(
-          `Error ${mode === "cancel" ? "canceling" : ""}${
-            mode === "return" ? "returning" : ""
-          }${mode === "borrow" ? "borrowing" : ""} item`
-        );
+        const message = `Error ${mode === "cancel" ? "canceling" : ""}${
+          mode === "return" ? "returning" : ""
+        }${mode === "borrow" ? "borrowing" : ""} item`;
+        console.log(message);
         console.error(err);
+        setToast({ message, icon: "cross" });
       });
   };
 

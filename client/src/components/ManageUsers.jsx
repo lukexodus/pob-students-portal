@@ -102,6 +102,7 @@ const ManageUsers = () => {
       })
       .catch((err) => {
         console.error(err);
+        setToast({ message: "An error occured", icon: "cross" });
       });
   }, [category]);
 
@@ -226,6 +227,7 @@ const ManageUsers = () => {
           })
           .catch((err) => {
             console.error(err);
+            setToast({ message: "An error occured", icon: "cross" });
           })
           .finally(() => {
             setUsersToBeDeletedLength(0);

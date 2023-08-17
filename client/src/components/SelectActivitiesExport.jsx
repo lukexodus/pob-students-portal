@@ -6,8 +6,7 @@ import Loading from "./Loading";
 import axios from "axios";
 import { useCustomModal } from "./contexts/CustomModalContext";
 import ExcelJS from "exceljs";
-
-let activitiesToBeExported = [];
+import useSelectAll from "./hooks/useSelectAll";
 
 const options = {
   month: "short",
@@ -19,26 +18,63 @@ const options = {
 const SelectActivitiesExport = ({ section, subject, ...props }) => {
   const [activityDocs, setActivityDocs] = useState([]);
   const [isActivitiesListReady, setIsActivitiesListReady] = useState(false);
-  const [activitiesToBeExportedLength, setActivitiesToBeExportedLength] =
-    useState(0);
   const [render, setRender] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
   const { setToast } = useToast();
   const { setCustomModal } = useCustomModal();
 
-  const selectHandler = (event, id) => {
-    if (event.target.checked) {
-      activitiesToBeExported.push(id);
-    } else {
-      activitiesToBeExported.splice(activitiesToBeExported.indexOf(id), 1);
-    }
-    setActivitiesToBeExportedLength(activitiesToBeExported.length);
-    setRender(!render);
-  };
+  const [
+    inputState,
+    setInputState,
+    selectAllValue,
+    selectHandler,
+    selectAllHandler,
+  ] = useSelectAll();
+
+  useEffect(() => {
+    axios
+      .get("/api/v1/activities", {
+        params: {
+          mode: "list",
+          section,
+          subject,
+        },
+      })
+      .then((res) => {
+        if (res.data.success) {
+          setActivityDocs(res.data.activityDocs);
+          setIsActivitiesListReady(true);
+          console.log("res.data.activityDocs", res.data.activityDocs);
+          const inputStateObj = {};
+          for (const obj of res.data.activityDocs) {
+            inputStateObj[obj._id] = false;
+          }
+          setInputState(inputStateObj);
+        } else {
+          setToast({
+            message: "Failed to fetch activities list report",
+            icon: "cross",
+          });
+        }
+      })
+      .catch((err) => {
+        console.log("(Fetch activities list report) An error occured.");
+        console.error(err);
+        setToast({ message: "An error occured", icon: "cross" });
+      });
+  }, []);
 
   const generateFile = () => {
+    const activitiesToBeExported = [];
+    for (const id in inputState) {
+      if (inputState[id]) {
+        activitiesToBeExported.push(id);
+      }
+    }
+
     setIsProcessing(true);
+    setToast({ message: "Processing..." });
 
     axios
       .get("/api/v1/activities", {
@@ -52,7 +88,11 @@ const SelectActivitiesExport = ({ section, subject, ...props }) => {
       .then((res) => {
         if (res.data.success) {
           const activityDocs = res.data.activityDocs;
-          setToast({ message: res.data.msg, icon: "check", lifetime: 7000 });
+          setToast({
+            message: "Activities data fetched",
+            icon: "check",
+            lifetime: 7000,
+          });
           const workbook = new ExcelJS.Workbook();
           const sheet = workbook.addWorksheet("First Sheet", {
             views: [{ state: "frozen", xSplit: 1, ySplit: 1 }],
@@ -117,40 +157,12 @@ const SelectActivitiesExport = ({ section, subject, ...props }) => {
       })
       .catch((err) => {
         console.error(err);
+        setToast({ message: "An error occured", icon: "cross" });
       })
       .finally(() => {
-        setActivitiesToBeExportedLength(0);
-        activitiesToBeExported = [];
         setIsProcessing(false);
       });
   };
-
-  useEffect(() => {
-    axios
-      .get("/api/v1/activities", {
-        params: {
-          mode: "list",
-          section,
-          subject,
-        },
-      })
-      .then((res) => {
-        if (res.data.success) {
-          setActivityDocs(res.data.activityDocs);
-          setIsActivitiesListReady(true);
-          console.log("res.data.activityDocs", res.data.activityDocs);
-        } else {
-          setToast({
-            message: "Failed to fetch activities list report",
-            icon: "cross",
-          });
-        }
-      })
-      .catch((err) => {
-        console.log("(Fetch activities list report) An error occured.");
-        console.error(err);
-      });
-  }, []);
 
   return (
     <div className="text-gray-900">
@@ -162,14 +174,23 @@ const SelectActivitiesExport = ({ section, subject, ...props }) => {
           {activityDocs.length !== 0 ? (
             <>
               <Table
-                headersList={["Activity", "Select"]}
+                headersList={[
+                  "Activity",
+                  <input
+                    type="checkbox"
+                    className="w-4 h-4"
+                    onChange={(event) => selectAllHandler(event)}
+                    checked={selectAllValue}
+                  />,
+                ]}
                 itemsList={activityDocs.map((activityDoc) => {
                   return [
                     activityDoc.activity,
                     <input
                       type="checkbox"
                       className="w-4 h-4"
-                      onClick={(event) => selectHandler(event, activityDoc._id)}
+                      onClick={() => selectHandler(activityDoc._id)}
+                      checked={inputState[activityDoc._id]}
                     />,
                   ];
                 })}
@@ -184,7 +205,7 @@ const SelectActivitiesExport = ({ section, subject, ...props }) => {
                   onClick={() => {
                     generateFile();
                   }}
-                  disabled={activitiesToBeExportedLength === 0}
+                  disabled={!Object.values(inputState).find((_) => _ === true)}
                   className="w-min"
                   size="semiSmall"
                 >

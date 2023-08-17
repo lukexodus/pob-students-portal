@@ -34,11 +34,11 @@ router.post(
         `${req.user.schoolYear}.attendance.settings`
       );
 
-      const startDate = new Date(start)
+      const startDate = new Date(start);
       let endDate;
 
       if (end) {
-        endDate = new Date(end)
+        endDate = new Date(end);
       }
 
       if (await isPeriodExcluded(startDate, endDate, req.user.schoolYear)) {
@@ -87,11 +87,11 @@ router.post(
               }
             );
 
-          // if (!updateUsersAttendanceResult.modifiedCount) {
-          //   res.json({ success: false, msg: "An error occured" });
-          //   console.log(`Failed to update attendance records of users`);
-          //   return;
-          // }
+          if (!updateUsersAttendanceResult.modifiedCount) {
+            res.json({ success: false, msg: "An error occured" });
+            console.log(`Failed to update attendance records of users`);
+            return;
+          }
         } else {
           const dayCopy1After = new Date(startDate);
           const dayCopy2Before = new Date(startDate);
@@ -110,11 +110,11 @@ router.post(
               }
             );
 
-          // if (!updateUsersAttendanceResult.modifiedCount) {
-          //   res.json({ success: false, msg: "An error occured" });
-          //   console.log(`Failed to update attendance records of users`);
-          //   return;
-          // }
+          if (!updateUsersAttendanceResult.modifiedCount) {
+            res.json({ success: false, msg: "An error occured" });
+            console.log(`Failed to update attendance records of users`);
+            return;
+          }
         }
       }
 

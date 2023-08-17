@@ -134,6 +134,15 @@ const Profile = () => {
   const [userData, setUserData] = useState([]);
   const [isUserDataReady, setIsUserDataReady] = useState(false);
 
+  const [isUploadingPic, setIsUploadingPic] = useState(false);
+  const [isRemovingPic, setIsRemovingPic] = useState(false);
+  const [isUpdatingPersonalInfo, setIsUpdatingPersonalInfo] = useState(false);
+  const [isUpdatingContact, setIsUpdatingContact] = useState(false);
+  const [isUpdatingBio, setIsUpdatingBio] = useState(false);
+  const [isUpdatingEducation, setIsUpdatingEducation] = useState(false);
+  const [isUpdatingHealth, setIsUpdatingHealth] = useState(false);
+  const [isDeletingAccount, setDeletingAccount] = useState(false);
+
   const { data } = useData();
   const { setToast } = useToast();
 
@@ -172,7 +181,8 @@ const Profile = () => {
 
     mappedFormState = mapFormState(personalInfoFormState.inputs);
 
-    console.log("perInfo mappedFormState", mappedFormState);
+    setIsUpdatingPersonalInfo(true);
+    setToast({ message: "Updating personal info..." });
 
     axios
       .post(
@@ -195,6 +205,9 @@ const Profile = () => {
         console.log("Failed to update personal info");
         console.error(error);
         setToast({ message: "Failed to update personal info", icon: "cross" });
+      })
+      .finally(() => {
+        setIsUpdatingPersonalInfo(false);
       });
   };
 
@@ -225,7 +238,9 @@ const Profile = () => {
 
   const updateContact = () => {
     let mappedFormState = mapFormState(contactFormState.inputs);
-    console.log("contact mappedFormState", mappedFormState);
+
+    setIsUpdatingContact(true);
+    setToast({ message: "Updating contact info..." });
 
     axios
       .post(
@@ -248,11 +263,13 @@ const Profile = () => {
         console.log("Failed to update contact info");
         console.error(error);
         setToast({ message: "Failed to update contact info", icon: "cross" });
+      })
+      .finally(() => {
+        setIsUpdatingContact(false);
       });
   };
 
   const addPhoneNumberHandler = () => {
-    console.log("add phone number");
     let mappedFormState = mapFormState(contactFormMidState.inputs);
 
     if (!mappedFormState.phoneNumber) {
@@ -279,8 +296,6 @@ const Profile = () => {
   };
 
   const addSocialMediaLinkHandler = () => {
-    console.log("add social media link");
-
     let mappedFormState = mapFormState(contactFormMidState.inputs);
 
     if (!mappedFormState.socialMediaLink) {
@@ -327,7 +342,8 @@ const Profile = () => {
 
     mappedFormState = mapFormState(bioFormState.inputs);
 
-    console.log("bio mappedFormState", mappedFormState);
+    setIsUpdatingBio(true);
+    setToast({ message: "Updating bio..." });
 
     axios
       .post(
@@ -350,6 +366,9 @@ const Profile = () => {
         console.log("Failed to update bio info");
         console.error(error);
         setToast({ message: "Failed to update bio info", icon: "cross" });
+      })
+      .finally(() => {
+        setIsUpdatingBio(false);
       });
   };
 
@@ -384,7 +403,9 @@ const Profile = () => {
 
   const updateEducation = () => {
     let mappedFormState = mapFormState(educationFormState.inputs);
-    console.log("education mappedFormState", mappedFormState);
+
+    setIsUpdatingEducation(true);
+    setToast({ message: "Updating education info..." });
 
     axios
       .post(
@@ -407,15 +428,14 @@ const Profile = () => {
         console.log("Failed to update bio info");
         console.error(error);
         setToast({ message: "Failed to update bio info", icon: "cross" });
+      })
+      .finally(() => {
+        setIsUpdatingEducation(false);
       });
   };
 
   const addTargetCourseHandler = () => {
-    console.log("add target course link");
-
     let mappedFormState = mapFormState(educationMidFormState.inputs);
-
-    console.log(mappedFormState);
 
     const targetCourse = mappedFormState.targetCourse;
 
@@ -502,7 +522,8 @@ const Profile = () => {
 
     mappedFormState = mapFormState(healthFormState.inputs);
 
-    console.log("health mappedFormState", mappedFormState);
+    setIsUpdatingHealth(true);
+    setToast({ message: "Updating health info..." });
 
     axios
       .post(
@@ -525,6 +546,9 @@ const Profile = () => {
         console.log("Failed to update health info");
         console.error(error);
         setToast({ message: "Failed to update health info", icon: "cross" });
+      })
+      .finally(() => {
+        setIsUpdatingHealth(false);
       });
   };
 
@@ -547,9 +571,8 @@ const Profile = () => {
       return;
     }
 
-    setToast(null);
-
-    console.log("imageFile", imageFile);
+    setIsUploadingPic(true);
+    setToast({ message: "Adding profile pic..." });
 
     axios
       .post(
@@ -569,12 +592,19 @@ const Profile = () => {
         }
       })
       .catch((error) => {
-        console.log("Failed to add post");
+        console.log("Failed to add profile pic");
         console.error(error);
+        setToast({ message: "An error occured", icon: "cross" });
+      })
+      .finally(() => {
+        setIsUploadingPic(false);
       });
   };
 
   const removeProfilePicHandler = () => {
+    setIsRemovingPic(true);
+    setToast({ message: "Removing profile pic..." });
+
     axios
       .delete("/api/v1/profile-pic")
       .then((res) => {
@@ -587,10 +617,17 @@ const Profile = () => {
       .catch((error) => {
         console.log("Failed to remove profile picture");
         console.error(error);
+        setToast({ message: "An error occured", icon: "cross" });
+      })
+      .finally(() => {
+        setIsRemovingPic(false);
       });
   };
 
   const deleteAccount = () => {
+    setDeletingAccount(true);
+    setToast({ message: "Deleting account..." });
+
     axios
       .delete("/api/v1/users/user")
       .then((res) => {
@@ -606,6 +643,9 @@ const Profile = () => {
         console.log("Failed to delete user");
         console.error(error);
         setToast({ message: "Failed to delete account", icon: "cross" });
+      })
+      .finally(() => {
+        setDeletingAccount(false);
       });
   };
 
@@ -638,7 +678,6 @@ const Profile = () => {
               educationInitialState.targetCourses
             );
           }
-          console.log(res.data.userData);
         }
       })
       .catch((err) => {
@@ -690,6 +729,7 @@ const Profile = () => {
                       onClick={() => {
                         uploadProfilePicHandler();
                       }}
+                      disabled={isUploadingPic}
                     >
                       Upload
                     </Button>
@@ -714,6 +754,7 @@ const Profile = () => {
                           },
                         });
                       }}
+                      disabled={isRemovingPic}
                     >
                       Remove
                     </Button>
@@ -776,6 +817,7 @@ const Profile = () => {
                       },
                     });
                   }}
+                  disabled={isUpdatingPersonalInfo}
                 >
                   Save
                 </Button>
@@ -861,6 +903,7 @@ const Profile = () => {
                       },
                     });
                   }}
+                  disabled={isUpdatingContact}
                 >
                   Save
                 </Button>
@@ -1008,6 +1051,7 @@ const Profile = () => {
                       },
                     });
                   }}
+                  disabled={isUpdatingBio}
                 >
                   Save
                 </Button>
@@ -1062,6 +1106,7 @@ Anything :)"
                         },
                       });
                     }}
+                    disabled={isUpdatingEducation}
                   >
                     Save
                   </Button>
@@ -1191,6 +1236,7 @@ Anything :)"
                       },
                     });
                   }}
+                  disabled={isUpdatingHealth}
                 >
                   Save
                 </Button>
@@ -1297,6 +1343,7 @@ Anything :)"
                     },
                   });
                 }}
+                disabled={isDeletingAccount}
               >
                 Delete My Account and All of My Data
               </Button>

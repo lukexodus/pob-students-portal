@@ -245,6 +245,7 @@ const EditPost = ({
       .catch((error) => {
         console.log("Failed to update post");
         console.error(error);
+        setToast({ message: "An error occured", icon: "cross" });
       });
   };
 

@@ -40,9 +40,9 @@ const PassRequirement = ({
     }
   };
 
-  const removeLink = (link: string) => {
+  const removeLink = (link) => {
     formState.inputs.links.value = formState.inputs.links.value.filter(
-      (linkInList: string) => linkInList !== link
+      (linkInList) => linkInList !== link
     );
     setRender((prev) => !prev);
   };
@@ -93,8 +93,7 @@ const PassRequirement = ({
             icon: "check",
             lifetime: 5000,
           });
-          setRefetch((prev: boolean) => !prev);
-          setIsUploading(false);
+          setRefetch((prev) => !prev);
           setCustomModal(null);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
@@ -103,6 +102,10 @@ const PassRequirement = ({
       .catch((error) => {
         console.log("Failed to pass requirement");
         console.error(error);
+        setToast({ message: "An error occured", icon: "cross" });
+      })
+      .finally(() => {
+        setIsUploading(false);
       });
   };
 
@@ -144,7 +147,7 @@ const PassRequirement = ({
         {formState.inputs.links.value.length !== 0 && (
           <div>
             <ul className="w-min mt-2 flex flex-col space-y-2">
-              {formState.inputs.links.value.map((link: string, i: number) => {
+              {formState.inputs.links.value.map((link, i) => {
                 return (
                   <li key={i} className="flex justify-between items-center">
                     <span className="text-sm font-light text-gray-900 pr-2 whitespace-nowrap">

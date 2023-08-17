@@ -7,7 +7,6 @@ import { useToast } from "./contexts/ToastContext";
 import axios from "axios";
 import EditRequirementAttachments from "./EditRequirementAttachments";
 
-
 const RequirementStudent = ({
   requirement,
   studentsNum,
@@ -53,6 +52,7 @@ const RequirementStudent = ({
       .catch((error) => {
         console.log("Failed to unsubmit requirement");
         console.error(error);
+        setToast({ message: "An error occured", icon: "cross" });
       });
   };
 

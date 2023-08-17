@@ -56,6 +56,7 @@ const validateForm = (formState, item) => {
 const EditItem = ({ item, ...props }) => {
   const { setToast } = useToast();
   const { setCustomModal } = useCustomModal();
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const [render, setRender] = useState(false);
 
@@ -104,7 +105,7 @@ const EditItem = ({ item, ...props }) => {
   //   } else if (currentNum === origNum) {
   //     setTotalNumDynamicValue(origNum);
   //   } else if (currentNum > origNum) {
-      
+
   //   }
   // }
 
@@ -327,10 +328,11 @@ const EditItem = ({ item, ...props }) => {
     } else {
       setToast(null);
     }
-    console.log("formState.inputs", formState.inputs);
+
     processedFormState._id = item._id;
 
-    console.log("processedFormState", processedFormState);
+    setIsProcessing(true);
+    setToast({ message: "Updating..." });
 
     axios
       .put("/api/v1/inventory", processedFormState, {
@@ -347,8 +349,12 @@ const EditItem = ({ item, ...props }) => {
         }
       })
       .catch((err) => {
-        console.log("Failed to add item");
+        console.log("Failed to update item...");
         console.error(err);
+        setToast({ message: "Failed to update item...", icon: "cross" });
+      })
+      .finally(() => {
+        setIsProcessing(false);
       });
   };
 
@@ -582,7 +588,7 @@ const EditItem = ({ item, ...props }) => {
                 type="number"
                 label={
                   <span className="flex items-center space-x-1">
-                    <span className="">Total Number</span>
+                    <span className="">Total Number (Available)</span>
                     <Tooltip message="Total number of items that can be used" />
                   </span>
                 }
@@ -610,7 +616,7 @@ const EditItem = ({ item, ...props }) => {
                     <span>Available</span>
                   </span>
                   <span className="p-[0.625rem] border border-gray-200 text-gray-900 text-sm rounded-lg w-full">
-                    {availableNum}
+                    {item.totalItemsNum}
                   </span>
                 </span>
                 <h6 className="mb-4 text-sm font-medium text-gray-900">
@@ -707,7 +713,9 @@ const EditItem = ({ item, ...props }) => {
 - Instructions on its usage.
 - Additional instructions on how to borrow an item.
 - And the like..."
-                defaultValue={item.description ? item.description : ""}
+                defaultValue={
+                  itemStatus.description ? itemStatus.description : ""
+                }
               />
             </div>
             <Button
@@ -716,6 +724,7 @@ const EditItem = ({ item, ...props }) => {
               onClick={() => {
                 submitHandler();
               }}
+              disabled={isProcessing}
             >
               Update Item
             </Button>

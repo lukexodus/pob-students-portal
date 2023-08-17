@@ -5,6 +5,7 @@ import Spinner from "./Spinner";
 import axios from "axios";
 import { IoMdArrowRoundBack } from "react-icons/io";
 import Button from "./Button";
+import { usePopupModal } from "./contexts/PopupModalContext";
 
 const inputReducer = (state, action) => {
   switch (action.type) {
@@ -27,6 +28,8 @@ const ActivitiesScoresReport = ({
   const [isActivitiesScoresReportReady, setIsActivitiesScoresReportReady] =
     useState(false);
   const [shouldRender, setShouldRender] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const { setPopupModal } = usePopupModal();
 
   const { setToast } = useToast();
   const { section, subject } = params;
@@ -59,7 +62,6 @@ const ActivitiesScoresReport = ({
     dispatch({ type: "CHANGE", studentId, score });
   };
 
-
   useEffect(() => {
     axios
       .get("/api/v1/activities", {
@@ -89,12 +91,11 @@ const ActivitiesScoresReport = ({
       .catch((err) => {
         console.log("(Fetch activity scores report) An error occured.");
         console.error(err);
+        setToast({ message: "An error occured", icon: "cross" });
       });
   }, []);
 
   const submitScores = (userIds) => {
-    console.log("submit scores");
-    console.log("scoresState", scoresState);
     for (const id of Object.keys(scoresState)) {
       if (scoresState[id] < 0) {
         setToast({
@@ -112,6 +113,9 @@ const ActivitiesScoresReport = ({
         return;
       }
     }
+
+    setIsProcessing(true);
+    setToast({ message: "Updating..." });
 
     axios
       .patch(
@@ -139,6 +143,10 @@ const ActivitiesScoresReport = ({
       })
       .catch((err) => {
         console.error(err);
+        setToast({ message: "Failed to submit scores...", icon: "cross" });
+      })
+      .finally(() => {
+        setIsProcessing(false);
       });
   };
 
@@ -206,9 +214,16 @@ const ActivitiesScoresReport = ({
                 size="small"
                 type="button"
                 onClick={() => {
-                  submitScores();
+                  setPopupModal({
+                    message: `Update the scores?`,
+                    primary: "Update",
+                    handler: () => {
+                      submitScores();
+                    },
+                  });
                 }}
                 shouldRender={shouldRender}
+                disabled={isProcessing}
               >
                 Submit scores
               </Button>

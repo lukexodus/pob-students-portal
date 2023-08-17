@@ -29,6 +29,9 @@ const SettingsAttendance = () => {
   const [fromDay, setFromDay] = useState("");
   const [toDay, setToDay] = useState("");
 
+  const [isSettingsFetched, setIsSettingsFetched] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+
   const onExclusionAdded = (exclusionObj) => {
     if (calendarRef.current) {
       let calendar = calendarRef.current.getApi();
@@ -55,6 +58,7 @@ const SettingsAttendance = () => {
       .catch((err) => {
         console.log("Failed to fetch exclusions");
         console.error(err);
+        setToast({ message: "An error occured", icon: "cross" });
       });
   };
 
@@ -93,9 +97,8 @@ const SettingsAttendance = () => {
       return;
     }
 
-    setToast(null);
-
-    console.log("formState", { fromDay, toDay });
+    setIsProcessing(true);
+    setToast({ message: "Updating settings..." });
 
     axios
       .post(
@@ -117,6 +120,9 @@ const SettingsAttendance = () => {
       .catch((err) => {
         console.error(err);
         setToast({ message: "An error occured", icon: "cross" });
+      })
+      .finally(() => {
+        setIsProcessing(false);
       });
   };
 
@@ -135,6 +141,7 @@ const SettingsAttendance = () => {
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }
+        setIsSettingsFetched(true);
       })
       .catch((err) => {
         console.log("Error fetching attendance settings");
@@ -178,6 +185,7 @@ const SettingsAttendance = () => {
                   },
                 });
               }}
+              disabled={!isSettingsFetched || isProcessing}
             >
               Save
             </Button>
