@@ -2,17 +2,20 @@ import React, { useEffect, useState } from "react";
 import { useData } from "./contexts/DataContext";
 import { useToast } from "./contexts/ToastContext";
 import AccordionOverviewAttendance from "./AccordionOverviewAttendance";
+import { useCustomModal } from "./contexts/CustomModalContext";
 import Loading from "./Loading";
 import axios from "axios";
 import SectionIcon from "./SectionIcon";
 import UserCardAttendance from "./UserCardAttendance";
 import CircularProgress from "./CircularProgress";
+import Tooltip from "./Tooltip";
 
 const OverviewAttendance = () => {
   document.title = `Attendance | Overview`;
 
   const { data } = useData();
   const { setToast } = useToast();
+  const { setCustomModal } = useCustomModal();
 
   const [isStatusReady, setIsStatusReady] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
@@ -23,6 +26,9 @@ const OverviewAttendance = () => {
   const [attendanceRecords, setAttendanceRecords] = useState([]);
   const [isGroupDataReady, setIsGroupDataReady] = useState(false);
   const [adviser, setAdviser] = useState(null);
+  const [todayRecord, setTodayRecord] = useState(null);
+
+  const [isInstructionsExpanded, setIsInstructionsExpanded] = useState(false);
 
   useEffect(() => {
     axios
@@ -33,7 +39,7 @@ const OverviewAttendance = () => {
           setTotalSchoolDays(res.data.totalSchoolDays);
           setFinishedSchoolDays(res.data.finishedSchoolDays);
           setIsStatusReady(true);
-          console.log("res.data", res.data);
+          setTodayRecord(res.data.todayRecord);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }
@@ -109,25 +115,125 @@ const OverviewAttendance = () => {
         <>
           {isInitialized ? (
             <>
+              <div className="flex flex-col space-y-8 xl:space-y-0 xl:flex-row xl:items-center mb-8">
+                <div
+                  className="flex flex-col space-y-3 border-indigo-300 border-opacity-50 border-2 p-4 md:p-6 xl:p-7 shadow-lg rounded-lg max-w-lg w-full h-full text-sm mx-auto"
+                  id="instructions"
+                >
+                  <label
+                    htmlFor="fileInput"
+                    className="flex items-center justify-between"
+                  >
+                    <h3 className="my-0">Instructions</h3>
+                  </label>
+                  <div className="py-1">
+                    <hr className="opacity-40" />
+                  </div>
+                  <div className="flex items-center justify-between w-full">
+                    <img
+                      src={`/user/qrcodes/${data.user._id}.svg`}
+                      className="bg-white w-16 h-16 mr-3"
+                      onClick={() =>
+                        setCustomModal(
+                          <div className="w-full flex flex-col items-center justify-center">
+                            <img
+                              src={`/user/qrcodes/${data.user._id}.svg`}
+                              className="bg-white w-72 h-72"
+                            />
+                            <span className="text-black">
+                              {data.user.firstName} {data.user.lastName}
+                            </span>
+                          </div>
+                        )
+                      }
+                    />
+                    <div className="max-w-sm ml-2">
+                      Show this QR Code to the scanner for your attendance to be
+                      recorded.
+                    </div>
+                  </div>
+                  <span
+                    className={`${
+                      isInstructionsExpanded ? "hidden" : ""
+                    } text-center font-light hover:underline text-xs`}
+                    onClick={() => setIsInstructionsExpanded(true)}
+                  >
+                    Show more
+                  </span>
+                  <div
+                    className={`${isInstructionsExpanded ? "" : "hidden"} pt-2`}
+                  >
+                    <ul className="list-disc list-inside flex flex-col space-y-1 text-justify">
+                      <li>Ask from any admin user to scan your QR code.</li>
+                      <li>
+                        If your QR code is scanned multiple times a day, your
+                        recorded time will be overridden with the time of the
+                        last scan.
+                      </li>
+                      <li>
+                        Users' attendance records can be viewed by clicking
+                        their name in the 'Overview' section, but only admin
+                        users can manually edit them.
+                      </li>
+                    </ul>
+                    <div
+                      className="hover:underline font-light mt-3 text-xs text-center w-full"
+                      onClick={() => setIsInstructionsExpanded(false)}
+                    >
+                      Show less
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-col justify-center items-center w-full mb-7 xl:mb-0">
+                  <div className="hidden xl:inline-block xl:mb-4">
+                    {todayRecord.title === "present" ? (
+                      <img src="/Target.svg" width="125px" />
+                    ) : (
+                      <img src="/AlarmClock.svg" width="125px" />
+                    )}
+                  </div>
+                  <div className="text-center">
+                    <h2 className="">
+                      You are{" "}
+                      <mark class="px-2 text-white bg-sky-500 rounded dark:bg-sky-400">
+                        {todayRecord.title}
+                      </mark>{" "}
+                      today!
+                    </h2>
+                    {todayRecord.title === "present" ? (
+                      <h4 className="">You arrived at {todayRecord.time}</h4>
+                    ) : (
+                      ""
+                    )}
+                  </div>
+                </div>
+              </div>
               <div className="flex flex-col">
                 <div className="flex items-center justify-between">
                   <h2 className="my-0 py-0">OVERVIEW</h2>
-                  <span
-                    className="flex items-center space-x-2"
-                    title="Finished school days / Total school days"
-                  >
-                    <span className="font-mono text-xl">
-                      {finishedSchoolDays}/{totalSchoolDays}
-                    </span>
-                    <CircularProgress
-                      min={0}
-                      max={totalSchoolDays}
-                      value={finishedSchoolDays}
-                      radiusParam={46}
-                      strokeParam={4}
-                      normRadiusParam={8}
-                    />
-                  </span>
+                  <Tooltip
+                    message={
+                      <>
+                        Finished school days
+                        <br />/ Total school days
+                      </>
+                    }
+                    children={
+                      <span className="flex items-center space-x-2">
+                        <span className="font-mono text-xl">
+                          {finishedSchoolDays}/{totalSchoolDays}
+                        </span>
+                        <CircularProgress
+                          min={0}
+                          max={totalSchoolDays}
+                          value={finishedSchoolDays}
+                          radiusParam={46}
+                          strokeParam={4}
+                          normRadiusParam={8}
+                        />
+                      </span>
+                    }
+                  />
                 </div>
                 <div className="py-5">
                   <hr className="opacity-40" />
@@ -215,27 +321,30 @@ const OverviewAttendance = () => {
                 <></>
               )}
               {data.user.role === "admin" || data.user.role === "superadmin" ? (
-                <div className="flex items-start justify-center flex-col space-y-10 xl:grid xl:grid-cols-2 xl:space-y-0 xl:gap-7 w-full">
-                  {!data.user.nonTeaching || data.user.role === "superadmin" ? (
-                    <div className="w-full flex flex-col space-y-6">
-                      <h2>Sections</h2>
-                      <AccordionOverviewAttendance groups={sectionGroups} />
-                    </div>
-                  ) : (
-                    <></>
-                  )}
+                <>
+                  <div className="flex items-start justify-center flex-col space-y-10 xl:grid xl:grid-cols-2 xl:space-y-0 xl:gap-7 w-full">
+                    {!data.user.nonTeaching ||
+                    data.user.role === "superadmin" ? (
+                      <div className="w-full flex flex-col space-y-6">
+                        <h2>Sections</h2>
+                        <AccordionOverviewAttendance groups={sectionGroups} />
+                      </div>
+                    ) : (
+                      <></>
+                    )}
 
-                  <div className="w-full flex flex-col space-y-6">
-                    <h2>Staff</h2>
-                    <AccordionOverviewAttendance
-                      groups={[
-                        { type: "teaching" },
-                        { type: "nonTeaching" },
-                        { type: "superadmin" },
-                      ]}
-                    />
+                    <div className="w-full flex flex-col space-y-6">
+                      <h2>Staff</h2>
+                      <AccordionOverviewAttendance
+                        groups={[
+                          { type: "teaching" },
+                          { type: "nonTeaching" },
+                          { type: "superadmin" },
+                        ]}
+                      />
+                    </div>
                   </div>
-                </div>
+                </>
               ) : (
                 <></>
               )}

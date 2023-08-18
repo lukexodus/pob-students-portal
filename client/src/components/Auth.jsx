@@ -126,6 +126,7 @@ const Auth = (props) => {
   const [isCustodian, setIsCustodian] = useState(false);
   const [stateDataMsg2, setStateDataMsg2] = useState(null);
   const [agreedToTOUAndPP, setAgreedToTOUAndPP] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const location = useLocation();
   let stateDataMsg;
@@ -256,6 +257,13 @@ const Auth = (props) => {
 
   const authSubmitHandler = async (event) => {
     event.preventDefault();
+    setIsProcessing(true);
+
+    if (!isLoginMode && !isInResetPasswordMode) {
+      setToast({ message: "Signing up..." });
+    } else if (isLoginMode && !isInResetPasswordMode) {
+      setToast({ message: "Logging in..." });
+    }
 
     if (
       !isLoginMode &&
@@ -265,6 +273,7 @@ const Auth = (props) => {
       setToast({
         message: "You have not agreed to our Terms of Use and Privacy Policy",
       });
+      setIsProcessing(false);
       return;
     }
 
@@ -278,6 +287,7 @@ const Auth = (props) => {
     const validationStr = validateForm(processedFormState, isLoginMode);
     if (validationStr) {
       setToast({ message: validationStr, icon: "cross" });
+      setIsProcessing(false);
       return;
     } else {
       setToast(null);
@@ -298,27 +308,34 @@ const Auth = (props) => {
         } catch (error) {
           console.log(error);
           console.log("Failed to verify token (reCAPTCHA)");
+          setToast({
+            message: "Failed to verify that you are not a robot",
+            icon: "cross",
+          });
+          setIsProcessing(false);
         }
       };
 
       const token = captchaRef.current.getValue();
       captchaRef.current.reset();
 
-      // if (token) {
-      //   let validToken = await verifyToken(token);
-      //   setValidToken(validToken);
+      if (token) {
+        let validToken = await verifyToken(token);
+        setValidToken(validToken);
 
-      //   if (validToken[0].success === true) {
-      //     console.log("verified");
-      //   } else {
-      //     console.log("not verified");
-      //     setToast({ icon: "cross", message: "Verify you are not a bot" });
-      //     return;
-      //   }
-      // } else {
-      //   setToast({ icon: "cross", message: "Verify you are not a bot" });
-      //   return;
-      // }
+        if (validToken[0].success === true) {
+          console.log("verified");
+        } else {
+          console.log("not verified");
+          setToast({ icon: "cross", message: "Verify you are not a bot" });
+          setIsProcessing(false);
+          return;
+        }
+      } else {
+        setToast({ icon: "cross", message: "Verify you are not a bot" });
+        setIsProcessing(false);
+        return;
+      }
     }
 
     delete processedFormState.confirmPassword;
@@ -360,21 +377,25 @@ const Auth = (props) => {
         console.log("(Auth) An error occured.");
         console.error(error);
         setToast({ message: "An error occured", icon: "cross" });
+      })
+      .finally(() => {
+        setIsProcessing(false);
       });
   };
 
   const requestPasswordResetHandler = (event) => {
     event.preventDefault();
     console.log("request password reset");
+    setIsProcessing(true);
+    setToast({ message: "Requesting..." });
 
     let processedFormState = processFormState(formState.inputs);
 
     if (!validateEmail(processedFormState.email)) {
       setToast({ message: "Email is not valid", icon: "cross" });
+      setIsProcessing(false);
       return;
     }
-
-    setToast(null);
 
     axios
       .post(
@@ -400,6 +421,9 @@ const Auth = (props) => {
           message: "Failed to request account password reset...",
           icon: "cross",
         });
+      })
+      .finally(() => {
+        setIsProcessing(false);
       });
   };
 
@@ -845,7 +869,11 @@ const Auth = (props) => {
               ) : (
                 <>
                   <div className="flex-none flex space-x-2">
-                    <Button type="submit" variant="primary">
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      disabled={isProcessing}
+                    >
                       {isLoginMode ? "LOGIN" : "SIGN UP"}
                     </Button>
                     <Button

@@ -16,7 +16,7 @@ const CircularProgress = ({
   const strokeDashoffset = circumference - (current / 100) * circumference;
 
   return (
-    <div className="h-10 w-10 rounded-full flex items-center relative justify-center">
+    <div className="h-10 w-10 rounded-full flex items-center relative justify-center overflow-hidden">
       <svg
         height={radius * 2}
         width={radius * 2}

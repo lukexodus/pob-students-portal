@@ -786,6 +786,13 @@ router.get(
 
     const currentDate = new Date();
 
+    const dayCopy1After = new Date(currentDate);
+    const dayCopy2Before = new Date(currentDate);
+    dayCopy1After.setDate(dayCopy1After.getDate() + 1);
+    dayCopy1After.setHours(8, 0, 0, 0);
+    dayCopy2Before.setDate(dayCopy2Before.getDate() - 1);
+    dayCopy2Before.setHours(8, 0, 0, 0);
+
     try {
       const db = await connectToDB();
       const attendanceSettingsCollection = db.collection(
@@ -810,14 +817,32 @@ router.get(
 
         const schoolDays = await getSchoolDays(req.user.schoolYear, range);
 
-        res.json({
+        const payload = {
           success: true,
           isInitialized,
           totalSchoolDays,
           finishedSchoolDays: schoolDays.filter(
             (schoolDay) => schoolDay <= currentDate
           ).length,
-        });
+        };
+
+        const attendanceCollection = db.collection(
+          `${req.user.schoolYear}.attendance`
+        );
+        const userAttendanceRecord = await attendanceCollection.findOne(
+          {
+            userId: req.user._id,
+            attendance: {
+              $elemMatch: {
+                start: { $gt: dayCopy2Before, $lt: dayCopy1After },
+              },
+            },
+          },
+          { projection: { _id: 0, "attendance.$": 1 } }
+        );
+        payload.todayRecord = userAttendanceRecord.attendance[0];
+
+        res.json(payload);
       } else {
         res.json({ success: true, isInitialized });
       }

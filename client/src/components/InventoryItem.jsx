@@ -199,6 +199,11 @@ const InventoryItem = ({ item, ...props }) => {
                   className="bg-white w-72 h-72"
                 />
                 <span className="text-black">{item.item}</span>
+                <small className="font-extralight mt-4 text-center">
+                  Use only this website to scan the QR code.
+                  <br />
+                  Inventory -&gt; Scan
+                </small>
               </div>
             )
           }
