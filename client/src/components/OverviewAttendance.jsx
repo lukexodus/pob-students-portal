@@ -165,6 +165,14 @@ const OverviewAttendance = () => {
                   >
                     <ul className="list-disc list-inside flex flex-col space-y-1 text-justify">
                       <li>Ask from any admin user to scan your QR code.</li>
+                      {data.user.role !== "student" ? (
+                        <li>
+                          Scanning these QR codes through other apps doesn't
+                          work. Scan only using this website.
+                        </li>
+                      ) : (
+                        <></>
+                      )}
                       <li>
                         If your QR code is scanned multiple times a day, your
                         recorded time will be overridden with the time of the
@@ -184,15 +192,15 @@ const OverviewAttendance = () => {
                     </div>
                   </div>
                 </div>
-                <div className="flex flex-col justify-center items-center w-full mb-7 xl:mb-0">
-                  <div className="hidden xl:inline-block xl:mb-4">
+                <div className="flex space-x-2 xl:space-x-0 xl:flex-col justify-center xl:items-center w-full mb-7 xl:mb-0">
+                  <div className="xl:mb-4">
                     {todayRecord.title === "present" ? (
-                      <img src="/Target.svg" width="125px" />
+                      <img src="/Target.svg" className={`w-20 xl:w-32`} />
                     ) : (
-                      <img src="/AlarmClock.svg" width="125px" />
+                      <img src="/AlarmClock.svg" className={`w-20 xl:w-32`} />
                     )}
                   </div>
-                  <div className="text-center">
+                  <div className="xl:text-center flex flex-col items-start xl:items-center justify-center">
                     <h2 className="">
                       You are{" "}
                       <mark class="px-2 text-white bg-sky-500 rounded dark:bg-sky-400">
@@ -201,7 +209,9 @@ const OverviewAttendance = () => {
                       today!
                     </h2>
                     {todayRecord.title === "present" ? (
-                      <h4 className="">You arrived at {todayRecord.time}</h4>
+                      <h4 className="my-1 xl:my-3">
+                        You arrived at {todayRecord.time}
+                      </h4>
                     ) : (
                       ""
                     )}
