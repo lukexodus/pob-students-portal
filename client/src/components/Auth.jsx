@@ -862,6 +862,7 @@ const Auth = (props) => {
                     type="submit"
                     variant="primary"
                     onClick={(event) => requestPasswordResetHandler(event)}
+                    disabled={isProcessing}
                   >
                     Request Password Reset
                   </Button>
