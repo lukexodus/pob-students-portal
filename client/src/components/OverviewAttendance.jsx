@@ -27,6 +27,7 @@ const OverviewAttendance = () => {
   const [isGroupDataReady, setIsGroupDataReady] = useState(false);
   const [adviser, setAdviser] = useState(null);
   const [todayRecord, setTodayRecord] = useState(null);
+  const [todayIsSchoolDay, setTodayIsSchoolDay] = useState(false);
 
   const [isInstructionsExpanded, setIsInstructionsExpanded] = useState(false);
 
@@ -38,8 +39,9 @@ const OverviewAttendance = () => {
           setIsInitialized(res.data.isInitialized);
           setTotalSchoolDays(res.data.totalSchoolDays);
           setFinishedSchoolDays(res.data.finishedSchoolDays);
-          setIsStatusReady(true);
+          setTodayIsSchoolDay(res.data.todayIsSchoolDay);
           setTodayRecord(res.data.todayRecord);
+          setIsStatusReady(true);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }
@@ -115,7 +117,7 @@ const OverviewAttendance = () => {
         <>
           {isInitialized ? (
             <>
-              <div className="flex flex-col space-y-8 xl:space-y-0 xl:flex-row xl:items-center mb-8">
+              <div className="flex flex-col space-y-8 xl:space-y-0 xl:space-x-8 xl:flex-row xl:items-center mb-8">
                 <div
                   className="flex flex-col space-y-3 border-indigo-300 border-opacity-50 border-2 p-4 md:p-6 xl:p-7 shadow-lg rounded-lg max-w-lg w-full h-full text-sm mx-auto"
                   id="instructions"
@@ -194,24 +196,44 @@ const OverviewAttendance = () => {
                 </div>
                 <div className="flex space-x-2 xl:space-x-0 xl:flex-col justify-center xl:items-center w-full mb-7 xl:mb-0">
                   <div className="xl:mb-4">
-                    {todayRecord.title === "present" ? (
-                      <img src="/Target.svg" className={`w-20 xl:w-32`} />
+                    {todayIsSchoolDay ? (
+                      todayRecord.title === "present" ? (
+                        <img src="/Target.svg" className={`w-20 xl:w-32`} />
+                      ) : (
+                        <img src="/AlarmClock.svg" className={`w-20 xl:w-32`} />
+                      )
                     ) : (
-                      <img src="/AlarmClock.svg" className={`w-20 xl:w-32`} />
+                      <img src="/Leisure.svg" className={`w-20 xl:w-32`} />
                     )}
                   </div>
                   <div className="xl:text-center flex flex-col items-start xl:items-center justify-center">
                     <h2 className="">
-                      You are{" "}
-                      <mark class="px-2 text-white bg-sky-500 rounded dark:bg-sky-400">
-                        {todayRecord.title}
-                      </mark>{" "}
-                      today!
+                      {todayIsSchoolDay ? (
+                        <>
+                          You are{" "}
+                          <mark class="px-2 text-white bg-sky-500 rounded dark:bg-sky-400">
+                            {todayRecord.title}
+                          </mark>{" "}
+                          today!
+                        </>
+                      ) : (
+                        <>
+                          There are{" "}
+                          <mark class="px-2 text-white bg-sky-500 rounded dark:bg-sky-400">
+                            no classes
+                          </mark>{" "}
+                          for today!
+                        </>
+                      )}
                     </h2>
-                    {todayRecord.title === "present" ? (
-                      <h4 className="my-1 xl:my-3">
-                        You arrived at {todayRecord.time}
-                      </h4>
+                    {todayIsSchoolDay ? (
+                      todayRecord.title === "present" ? (
+                        <h4 className="my-1 xl:my-3">
+                          You arrived at {todayRecord.time}
+                        </h4>
+                      ) : (
+                        ""
+                      )
                     ) : (
                       ""
                     )}
@@ -281,8 +303,6 @@ const OverviewAttendance = () => {
                         <div className="flex flex-col space-y-7">
                           {users.length === 0 ? (
                             <>There are no users in this group.</>
-                          ) : attendanceRecords.length === 0 ? (
-                            <>There are no classes for today.</>
                           ) : (
                             <>
                               <>

@@ -290,8 +290,8 @@ const InventoryItemPage = ({ ...props }) => {
                       type="button"
                       onClick={() => {
                         setPopupModal({
-                          message: `Remove borrow request for ${itemObj.item}?`,
-                          primary: "Remove",
+                          message: `Cancel borrow request for ${itemObj.item}?`,
+                          primary: "Confirm",
                           handler: () => {
                             borrowCancelReturnHandler(itemObj, "cancel");
                           },

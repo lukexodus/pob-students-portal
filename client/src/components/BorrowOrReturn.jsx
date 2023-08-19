@@ -10,10 +10,11 @@ const BorrowOrReturn = ({
   mode,
   borrowCancelReturnHandler,
   userId,
-  isBorrowingOrReturning,
+  ...props
 }) => {
   const { setToast } = useToast();
   const [borrowedItemsNum, setBorrowedItemsNum] = useState(0);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const [formState, inputHandler] = useForm({
     itemsToBorrowNum: { value: 1 },
@@ -38,7 +39,7 @@ const BorrowOrReturn = ({
       return;
     }
     if (
-      mode === "borrow" &&
+      (mode === "borrow" || mode === "borrowAdd") &&
       itemsToBorrowNum > item.totalItemsNum - item.borrowedItemsNum
     ) {
       setToast({
@@ -53,20 +54,41 @@ const BorrowOrReturn = ({
     if (mode === "return") {
       if (itemsToBorrowNum > borrowedItemsNum) {
         setToast({
-          message: `You can only return at most ${borrowedItemsNum} item/s`,
+          message: `${
+            props.manageContext ? "User" : "You"
+          } can only return at most ${borrowedItemsNum} item/s`,
           icon: "cross",
         });
         return;
       }
     }
 
-    borrowCancelReturnHandler(item, mode, itemsToBorrowNum);
+    setIsProcessing(true);
+
+    borrowCancelReturnHandler(item, mode, itemsToBorrowNum, userId);
   };
 
   return (
     <>
       <h3 className="mb-4 text-xl font-medium text-gray-900 ">
-        {`${capitalizeFirstLetter(mode)}`} {item.item}
+        {mode === "borrowAdd" ? (
+          <>
+            Borrow{" "}
+            <span class="underline underline-offset-3 decoration-3 decoration-blue-400 dark:decoration-blue-600">
+              More
+            </span>
+          </>
+        ) : (
+          capitalizeFirstLetter(mode)
+        )}{" "}
+        {item.item}
+        {props.borrowerDoc ? (
+          <span className="font-light">
+            {` (${props.borrowerDoc.firstName} ${props.borrowerDoc.lastName})`}
+          </span>
+        ) : (
+          ""
+        )}
       </h3>
       <form className="space-y-6">
         <Input
@@ -74,10 +96,12 @@ const BorrowOrReturn = ({
           id="itemsToBorrowNum"
           name="itemsToBorrowNum"
           type="number"
-          label={`Number of items to ${mode} ${
+          label={`Number of items to ${
+            mode === "borrowAdd" ? "borrow" : mode
+          } ${
             mode === "return"
               ? `(${borrowedItemsNum} borrowed)`
-              : mode === "borrow"
+              : mode === "borrow" || mode === "borrowAdd"
               ? `(${item.totalItemsNum - item.borrowedItemsNum} available)`
               : ""
           }`}
@@ -93,9 +117,11 @@ const BorrowOrReturn = ({
           onClick={() => {
             submitHandler();
           }}
-          disabled={isBorrowingOrReturning}
+          disabled={isProcessing}
         >
-          {`${capitalizeFirstLetter(mode)}`} Item
+          {mode === "borrowAdd"
+            ? "Borrow More"
+            : `${capitalizeFirstLetter(mode)} Item`}
         </Button>
       </form>
     </>

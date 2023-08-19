@@ -53,7 +53,7 @@ const validateForm = (formState, item) => {
   }
 };
 
-const EditItem = ({ item, ...props }) => {
+const EditItem = ({ item, setRefetch, ...props }) => {
   const { setToast } = useToast();
   const { setCustomModal } = useCustomModal();
   const [isProcessing, setIsProcessing] = useState(false);
@@ -344,6 +344,7 @@ const EditItem = ({ item, ...props }) => {
         if (res.data.success) {
           setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
           setCustomModal(null);
+          setRefetch((prev) => !prev);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }

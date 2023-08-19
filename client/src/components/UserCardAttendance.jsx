@@ -26,20 +26,24 @@ const UserCardAttendance = ({ user, attendanceRecords, ...props }) => {
         >
           {user.firstName} {user.lastName}
         </Link>
-        <span className="flex items-center justify-between">
-          <span className="text-xs font-light">
-            {capitalizeFirstLetter(
-              attendanceRecords.find((record) => record.userId === user._id)
-                .attendance[0].title
-            )}
+        {attendanceRecords.length > 0 ? (
+          <span className="flex items-center justify-between text-xs font-light">
+            <span className="">
+              {capitalizeFirstLetter(
+                attendanceRecords.find((record) => record.userId === user._id)
+                  .attendance[0].title
+              )}
+            </span>
+            <span className="">
+              {
+                attendanceRecords.find((record) => record.userId === user._id)
+                  .attendance[0].time
+              }
+            </span>
           </span>
-          <span className="text-xs font-light">
-            {
-              attendanceRecords.find((record) => record.userId === user._id)
-                .attendance[0].time
-            }
-          </span>
-        </span>
+        ) : (
+          ""
+        )}
       </span>
     </span>
   );

@@ -803,6 +803,7 @@ router.get(
         { projection: { _id: 0, value: 1 } }
       );
       const isInitialized = initializedDoc.value;
+
       if (isInitialized) {
         const totalSchoolDaysDoc = await attendanceSettingsCollection.findOne(
           { name: "totalSchoolDays" },
@@ -826,21 +827,31 @@ router.get(
           ).length,
         };
 
-        const attendanceCollection = db.collection(
-          `${req.user.schoolYear}.attendance`
-        );
-        const userAttendanceRecord = await attendanceCollection.findOne(
-          {
-            userId: req.user._id,
-            attendance: {
-              $elemMatch: {
-                start: { $gt: dayCopy2Before, $lt: dayCopy1After },
+        let todayIsSchoolDay = false;
+        for (const date of schoolDays) {
+          todayIsSchoolDay = isSameDate(date, currentDate);
+          if (todayIsSchoolDay) {
+            break;
+          }
+        }
+        if (todayIsSchoolDay) {
+          const attendanceCollection = db.collection(
+            `${req.user.schoolYear}.attendance`
+          );
+          const userAttendanceRecord = await attendanceCollection.findOne(
+            {
+              userId: req.user._id,
+              attendance: {
+                $elemMatch: {
+                  start: { $gt: dayCopy2Before, $lt: dayCopy1After },
+                },
               },
             },
-          },
-          { projection: { _id: 0, "attendance.$": 1 } }
-        );
-        payload.todayRecord = userAttendanceRecord.attendance[0];
+            { projection: { _id: 0, "attendance.$": 1 } }
+          );
+          payload.todayRecord = userAttendanceRecord.attendance[0];
+        }
+        payload.todayIsSchoolDay = todayIsSchoolDay;
 
         res.json(payload);
       } else {

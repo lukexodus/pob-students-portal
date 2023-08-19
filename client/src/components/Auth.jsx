@@ -169,6 +169,12 @@ const Auth = (props) => {
   }, [formState.inputs.section.value]);
 
   useEffect(() => {
+    if (!isInResetPasswordMode) {
+      setIsProcessing(false);
+    }
+  }, [isInResetPasswordMode]);
+
+  useEffect(() => {
     const role = formState.inputs.role.value;
     if (role === "student") {
       setFormData({
@@ -447,7 +453,9 @@ const Auth = (props) => {
         <div className="max-w-xl w-full bg-white text-sm text-gray-900 py-7 sm:py-10 px-6 sm:px-16 rounded-xl shadow-sm xs:w-4/5 min-w-2/3">
           {isInResetPasswordMode ? (
             <span
-              className="flex space-x-1 items-center group mb-3"
+              className={`flex space-x-1 items-center group mb-3 ${
+                isProcessing ? "pointer-events-none opacity-50" : ""
+              }`}
               onClick={() => setIsInResetPasswordMode(false)}
             >
               <span className="">

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useCustomModal } from "./contexts/CustomModalContext";
 import CircularProgress from "./CircularProgress";
 import { MdLocationPin, MdOutlinePersonPinCircle } from "react-icons/md";
@@ -14,17 +14,15 @@ import ItemStatus from "./ItemStatus";
 import EditItem from "./EditItem";
 
 import { BsThreeDots } from "react-icons/bs";
-import { VscChromeClose } from "react-icons/vsc";
 import Dropdown from "./Dropdown";
 
-const InventoryItem = ({ item, ...props }) => {
+const InventoryItem = ({ item, setRefetch, ...props }) => {
   const { setCustomModal } = useCustomModal();
   const { data } = useData();
   const { setPopupModal } = usePopupModal();
   const { setToast } = useToast();
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isBorrowingOrReturning, setIsBorrowingOrReturning] = useState(false);
 
   const borrowers = [];
   if (item.borrowers.length !== 0) {
@@ -43,7 +41,7 @@ const InventoryItem = ({ item, ...props }) => {
     {
       onClick: () => {
         if (userIsPersonInCharge) {
-          setCustomModal(<EditItem item={item} />);
+          setCustomModal(<EditItem item={item} setRefetch={setRefetch} />);
         } else {
           setToast({
             message: "You cannot edit this item",
@@ -104,7 +102,7 @@ const InventoryItem = ({ item, ...props }) => {
       });
   };
 
-  const borrowCancelReturnHandler = (itemObj, mode, itemsToBorrowNum) => {
+  async function borrowCancelHandler(itemObj, mode, itemsToBorrowNum) {
     const _id = itemObj._id;
     let message;
 
@@ -113,26 +111,16 @@ const InventoryItem = ({ item, ...props }) => {
         "Borrow request sent. Processing of your request may take at least 3 days. You'll be notified by email when your request will be approved or rejected. Please wait.";
     } else if (mode === "cancel") {
       message = "Borrow request canceled";
-    } else if (mode === "return") {
-      message = "Item/s returned";
     }
 
     let requestData = {
       mode,
       _id,
+      itemsToBorrowNum,
     };
 
-    if (mode === "borrow" || mode === "return") {
-      requestData = { ...requestData, itemsToBorrowNum };
-    }
-
-    if (mode === "return") {
-      requestData = { ...requestData, borrowingUserId: data.user._id };
-    }
-
-    setIsBorrowingOrReturning(true);
     setToast({
-      message: `${mode === "borrow" ? "Borrowing" : "Returning"} item...`,
+      message: `${mode === "borrow" ? "Borrowing" : "Canceling"} item...`,
     });
 
     axios
@@ -147,35 +135,31 @@ const InventoryItem = ({ item, ...props }) => {
             message,
             icon: "check",
           });
-          if (props.setRefetch) {
-            props.setRefetch((prev) => !prev);
+          if (setRefetch) {
+            setRefetch((prev) => !prev);
           }
           if (mode === "borrow" && props.hasBorrowed) {
             props.hasBorrowed((prev) => !prev);
           }
-          if (mode === "return" && props.hasReturned) {
-            props.hasReturned((prev) => !prev);
-          }
           if (mode === "cancel" && props.hasCanceled) {
             props.hasCanceled((prev) => !prev);
           }
-          setCustomModal(null);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }
       })
       .catch((err) => {
-        const message = `Error ${mode === "cancel" ? "canceling" : ""}${
-          mode === "return" ? "returning" : ""
-        }${mode === "borrow" ? "borrowing" : ""} item`;
+        const message = `Error ${
+          mode === "borrow" ? "borrowing" : "canceling"
+        } item`;
         console.log(message);
         console.error(err);
         setToast({ message, icon: "cross" });
       })
       .finally(() => {
-        setIsBorrowingOrReturning(false);
+        setCustomModal(null);
       });
-  };
+  }
 
   let dropdownNode = useClickOutside(() => {
     setIsDropdownOpen(false);
@@ -258,13 +242,19 @@ const InventoryItem = ({ item, ...props }) => {
                   type="button"
                   onClick={() => {
                     setCustomModal(
-                      <BorrowOrReturn
-                        item={item}
-                        mode="return"
-                        borrowCancelReturnHandler={borrowCancelReturnHandler}
-                        userId={data.user._id}
-                        isBorrowingOrReturning={isBorrowingOrReturning}
-                      />
+                      <div>
+                        <h3 className="mb-4 text-xl font-medium text-gray-900">
+                          Return Process
+                        </h3>
+                        <div>
+                          Please return the item/s to one of the people in
+                          charge of the item. Afterwards, after the person in
+                          charge confirms the return transaction, you can then
+                          download a receipt of the transaction. Keep this
+                          receipt since this will be needed in case the return
+                          transaction has to be verified.
+                        </div>
+                      </div>
                     );
                   }}
                   pill={true}
@@ -286,10 +276,10 @@ const InventoryItem = ({ item, ...props }) => {
                   type="button"
                   onClick={() => {
                     setPopupModal({
-                      message: `Remove borrow request for ${item.item}?`,
-                      primary: "Remove",
+                      message: `Cancel borrow request for ${item.item}?`,
+                      primary: "Confirm",
                       handler: () => {
-                        borrowCancelReturnHandler(item, "cancel");
+                        borrowCancelHandler(item, "cancel");
                       },
                     });
                   }}
@@ -308,9 +298,8 @@ const InventoryItem = ({ item, ...props }) => {
                       <BorrowOrReturn
                         item={item}
                         mode="borrow"
-                        borrowCancelReturnHandler={borrowCancelReturnHandler}
+                        borrowCancelReturnHandler={borrowCancelHandler}
                         userId={data.user._id}
-                        isBorrowingOrReturning={isBorrowingOrReturning}
                       />
                     );
                   }}
@@ -319,6 +308,69 @@ const InventoryItem = ({ item, ...props }) => {
                 >
                   Borrow
                 </Button>
+              )}
+              {Boolean(
+                item.borrowers.find((borrowerObj) => {
+                  return (
+                    borrowerObj._id === data.user._id &&
+                    borrowerObj.approved === true
+                  );
+                })
+              ) ? (
+                Boolean(
+                  item.borrowers.find((borrowerObj) => {
+                    return (
+                      borrowerObj._id === data.user._id &&
+                      borrowerObj.additionalRequestNum
+                    );
+                  })
+                ) ? (
+                  <Button
+                    variant="transparent"
+                    size="small"
+                    type="button"
+                    onClick={() => {
+                      setPopupModal({
+                        message: `Cancel additional borrow request for ${item.item}?`,
+                        primary: "Confirm",
+                        handler: () => {
+                          borrowCancelHandler(
+                            item,
+                            "cancelAdd",
+                            item.borrowers.find((_) => _._id === data.user._id)
+                              .additionalRequestNum
+                          );
+                        },
+                      });
+                    }}
+                    pill={true}
+                    className="text-xs z-10 w-min mr-2 mt-2"
+                  >
+                    Cancel
+                  </Button>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    type="button"
+                    onClick={() => {
+                      setCustomModal(
+                        <BorrowOrReturn
+                          item={item}
+                          mode="borrowAdd"
+                          borrowCancelReturnHandler={borrowCancelHandler}
+                          userId={data.user._id}
+                        />
+                      );
+                    }}
+                    pill={true}
+                    className="text-xs z-10 w-min mr-2 mt-2"
+                  >
+                    Borrow+
+                  </Button>
+                )
+              ) : (
+                <></>
               )}
               <Button
                 variant="secondary"

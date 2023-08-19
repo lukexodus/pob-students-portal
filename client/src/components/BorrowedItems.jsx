@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { useToast } from "./contexts/ToastContext";
-import { useData } from "./contexts/DataContext";
 import InventoryItem from "./InventoryItem";
 import Spinner from "./Spinner";
 import axios from "axios";
@@ -13,8 +12,6 @@ const BorrowedItems = ({ ...props }) => {
   const [isListReady, setIsListReady] = useState(false);
   const [inventoryItems, setInventoryItems] = useState([]);
   const [refetch, setRefetch] = useState(false);
-
-  const { data } = useData();
 
   useEffect(() => {
     axios

@@ -5,9 +5,9 @@ import LinkButton from "./LinkButton";
 import ButtonGroup from "./ButtonGroup";
 import { useData } from "./contexts/DataContext";
 import ScanInventory from "./ScanInventory";
-import BorrowRequests from "./BorrowRequests";
-import InventoryList from "./InventoryList";
 import BorrowedItems from "./BorrowedItems";
+import InventoryList from "./InventoryList";
+import ManageItems from "./ManageItems";
 
 import { MdInventory2 } from "react-icons/md";
 import ScrollToTopButton from "./ScrollToTopButton";
@@ -27,7 +27,7 @@ const options = [
   },
 ];
 
-let borrowRequestsTabAdded = false;
+let manageTabAdded = false;
 
 const Sections = () => {
   const { setToast } = useToast();
@@ -39,15 +39,12 @@ const Sections = () => {
   useEffect(() => {
     if (data) {
       setIsLocalDataReady(true);
-      if (
-        !borrowRequestsTabAdded &&
-        ["admin", "superadmin"].includes(data.user.role)
-      ) {
+      if (!manageTabAdded && ["admin", "superadmin"].includes(data.user.role)) {
         options.push({
-          name: "Requests",
-          value: "borrowRequests",
+          name: "Manage",
+          value: "manage",
         });
-        borrowRequestsTabAdded = true;
+        manageTabAdded = true;
       }
     }
   }, [data]);
@@ -66,7 +63,7 @@ const Sections = () => {
             <ButtonGroup options={options} stateHandler={setTab} state={tab} />
           </div>
           {tab === "scan" ? <ScanInventory /> : ""}
-          {tab === "borrowRequests" ? <BorrowRequests /> : ""}
+          {tab === "manage" ? <ManageItems /> : ""}
           {tab === "inventoryList" ? <InventoryList /> : ""}
           {tab === "borrowedItems" ? <BorrowedItems /> : ""}
           <ScrollToTopButton

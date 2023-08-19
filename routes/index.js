@@ -1017,7 +1017,7 @@ try {
             personInCharge: {
               $elemMatch: { _id: req.user._id },
             },
-            borrowers: { $elemMatch: { approved: false } },
+            borrowers: { $ne: [] },
           });
           const inventoryItems = await cursor.toArray();
           if (inventoryItems.length === 0) {
@@ -1215,6 +1215,7 @@ try {
     passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
     syncHandler,
     async (req, res, next) => {
+      // TODO: add borrowed items, but deadline is untouched
       const mode = req.body.mode;
       const _id = req.body._id;
       const borrowingUserId = req.body?.borrowingUserId;
@@ -1264,7 +1265,7 @@ try {
               },
               {
                 returnNewDocument: true,
-                projection: { _id: 1, item: 1, "personInCharge._id": 1 },
+                projection: { _id: 0, item: 1, "personInCharge._id": 1 },
               }
             );
 
@@ -1297,6 +1298,56 @@ try {
           mailData.subject = `${req.user.firstName} ${
             req.user.lastName
           } requested to borrow ${itemsToBorrowNum} item/s of ${
+            inventoryItemDoc.item
+          } on ${currentDate.toLocaleString("en-US", options)}`;
+          mailData.text = `To process the borrow request you can go to this link ${process.env.CLIENT_URL}/dashboard/inventory`;
+        } else if (mode === "borrowAdd") {
+          const findOneAndUpdateResult =
+            await inventoryCollection.findOneAndUpdate(
+              {
+                _id: new ObjectId(_id),
+                "borrowers._id": req.user._id,
+              },
+              {
+                $set: {
+                  "borrowers.$.additionalRequestNum": additionalRequestNum,
+                },
+              },
+              {
+                returnNewDocument: true,
+                projection: { _id: 0, item: 1, "personInCharge._id": 1 },
+              }
+            );
+
+          inventoryItemDoc = findOneAndUpdateResult.value;
+
+          insertHistoryResult = await inventoryHistoryCollection.insertOne({
+            mode: "borrowAdd",
+            item: inventoryItemDoc.item,
+            borrowingUser: {
+              firstName: req.user.firstName,
+              lastName: req.user.lastName,
+              _id: req.user._id,
+            },
+            date: currentDate,
+            itemsToBorrowNum,
+          });
+
+          const userDocs = await usersCollection
+            .find(
+              {
+                _id: {
+                  $in: inventoryItemDoc.personInCharge.map((obj) => obj._id),
+                },
+              },
+              { projection: { _id: 0, email: 1 } }
+            )
+            .toArray();
+          const emails = userDocs.map((obj) => obj.email);
+          mailData.to = emails;
+          mailData.subject = `${req.user.firstName} ${
+            req.user.lastName
+          } requested to borrow additional ${itemsToBorrowNum} item/s of ${
             inventoryItemDoc.item
           } on ${currentDate.toLocaleString("en-US", options)}`;
           mailData.text = `To process the borrow request you can go to this link ${process.env.CLIENT_URL}/dashboard/inventory`;
@@ -1463,6 +1514,7 @@ try {
               _id: req.user._id,
             },
             date: currentDate,
+            itemsToBorrowNum: itemsBorrowedNum,
           });
 
           const userDocs = await usersCollection
@@ -1482,6 +1534,79 @@ try {
           mailData.subject = `${req.user.firstName} ${
             req.user.lastName
           } cancelled his/her request to borrow ${itemsBorrowedNum} item/s of ${
+            inventoryItemDoc.item
+          } on ${currentDate.toLocaleString("en-US", options)}`;
+          mailData.text = `To review borrow request statuses you can go to this link ${process.env.CLIENT_URL}/dashboard/inventory`;
+        } else if (mode === "cancelAdd") {
+          const inventoryItemDocInitial = await inventoryCollection.findOne(
+            {
+              _id: new ObjectId(_id),
+              borrowers: {
+                $elemMatch: { _id: req.user._id },
+              },
+            },
+            {
+              projection: {
+                _id: 0,
+                "borrowers.$": 1,
+                "personInCharge._id": 1,
+              },
+            }
+          );
+
+          if (!inventoryItemDocInitial.borrowers[0].additionalRequestNum) {
+            res.json({
+              success: false,
+              msg: "Borrow request has already been approved. Please refresh the page.",
+            });
+            return;
+          }
+
+          const findOneAndUpdateResult =
+            await inventoryCollection.findOneAndUpdate(
+              {
+                _id: new ObjectId(_id),
+                "borrowers._id": req.user._id,
+              },
+              {
+                $unset: {
+                  "borrowers.$.additionalRequestNum": 1,
+                },
+              },
+              { returnNewDocument: true, projection: { _id: 1, item: 1 } }
+            );
+
+          inventoryItemDoc = findOneAndUpdateResult.value;
+
+          insertHistoryResult = await inventoryHistoryCollection.insertOne({
+            mode: "cancelAdd",
+            item: inventoryItemDoc.item,
+            borrowingUser: {
+              firstName: req.user.firstName,
+              lastName: req.user.lastName,
+              _id: req.user._id,
+            },
+            date: currentDate,
+            itemsToBorrowNum,
+          });
+
+          const userDocs = await usersCollection
+            .find(
+              {
+                _id: {
+                  $in: inventoryItemDocInitial.personInCharge.map(
+                    (obj) => obj._id
+                  ),
+                },
+              },
+              { projection: { _id: 0, email: 1 } }
+            )
+            .toArray();
+          const emails = userDocs.map((obj) => obj.email);
+          mailData.to = emails;
+          mailData.subject = `${req.user.firstName} ${
+            req.user.lastName
+          } cancelled his/her request to borrow additional ${itemsToBorrowNum} item/s of ${
             inventoryItemDoc.item
           } on ${currentDate.toLocaleString("en-US", options)}`;
           mailData.text = `To review borrow request statuses you can go to this link ${process.env.CLIENT_URL}/dashboard/inventory`;
@@ -1633,6 +1758,7 @@ try {
             });
             return;
           }
+        } else if (mode === "approveAdd") {
         } else if (mode === "reject") {
           if (req.user.role === "admin" || req.user.role === "superadmin") {
             const inventoryItemDocInitial = await inventoryCollection.findOne(
@@ -1722,6 +1848,7 @@ try {
             });
             return;
           }
+        } else if (mode === "rejectAdd") {
         }
 
         if (inventoryItemDoc && insertHistoryResult.insertedId) {
@@ -1764,7 +1891,7 @@ try {
           mode: { $in: ["borrow", "cancel", "return", "approve", "reject"] },
           "borrowingUser._id": req.user._id,
         };
-      } else if (mode === "borrowRequests") {
+      } else if (mode === "manage") {
         query = {
           mode: { $in: ["borrow", "cancel", "return", "approve", "reject"] },
         };
@@ -1957,7 +2084,6 @@ try {
             if (activityDocs) {
               res.json({
                 success: true,
-                msg: "Activities data fetched",
                 activityDocs,
               });
             } else {

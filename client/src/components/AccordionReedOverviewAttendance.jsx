@@ -158,10 +158,6 @@ const AccordionReedOverviewAttendance = ({ group, i, isLast, ...props }) => {
               <span className="text-sm sm:text-base">
                 There are no users in this group.
               </span>
-            ) : attendanceRecords.length === 0 ? (
-              <span className="text-sm sm:text-base">
-                There are no classes for today.
-              </span>
             ) : (
               <>
                 {group.type === "section" ? (
