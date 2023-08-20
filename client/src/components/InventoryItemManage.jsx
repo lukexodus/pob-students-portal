@@ -21,6 +21,39 @@ import { AiOutlineEnter } from "react-icons/ai";
 
 import Dropdown from "./Dropdown";
 
+import { BiChair, BiCctv } from "react-icons/bi";
+import { BsSpeakerFill, BsLadder } from "react-icons/bs";
+import { TbDevices2 } from "react-icons/tb";
+import { MdBiotech, MdSportsBaseball } from "react-icons/md";
+import {
+  FaGuitar,
+  FaFireExtinguisher,
+  FaPaperclip,
+  FaPaintBrush,
+} from "react-icons/fa";
+import { AiFillCar } from "react-icons/ai";
+import { GiBookshelf, GiWateringCan, GiWifiRouter } from "react-icons/gi";
+import { CgSmartHomeRefrigerator } from "react-icons/cg";
+
+const categoryIcons = [
+  { value: "furnitures", icon: <BiChair /> },
+  { value: "audioVisualEquipment", icon: <BsSpeakerFill /> },
+  { value: "computerHardwareAndPeripherals", icon: <TbDevices2 /> },
+  { value: "labEquipment", icon: <MdBiotech /> },
+  { value: "sportsEquipment", icon: <MdSportsBaseball /> },
+  { value: "musicalInstrumentsAndEquipment", icon: <FaGuitar /> },
+  { value: "janitorialEquipment", icon: <BsLadder /> },
+  { value: "transportationEquipment", icon: <AiFillCar /> },
+  { value: "safetyEquipment", icon: <FaFireExtinguisher /> },
+  { value: "artSuppliesAndEquipment", icon: <FaPaintBrush /> },
+  { value: "libraryResources", icon: <GiBookshelf /> },
+  { value: "officeSuppliesAndEquipment", icon: <FaPaperclip /> },
+  { value: "foodServiceEquipment", icon: <CgSmartHomeRefrigerator /> },
+  { value: "outdoorEquipment", icon: <GiWateringCan /> },
+  { value: "technologyInfrastructure", icon: <GiWifiRouter /> },
+  { value: "securityEquipment", icon: <BiCctv /> },
+];
+
 const InventoryItemManage = ({ item, setRefetch, ...props }) => {
   const { setCustomModal } = useCustomModal();
   const { data } = useData();
@@ -105,10 +138,10 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
     const _id = itemObj._id;
     let message;
 
-    if (mode === "borrow") {
+    if (mode === "borrow" || mode === "borrowAdd") {
       message =
-        "Item borrowed successfully. Please wait for the approval of your borrow request.";
-    } else if (mode === "cancel") {
+        "Borrow request sent. Processing of your request may take at least 3 days. You'll be notified by email when your request is approved or rejected. Please wait.";
+    } else if (mode === "cancel" || mode === "cancelAdd") {
       message = "Borrow request canceled";
     } else if (mode === "return") {
       message = "Item/s returned";
@@ -169,14 +202,18 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
       });
   };
 
-  const approveHandler = (itemObj, borrowerDoc) => {
+  const approveHandler = (itemObj, borrowerDoc, mode = "approve") => {
+    if (!["approve", "approveAdd"].includes(mode)) {
+      throw new Error("[approveHandler] Mode not recognized");
+    }
+
     const _id = itemObj._id;
 
     axios
       .patch(
         "/api/v1/inventory",
         {
-          mode: "approve",
+          mode: mode,
           _id,
           borrowingUserId: borrowerDoc._id,
         },
@@ -189,7 +226,7 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
       .then((res) => {
         if (res.data.success) {
           setToast({
-            message: "Item approved",
+            message: "Borrow request approved",
             icon: "check",
             lifetime: 5000,
           });
@@ -201,20 +238,27 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
         }
       })
       .catch((err) => {
-        console.log("Error borrowing item");
+        console.log("Error approving borrow request");
         console.error(err);
-        setToast({ message: "Failed to borrow item...", icon: "cross" });
+        setToast({
+          message: "Failed to approve borrow request...",
+          icon: "cross",
+        });
       });
   };
 
-  const rejectHandler = (itemObj, borrowerDoc) => {
+  const rejectHandler = (itemObj, borrowerDoc, mode = "reject") => {
+    if (!["reject", "rejectAdd"].includes(mode)) {
+      throw new Error("[rejectHandler] Mode not recognized");
+    }
+
     const _id = itemObj._id;
 
     axios
       .patch(
         "/api/v1/inventory",
         {
-          mode: "reject",
+          mode: mode,
           _id,
           borrowingUserId: borrowerDoc._id,
         },
@@ -285,9 +329,19 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
       </span>
       <div className="flex-auto ml-3 sm:ml-5 flex space-y-[0.65rem] flex-col">
         <div className="flex items-center justify-between">
-          <h4 className="text-lg xl:text-xl leading-snug font-semibold lg:font-bold text-gray-50 mb-[2px] sm:mb-[3px] my-0">
-            {item.item}
-          </h4>
+          <span className="flex space-x-[0.15rem]">
+            <h4 className="text-lg xl:text-xl leading-snug font-semibold lg:font-bold text-gray-50 my-0">
+              {item.item}
+            </h4>
+            <Tooltip
+              message={
+                data.map.categories.find((_) => _.value === item.category).name
+              }
+              children={
+                categoryIcons.find((_) => _.value === item.category).icon
+              }
+            />
+          </span>
           <div className="flex justify-center items-start flex-none relative">
             <BsThreeDots
               size={30}
@@ -460,107 +514,163 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
               {item.borrowers.map((borrowerDoc, i) => (
                 <li
                   key={i}
-                  className="mr-2 flex space-x-2 justify-between items-center pt-2"
+                  className={`mr-2 flex-col space-y-2 ${
+                    borrowerDoc.additionalRequestNum ? "pt-3" : "pt-2"
+                  }`}
                 >
-                  <span className="flex space-x-1 items-center">
-                    <span>
-                      {borrowerDoc.firstName} {borrowerDoc.lastName}{" "}
-                      {`(${borrowerDoc.itemsToBorrowNum} item${
-                        borrowerDoc.itemsToBorrowNum > 1 ? "s" : ""
-                      })`}
+                  <div className="flex space-x-2 justify-between items-center">
+                    <span className="flex space-x-1 items-center">
+                      <span>
+                        {borrowerDoc.firstName} {borrowerDoc.lastName}{" "}
+                        {`(${borrowerDoc.itemsToBorrowNum} item${
+                          borrowerDoc.itemsToBorrowNum > 1 ? "s" : ""
+                        })`}
+                      </span>
+                      {borrowerDoc.approved ? (
+                        <Tooltip
+                          message="Approved"
+                          children={<HiBadgeCheck size={18} />}
+                        />
+                      ) : (
+                        ""
+                      )}
                     </span>
                     {borrowerDoc.approved ? (
-                      <Tooltip
-                        message="Approved"
-                        children={<HiBadgeCheck size={18} />}
-                      />
+                      <span className="flex space-x-2">
+                        <Button
+                          variant="secondary"
+                          size="small"
+                          type="button"
+                          onClick={() => {
+                            setCustomModal(
+                              <BorrowOrReturn
+                                item={item}
+                                mode="return"
+                                borrowCancelReturnHandler={
+                                  borrowCancelReturnHandler
+                                }
+                                userId={borrowerDoc._id}
+                                manageContext={true}
+                                borrowerDoc={borrowerDoc}
+                              />
+                            );
+                          }}
+                          pill={true}
+                          className="text-xs m-0"
+                        >
+                          Return
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="small"
+                          type="button"
+                          onClick={() => {
+                            setPopupModal({
+                              message: `Reject ${borrowerDoc.firstName} ${borrowerDoc.lastName}'s request to borrow ${item.item}?`,
+                              primary: "Reject",
+                              handler: () => {
+                                rejectHandler(item, borrowerDoc);
+                              },
+                            });
+                          }}
+                          pill={true}
+                          className="text-xs m-0"
+                        >
+                          Extend
+                        </Button>
+                      </span>
                     ) : (
-                      ""
+                      <span className="flex space-x-2">
+                        <Button
+                          variant="primary"
+                          size="small"
+                          type="button"
+                          onClick={() => {
+                            setPopupModal({
+                              message: `Approve ${borrowerDoc.firstName} ${borrowerDoc.lastName}'s request to borrow ${item.item}?`,
+                              primary: "Approve",
+                              handler: () => {
+                                approveHandler(item, borrowerDoc);
+                              },
+                            });
+                          }}
+                          pill={true}
+                          className="text-xs m-0"
+                        >
+                          Approve
+                        </Button>
+                        <Button
+                          variant="danger"
+                          size="small"
+                          type="button"
+                          onClick={() => {
+                            setPopupModal({
+                              message: `Reject ${borrowerDoc.firstName} ${borrowerDoc.lastName}'s request to borrow ${item.item}?`,
+                              primary: "Reject",
+                              handler: () => {
+                                rejectHandler(item, borrowerDoc);
+                              },
+                            });
+                          }}
+                          pill={true}
+                          className="text-xs m-0"
+                        >
+                          Reject
+                        </Button>
+                      </span>
                     )}
-                  </span>
-                  {borrowerDoc.approved ? (
-                    <span className="flex space-x-2">
-                      <Button
-                        variant="secondary"
-                        size="small"
-                        type="button"
-                        onClick={() => {
-                          setCustomModal(
-                            <BorrowOrReturn
-                              item={item}
-                              mode="return"
-                              borrowCancelReturnHandler={
-                                borrowCancelReturnHandler
-                              }
-                              userId={borrowerDoc._id}
-                              manageContext={true}
-                              borrowerDoc={borrowerDoc}
-                            />
-                          );
-                        }}
-                        pill={true}
-                        className="text-xs m-0"
-                      >
-                        Return
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        size="small"
-                        type="button"
-                        onClick={() => {
-                          setPopupModal({
-                            message: `Reject ${borrowerDoc.firstName} ${borrowerDoc.lastName}'s request to borrow ${item.item}?`,
-                            primary: "Reject",
-                            handler: () => {
-                              rejectHandler(item, borrowerDoc);
-                            },
-                          });
-                        }}
-                        pill={true}
-                        className="text-xs m-0"
-                      >
-                        Extend
-                      </Button>
-                    </span>
+                  </div>
+                  {borrowerDoc.additionalRequestNum ? (
+                    <div className="pl-3 flex space-x-2 justify-between items-center">
+                      <span className="flex space-x-1">
+                        <AiOutlineEnter className="transform -scale-x-100" />
+                        <span>
+                          Requests to borrow additional{" "}
+                          {borrowerDoc.additionalRequestNum} item
+                          {borrowerDoc.additionalRequestNum > 1 ? "s" : ""}
+                        </span>
+                      </span>
+                      <span className="flex space-x-2">
+                        <Button
+                          variant="primary"
+                          size="small"
+                          type="button"
+                          onClick={() => {
+                            setPopupModal({
+                              message: `Approve ${borrowerDoc.firstName} ${borrowerDoc.lastName}'s request to borrow additional ${item.item}?`,
+                              primary: "Approve",
+                              handler: () => {
+                                approveHandler(item, borrowerDoc, "approveAdd");
+                              },
+                            });
+                          }}
+                          pill={true}
+                          className="text-xs m-0"
+                        >
+                          Approve
+                        </Button>
+                        <Button
+                          variant="danger"
+                          size="small"
+                          type="button"
+                          onClick={() => {
+                            setPopupModal({
+                              message: `Reject ${borrowerDoc.firstName} ${borrowerDoc.lastName}'s request to borrow additional ${item.item}?`,
+                              primary: "Reject",
+                              handler: () => {
+                                rejectHandler(item, borrowerDoc, "rejectAdd");
+                              },
+                            });
+                          }}
+                          pill={true}
+                          className="text-xs m-0"
+                        >
+                          Reject
+                        </Button>
+                      </span>
+                    </div>
                   ) : (
-                    <span className="flex space-x-2">
-                      <Button
-                        variant="primary"
-                        size="small"
-                        type="button"
-                        onClick={() => {
-                          setPopupModal({
-                            message: `Approve ${borrowerDoc.firstName} ${borrowerDoc.lastName}'s request to borrow ${item.item}?`,
-                            primary: "Approve",
-                            handler: () => {
-                              approveHandler(item, borrowerDoc);
-                            },
-                          });
-                        }}
-                        pill={true}
-                        className="text-xs m-0"
-                      >
-                        Approve
-                      </Button>
-                      <Button
-                        variant="danger"
-                        size="small"
-                        type="button"
-                        onClick={() => {
-                          setPopupModal({
-                            message: `Reject ${borrowerDoc.firstName} ${borrowerDoc.lastName}'s request to borrow ${item.item}?`,
-                            primary: "Reject",
-                            handler: () => {
-                              rejectHandler(item, borrowerDoc);
-                            },
-                          });
-                        }}
-                        pill={true}
-                        className="text-xs m-0"
-                      >
-                        Reject
-                      </Button>
-                    </span>
+                    <></>
                   )}
                 </li>
               ))}

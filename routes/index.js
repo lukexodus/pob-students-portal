@@ -1310,7 +1310,7 @@ try {
               },
               {
                 $set: {
-                  "borrowers.$.additionalRequestNum": additionalRequestNum,
+                  "borrowers.$.additionalRequestNum": itemsToBorrowNum,
                 },
               },
               {
@@ -1557,7 +1557,7 @@ try {
           if (!inventoryItemDocInitial.borrowers[0].additionalRequestNum) {
             res.json({
               success: false,
-              msg: "Borrow request has already been approved. Please refresh the page.",
+              msg: "Borrow request has already been processed. Please refresh the page.",
             });
             return;
           }
@@ -1634,9 +1634,6 @@ try {
                 success: false,
                 msg: "Borrow request has been already cancelled by the user. Please refresh the page.",
               });
-              console.log(
-                "Approving borrow request that has been already cancelled. Aborting..."
-              );
               return;
             }
 
@@ -1759,6 +1756,134 @@ try {
             return;
           }
         } else if (mode === "approveAdd") {
+          if (req.user.role === "admin" || req.user.role === "superadmin") {
+            const inventoryItemDocInitial = await inventoryCollection.findOne(
+              {
+                _id: new ObjectId(_id),
+                borrowers: {
+                  $elemMatch: {
+                    _id: new ObjectId(borrowingUserId),
+                    approved: true,
+                    additionalRequestNum: { $exists: true },
+                  },
+                },
+              },
+              {
+                projection: {
+                  _id: 0,
+                  "borrowers.$": 1,
+                  totalItemsNum: 1,
+                  borrowedItemsNum: 1,
+                },
+              }
+            );
+
+            if (!inventoryItemDocInitial) {
+              res.json({
+                success: false,
+                msg: "Borrow request has already been processed. Please refresh the page.",
+              });
+              return;
+            }
+
+            const borrowingUser = inventoryItemDocInitial.borrowers[0];
+
+            if (
+              borrowingUser.additionalRequestNum >
+              inventoryItemDocInitial.totalItemsNum -
+                inventoryItemDocInitial.borrowedItemsNum
+            ) {
+              res.json({
+                success: false,
+                msg: "There are less available items than the requested number of items to be borrowed. Request cannot be approved.",
+              });
+              return;
+            }
+
+            const findOneAndUpdateResult =
+              await inventoryCollection.findOneAndUpdate(
+                {
+                  _id: new ObjectId(_id),
+                  borrowers: {
+                    $elemMatch: {
+                      _id: new ObjectId(borrowingUserId),
+                      approved: true,
+                      additionalRequestNum: { $exists: true },
+                    },
+                  },
+                },
+                {
+                  $inc: {
+                    borrowedItemsNum: borrowingUser.additionalRequestNum,
+                    "borrowers.$.borrowedItemsNum":
+                      borrowingUser.additionalRequestNum,
+                  },
+                  $unset: {
+                    "borrowers.$.additionalRequestNum": 1,
+                  },
+                },
+                {
+                  returnNewDocument: true,
+                  projection: { item: 1 },
+                }
+              );
+
+            if (
+              findOneAndUpdateResult.lastErrorObject.updatedExisting &&
+              !findOneAndUpdateResult.value
+            ) {
+              console.error("Error approving borrow request");
+              res.json({ success: false, msg: "An error occured" });
+              return;
+            }
+
+            inventoryItemDoc = findOneAndUpdateResult.value;
+
+            insertHistoryResult = await inventoryHistoryCollection.insertOne({
+              mode: "approveAdd",
+              item: inventoryItemDoc.item,
+              borrowingUser: {
+                firstName: borrowingUser.firstName,
+                lastName: borrowingUser.lastName,
+                _id: borrowingUser._id,
+              },
+              managingUser: {
+                firstName: req.user.firstName,
+                lastName: req.user.lastName,
+                _id: req.user._id,
+              },
+              date: currentDate,
+              itemsToBorrowNum: borrowingUser.additionalRequestNum,
+            });
+
+            const borrowingUserDoc = await usersCollection.findOne(
+              { _id: borrowingUser._id },
+              { projection: { email: 1, _id: 0 } }
+            );
+
+            if (!borrowingUserDoc) {
+              console.log("Error fetching borrowing user doc");
+              res.json({ success: false, msg: "An error" });
+              return;
+            }
+
+            mailData.to = borrowingUserDoc.email;
+            mailData.subject = `${req.user.firstName} ${
+              req.user.lastName
+            } approved your request to borrow additional ${
+              borrowingUser.itemsToBorrowNum
+            } items of ${inventoryItemDoc.item} on ${currentDate.toLocaleString(
+              "en-US",
+              options
+            )}`;
+            mailData.text = `To manage your borrowed/borrowing item/s you can go to this link ${process.env.CLIENT_URL}/dashboard/inventory}`;
+          } else {
+            res.json({
+              sucess: false,
+              msg: "User must be an admin to approve or reject a request",
+            });
+            return;
+          }
         } else if (mode === "reject") {
           if (req.user.role === "admin" || req.user.role === "superadmin") {
             const inventoryItemDocInitial = await inventoryCollection.findOne(
@@ -1849,6 +1974,104 @@ try {
             return;
           }
         } else if (mode === "rejectAdd") {
+          if (req.user.role === "admin" || req.user.role === "superadmin") {
+            const inventoryItemDocInitial = await inventoryCollection.findOne(
+              {
+                _id: new ObjectId(_id),
+                borrowers: {
+                  $elemMatch: {
+                    _id: new ObjectId(borrowingUserId),
+                    approved: true,
+                    additionalRequestNum: { $exists: true },
+                  },
+                },
+              },
+              {
+                projection: {
+                  _id: 0,
+                  "borrowers.$": 1,
+                },
+              }
+            );
+
+            if (!inventoryItemDocInitial) {
+              res.json({
+                success: true,
+                msg: "Borrow request has already been processed. Please refresh the page.",
+              });
+              return;
+            }
+
+            const borrowingUser = inventoryItemDocInitial.borrowers[0];
+
+            const findOneAndUpdateResult =
+              await inventoryCollection.findOneAndUpdate(
+                {
+                  _id: new ObjectId(_id),
+                  borrowers: {
+                    $elemMatch: {
+                      _id: new ObjectId(borrowingUserId),
+                      additionalRequestNum: { $exists: true },
+                    },
+                  },
+                },
+                {
+                  $unset: {
+                    "borrowers.$.additionalRequestNum": 1,
+                  },
+                },
+                {
+                  returnNewDocument: true,
+                  projection: { _id: 1, item: 1 },
+                }
+              );
+
+            inventoryItemDoc = findOneAndUpdateResult.value;
+
+            insertHistoryResult = await inventoryHistoryCollection.insertOne({
+              mode: "rejectAdd",
+              item: inventoryItemDoc.item,
+              borrowingUser: {
+                firstName: borrowingUser.firstName,
+                lastName: borrowingUser.lastName,
+                _id: borrowingUser._id,
+              },
+              managingUser: {
+                firstName: req.user.firstName,
+                lastName: req.user.lastName,
+                _id: req.user._id,
+              },
+              date: currentDate,
+              itemsToBorrowNum: borrowingUser.additionalRequestNum,
+            });
+
+            const borrowingUserDoc = await usersCollection.findOne(
+              { _id: borrowingUser._id },
+              { projection: { email: 1, _id: 0 } }
+            );
+
+            if (!borrowingUserDoc) {
+              console.log("Error fetching borrowing user doc");
+              res.json({ success: false, msg: "An error" });
+              return;
+            }
+
+            mailData.to = borrowingUserDoc.email;
+            mailData.subject = `${req.user.firstName} ${
+              req.user.lastName
+            } rejected your request to borrow additional ${
+              borrowingUser.itemsToBorrowNum
+            } item/s of ${
+              inventoryItemDoc.item
+            } on ${currentDate.toLocaleString("en-US", options)}`;
+            mailData.text = `To manage your borrowed/borrowing item/s you can go to this link ${process.env.CLIENT_URL}/dashboard/inventory}`;
+          } else {
+            res.json({
+              sucess: false,
+              msg: "User must be an admin to approve or reject a request",
+            });
+            return;
+          }
         }
 
         if (inventoryItemDoc && insertHistoryResult.insertedId) {

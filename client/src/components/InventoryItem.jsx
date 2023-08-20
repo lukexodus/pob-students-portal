@@ -12,9 +12,43 @@ import Button from "./Button";
 import BorrowOrReturn from "./BorrowOrReturn";
 import ItemStatus from "./ItemStatus";
 import EditItem from "./EditItem";
+import Tooltip from "./Tooltip";
 
 import { BsThreeDots } from "react-icons/bs";
 import Dropdown from "./Dropdown";
+
+import { BiChair, BiCctv } from "react-icons/bi";
+import { BsSpeakerFill, BsLadder } from "react-icons/bs";
+import { TbDevices2 } from "react-icons/tb";
+import { MdBiotech, MdSportsBaseball } from "react-icons/md";
+import {
+  FaGuitar,
+  FaFireExtinguisher,
+  FaPaperclip,
+  FaPaintBrush,
+} from "react-icons/fa";
+import { AiFillCar } from "react-icons/ai";
+import { GiBookshelf, GiWateringCan, GiWifiRouter } from "react-icons/gi";
+import { CgSmartHomeRefrigerator } from "react-icons/cg";
+
+const categoryIcons = [
+  { value: "furnitures", icon: <BiChair /> },
+  { value: "audioVisualEquipment", icon: <BsSpeakerFill /> },
+  { value: "computerHardwareAndPeripherals", icon: <TbDevices2 /> },
+  { value: "labEquipment", icon: <MdBiotech /> },
+  { value: "sportsEquipment", icon: <MdSportsBaseball /> },
+  { value: "musicalInstrumentsAndEquipment", icon: <FaGuitar /> },
+  { value: "janitorialEquipment", icon: <BsLadder /> },
+  { value: "transportationEquipment", icon: <AiFillCar /> },
+  { value: "safetyEquipment", icon: <FaFireExtinguisher /> },
+  { value: "artSuppliesAndEquipment", icon: <FaPaintBrush /> },
+  { value: "libraryResources", icon: <GiBookshelf /> },
+  { value: "officeSuppliesAndEquipment", icon: <FaPaperclip /> },
+  { value: "foodServiceEquipment", icon: <CgSmartHomeRefrigerator /> },
+  { value: "outdoorEquipment", icon: <GiWateringCan /> },
+  { value: "technologyInfrastructure", icon: <GiWifiRouter /> },
+  { value: "securityEquipment", icon: <BiCctv /> },
+];
 
 const InventoryItem = ({ item, setRefetch, ...props }) => {
   const { setCustomModal } = useCustomModal();
@@ -106,10 +140,10 @@ const InventoryItem = ({ item, setRefetch, ...props }) => {
     const _id = itemObj._id;
     let message;
 
-    if (mode === "borrow") {
+    if (mode === "borrow" || mode === "borrowAdd") {
       message =
-        "Borrow request sent. Processing of your request may take at least 3 days. You'll be notified by email when your request will be approved or rejected. Please wait.";
-    } else if (mode === "cancel") {
+        "Borrow request sent. Processing of your request may take at least 3 days. You'll be notified by email when your request is approved or rejected. Please wait.";
+    } else if (mode === "cancel" || mode === "cancelAdd") {
       message = "Borrow request canceled";
     }
 
@@ -167,7 +201,7 @@ const InventoryItem = ({ item, setRefetch, ...props }) => {
 
   return (
     <div
-      className={`bg-[#5355e0] shadow-lg rounded-lg px-3 sm:px-4 py-4 sm:py-5 flex group w-full ${
+      className={`bg-[#5355e0] shadow-lg rounded-lg px-3 sm:px-4 py-4 sm:py-5 flex w-full ${
         props.className ? props.className : ""
       }`}
     >
@@ -206,9 +240,20 @@ const InventoryItem = ({ item, setRefetch, ...props }) => {
       <div className="flex-auto ml-3 sm:ml-5 flex space-y-[0.65rem] flex-col">
         <div className="flex flex-col space-y-1">
           <div className="flex items-center justify-between">
-            <h4 className="text-lg xl:text-xl leading-snug font-semibold lg:font-bold text-gray-50  my-0">
-              {item.item}
-            </h4>
+            <span className="flex space-x-[0.15rem]">
+              <h4 className="text-lg xl:text-xl leading-snug font-semibold lg:font-bold text-gray-50 my-0">
+                {item.item}
+              </h4>
+              <Tooltip
+                message={
+                  data.map.categories.find((_) => _.value === item.category)
+                    .name
+                }
+                children={
+                  categoryIcons.find((_) => _.value === item.category).icon
+                }
+              />
+            </span>
             <div className="flex justify-center items-start flex-none relative">
               <BsThreeDots
                 size={30}
