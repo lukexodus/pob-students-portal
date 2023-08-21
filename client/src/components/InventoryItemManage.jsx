@@ -59,6 +59,8 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
   const { data } = useData();
   const { setPopupModal } = usePopupModal();
   const { setToast } = useToast();
+  const [isApproving, setIsApproving] = useState(false);
+  const [isRejecting, setIsRejecting] = useState(false);
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
@@ -207,6 +209,9 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
       throw new Error("[approveHandler] Mode not recognized");
     }
 
+    setIsApproving(true);
+    setToast({ message: "Approving..." });
+
     const _id = itemObj._id;
 
     axios
@@ -244,6 +249,9 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
           message: "Failed to approve borrow request...",
           icon: "cross",
         });
+      })
+      .finally(() => {
+        setIsApproving(false);
       });
   };
 
@@ -251,6 +259,9 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
     if (!["reject", "rejectAdd"].includes(mode)) {
       throw new Error("[rejectHandler] Mode not recognized");
     }
+
+    setIsRejecting(true);
+    setToast({ message: "Rejecting..." });
 
     const _id = itemObj._id;
 
@@ -286,6 +297,9 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
         console.log("Error rejecting item");
         console.error(err);
         setToast({ message: "An error occured", icon: "cross" });
+      })
+      .finally(() => {
+        setIsRejecting(false);
       });
   };
 
@@ -594,6 +608,7 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
                               },
                             });
                           }}
+                          disabled={isApproving}
                           pill={true}
                           className="text-xs m-0"
                         >
@@ -614,6 +629,7 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
                           }}
                           pill={true}
                           className="text-xs m-0"
+                          disabled={isRejecting}
                         >
                           Reject
                         </Button>
@@ -646,6 +662,7 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
                           }}
                           pill={true}
                           className="text-xs m-0"
+                          disabled={isApproving}
                         >
                           Approve
                         </Button>
@@ -664,6 +681,7 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
                           }}
                           pill={true}
                           className="text-xs m-0"
+                          disabled={isRejecting}
                         >
                           Reject
                         </Button>
