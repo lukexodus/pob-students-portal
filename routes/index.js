@@ -1554,7 +1554,10 @@ try {
             }
           );
 
-          if (!inventoryItemDocInitial.borrowers[0].additionalRequestNum) {
+          const additionalRequestNum =
+            inventoryItemDocInitial.borrowers[0].additionalRequestNum;
+
+          if (!additionalRequestNum) {
             res.json({
               success: false,
               msg: "Borrow request has already been processed. Please refresh the page.",
@@ -1587,7 +1590,7 @@ try {
               _id: req.user._id,
             },
             date: currentDate,
-            itemsToBorrowNum,
+            itemsToBorrowNum: additionalRequestNum,
           });
 
           const userDocs = await usersCollection
@@ -1606,7 +1609,7 @@ try {
           mailData.to = emails;
           mailData.subject = `${req.user.firstName} ${
             req.user.lastName
-          } cancelled his/her request to borrow additional ${itemsToBorrowNum} item/s of ${
+          } cancelled his/her request to borrow additional ${additionalRequestNum} item/s of ${
             inventoryItemDoc.item
           } on ${currentDate.toLocaleString("en-US", options)}`;
           mailData.text = `To review borrow request statuses you can go to this link ${process.env.CLIENT_URL}/dashboard/inventory`;
