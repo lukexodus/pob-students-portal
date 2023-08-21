@@ -59,9 +59,10 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
   const { data } = useData();
   const { setPopupModal } = usePopupModal();
   const { setToast } = useToast();
+
   const [isApproving, setIsApproving] = useState(false);
   const [isRejecting, setIsRejecting] = useState(false);
-
+  const [isProcessing, setIsProcessing] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const userIsPersonInCharge = item.personInCharge.some(
@@ -166,6 +167,7 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
       }
     }
 
+    setIsProcessing(true);
     setToast({
       message: `${mode === "borrow" ? "Borrowing" : "Returning"} item...`,
     });
@@ -186,7 +188,6 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
           if (setRefetch) {
             setRefetch((prev) => !prev);
           }
-          setCustomModal(null);
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }
@@ -201,6 +202,7 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
       })
       .finally(() => {
         setCustomModal(null);
+        setIsProcessing(false);
       });
   };
 
@@ -431,6 +433,7 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
                 }}
                 pill={true}
                 className="text-xs mr-2 mt-2 z-10"
+                disabled={isProcessing}
               >
                 Cancel
               </Button>
@@ -451,6 +454,7 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
                 }}
                 pill={true}
                 className="text-xs mr-2 mt-2 z-10"
+                disabled={isProcessing}
               >
                 Borrow
               </Button>
@@ -571,6 +575,7 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
                           }}
                           pill={true}
                           className="text-xs m-0"
+                          disabled={isProcessing}
                         >
                           Return
                         </Button>
@@ -589,6 +594,7 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
                           }}
                           pill={true}
                           className="text-xs m-0"
+                          disabled={isProcessing}
                         >
                           Extend
                         </Button>

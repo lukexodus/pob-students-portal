@@ -1,12 +1,10 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { useData } from "./contexts/DataContext";
 import { useToast } from "./contexts/ToastContext";
 import Spinner from "./Spinner";
 import InventoryHistoryItem from "./InventoryHistoryItem";
 
 const InventoryHistory = ({ mode, ...props }) => {
-  const { data } = useData();
   const { setToast } = useToast();
   const [historyRecords, setHistoryRecords] = useState([]);
   const [previousLastId, setPreviousLastId] = useState(null);
@@ -17,7 +15,7 @@ const InventoryHistory = ({ mode, ...props }) => {
   useEffect(() => {
     let params = { mode };
     if (historyRecords.length !== 0) {
-      params = { ...params, previousLastId };
+      params.previousLastId = previousLastId;
     }
     axios
       .get("/api/v1/inventory/history", { params: params })
@@ -47,7 +45,7 @@ const InventoryHistory = ({ mode, ...props }) => {
     <div
       className={`flex flex-col space-y-2 ${
         props.className && props.className
-      }p-5 lg:p-6 xl:p-8`}
+      } p-5 lg:p-6 xl:p-8`}
     >
       <div className="flex flex-col justify-between space-y-3">
         <div className="flex justify-between items-center">

@@ -56,6 +56,7 @@ const InventoryItem = ({ item, setRefetch, ...props }) => {
   const { setPopupModal } = usePopupModal();
   const { setToast } = useToast();
 
+  const [isProcessing, setIsProcessing] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const borrowers = [];
@@ -153,6 +154,7 @@ const InventoryItem = ({ item, setRefetch, ...props }) => {
       itemsToBorrowNum,
     };
 
+    setIsProcessing(true);
     setToast({
       message: `${mode === "borrow" ? "Borrowing" : "Canceling"} item...`,
     });
@@ -192,6 +194,7 @@ const InventoryItem = ({ item, setRefetch, ...props }) => {
       })
       .finally(() => {
         setCustomModal(null);
+        setIsProcessing(false);
       });
   }
 
@@ -330,6 +333,7 @@ const InventoryItem = ({ item, setRefetch, ...props }) => {
                   }}
                   pill={true}
                   className="text-xs z-10 w-min mr-2 mt-2"
+                  disabled={isProcessing}
                 >
                   Cancel
                 </Button>
@@ -350,6 +354,7 @@ const InventoryItem = ({ item, setRefetch, ...props }) => {
                   }}
                   pill={true}
                   className="text-xs z-10 w-min mr-2 mt-2"
+                  disabled={isProcessing}
                 >
                   Borrow
                 </Button>
@@ -390,6 +395,7 @@ const InventoryItem = ({ item, setRefetch, ...props }) => {
                     }}
                     pill={true}
                     className="text-xs z-10 w-min mr-2 mt-2"
+                    disabled={isProcessing}
                   >
                     Cancel
                   </Button>
@@ -410,6 +416,7 @@ const InventoryItem = ({ item, setRefetch, ...props }) => {
                     }}
                     pill={true}
                     className="text-xs z-10 w-min mr-2 mt-2"
+                    disabled={isProcessing}
                   >
                     Borrow+
                   </Button>

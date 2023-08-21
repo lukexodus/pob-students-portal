@@ -21,6 +21,7 @@ const {
   extractFileName,
   getCurrentDateTimeString,
   createDirectoryIfNotExist,
+  appendUserDemographics,
 } = require("../lib/utils");
 const axios = require("axios");
 const nodemailer = require("nodemailer");
@@ -1221,7 +1222,7 @@ try {
       const borrowingUserId = req.body?.borrowingUserId;
       const itemsToBorrowNum = req.body?.itemsToBorrowNum;
 
-      console.log(req.body);
+      console.log("patch /inventory", mode);
 
       const currentDate = new Date();
 
@@ -1271,14 +1272,21 @@ try {
 
           inventoryItemDoc = findOneAndUpdateResult.value;
 
+          // Assumption: Borrowing is always done by the requesting user
+
+          let borrowingUser = {
+            firstName: req.user.firstName,
+            lastName: req.user.lastName,
+            _id: req.user._id,
+            role: req.user.role,
+          };
+
+          borrowingUser = appendUserDemographics(borrowingUser, req.user);
+
           insertHistoryResult = await inventoryHistoryCollection.insertOne({
             mode: "borrow",
-            item: inventoryItemDoc.item,
-            borrowingUser: {
-              firstName: req.user.firstName,
-              lastName: req.user.lastName,
-              _id: req.user._id,
-            },
+            item: { item: inventoryItemDoc.item, _id },
+            borrowingUser,
             date: currentDate,
             itemsToBorrowNum,
           });
@@ -1321,14 +1329,21 @@ try {
 
           inventoryItemDoc = findOneAndUpdateResult.value;
 
+          // Assumption: Borrowing is always done by the requesting user
+
+          let borrowingUser = {
+            firstName: req.user.firstName,
+            lastName: req.user.lastName,
+            _id: req.user._id,
+            role: req.user.role,
+          };
+
+          borrowingUser = appendUserDemographics(borrowingUser, req.user);
+
           insertHistoryResult = await inventoryHistoryCollection.insertOne({
             mode: "borrowAdd",
-            item: inventoryItemDoc.item,
-            borrowingUser: {
-              firstName: req.user.firstName,
-              lastName: req.user.lastName,
-              _id: req.user._id,
-            },
+            item: { item: inventoryItemDoc.item, _id },
+            borrowingUser,
             date: currentDate,
             itemsToBorrowNum,
           });
@@ -1383,14 +1398,19 @@ try {
                 },
                 {
                   $pull: {
-                    borrowers: { _id: new ObjectId(req.user._id) },
+                    borrowers: { _id: new ObjectId(borrowingUserId) },
                   },
                 }
               );
+
+            if (!removeBorrowRequestResult.modifiedCount) {
+              console.error("Failed to remove user from item borrowers");
+              res.json({ success: false, msg: "An error occured" });
+              return;
+            }
           }
 
           // Decrement equipment borrowed items num
-
           const decrementBorrowedItemsNumResult =
             await inventoryCollection.updateOne(
               {
@@ -1416,7 +1436,7 @@ try {
               await inventoryCollection.updateOne(
                 {
                   _id: new ObjectId(_id),
-                  "borrowers._id": req.user._id,
+                  "borrowers._id": new ObjectId(borrowingUserId),
                 },
                 {
                   $inc: {
@@ -1432,14 +1452,49 @@ try {
             }
           }
 
+          // Assumption: Returning is always done by the managing user
+          let managingUser = {
+            firstName: req.user.firstName,
+            lastName: req.user.lastName,
+            _id: req.user._id,
+            role: req.user.role,
+          };
+
+          managingUser = appendUserDemographics(managingUser, req.user);
+
+          const borrowingUserDoc = await usersCollection.findOne(
+            { _id: new ObjectId(borrowingUserId) },
+            {
+              projection: {
+                _id: 1,
+                firstName: 1,
+                lastName: 1,
+                role: 1,
+                section: 1,
+                nonTeaching: 1,
+                isCustodian: 1,
+                adviseeSection: 1,
+              },
+            }
+          );
+
+          let borrowingUser = {
+            firstName: borrowingUserDoc.firstName,
+            lastName: borrowingUserDoc.lastName,
+            _id: borrowingUserDoc._id,
+            role: borrowingUserDoc.role,
+          };
+
+          borrowingUser = appendUserDemographics(
+            borrowingUser,
+            borrowingUserDoc
+          );
+
           insertHistoryResult = await inventoryHistoryCollection.insertOne({
             mode: "return",
-            item: inventoryItemDoc.item,
-            borrowingUser: {
-              firstName: req.user.firstName,
-              lastName: req.user.lastName,
-              _id: req.user._id,
-            },
+            item: { item: inventoryItemDoc.item, _id },
+            managingUser,
+            borrowingUser,
             date: currentDate,
             itemsToBorrowNum,
           });
@@ -1479,6 +1534,14 @@ try {
             }
           );
 
+          if (!inventoryItemDocInitial) {
+            res.json({
+              success: false,
+              msg: "Borrow request has already been processed. Please refresh the page.",
+            });
+            return;
+          }
+
           if (inventoryItemDocInitial.borrowers[0].approved) {
             res.json({
               success: false,
@@ -1505,14 +1568,21 @@ try {
 
           inventoryItemDoc = findOneAndUpdateResult.value;
 
+          // Assumption: Canceling is always done by the requesting user
+
+          let borrowingUser = {
+            firstName: req.user.firstName,
+            lastName: req.user.lastName,
+            _id: req.user._id,
+            role: req.user.role,
+          };
+
+          borrowingUser = appendUserDemographics(borrowingUser, req.user);
+
           insertHistoryResult = await inventoryHistoryCollection.insertOne({
             mode: "cancel",
-            item: inventoryItemDoc.item,
-            borrowingUser: {
-              firstName: req.user.firstName,
-              lastName: req.user.lastName,
-              _id: req.user._id,
-            },
+            item: { item: inventoryItemDoc.item, _id },
+            borrowingUser,
             date: currentDate,
             itemsToBorrowNum: itemsBorrowedNum,
           });
@@ -1581,14 +1651,21 @@ try {
 
           inventoryItemDoc = findOneAndUpdateResult.value;
 
+          // Assumption: Canceling is always done by the requesting user
+
+          let borrowingUser = {
+            firstName: req.user.firstName,
+            lastName: req.user.lastName,
+            _id: req.user._id,
+            role: req.user.role,
+          };
+
+          borrowingUser = appendUserDemographics(borrowingUser, req.user);
+
           insertHistoryResult = await inventoryHistoryCollection.insertOne({
             mode: "cancelAdd",
-            item: inventoryItemDoc.item,
-            borrowingUser: {
-              firstName: req.user.firstName,
-              lastName: req.user.lastName,
-              _id: req.user._id,
-            },
+            item: { item: inventoryItemDoc.item, _id },
+            borrowingUser,
             date: currentDate,
             itemsToBorrowNum: additionalRequestNum,
           });
@@ -1615,6 +1692,7 @@ try {
           mailData.text = `To review borrow request statuses you can go to this link ${process.env.CLIENT_URL}/dashboard/inventory`;
         } else if (mode === "approve") {
           if (req.user.role === "admin" || req.user.role === "superadmin") {
+            // TODO: Check if managing user is a person in charge of the item
             const inventoryItemDocInitial = await inventoryCollection.findOne(
               {
                 _id: new ObjectId(_id),
@@ -1655,9 +1733,6 @@ try {
               inventoryItemDocInitial.totalItemsNum -
                 inventoryItemDocInitial.borrowedItemsNum
             ) {
-              console.log(
-                "Items num to be borrowed is greater than what is available"
-              );
               res.json({
                 success: false,
                 msg: "There are less available items than the requested number of items to be borrowed. Request cannot be approved.",
@@ -1677,6 +1752,9 @@ try {
                   $set: {
                     "borrowers.$.approved": true,
                   },
+                  $inc: {
+                    borrowedItemsNum: borrowingUser.itemsToBorrowNum,
+                  },
                 },
                 {
                   returnNewDocument: true,
@@ -1695,51 +1773,76 @@ try {
 
             inventoryItemDoc = findOneAndUpdateResult.value;
 
-            const updateBorrowedItemsNumResult =
-              await inventoryCollection.updateOne(
-                {
-                  _id: new ObjectId(_id),
-                },
-                {
-                  $inc: {
-                    borrowedItemsNum: borrowingUser.itemsToBorrowNum,
-                  },
-                }
-              );
+            // const updateBorrowedItemsNumResult =
+            //   await inventoryCollection.updateOne(
+            //     {
+            //       _id: new ObjectId(_id),
+            //     },
+            //     {
+            //       $inc: {
+            //         borrowedItemsNum: borrowingUser.itemsToBorrowNum,
+            //       },
+            //     }
+            //   );
 
-            if (!updateBorrowedItemsNumResult.modifiedCount) {
-              console.error("Error incrementing borrowedItemsNum");
-              res.json({ success: false, msg: "An error occured" });
-              return;
-            }
+            // if (!updateBorrowedItemsNumResult.modifiedCount) {
+            //   console.error("Error incrementing borrowedItemsNum");
+            //   res.json({ success: false, msg: "An error occured" });
+            //   return;
+            // }
 
-            insertHistoryResult = await inventoryHistoryCollection.insertOne({
-              mode: "approve",
-              item: inventoryItemDoc.item,
-              borrowingUser: {
-                firstName: borrowingUser.firstName,
-                lastName: borrowingUser.lastName,
-                _id: borrowingUser._id,
-              },
-              managingUser: {
-                firstName: req.user.firstName,
-                lastName: req.user.lastName,
-                _id: req.user._id,
-              },
-              date: currentDate,
-              itemsToBorrowNum: borrowingUser.itemsToBorrowNum,
-            });
+            let managingUser = {
+              firstName: req.user.firstName,
+              lastName: req.user.lastName,
+              _id: req.user._id,
+              role: req.user.role,
+            };
+
+            managingUser = appendUserDemographics(managingUser, req.user);
 
             const borrowingUserDoc = await usersCollection.findOne(
-              { _id: borrowingUser._id },
-              { projection: { email: 1, _id: 0 } }
+              { _id: new ObjectId(borrowingUserId) },
+              {
+                projection: {
+                  _id: 1,
+                  firstName: 1,
+                  lastName: 1,
+                  role: 1,
+                  section: 1,
+                  nonTeaching: 1,
+                  isCustodian: 1,
+                  adviseeSection: 1,
+                  email: 1,
+                },
+              }
             );
 
             if (!borrowingUserDoc) {
               console.log("Error fetching borrowing user doc");
-              res.json({ success: false, msg: "An error" });
+              res.json({ success: false, msg: "An error occured" });
               return;
             }
+
+            let borrowingUserObj = {
+              firstName: borrowingUserDoc.firstName,
+              lastName: borrowingUserDoc.lastName,
+              _id: borrowingUserDoc._id,
+              role: borrowingUserDoc.role,
+            };
+
+            borrowingUserObj = appendUserDemographics(
+              borrowingUserObj,
+              borrowingUserDoc
+            );
+
+            insertHistoryResult = await inventoryHistoryCollection.insertOne({
+              mode: "approve",
+              item: { item: inventoryItemDoc.item, _id },
+              borrowingUser: borrowingUserObj,
+              managingUser,
+              date: currentDate,
+              itemsToBorrowNum: borrowingUser.itemsToBorrowNum,
+            });
 
             mailData.to = borrowingUserDoc.email;
             mailData.subject = `${req.user.firstName} ${
@@ -1760,6 +1863,7 @@ try {
           }
         } else if (mode === "approveAdd") {
           if (req.user.role === "admin" || req.user.role === "superadmin") {
+            // TODO: Check if managing user is a person in charge of the item
             const inventoryItemDocInitial = await inventoryCollection.findOne(
               {
                 _id: new ObjectId(_id),
@@ -1842,33 +1946,58 @@ try {
 
             inventoryItemDoc = findOneAndUpdateResult.value;
 
-            insertHistoryResult = await inventoryHistoryCollection.insertOne({
-              mode: "approveAdd",
-              item: inventoryItemDoc.item,
-              borrowingUser: {
-                firstName: borrowingUser.firstName,
-                lastName: borrowingUser.lastName,
-                _id: borrowingUser._id,
-              },
-              managingUser: {
-                firstName: req.user.firstName,
-                lastName: req.user.lastName,
-                _id: req.user._id,
-              },
-              date: currentDate,
-              itemsToBorrowNum: borrowingUser.additionalRequestNum,
-            });
+            let managingUser = {
+              firstName: req.user.firstName,
+              lastName: req.user.lastName,
+              _id: req.user._id,
+              role: req.user.role,
+            };
+
+            managingUser = appendUserDemographics(managingUser, req.user);
 
             const borrowingUserDoc = await usersCollection.findOne(
-              { _id: borrowingUser._id },
-              { projection: { email: 1, _id: 0 } }
+              { _id: new ObjectId(borrowingUserId) },
+              {
+                projection: {
+                  _id: 1,
+                  firstName: 1,
+                  lastName: 1,
+                  role: 1,
+                  section: 1,
+                  nonTeaching: 1,
+                  isCustodian: 1,
+                  adviseeSection: 1,
+                  email: 1,
+                },
+              }
             );
 
             if (!borrowingUserDoc) {
               console.log("Error fetching borrowing user doc");
-              res.json({ success: false, msg: "An error" });
+              res.json({ success: false, msg: "An error occured" });
               return;
             }
+
+            let borrowingUserObj = {
+              firstName: borrowingUserDoc.firstName,
+              lastName: borrowingUserDoc.lastName,
+              _id: borrowingUserDoc._id,
+              role: borrowingUserDoc.role,
+            };
+
+            borrowingUserObj = appendUserDemographics(
+              borrowingUserObj,
+              borrowingUserDoc
+            );
+
+            insertHistoryResult = await inventoryHistoryCollection.insertOne({
+              mode: "approveAdd",
+              item: { item: inventoryItemDoc.item, _id },
+              borrowingUser: borrowingUserObj,
+              managingUser,
+              date: currentDate,
+              itemsToBorrowNum: borrowingUser.additionalRequestNum,
+            });
 
             mailData.to = borrowingUserDoc.email;
             mailData.subject = `${req.user.firstName} ${
@@ -1907,7 +2036,7 @@ try {
             if (!inventoryItemDocInitial) {
               res.json({
                 success: true,
-                msg: "Borrow request has already been rejected",
+                msg: "Borrow request has already been processed. Please refresh the page.",
               });
               return;
             }
@@ -1932,33 +2061,58 @@ try {
 
             inventoryItemDoc = findOneAndUpdateResult.value;
 
-            insertHistoryResult = await inventoryHistoryCollection.insertOne({
-              mode: "reject",
-              item: inventoryItemDoc.item,
-              borrowingUser: {
-                firstName: borrowingUser.firstName,
-                lastName: borrowingUser.lastName,
-                _id: borrowingUser._id,
-              },
-              managingUser: {
-                firstName: req.user.firstName,
-                lastName: req.user.lastName,
-                _id: req.user._id,
-              },
-              date: currentDate,
-              itemsToBorrowNum: borrowingUser.itemsToBorrowNum,
-            });
+            let managingUser = {
+              firstName: req.user.firstName,
+              lastName: req.user.lastName,
+              _id: req.user._id,
+              role: req.user.role,
+            };
+
+            managingUser = appendUserDemographics(managingUser, req.user);
 
             const borrowingUserDoc = await usersCollection.findOne(
-              { _id: borrowingUser._id },
-              { projection: { email: 1, _id: 0 } }
+              { _id: new ObjectId(borrowingUserId) },
+              {
+                projection: {
+                  _id: 1,
+                  firstName: 1,
+                  lastName: 1,
+                  role: 1,
+                  section: 1,
+                  nonTeaching: 1,
+                  isCustodian: 1,
+                  adviseeSection: 1,
+                  email: 1,
+                },
+              }
             );
 
             if (!borrowingUserDoc) {
               console.log("Error fetching borrowing user doc");
-              res.json({ success: false, msg: "An error" });
+              res.json({ success: false, msg: "An error occured" });
               return;
             }
+
+            let borrowingUserObj = {
+              firstName: borrowingUserDoc.firstName,
+              lastName: borrowingUserDoc.lastName,
+              _id: borrowingUserDoc._id,
+              role: borrowingUserDoc.role,
+            };
+
+            borrowingUserObj = appendUserDemographics(
+              borrowingUserObj,
+              borrowingUserDoc
+            );
+
+            insertHistoryResult = await inventoryHistoryCollection.insertOne({
+              mode: "reject",
+              item: { item: inventoryItemDoc.item, _id },
+              borrowingUser: borrowingUserObj,
+              managingUser,
+              date: currentDate,
+              itemsToBorrowNum: borrowingUser.itemsToBorrowNum,
+            });
 
             mailData.to = borrowingUserDoc.email;
             mailData.subject = `${req.user.firstName} ${
@@ -2031,33 +2185,58 @@ try {
 
             inventoryItemDoc = findOneAndUpdateResult.value;
 
-            insertHistoryResult = await inventoryHistoryCollection.insertOne({
-              mode: "rejectAdd",
-              item: inventoryItemDoc.item,
-              borrowingUser: {
-                firstName: borrowingUser.firstName,
-                lastName: borrowingUser.lastName,
-                _id: borrowingUser._id,
-              },
-              managingUser: {
-                firstName: req.user.firstName,
-                lastName: req.user.lastName,
-                _id: req.user._id,
-              },
-              date: currentDate,
-              itemsToBorrowNum: borrowingUser.additionalRequestNum,
-            });
+            let managingUser = {
+              firstName: req.user.firstName,
+              lastName: req.user.lastName,
+              _id: req.user._id,
+              role: req.user.role,
+            };
+
+            managingUser = appendUserDemographics(managingUser, req.user);
 
             const borrowingUserDoc = await usersCollection.findOne(
-              { _id: borrowingUser._id },
-              { projection: { email: 1, _id: 0 } }
+              { _id: new ObjectId(borrowingUserId) },
+              {
+                projection: {
+                  _id: 1,
+                  firstName: 1,
+                  lastName: 1,
+                  role: 1,
+                  section: 1,
+                  nonTeaching: 1,
+                  isCustodian: 1,
+                  adviseeSection: 1,
+                  email: 1,
+                },
+              }
             );
 
             if (!borrowingUserDoc) {
               console.log("Error fetching borrowing user doc");
-              res.json({ success: false, msg: "An error" });
+              res.json({ success: false, msg: "An error occured" });
               return;
             }
+
+            let borrowingUserObj = {
+              firstName: borrowingUserDoc.firstName,
+              lastName: borrowingUserDoc.lastName,
+              _id: borrowingUserDoc._id,
+              role: borrowingUserDoc.role,
+            };
+
+            borrowingUserObj = appendUserDemographics(
+              borrowingUserObj,
+              borrowingUserDoc
+            );
+
+            insertHistoryResult = await inventoryHistoryCollection.insertOne({
+              mode: "rejectAdd",
+              item: { item: inventoryItemDoc.item, _id },
+              borrowingUser: borrowingUserObj,
+              managingUser,
+              date: currentDate,
+              itemsToBorrowNum: borrowingUser.additionalRequestNum,
+            });
 
             mailData.to = borrowingUserDoc.email;
             mailData.subject = `${req.user.firstName} ${
@@ -2124,7 +2303,7 @@ try {
       }
 
       if (previousLastId) {
-        query = { ...query, _id: { $lt: new ObjectId(previousLastId) } };
+        query._id = { $lt: new ObjectId(previousLastId) };
       }
 
       try {

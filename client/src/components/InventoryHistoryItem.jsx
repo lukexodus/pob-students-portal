@@ -10,12 +10,16 @@ import { HiBadgeCheck, HiOutlineBan } from "react-icons/hi";
 
 const icons = [
   { value: "borrow", icon: <RiUserReceivedFill /> },
+  { value: "borrowAdd", icon: <RiUserReceivedFill /> },
   { value: "cancel", icon: <MdOutlineCancelScheduleSend /> },
+  { value: "cancelAdd", icon: <MdOutlineCancelScheduleSend /> },
   { value: "return", icon: <GiReturnArrow /> },
   { value: "add", icon: <MdOutlineAdd /> },
   { value: "remove", icon: <MdRemoveCircle /> },
   { value: "approve", icon: <HiBadgeCheck /> },
+  { value: "approveAdd", icon: <HiBadgeCheck /> },
   { value: "reject", icon: <HiOutlineBan /> },
+  { value: "rejectAdd", icon: <HiOutlineBan /> },
 ];
 
 const InventoryHistoryItem = ({ historyRecord, ...props }) => {
@@ -46,35 +50,283 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
   let message;
   switch (mode) {
     case "borrow":
-      message = `${borrowingUser.firstName} ${borrowingUser.lastName} requested to borrow ${itemsToBorrowNum} ${item}`;
+      message = (
+        <>
+          <a
+            href={`/dashboard/user/${borrowingUser._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {borrowingUser.firstName} {borrowingUser.lastName}
+          </a>{" "}
+          requested to borrow {itemsToBorrowNum}{" "}
+          <a
+            href={`/dashboard/inventory/${item._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {item.item}
+          </a>
+        </>
+      );
+      break;
+
+    case "borrowAdd":
+      message = (
+        <>
+          <a
+            href={`/dashboard/user/${borrowingUser._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {borrowingUser.firstName} {borrowingUser.lastName}
+          </a>{" "}
+          requested to borrow additional {itemsToBorrowNum}{" "}
+          <a
+            href={`/dashboard/inventory/${item._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {item.item}
+          </a>
+        </>
+      );
       break;
 
     case "cancel":
-      message = `${borrowingUser.firstName} ${borrowingUser.lastName} canceled the request to borrow ${item}`;
+      message = (
+        <>
+          <a
+            href={`/dashboard/user/${borrowingUser._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {borrowingUser.firstName} {borrowingUser.lastName}
+          </a>{" "}
+          canceled the request to borrow {itemsToBorrowNum}{" "}
+          <a
+            href={`/dashboard/inventory/${item._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {item.item}
+          </a>
+        </>
+      );
+      break;
+
+    case "cancelAdd":
+      message = (
+        <>
+          <a
+            href={`/dashboard/user/${borrowingUser._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {borrowingUser.firstName} {borrowingUser.lastName}
+          </a>{" "}
+          canceled the request to borrow additional {itemsToBorrowNum}{" "}
+          <a
+            href={`/dashboard/inventory/${item._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {item.item}
+          </a>
+        </>
+      );
       break;
 
     case "return":
-      message = `${borrowingUser.firstName} ${borrowingUser.lastName} returned ${itemsToBorrowNum} ${item}`;
+      message = (
+        <>
+          <a
+            href={`/dashboard/user/${borrowingUser._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {borrowingUser.firstName} {borrowingUser.lastName}
+          </a>{" "}
+          returned {itemsToBorrowNum}{" "}
+          <a
+            href={`/dashboard/inventory/${item._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {item.item}
+          </a>
+        </>
+      );
       break;
 
     case "add":
-      message = `${user.firstName} ${user.lastName} added the item '${item}'`;
+      message = (
+        <>
+          <a
+            href={`/dashboard/user/${user._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {user.firstName} {user.lastName}
+          </a>{" "}
+          added the item '
+          <a
+            href={`/dashboard/inventory/${item._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {item.item}
+          </a>
+          '
+        </>
+      );
       break;
 
     case "remove":
-      message = `${user.firstName} ${user.lastName} removed the item '${item}'`;
+      message = (
+        <>
+          <a
+            href={`/dashboard/user/${user._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {user.firstName} {user.lastName}
+          </a>{" "}
+          removed the item '
+          <a
+            href={`/dashboard/inventory/${item._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {item.item}
+          </a>
+          '
+        </>
+      );
       break;
 
     case "approve":
-      message = `${managingUser.firstName} ${managingUser.lastName} approved ${borrowingUser.firstName} ${borrowingUser.lastName}'s request to borrow ${itemsToBorrowNum} ${item}`;
+      message = (
+        <>
+          <a
+            href={`/dashboard/user/${managingUser._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {managingUser.firstName} {managingUser.lastName}
+          </a>{" "}
+          approved{" "}
+          <a
+            href={`/dashboard/user/${borrowingUser._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {borrowingUser.firstName} {borrowingUser.lastName}
+          </a>
+          's request to borrow {itemsToBorrowNum}{" "}
+          <a
+            href={`/dashboard/inventory/${item._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {item.item}
+          </a>
+        </>
+      );
+      break;
+
+    case "approveAdd":
+      message = (
+        <>
+          <a
+            href={`/dashboard/user/${managingUser._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {managingUser.firstName} {managingUser.lastName}
+          </a>{" "}
+          approved{" "}
+          <a
+            href={`/dashboard/user/${borrowingUser._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {borrowingUser.firstName} {borrowingUser.lastName}
+          </a>
+          's request to borrow additional {itemsToBorrowNum}{" "}
+          <a
+            href={`/dashboard/inventory/${item._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {item.item}
+          </a>
+        </>
+      );
       break;
 
     case "reject":
-      message = `${managingUser.firstName} ${managingUser.lastName} rejected ${borrowingUser.firstName} ${borrowingUser.lastName}'s request to borrow ${itemsToBorrowNum} ${item}`;
+      message = (
+        <>
+          <a
+            href={`/dashboard/user/${managingUser._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {managingUser.firstName} {managingUser.lastName}
+          </a>{" "}
+          rejected{" "}
+          <a
+            href={`/dashboard/user/${borrowingUser._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {borrowingUser.firstName} {borrowingUser.lastName}
+          </a>
+          's request to borrow {itemsToBorrowNum}{" "}
+          <a
+            href={`/dashboard/inventory/${item._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {item.item}
+          </a>
+        </>
+      );
+      break;
+
+    case "rejectAdd":
+      message = (
+        <>
+          <a
+            href={`/dashboard/user/${managingUser._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {managingUser.firstName} {managingUser.lastName}
+          </a>{" "}
+          rejected{" "}
+          <a
+            href={`/dashboard/user/${borrowingUser._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {borrowingUser.firstName} {borrowingUser.lastName}
+          </a>
+          's request to borrow additional {itemsToBorrowNum}{" "}
+          <a
+            href={`/dashboard/inventory/${item._id}`}
+            target="_blank"
+            className="text-blue-200 hover:underline"
+          >
+            {item.item}
+          </a>
+        </>
+      );
       break;
 
     default:
-      message = `...`;
+      message = "...";
   }
   return (
     <div className="flex space-x-2 items-center w-full">

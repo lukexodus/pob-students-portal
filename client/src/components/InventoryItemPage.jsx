@@ -12,9 +12,48 @@ import Button from "./Button";
 import BorrowOrReturn from "./BorrowOrReturn";
 import { sanitizeString } from "../utils/utils";
 import { useParams } from "react-router-dom";
-import { MdDeleteForever } from "react-icons/md";
 import Loading from "./Loading";
 import { Link } from "react-router-dom";
+
+import Dropdown from "./Dropdown";
+import useClickOutside from "./hooks/useClickOutside";
+import { BsThreeDots } from "react-icons/bs";
+import ItemStatus from "./ItemStatus";
+import Tooltip from "./Tooltip";
+import EditItem from "./EditItem";
+
+import { BiChair, BiCctv } from "react-icons/bi";
+import { BsSpeakerFill, BsLadder } from "react-icons/bs";
+import { TbDevices2 } from "react-icons/tb";
+import { MdBiotech, MdSportsBaseball } from "react-icons/md";
+import {
+  FaGuitar,
+  FaFireExtinguisher,
+  FaPaperclip,
+  FaPaintBrush,
+} from "react-icons/fa";
+import { AiFillCar } from "react-icons/ai";
+import { GiBookshelf, GiWateringCan, GiWifiRouter } from "react-icons/gi";
+import { CgSmartHomeRefrigerator } from "react-icons/cg";
+
+const categoryIcons = [
+  { value: "furnitures", icon: <BiChair /> },
+  { value: "audioVisualEquipment", icon: <BsSpeakerFill /> },
+  { value: "computerHardwareAndPeripherals", icon: <TbDevices2 /> },
+  { value: "labEquipment", icon: <MdBiotech /> },
+  { value: "sportsEquipment", icon: <MdSportsBaseball /> },
+  { value: "musicalInstrumentsAndEquipment", icon: <FaGuitar /> },
+  { value: "janitorialEquipment", icon: <BsLadder /> },
+  { value: "transportationEquipment", icon: <AiFillCar /> },
+  { value: "safetyEquipment", icon: <FaFireExtinguisher /> },
+  { value: "artSuppliesAndEquipment", icon: <FaPaintBrush /> },
+  { value: "libraryResources", icon: <GiBookshelf /> },
+  { value: "officeSuppliesAndEquipment", icon: <FaPaperclip /> },
+  { value: "foodServiceEquipment", icon: <CgSmartHomeRefrigerator /> },
+  { value: "outdoorEquipment", icon: <GiWateringCan /> },
+  { value: "technologyInfrastructure", icon: <GiWifiRouter /> },
+  { value: "securityEquipment", icon: <BiCctv /> },
+];
 
 import NotFound from "./svgs/NotFound";
 
@@ -33,6 +72,13 @@ const InventoryItemPage = ({ ...props }) => {
   const [isFetchingDone, setIsFetchingDone] = useState(false);
   const [isErrorOccured, setIsErrorOccured] = useState(false);
 
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [userIsPersonInCharge, setUserIsPersonInCharge] = useState(false);
+  const [dropdownOptions, setDropdownOptions] = useState(null);
+  const [refetch, setRefetch] = useState(false);
+
+  const [isProcessing, setIsProcessing] = useState(false);
+
   useEffect(() => {
     if (data && isFetchingDone) {
       setIsLoaded(true);
@@ -40,38 +86,83 @@ const InventoryItemPage = ({ ...props }) => {
   }, [data, isFetchingDone]);
 
   useEffect(() => {
-    axios
-      .get("/api/v1/inventory", {
-        params: { mode: "one", _id: sanitizeString(itemId) },
-      })
-      .then((res) => {
-        if (res.data.success) {
-          let inventoryItem = res.data.inventoryItem;
-          const approvedBorrowersList = [];
-          if (inventoryItem.borrowers.length !== 0) {
-            for (const borrower of inventoryItem.borrowers) {
-              if (borrower.approved) {
-                approvedBorrowersList.push(borrower);
+    if (data) {
+      axios
+        .get("/api/v1/inventory", {
+          params: { mode: "one", _id: sanitizeString(itemId) },
+        })
+        .then((res) => {
+          if (res.data.success) {
+            let inventoryItem = res.data.inventoryItem;
+            const approvedBorrowersList = [];
+            if (inventoryItem.borrowers.length !== 0) {
+              for (const borrower of inventoryItem.borrowers) {
+                if (borrower.approved) {
+                  approvedBorrowersList.push(borrower);
+                }
               }
             }
+            setApprovedBorrowers(approvedBorrowersList);
+            setItemObj(inventoryItem);
+            const userIsPersonInChargeBool = inventoryItem.personInCharge.some(
+              (personObj) => personObj._id === data.user._id
+            );
+            setUserIsPersonInCharge(userIsPersonInChargeBool);
+            setDropdownOptions([
+              {
+                onClick: () => {
+                  if (userIsPersonInChargeBool) {
+                    setCustomModal(
+                      <EditItem item={inventoryItem} setRefetch={setRefetch} />
+                    );
+                  } else {
+                    setToast({
+                      message: "You cannot edit this item",
+                      icon: "cross",
+                      lifetime: 5000,
+                    });
+                  }
+                },
+                name: "Edit",
+              },
+              {
+                onClick: () => {
+                  if (userIsPersonInCharge) {
+                    setPopupModal({
+                      message: "Are you sure you want to delete this item?",
+                      variant: "danger",
+                      primary: "Delete",
+                      handler: () => {
+                        deleteItemHandler(item);
+                      },
+                    });
+                  } else {
+                    setToast({
+                      message: "You cannot delete this item",
+                      icon: "cross",
+                      lifetime: 5000,
+                    });
+                  }
+                },
+                name: "Delete",
+              },
+            ]);
+            setItemFound(true);
+            document.title = inventoryItem.item;
+            console.log("res.data.inventoryItem", res.data.inventoryItem);
+          } else {
+            setItemFound(false);
+            setItemObj(null);
           }
-          setApprovedBorrowers(approvedBorrowersList);
-          setItemObj(inventoryItem);
-          setItemFound(true);
-          document.title = inventoryItem.item;
-          console.log("res.data.inventoryItem", res.data.inventoryItem);
-        } else {
-          setItemFound(false);
-          setItemObj(null);
-        }
-        setIsFetchingDone(true);
-      })
-      .catch((err) => {
-        console.log("Failed to fetch inventory items");
-        console.error(err);
-        setIsErrorOccured(true);
-      });
-  }, []);
+          setIsFetchingDone(true);
+        })
+        .catch((err) => {
+          console.log("Failed to fetch inventory items");
+          console.error(err);
+          setIsErrorOccured(true);
+        });
+    }
+  }, [refetch, data]);
 
   const deleteItemHandler = (itemObj) => {
     const _id = itemObj._id;
@@ -84,6 +175,11 @@ const InventoryItemPage = ({ ...props }) => {
       .then((res) => {
         if (res.data.success) {
           setToast({ message: res.data.msg, icon: "check", lifetime: 5000 });
+          if (props.setInventoryItems && props.inventoryItems) {
+            props.setInventoryItems(
+              props.inventoryItems.filter((itemObj) => itemObj._id !== _id)
+            );
+          }
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }
@@ -95,31 +191,27 @@ const InventoryItemPage = ({ ...props }) => {
       });
   };
 
-  const borrowCancelReturnHandler = (itemObj, mode, itemsToBorrowNum) => {
+  async function borrowCancelHandler(itemObj, mode, itemsToBorrowNum) {
     const _id = itemObj._id;
     let message;
 
-    if (mode === "borrow") {
+    if (mode === "borrow" || mode === "borrowAdd") {
       message =
-        "Borrow request sent. Processing of your request may take at least 3 days. You'll be notified by email when your request will be approved or rejected. Please wait.";
-    } else if (mode === "cancel") {
+        "Borrow request sent. Processing of your request may take at least 3 days. You'll be notified by email when your request is approved or rejected. Please wait.";
+    } else if (mode === "cancel" || mode === "cancelAdd") {
       message = "Borrow request canceled";
-    } else if (mode === "return") {
-      message = "Item/s returned";
     }
 
     let requestData = {
       mode,
       _id,
+      itemsToBorrowNum,
     };
 
-    if (mode === "borrow" || mode === "return") {
-      requestData = { ...requestData, itemsToBorrowNum };
-    }
-
-    if (mode === "return") {
-      requestData = { ...requestData, borrowingUserId: data.user._id };
-    }
+    setIsProcessing(true);
+    setToast({
+      message: `${mode === "borrow" ? "Borrowing" : "Canceling"} item...`,
+    });
 
     axios
       .patch("/api/v1/inventory", requestData, {
@@ -133,25 +225,41 @@ const InventoryItemPage = ({ ...props }) => {
             message,
             icon: "check",
           });
-          setCustomModal(null);
+          if (setRefetch) {
+            setRefetch((prev) => !prev);
+          }
+          if (mode === "borrow" && props.hasBorrowed) {
+            props.hasBorrowed((prev) => !prev);
+          }
+          if (mode === "cancel" && props.hasCanceled) {
+            props.hasCanceled((prev) => !prev);
+          }
         } else {
           setToast({ message: res.data.msg, icon: "cross" });
         }
       })
       .catch((err) => {
-        const message = `Error ${mode === "cancel" ? "canceling" : ""}${
-          mode === "return" ? "returning" : ""
-        }${mode === "borrow" ? "borrowing" : ""} item`;
+        const message = `Error ${
+          mode === "borrow" ? "borrowing" : "canceling"
+        } item`;
         console.log(message);
         console.error(err);
         setToast({ message, icon: "cross" });
+      })
+      .finally(() => {
+        setCustomModal(null);
+        setIsProcessing(false);
       });
-  };
+  }
+
+  let dropdownNode = useClickOutside(() => {
+    setIsDropdownOpen(false);
+  });
 
   return (
     <div className="flex justify-center items-center w-full">
       {isLoaded ? (
-        <div className="flex flex-col bg-[#5355e0] shadow-lg text-sm text-white py-7 sm:py-10 px-3 sm:px-10 md:px-6 lg:px-12 rounded-xl space-y-6 max-w-5xl">
+        <div className="flex flex-col bg-[#5355e0] shadow-lg text-sm text-white py-7 sm:py-10 px-3 sm:px-10 md:px-6 lg:px-12 rounded-xl space-y-6 max-w-5xl h-auto">
           {itemFound ? (
             <>
               <div className="flex">
@@ -167,12 +275,265 @@ const InventoryItemPage = ({ ...props }) => {
                   </span>
                 </Link>
               </div>
-              <div className="flex group space-x-8 lg:space-x-20">
-                <div className="flex-auto ml-3 sm:ml-5 flex space-y-[0.65rem] md:space-y-4 lg:space-y-5 flex-col">
-                  <h4 className="text-lg xl:text-xl leading-snug font-semibold lg:font-bold text-gray-50 mb-[2px] sm:mb-[3px] my-0">
-                    {itemObj.item}
-                  </h4>
-                  <div className="flex text-xs lg:text-sm flex-col items-start self-start space-x-0 sm:space-x-1 space-y-2 xl:space-y-3">
+              <div className="flex items-center h-full">
+                <span className="flex-none flex-col space-y-5 justify-start items-start h-auto">
+                  <img
+                    src={`/qrcodes/${itemObj._id}.svg`}
+                    className="bg-white w-16 h-16 z-10"
+                    onClick={() =>
+                      setCustomModal(
+                        <div className="w-full flex flex-col items-center justify-center">
+                          <img
+                            src={`/qrcodes/${itemObj._id}.svg`}
+                            className="bg-white w-72 h-72"
+                          />
+                          <span className="text-black">{itemObj.item}</span>
+                          <small className="font-extralight mt-4 text-center">
+                            Use only this website to scan the QR code.
+                            <br />
+                            Inventory -&gt; Scan
+                          </small>
+                        </div>
+                      )
+                    }
+                  />
+                  <span className="flex-none flex flex-col justify-center items-center space-y-3 relative h-min">
+                    <CircularProgress
+                      min={0}
+                      max={itemObj.totalItemsNum}
+                      value={itemObj.borrowedItemsNum}
+                    />
+                    <span className="text-xs">
+                      {itemObj.borrowedItemsNum}/{itemObj.totalItemsNum}
+                    </span>
+                  </span>
+                </span>
+                <div className="flex-auto ml-3 sm:ml-5 flex space-y-[0.65rem] flex-col h-full">
+                  <div className="flex flex-col space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="flex space-x-[0.15rem]">
+                        <h4 className="text-lg xl:text-xl leading-snug font-semibold lg:font-bold text-gray-50 my-0">
+                          {itemObj.item}
+                        </h4>
+                        <Tooltip
+                          message={
+                            data.map.categories.find(
+                              (_) => _.value === itemObj.category
+                            ).name
+                          }
+                          children={
+                            categoryIcons.find(
+                              (_) => _.value === itemObj.category
+                            ).icon
+                          }
+                        />
+                      </span>
+                      <div className="flex justify-center items-start flex-none relative">
+                        <BsThreeDots
+                          size={30}
+                          className={`text-white hover:bg-[#7577f4] hover:bg-opacity-85 rounded-full p-[0.45rem] w-9 h-9 ${
+                            isDropdownOpen ? "invisible" : ""
+                          }`}
+                          onClick={() => setIsDropdownOpen((prev) => !prev)}
+                        />
+                        <Dropdown
+                          className="absolute top-9 right-2 z-20"
+                          isOpen={isDropdownOpen}
+                          ref={dropdownNode}
+                          items={dropdownOptions}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="relative p-0">
+                      <div className="flex items-center justify-start flex-wrap relative -top-2">
+                        {Boolean(
+                          itemObj.borrowers.find((borrowerObj) => {
+                            return (
+                              borrowerObj._id === data.user._id &&
+                              borrowerObj.approved === true
+                            );
+                          })
+                        ) ? (
+                          <Button
+                            variant="secondary"
+                            size="small"
+                            type="button"
+                            onClick={() => {
+                              setCustomModal(
+                                <div>
+                                  <h3 className="mb-4 text-xl font-medium text-gray-900">
+                                    Return Process
+                                  </h3>
+                                  <div>
+                                    Please return the item/s to one of the
+                                    people in charge of the item. Afterwards,
+                                    after the person in charge confirms the
+                                    return transaction, you can then download a
+                                    receipt of the transaction. Keep this
+                                    receipt since this will be needed in case
+                                    the return transaction has to be verified.
+                                  </div>
+                                </div>
+                              );
+                            }}
+                            pill={true}
+                            className="text-xs z-10 w-min mr-2 mt-2"
+                          >
+                            Return
+                          </Button>
+                        ) : Boolean(
+                            itemObj.borrowers.find((borrowerObj) => {
+                              return (
+                                borrowerObj._id === data.user._id &&
+                                borrowerObj.approved === false
+                              );
+                            })
+                          ) ? (
+                          <Button
+                            variant="transparent"
+                            size="small"
+                            type="button"
+                            onClick={() => {
+                              setPopupModal({
+                                message: `Cancel borrow request for ${itemObj.item}?`,
+                                primary: "Confirm",
+                                handler: () => {
+                                  borrowCancelHandler(itemObj, "cancel");
+                                },
+                              });
+                            }}
+                            pill={true}
+                            className="text-xs z-10 w-min mr-2 mt-2"
+                            isProcessing
+                          >
+                            Cancel
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="primary"
+                            size="small"
+                            type="button"
+                            onClick={() => {
+                              setCustomModal(
+                                <BorrowOrReturn
+                                  item={itemObj}
+                                  mode="borrow"
+                                  borrowCancelReturnHandler={
+                                    borrowCancelHandler
+                                  }
+                                  userId={data.user._id}
+                                />
+                              );
+                            }}
+                            pill={true}
+                            className="text-xs z-10 w-min mr-2 mt-2"
+                            isProcessing
+                          >
+                            Borrow
+                          </Button>
+                        )}
+                        {Boolean(
+                          itemObj.borrowers.find((borrowerObj) => {
+                            return (
+                              borrowerObj._id === data.user._id &&
+                              borrowerObj.approved === true
+                            );
+                          })
+                        ) ? (
+                          Boolean(
+                            itemObj.borrowers.find((borrowerObj) => {
+                              return (
+                                borrowerObj._id === data.user._id &&
+                                borrowerObj.additionalRequestNum
+                              );
+                            })
+                          ) ? (
+                            <Button
+                              variant="transparent"
+                              size="small"
+                              type="button"
+                              onClick={() => {
+                                setPopupModal({
+                                  message: `Cancel additional borrow request for ${itemObj.item}?`,
+                                  primary: "Confirm",
+                                  handler: () => {
+                                    borrowCancelHandler(
+                                      itemObj,
+                                      "cancelAdd",
+                                      itemObj.borrowers.find(
+                                        (_) => _._id === data.user._id
+                                      ).additionalRequestNum
+                                    );
+                                  },
+                                });
+                              }}
+                              pill={true}
+                              className="text-xs z-10 w-min mr-2 mt-2"
+                              isProcessing
+                            >
+                              Cancel
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="secondary"
+                              size="small"
+                              type="button"
+                              onClick={() => {
+                                setCustomModal(
+                                  <BorrowOrReturn
+                                    item={itemObj}
+                                    mode="borrowAdd"
+                                    borrowCancelReturnHandler={
+                                      borrowCancelHandler
+                                    }
+                                    userId={data.user._id}
+                                  />
+                                );
+                              }}
+                              pill={true}
+                              className="text-xs z-10 w-min mr-2 mt-2"
+                              isProcessing
+                            >
+                              Borrow+
+                            </Button>
+                          )
+                        ) : (
+                          <></>
+                        )}
+                        <Button
+                          variant="secondary"
+                          size="small"
+                          type="button"
+                          onClick={() => {
+                            setCustomModal(
+                              <ItemStatus
+                                item={itemObj}
+                                userId={data.user._id}
+                              />
+                            );
+                          }}
+                          pill={true}
+                          className="text-xs z-10 w-min mr-2 mt-2"
+                        >
+                          Status
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="small"
+                          type="button"
+                          onClick={() => {
+                            setCustomModal(<>History</>);
+                          }}
+                          pill={true}
+                          className="text-xs z-10 w-min mr-2 mt-2"
+                        >
+                          History
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex text-xs lg:text-sm flex-col items-start sm:items-center sm:flex-row self-start space-x-0 sm:space-x-1 space-y-2 sm:space-y-0">
                     <span className="flex bg-indigo-500 p-1 rounded pr-[7px] mr-1 space-x-[2px] items-center">
                       <MdLocationPin size={19} />
                       <span className="">Location</span>
@@ -192,7 +553,7 @@ const InventoryItemPage = ({ ...props }) => {
                       ))}
                     </ul>
                   </div>
-                  <div className="flex text-xs lg:text-sm flex-col items-start self-start space-x-0 sm:space-x-1 space-y-2 xl:space-y-3">
+                  <div className="flex text-xs lg:text-sm flex-col items-start sm:items-center sm:flex-row self-start space-x-0 sm:space-x-1 space-y-2 sm:space-y-0">
                     <span className="flex bg-indigo-500 p-1 rounded pr-[7px] mr-1 space-x-[2px] items-center">
                       <MdOutlinePersonPinCircle size={19} />
                       <span className="">In&nbsp;charge</span>
@@ -222,7 +583,9 @@ const InventoryItemPage = ({ ...props }) => {
                           <li key={i} className="mr-2">
                             {borrowerDoc.firstName} {borrowerDoc.lastName}{" "}
                             <span className="font-extralight">
-                              ({borrowerDoc.itemsToBorrowNum} items)
+                              {`(${borrowerDoc.itemsToBorrowNum} item${
+                                borrowerDoc.itemsToBorrowNum > 1 ? "s" : ""
+                              })`}
                             </span>
                             {/* {borrowers.length !== 0 && i !== borrowers.length - 1 && ","} */}
                           </li>
@@ -231,137 +594,6 @@ const InventoryItemPage = ({ ...props }) => {
                     </div>
                   )}
                 </div>
-                <span className="flex-none flex flex-col space-y-4 justify-between items-center h-full">
-                  <img
-                    src={`/qrcodes/${itemObj._id}.svg`}
-                    className="bg-white w-16 h-16"
-                    onClick={() =>
-                      setCustomModal(
-                        <div className="w-full flex flex-col items-center justify-center">
-                          <img
-                            src={`/qrcodes/${itemObj._id}.svg`}
-                            className="bg-white w-72 h-72"
-                          />
-                          <span className="text-black">{itemObj.item}</span>
-                        </div>
-                      )
-                    }
-                  />
-                  {Boolean(
-                    itemObj.borrowers.find((borrowerObj) => {
-                      return (
-                        borrowerObj._id === data.user._id &&
-                        borrowerObj.approved === true
-                      );
-                    })
-                  ) ? (
-                    <Button
-                      variant="secondary"
-                      size="small"
-                      type="button"
-                      onClick={() => {
-                        setCustomModal(
-                          <BorrowOrReturn
-                            item={itemObj}
-                            mode="return"
-                            borrowCancelReturnHandler={
-                              borrowCancelReturnHandler
-                            }
-                            userId={data.user._id}
-                          />
-                        );
-                      }}
-                      pill={true}
-                      className="text-xs m-0 z-10"
-                    >
-                      Return
-                    </Button>
-                  ) : Boolean(
-                      itemObj.borrowers.find((borrowerObj) => {
-                        return (
-                          borrowerObj._id === data.user._id &&
-                          borrowerObj.approved === false
-                        );
-                      })
-                    ) ? (
-                    <Button
-                      variant="transparent"
-                      size="small"
-                      type="button"
-                      onClick={() => {
-                        setPopupModal({
-                          message: `Cancel borrow request for ${itemObj.item}?`,
-                          primary: "Confirm",
-                          handler: () => {
-                            borrowCancelReturnHandler(itemObj, "cancel");
-                          },
-                        });
-                      }}
-                      pill={true}
-                      className="text-xs m-0 z-10"
-                    >
-                      Cancel
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="primary"
-                      size="small"
-                      type="button"
-                      onClick={() => {
-                        setCustomModal(
-                          <BorrowOrReturn
-                            item={itemObj}
-                            mode="borrow"
-                            borrowCancelReturnHandler={
-                              borrowCancelReturnHandler
-                            }
-                            userId={data.user._id}
-                          />
-                        );
-                      }}
-                      pill={true}
-                      className="text-xs m-0 z-10"
-                    >
-                      Borrow
-                    </Button>
-                  )}
-                  <span className="flex-none flex items-center">
-                    <span className="flex flex-col justify-center items-center space-y-3 relative h-min">
-                      {Boolean(
-                        itemObj.personInCharge.find(
-                          (personObj) => personObj._id === data.user._id
-                        )
-                      ) && (
-                        <span
-                          className={`bg-[#5355e0] absolute invisible -top-[4px] -right-[5px] group-hover:visible px-1 py-6 rounded-full z-10`}
-                        >
-                          <MdDeleteForever
-                            className="w-10 h-10 text-red-300 hover:text-red-500"
-                            onClick={() => {
-                              setPopupModal({
-                                message:
-                                  "Are you sure you want to delete this item?",
-                                variant: "danger",
-                                primary: "Delete",
-                                handler: () => {
-                                  deleteItemHandler(itemObj);
-                                },
-                              });
-                            }}
-                          />
-                        </span>
-                      )}
-                      <CircularProgress
-                        min={0}
-                        max={itemObj.totalItemsNum}
-                        value={itemObj.borrowedItemsNum}
-                      />
-                      <span className="text-xs">
-                        {itemObj.borrowedItemsNum}/{itemObj.totalItemsNum}
-                      </span>
-                    </span>
-                  </span>
-                </span>
               </div>
             </>
           ) : (
