@@ -585,10 +585,16 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
                           type="button"
                           onClick={() => {
                             setPopupModal({
-                              message: `Reject ${borrowerDoc.firstName} ${borrowerDoc.lastName}'s request to borrow ${item.item}?`,
-                              primary: "Reject",
+                              message: `Extend ${borrowerDoc.firstName} ${
+                                borrowerDoc.lastName
+                              }'s possession of the ${
+                                borrowerDoc.itemsToBorrowNum
+                              } ${item.item} for ${item.duration} more day${
+                                item.duration > 0 ? "s" : ""
+                              }?`,
+                              primary: "Extend",
                               handler: () => {
-                                rejectHandler(item, borrowerDoc);
+                                console.log("Extend");
                               },
                             });
                           }}

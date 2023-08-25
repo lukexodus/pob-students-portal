@@ -29,6 +29,7 @@ let mailTransporter = nodemailer.createTransport({
 });
 
 router.post("/login", async (req, res, next) => {
+  console.log("post /login");
   try {
     const db = await connectToDB();
     const usersCollection = db.collection("users");
@@ -104,6 +105,7 @@ router.post("/login", async (req, res, next) => {
 });
 
 router.post("/register", async (req, res, next) => {
+  console.log("post /register");
   const hashedPassword = await utils.genPassword(req.body.password);
   const role = req.body.role;
 
@@ -440,6 +442,12 @@ router.get(
       const cursor = LRNsCollection.find({});
       const LRNs = await cursor.toArray();
 
+      if (!Array.isArray(LRNs)) {
+        console.error(`Error ${LRNs?.code}: ${LRNs?.errmsg}`);
+        res.json({ success: false, msg: "An error occured" });
+        return;
+      }
+
       if (LRNs.length !== 0) {
         res.json({ success: true, msg: "LRNs fetched", LRNs: LRNs });
       } else {
@@ -457,6 +465,7 @@ router.post(
   passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
   syncHandler,
   async (req, res, next) => {
+    console.log("post /lrn");
     const LRNs = JSON.parse(req.body.LRNs);
 
     try {
@@ -493,6 +502,7 @@ router.delete(
   passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
   syncHandler,
   async (req, res, next) => {
+    console.log("delete /lrn");
     const LRNsDocs = JSON.parse(req.query.LRNs);
     const LRNs = LRNsDocs.map((LRNDoc) => LRNDoc._id);
 
@@ -531,6 +541,12 @@ router.get(
       );
       const accounts = await cursor.toArray();
 
+      if (!Array.isArray(accounts)) {
+        console.error(`Error ${accounts?.code}: ${accounts?.errmsg}`);
+        res.json({ success: false, msg: "An error occured" });
+        return;
+      }
+
       if (accounts.length !== 0) {
         res.json({
           success: true,
@@ -556,6 +572,7 @@ router.patch(
   passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
   syncHandler,
   async (req, res, next) => {
+    console.log("patch /requests");
     try {
       const sections = await getSections();
 
@@ -652,6 +669,12 @@ router.patch(
             { $project: { students: { _id: 1 } } },
           ])
           .toArray();
+
+        if (!Array.isArray(sectionDocs)) {
+          console.error(`Error ${sectionDocs?.code}: ${sectionDocs?.errmsg}`);
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
 
         for (let sectionDoc of sectionDocs) {
           if (sectionDoc.students) {
@@ -925,6 +948,7 @@ router.delete(
   passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
   syncHandler,
   async (req, res, next) => {
+    console.log("delete /requests/:_id");
     try {
       const db = await connectToDB();
       const usersCollection = db.collection("users");
@@ -988,6 +1012,12 @@ router.get(
       const cursor = usersCollection.find(query, { projection: projection });
       const usersList = await cursor.toArray();
 
+      if (!Array.isArray(usersList)) {
+        console.error(`Error ${usersList?.code}: ${usersList?.errmsg}`);
+        res.json({ success: false, msg: "An error occured" });
+        return;
+      }
+
       if (usersList.length !== 0) {
         res.json({ success: true, users: usersList });
       } else {
@@ -1009,6 +1039,7 @@ router.delete(
   }),
   syncHandler,
   async (req, res, next) => {
+    console.log("delete /users");
     const category = req.query.category;
     let targetObjectIdsList = [];
 
@@ -1069,6 +1100,13 @@ router.delete(
         );
         const sectionsTabulationSubjects = {};
         const sectionObjectsList = await cursor.toArray();
+        if (!Array.isArray(sectionObjectsList)) {
+          console.error(
+            `Error ${sectionObjectsList?.code}: ${sectionObjectsList?.errmsg}`
+          );
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
         for (const sectionObject of sectionObjectsList) {
           sectionObject.subjects.forEach((subject) => {
             if (!subjects.includes(subject.subject)) {
@@ -1194,6 +1232,14 @@ router.delete(
           );
           const sectionsObjects = await cursor.toArray();
 
+          if (!Array.isArray(sectionsObjects)) {
+            console.error(
+              `Error ${sectionsObjects?.code}: ${sectionsObjects?.errmsg}`
+            );
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
+
           for (let sectionObject of sectionsObjects) {
             if (sectionObject.students) {
               for (const studentDoc of sectionObject.students) {
@@ -1311,6 +1357,7 @@ router.post(
   passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
   syncHandler,
   async (req, res, next) => {
+    console.log("post /profile");
     let { formState } = req.body;
     const { type } = req.body;
     const user = req.user;
@@ -1397,6 +1444,12 @@ router.get(
         .find(query, { projection })
         .toArray();
 
+      if (!Array.isArray(userData)) {
+        console.error(`Error ${userData?.code}: ${userData?.errmsg}`);
+        res.json({ success: false, msg: "An error occured" });
+        return;
+      }
+
       if (userData) {
         if (userId) {
           console.log("userDoc", userDoc);
@@ -1413,6 +1466,7 @@ router.get(
 );
 
 router.post("/reset-password", async (req, res, next) => {
+  console.log("post /reset-password");
   const { token, id, newPassword } = req.body;
   const newHashedPassword = await utils.genPassword(newPassword);
 
@@ -1444,6 +1498,7 @@ router.post("/reset-password", async (req, res, next) => {
 });
 
 router.post("/request-reset-password", async (req, res, next) => {
+  console.log("post /request-reset-password");
   try {
     const db = await connectToDB();
     const usersCollection = db.collection("users");
@@ -1564,6 +1619,7 @@ router.delete(
   }),
   syncHandler,
   async (req, res, next) => {
+    console.log("delete /user");
     let targetObjectIdsList = [];
     const userId = new ObjectId(req.user._id);
     targetObjectIdsList.push(userId);
@@ -1617,6 +1673,13 @@ router.delete(
         );
         const sectionsTabulationSubjects = {};
         const sectionObjectsList = await cursor.toArray();
+        if (!Array.isArray(sectionObjectsList)) {
+          console.error(
+            `Error ${sectionObjectsList?.code}: ${sectionObjectsList?.errmsg}`
+          );
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
         for (const sectionObject of sectionObjectsList) {
           sectionObject.subjects.forEach((subject) => {
             if (!subjects.includes(subject.subject)) {
@@ -1740,6 +1803,13 @@ router.delete(
             { projection: { students: 1 } }
           );
           const sectionsObjects = await cursor.toArray();
+          if (!Array.isArray(sectionsObjects)) {
+            console.error(
+              `Error ${sectionsObjects?.code}: ${sectionsObjects?.errmsg}`
+            );
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
           for (let sectionObject of sectionsObjects) {
             if (sectionObject.students) {
               for (const studentDoc of sectionObject.students) {

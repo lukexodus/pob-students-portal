@@ -238,7 +238,7 @@ const AddItem = ({ ...props }) => {
     console.log("processedFormState", processedFormState);
 
     setIsProcessing(true);
-    setToast({ message: "Adding activity..." });
+    setToast({ message: "Adding item..." });
 
     axios
       .post("/api/v1/inventory", JSON.stringify(processedFormState), {

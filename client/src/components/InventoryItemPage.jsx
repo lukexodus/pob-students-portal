@@ -405,7 +405,7 @@ const InventoryItemPage = ({ ...props }) => {
                             }}
                             pill={true}
                             className="text-xs z-10 w-min mr-2 mt-2"
-                            isProcessing
+                            disabled={isProcessing}
                           >
                             Cancel
                           </Button>
@@ -428,7 +428,7 @@ const InventoryItemPage = ({ ...props }) => {
                             }}
                             pill={true}
                             className="text-xs z-10 w-min mr-2 mt-2"
-                            isProcessing
+                            disabled={isProcessing}
                           >
                             Borrow
                           </Button>
@@ -470,7 +470,7 @@ const InventoryItemPage = ({ ...props }) => {
                               }}
                               pill={true}
                               className="text-xs z-10 w-min mr-2 mt-2"
-                              isProcessing
+                              disabled={isProcessing}
                             >
                               Cancel
                             </Button>
@@ -493,7 +493,7 @@ const InventoryItemPage = ({ ...props }) => {
                               }}
                               pill={true}
                               className="text-xs z-10 w-min mr-2 mt-2"
-                              isProcessing
+                              disabled={isProcessing}
                             >
                               Borrow+
                             </Button>

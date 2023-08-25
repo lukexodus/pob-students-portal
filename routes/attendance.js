@@ -21,6 +21,7 @@ router.post(
   }),
   syncHandler,
   async (req, res, next) => {
+    console.log("post /exclusions");
     try {
       const { title, start, end } = req.body;
 
@@ -71,6 +72,12 @@ router.post(
             { projection: { _id: 1 } }
           )
           .toArray();
+
+        if (!Array.isArray(users)) {
+          console.error(`Error ${users?.code}: ${users?.errmsg}`);
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
 
         const userIds = users.map((user) => user._id);
 
@@ -199,6 +206,12 @@ router.get(
         })
         .toArray();
 
+      if (!Array.isArray(exclusions)) {
+        console.error(`Error ${exclusions?.code}: ${exclusions?.errmsg}`);
+        res.json({ success: false, msg: "An error occured" });
+        return;
+      }
+
       res.json({ success: true, exclusions });
     } catch (err) {
       console.log("Failed to fetch exclusions");
@@ -216,6 +229,7 @@ router.delete(
   }),
   syncHandler,
   async (req, res, next) => {
+    console.log("delete /exclusions");
     const { _id } = req.query;
 
     try {
@@ -273,9 +287,15 @@ router.delete(
           )
           .toArray();
 
+        if (!Array.isArray(users)) {
+          console.error(`Error ${users?.code}: ${users?.errmsg}`);
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
+
         const userIds = users.map((user) => user._id);
 
-        const exclusionDocs = await exclusionsCollection.find({}).toArray();
+        // const exclusionDocs = await exclusionsCollection.find({}).toArray();
         if (exclusionDoc.end) {
           const dates = iterateDates(exclusionDoc.start, exclusionDoc.end);
           const records = [];
@@ -371,6 +391,7 @@ router.post(
   }),
   syncHandler,
   async (req, res, next) => {
+    console.log("post /settings");
     const { from, to } = req.body;
 
     const currentDate = new Date();
@@ -389,6 +410,12 @@ router.post(
       const exclusionDocs = await attendanceExclusionsCollection
         .find({})
         .toArray();
+
+      if (!Array.isArray(exclusionDocs)) {
+        console.error(`Error ${exclusionDocs?.code}: ${exclusionDocs?.errmsg}`);
+        res.json({ success: false, msg: "An error occured" });
+        return;
+      }
 
       const schoolDays = await getSchoolDays(
         req.user.schoolYear,
@@ -451,6 +478,12 @@ router.post(
             { projection: { _id: 1 } }
           )
           .toArray();
+
+        if (!Array.isArray(users)) {
+          console.error(`Error ${users?.code}: ${users?.errmsg}`);
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
 
         const userIds = users.map((user) => user._id);
 
@@ -638,6 +671,12 @@ router.post(
             { projection: { _id: 1 } }
           )
           .toArray();
+
+        if (!Array.isArray(users)) {
+          console.error(`Error ${users?.code}: ${users?.errmsg}`);
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
 
         const userIds = users.map((user) => user._id);
         const initialDocs = [];
@@ -931,6 +970,14 @@ router.get(
               { projection: { userId: 1, _id: 0, "attendance.$": 1 } }
             )
             .toArray();
+
+          if (!Array.isArray(attendanceRecords)) {
+            console.error(
+              `Error ${attendanceRecords?.code}: ${attendanceRecords?.errmsg}`
+            );
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
         }
 
         res.json({
@@ -951,6 +998,11 @@ router.get(
         }
 
         const users = await usersCollection.find(query).toArray();
+        if (!Array.isArray(users)) {
+          console.error(`Error ${users?.code}: ${users?.errmsg}`);
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
         const userIds = users.map((userObj) => userObj._id);
 
         const attendanceRecords = await attendanceCollection
@@ -966,6 +1018,14 @@ router.get(
             { projection: { userId: 1, _id: 0, "attendance.$": 1 } }
           )
           .toArray();
+
+        if (!Array.isArray(attendanceRecords)) {
+          console.error(
+            `Error ${attendanceRecords?.code}: ${attendanceRecords?.errmsg}`
+          );
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
 
         res.json({
           success: true,
@@ -1069,6 +1129,7 @@ router.patch(
   }),
   syncHandler,
   async (req, res, next) => {
+    console.log("patch /record");
     try {
       const { _id, status, time, date } = req.body;
 
@@ -1236,12 +1297,13 @@ router.get(
         )
         .toArray();
 
-      if (!recordDocs) {
+      if (!Array.isArray(recordDocs)) {
         res.json({
           success: false,
           msg: "An error occured",
         });
         console.log("Failed to fetch attendance records");
+        console.error(`Error ${recordDocs?.code}: ${recordDocs?.errmsg}`);
         return;
       }
 
@@ -1256,6 +1318,12 @@ router.get(
           { projection: { firstName: 1, lastName: 1, _id: 1 } }
         )
         .toArray();
+
+      if (!Array.isArray(users)) {
+        console.error(`Error ${users?.code}: ${users?.errmsg}`);
+        res.json({ success: false, msg: "An error occured" });
+        return;
+      }
 
       res.json({
         success: true,

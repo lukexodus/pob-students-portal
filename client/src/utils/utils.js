@@ -109,3 +109,12 @@ export function average(numbers) {
   const total = numbers.reduce((sum, num) => sum + num, 0);
   return total / numbers.length;
 }
+
+export function computePercentageRatio(number1, number2) {
+  if (number2 === 0) {
+    throw new Error("Cannot divide by zero.");
+  }
+
+  const ratio = (number1 / number2) * 100;
+  return ratio.toFixed(2); // Return the result with two decimal places
+}

@@ -8,6 +8,7 @@ import ScanInventory from "./ScanInventory";
 import BorrowedItems from "./BorrowedItems";
 import InventoryList from "./InventoryList";
 import ManageItems from "./ManageItems";
+import OverviewInventory from "./OverviewInventory";
 
 import { MdInventory2 } from "react-icons/md";
 import ScrollToTopButton from "./ScrollToTopButton";
@@ -44,6 +45,10 @@ const Sections = () => {
           name: "Manage",
           value: "manage",
         });
+        options.push({
+          name: "Overview",
+          value: "overview",
+        });
         manageTabAdded = true;
       }
     }
@@ -66,6 +71,7 @@ const Sections = () => {
           {tab === "manage" ? <ManageItems /> : ""}
           {tab === "inventoryList" ? <InventoryList /> : ""}
           {tab === "borrowedItems" ? <BorrowedItems /> : ""}
+          {tab === "overview" ? <OverviewInventory /> : ""}
           <ScrollToTopButton
             className="fixed bottom-5 right-5 opacity-70"
             bgColor="bg-indigo-100"

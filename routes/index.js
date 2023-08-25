@@ -96,6 +96,7 @@ try {
     }),
     syncHandler,
     async (req, res, next) => {
+      console.log("post /announcements");
       const {
         title,
         details,
@@ -228,13 +229,14 @@ try {
       const cursor = announcementsCollection.find(query);
       const announcements = await cursor.toArray();
 
-      if (announcements) {
+      if (Array.isArray(announcements)) {
         res.json({
           success: true,
           msg: "Announcements fetched",
           announcements,
         });
       } else {
+        console.error(`Error ${announcements?.code}: ${announcements?.errmsg}`);
         res.json({ success: false, msg: "An error occured" });
       }
     } catch (err) {
@@ -252,6 +254,7 @@ try {
     }),
     syncHandler,
     async (req, res, next) => {
+      console.log("delete /announcements");
       const _id = req.query._id;
       const userId = req.user._id;
 
@@ -284,6 +287,7 @@ try {
     }),
     syncHandler,
     async (req, res, next) => {
+      console.log("post /requirements");
       const {
         requirement,
         details,
@@ -326,7 +330,7 @@ try {
           .toArray();
 
         if (!Array.isArray(sectionDocs)) {
-          console.error(`Error ${sectionDocs.code}: ${sectionDocs.errmsg}`);
+          console.error(`Error ${sectionDocs?.code}: ${sectionDocs?.errmsg}`);
           res.json({ success: false, msg: "An error occured" });
           return;
         }
@@ -343,6 +347,11 @@ try {
           { projection: { firstName: 1, lastName: 1, _id: 1 } }
         );
         const students = await cursor.toArray();
+        if (!Array.isArray(students)) {
+          console.error(`Error ${students?.code}: ${students?.errmsg}`);
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
         const studentsWithInitialScores = students.map((student) => {
           return {
             ...student,
@@ -438,7 +447,7 @@ try {
               )
               .toArray();
 
-            if (requirementDocs) {
+            if (Array.isArray(requirementDocs)) {
               res.json({
                 success: true,
                 msg: "Requirements data fetched",
@@ -446,6 +455,9 @@ try {
               });
             } else {
               console.log("Failed to fetch requirementDocs");
+              console.error(
+                `Error ${requirementDocs?.code}: ${requirementDocs?.errmsg}`
+              );
               res.json({ success: false, msg: "An error occured" });
             }
           } else if (mode === "list") {
@@ -453,7 +465,7 @@ try {
               .find({}, { projection: { requirement: 1 } })
               .toArray();
 
-            if (requirementDocs) {
+            if (Array.isArray(requirementDocs)) {
               res.json({
                 success: true,
                 msg: "Requirements list fetched",
@@ -461,6 +473,9 @@ try {
               });
             } else {
               console.log("Failed to fetch requirements list");
+              console.error(
+                `Error ${requirementDocs?.code}: ${requirementDocs?.errmsg}`
+              );
               res.json({ success: false, msg: "An error occured" });
               return;
             }
@@ -513,7 +528,7 @@ try {
           });
           const requirements = await cursor.toArray();
 
-          if (cursor && requirements) {
+          if (cursor && Array.isArray(requirements)) {
             res.json({
               success: true,
               msg: "Requirements fetched",
@@ -521,6 +536,9 @@ try {
               studentsNum,
             });
           } else {
+            console.error(
+              `Error ${requirements?.code}: ${requirements?.errmsg}`
+            );
             res.json({ success: false, msg: "An error occured" });
           }
         }
@@ -562,6 +580,7 @@ try {
     syncHandler,
     uploadRequirementFiles.array("files"),
     async (req, res, next) => {
+      console.log("patch /requirements");
       const {
         requirementId,
         userIds,
@@ -794,6 +813,7 @@ try {
     }),
     syncHandler,
     async (req, res, next) => {
+      console.log("delete /requirements");
       const { subject, section, requirementId } = req.query;
 
       try {
@@ -860,6 +880,7 @@ try {
     }),
     syncHandler,
     async (req, res, next) => {
+      console.log("post /inventory");
       const {
         item,
         category,
@@ -902,14 +923,20 @@ try {
         const insertResult = await inventoryCollection.insertOne(doc);
 
         const inventoryHistoryCollection = db.collection(`inventory.history`);
+
+        let user = {
+          firstName: req.user.firstName,
+          lastName: req.user.lastName,
+          _id: req.user._id,
+          role: req.user.role,
+        };
+
+        user = appendUserDemographics(user, req.user);
+
         const insertHistoryResult = await inventoryHistoryCollection.insertOne({
           mode: "add",
-          item,
-          user: {
-            firstName: req.user.firstName,
-            lastName: req.user.lastName,
-            _id: req.user._id,
-          },
+          item: { _id: insertResult.insertedId, item: doc.item },
+          user,
           date: currentDate,
         });
 
@@ -962,6 +989,13 @@ try {
         } else if (mode === "all") {
           const cursor = inventoryCollection.find({});
           const inventoryItems = await cursor.toArray();
+          if (!Array.isArray(inventoryItems)) {
+            console.error(
+              `Error ${inventoryItems?.code}: ${inventoryItems?.errmsg}`
+            );
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
           if (inventoryItems.length === 0) {
             console.log("No inventory items found");
           }
@@ -980,6 +1014,13 @@ try {
             }
           );
           const inventoryItems = await cursor.toArray();
+          if (!Array.isArray(inventoryItems)) {
+            console.error(
+              `Error ${inventoryItems?.code}: ${inventoryItems?.errmsg}`
+            );
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
           res.json({ success: true, inventoryItems });
         } else if (mode === "status") {
           const inventoryItem = await inventoryCollection.findOne(
@@ -1008,12 +1049,18 @@ try {
             borrowers: { $elemMatch: { _id: req.user._id } },
           });
           const inventoryItems = await cursor.toArray();
+          if (!Array.isArray(inventoryItems)) {
+            console.error(
+              `Error ${inventoryItems?.code}: ${inventoryItems?.errmsg}`
+            );
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
           if (inventoryItems.length === 0) {
             console.log("No inventory items found");
           }
           res.json({ success: true, inventoryItems });
         } else if (mode === "requests") {
-          // TODO: Show all with borrowers; add the option to set as returned
           const cursor = inventoryCollection.find({
             personInCharge: {
               $elemMatch: { _id: req.user._id },
@@ -1021,6 +1068,13 @@ try {
             borrowers: { $ne: [] },
           });
           const inventoryItems = await cursor.toArray();
+          if (!Array.isArray(inventoryItems)) {
+            console.error(
+              `Error ${inventoryItems?.code}: ${inventoryItems?.errmsg}`
+            );
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
           if (inventoryItems.length === 0) {
             console.log("No inventory items found");
           }
@@ -1042,6 +1096,7 @@ try {
     }),
     syncHandler,
     async (req, res, next) => {
+      console.log("delete /inventory");
       const _id = req.query._id;
       const item = req.query.item;
 
@@ -1050,19 +1105,47 @@ try {
       try {
         const db = await connectToDB();
         const inventoryCollection = db.collection("inventory");
+
+        const inventoryItem = await inventoryCollection.findOne(
+          { _id: new ObjectId(_id) },
+          { projection: { personInCharge: 1 } }
+        );
+        if (!inventoryItem) {
+          res.json({ success: false, msg: "Item has already been deleted" });
+          return;
+        }
+
+        if (
+          !inventoryItem.personInCharge.find((_) => {
+            return _._id.equals(req.user._id);
+          })
+        ) {
+          res.json({
+            success: false,
+            msg: "You are no longer a person in charge of this item. Deletion failed. If this is a mistake, please inform the other admins.",
+          });
+          return;
+        }
+
         const deleteResult = await inventoryCollection.deleteOne({
           _id: new ObjectId(_id),
         });
 
         const inventoryHistoryCollection = db.collection(`inventory.history`);
+
+        let user = {
+          firstName: req.user.firstName,
+          lastName: req.user.lastName,
+          _id: req.user._id,
+          role: req.user.role,
+        };
+
+        user = appendUserDemographics(user, req.user);
+
         const insertHistoryResult = await inventoryHistoryCollection.insertOne({
           mode: "remove",
-          item,
-          user: {
-            firstName: req.user.firstName,
-            lastName: req.user.lastName,
-            _id: req.user._id,
-          },
+          item: { _id: inventoryItem._id, item: item },
+          user,
           date: currentDate,
         });
 
@@ -1096,6 +1179,7 @@ try {
     }),
     syncHandler,
     async (req, res, next) => {
+      console.log("put /inventory");
       const {
         _id,
         item,
@@ -1131,48 +1215,46 @@ try {
 
       console.log("put: /inventory");
 
-      const itemUserId = new ObjectId(_id);
+      const itemId = new ObjectId(_id);
 
       try {
         const db = await connectToDB();
         const inventoryCollection = db.collection("inventory");
 
         const inventoryItem = await inventoryCollection.findOne(
-          { _id: itemUserId },
+          { _id: itemId },
           {
             projection: {
               borrowedItemsNum: 1,
-              personInCharge: 1,
+              "personInCharge._id": 1,
               _id: 0,
               borrowers: 1,
-              borrowedItemsNum: 1,
             },
           }
         );
 
+        if (!inventoryItem) {
+          console.log("Error fetching inventoryItem");
+          res.json({
+            success: false,
+            msg: "An error occured.",
+          });
+          return;
+        }
+
         let personIsInCharge = false;
         if (inventoryItem) {
-          console.log("userId", userId);
           personIsInCharge = inventoryItem.personInCharge.find((_, i) => {
-            console.log(
-              i,
-              "_._id",
-              _._id,
-              "userId",
-              userId,
-              _._id.equals(userId)
-            );
             return _._id.equals(userId);
           });
           if (!personIsInCharge) {
             res.json({
               success: false,
-              msg: "You are not a person in charge of this item. Update failed.",
+              msg: "You are not a person in charge of this item. Update failed. If this is a mistake, please inform the other admins.",
             });
             return;
           }
         } else {
-          console.log("Item cannot be found");
           res.json({ success: false, msg: "An error occured" });
           return;
         }
@@ -1194,7 +1276,7 @@ try {
         doc.borrowedItemsNum = inventoryItem.borrowedItemsNum;
 
         const updateResult = await inventoryCollection.replaceOne(
-          { _id: itemUserId },
+          { _id: itemId },
           doc
         );
 
@@ -1215,16 +1297,21 @@ try {
     "/inventory",
     passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
     syncHandler,
-    async (req, res, next) => {
+    async (req, res) => {
+      console.log("patch /inventory");
       // TODO: add borrowed items, but deadline is untouched
       const mode = req.body.mode;
       const _id = req.body._id;
       const borrowingUserId = req.body?.borrowingUserId;
+
+      // itemsToBorrowNum: represents both the number of items
+      // to be borrowed or the number of items to be returned
       const itemsToBorrowNum = req.body?.itemsToBorrowNum;
 
       console.log("patch /inventory", mode);
 
       const currentDate = new Date();
+      // currentDate.setDate(currentDate.getDate() - 1);
 
       let inventoryItemDoc;
       let insertHistoryResult;
@@ -1248,6 +1335,24 @@ try {
         const inventoryHistoryCollection = db.collection(`inventory.history`);
 
         if (mode === "borrow") {
+          // Assumption: Borrowing is always done by the requesting user
+          const inventoryItem = await inventoryCollection.findOne(
+            { _id: new ObjectId(_id), "borrowers._id": req.user._id },
+            { projection: { _id: 0, "borrowers.$": 1 } }
+          );
+
+          if (inventoryItem) {
+            res.json({
+              success: false,
+              msg: `${
+                inventoryItem.borrowers[0].approved
+                  ? "Your recent borrow request has already been approved."
+                  : "You currently have a borrow request."
+              }. Please refresh the page.`,
+            });
+            return;
+          }
+
           const findOneAndUpdateResult =
             await inventoryCollection.findOneAndUpdate(
               {
@@ -1270,9 +1375,16 @@ try {
               }
             );
 
-          inventoryItemDoc = findOneAndUpdateResult.value;
+          if (
+            findOneAndUpdateResult.lastErrorObject.updatedExisting &&
+            !findOneAndUpdateResult.value
+          ) {
+            console.error("Error approving borrow request");
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
 
-          // Assumption: Borrowing is always done by the requesting user
+          inventoryItemDoc = findOneAndUpdateResult.value;
 
           let borrowingUser = {
             firstName: req.user.firstName,
@@ -1301,6 +1413,16 @@ try {
               { projection: { _id: 0, email: 1 } }
             )
             .toArray();
+
+          if (!userDocs || !Array.isArray(userDocs)) {
+            console.log("Error fetching userDocs");
+            res.json({
+              success: false,
+              msg: "An error occured.",
+            });
+            return;
+          }
+
           const emails = userDocs.map((obj) => obj.email);
           mailData.to = emails;
           mailData.subject = `${req.user.firstName} ${
@@ -1310,6 +1432,34 @@ try {
           } on ${currentDate.toLocaleString("en-US", options)}`;
           mailData.text = `To process the borrow request you can go to this link ${process.env.CLIENT_URL}/dashboard/inventory`;
         } else if (mode === "borrowAdd") {
+          const inventoryItem = await inventoryCollection.findOne(
+            {
+              _id: new ObjectId(_id),
+              borrowers: {
+                $elemMatch: {
+                  _id: req.user._id,
+                },
+              },
+            },
+            { projection: { _id: 1, "borrowers.$": 1 } }
+          );
+
+          if (!inventoryItem) {
+            res.json({
+              success: false,
+              msg: "You have already returned the items. Please refresh the page.",
+            });
+            return;
+          }
+
+          if (inventoryItem.borrowers[0].additionalRequestNum) {
+            res.json({
+              success: false,
+              msg: "You currently have an additional borrow request. Please refresh the page.",
+            });
+            return;
+          }
+
           const findOneAndUpdateResult =
             await inventoryCollection.findOneAndUpdate(
               {
@@ -1358,6 +1508,16 @@ try {
               { projection: { _id: 0, email: 1 } }
             )
             .toArray();
+
+          if (!userDocs || !Array.isArray(userDocs)) {
+            console.log("Error fetching userDocs");
+            res.json({
+              success: false,
+              msg: "An error occured.",
+            });
+            return;
+          }
+
           const emails = userDocs.map((obj) => obj.email);
           mailData.to = emails;
           mailData.subject = `${req.user.firstName} ${
@@ -1384,8 +1544,36 @@ try {
             }
           );
 
+          if (!inventoryItemDoc) {
+            res.json({
+              success: false,
+              msg: "You have already returned the items. Please refresh the page.",
+            });
+            return;
+          }
+
+          if (
+            !inventoryItemDoc.personInCharge.find((_) =>
+              _._id.equals(req.user._id)
+            )
+          ) {
+            res.json({
+              success: false,
+              msg: "You are no longer a person in charge of this item. Please refresh the page. If this is a mistake, please inform the other admins.",
+            });
+            return;
+          }
+
           const itemsBorrowedNum =
             inventoryItemDoc.borrowers[0].itemsToBorrowNum;
+
+          if (itemsToBorrowNum > itemsBorrowedNum) {
+            res.json({
+              success: false,
+              msg: "The number of items requested to be returned is greater than the number of items currently borrowed. Please refresh the page.",
+            });
+            return;
+          }
 
           let returnAll = false;
 
@@ -1478,6 +1666,15 @@ try {
             }
           );
 
+          if (!borrowingUserDoc) {
+            console.log("Error fetching borrowingUserDoc");
+            res.json({
+              success: false,
+              msg: "An error occured.",
+            });
+            return;
+          }
+
           let borrowingUser = {
             firstName: borrowingUserDoc.firstName,
             lastName: borrowingUserDoc.lastName,
@@ -1509,6 +1706,16 @@ try {
               { projection: { _id: 0, email: 1 } }
             )
             .toArray();
+
+          if (!userDocs || !Array.isArray(userDocs)) {
+            console.log("Error fetching userDocs");
+            res.json({
+              success: false,
+              msg: "An error occured.",
+            });
+            return;
+          }
+
           const emails = userDocs.map((obj) => obj.email);
           mailData.to = emails;
           mailData.subject = `${req.user.firstName} ${
@@ -1537,7 +1744,7 @@ try {
           if (!inventoryItemDocInitial) {
             res.json({
               success: false,
-              msg: "Borrow request has already been processed. Please refresh the page.",
+              msg: "Borrow request has already been cancelled or rejected by an admin. Please refresh the page.",
             });
             return;
           }
@@ -1565,6 +1772,15 @@ try {
               },
               { returnNewDocument: true, projection: { _id: 1, item: 1 } }
             );
+
+          if (
+            findOneAndUpdateResult.lastErrorObject.updatedExisting &&
+            !findOneAndUpdateResult.value
+          ) {
+            console.error("Error canceling borrow request");
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
 
           inventoryItemDoc = findOneAndUpdateResult.value;
 
@@ -1599,6 +1815,16 @@ try {
               { projection: { _id: 0, email: 1 } }
             )
             .toArray();
+
+          if (!userDocs || !Array.isArray(userDocs)) {
+            console.log("Error fetching userDocs");
+            res.json({
+              success: false,
+              msg: "An error occured.",
+            });
+            return;
+          }
+
           const emails = userDocs.map((obj) => obj.email);
           mailData.to = emails;
           mailData.subject = `${req.user.firstName} ${
@@ -1624,13 +1850,21 @@ try {
             }
           );
 
+          if (!inventoryItemDocInitial) {
+            res.json({
+              success: false,
+              msg: "You have already returned the items. Please refresh the page.",
+            });
+            return;
+          }
+
           const additionalRequestNum =
             inventoryItemDocInitial.borrowers[0].additionalRequestNum;
 
           if (!additionalRequestNum) {
             res.json({
               success: false,
-              msg: "Borrow request has already been processed. Please refresh the page.",
+              msg: "Borrow request has been already been processed by another admin or cancelled by the user. Please refresh the page.",
             });
             return;
           }
@@ -1648,6 +1882,15 @@ try {
               },
               { returnNewDocument: true, projection: { _id: 1, item: 1 } }
             );
+
+          if (
+            findOneAndUpdateResult.lastErrorObject.updatedExisting &&
+            !findOneAndUpdateResult.value
+          ) {
+            console.error("Error canceling additional borrow request");
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
 
           inventoryItemDoc = findOneAndUpdateResult.value;
 
@@ -1682,6 +1925,16 @@ try {
               { projection: { _id: 0, email: 1 } }
             )
             .toArray();
+
+          if (!userDocs || !Array.isArray(userDocs)) {
+            console.log("Error fetching userDocs");
+            res.json({
+              success: false,
+              msg: "An error occured.",
+            });
+            return;
+          }
+
           const emails = userDocs.map((obj) => obj.email);
           mailData.to = emails;
           mailData.subject = `${req.user.firstName} ${
@@ -1692,7 +1945,6 @@ try {
           mailData.text = `To review borrow request statuses you can go to this link ${process.env.CLIENT_URL}/dashboard/inventory`;
         } else if (mode === "approve") {
           if (req.user.role === "admin" || req.user.role === "superadmin") {
-            // TODO: Check if managing user is a person in charge of the item
             const inventoryItemDocInitial = await inventoryCollection.findOne(
               {
                 _id: new ObjectId(_id),
@@ -1706,6 +1958,7 @@ try {
                   "borrowers.$": 1,
                   totalItemsNum: 1,
                   borrowedItemsNum: 1,
+                  "personInCharge._id": 1,
                 },
               }
             );
@@ -1713,7 +1966,27 @@ try {
             if (!inventoryItemDocInitial) {
               res.json({
                 success: false,
-                msg: "Borrow request has been already cancelled by the user. Please refresh the page.",
+                msg: "Borrow request has been already been rejected by another admin or cancelled by the user. Please refresh the page.",
+              });
+              return;
+            }
+
+            if (
+              !inventoryItemDocInitial.personInCharge.find((_) =>
+                _._id.equals(req.user._id)
+              )
+            ) {
+              res.json({
+                success: false,
+                msg: "You are no longer a person in charge of this item. Please refresh the page. If this is a mistake, please inform the other admins.",
+              });
+              return;
+            }
+
+            if (inventoryItemDocInitial.borrowers[0].approved) {
+              res.json({
+                success: false,
+                msg: "Borrow request has been already been approved. Please refresh the page.",
               });
               return;
             }
@@ -1722,8 +1995,8 @@ try {
 
             if (borrowingUser.approved) {
               res.json({
-                success: true,
-                msg: "Borrow request has already been approved",
+                success: false,
+                msg: "Borrow request has already been approved by another admin. Please refresh the page.",
               });
               return;
             }
@@ -1863,7 +2136,6 @@ try {
           }
         } else if (mode === "approveAdd") {
           if (req.user.role === "admin" || req.user.role === "superadmin") {
-            // TODO: Check if managing user is a person in charge of the item
             const inventoryItemDocInitial = await inventoryCollection.findOne(
               {
                 _id: new ObjectId(_id),
@@ -1881,6 +2153,7 @@ try {
                   "borrowers.$": 1,
                   totalItemsNum: 1,
                   borrowedItemsNum: 1,
+                  "personInCharge._id": 1,
                 },
               }
             );
@@ -1888,7 +2161,19 @@ try {
             if (!inventoryItemDocInitial) {
               res.json({
                 success: false,
-                msg: "Borrow request has already been processed. Please refresh the page.",
+                msg: "Borrow request has been already been processed by another admin or cancelled by the user. Please refresh the page.",
+              });
+              return;
+            }
+
+            if (
+              !inventoryItemDocInitial.personInCharge.find((_) =>
+                _._id.equals(req.user._id)
+              )
+            ) {
+              res.json({
+                success: false,
+                msg: "You are no longer a person in charge of this item. Please refresh the page. If this is a mistake, please inform the other admins.",
               });
               return;
             }
@@ -1902,7 +2187,7 @@ try {
             ) {
               res.json({
                 success: false,
-                msg: "There are less available items than the requested number of items to be borrowed. Request cannot be approved.",
+                msg: "There are less available items than the requested number of items to be borrowed. Request cannot be approved. Please refresh the page.",
               });
               return;
             }
@@ -1922,7 +2207,7 @@ try {
                 {
                   $inc: {
                     borrowedItemsNum: borrowingUser.additionalRequestNum,
-                    "borrowers.$.borrowedItemsNum":
+                    "borrowers.$.itemsToBorrowNum":
                       borrowingUser.additionalRequestNum,
                   },
                   $unset: {
@@ -2029,14 +2314,35 @@ try {
                 projection: {
                   _id: 0,
                   "borrowers.$": 1,
+                  "personInCharge._id": 1,
                 },
               }
             );
 
             if (!inventoryItemDocInitial) {
               res.json({
-                success: true,
-                msg: "Borrow request has already been processed. Please refresh the page.",
+                success: false,
+                msg: "Borrow request has already been processed by another admin or cancelled by the user. Please refresh the page.",
+              });
+              return;
+            }
+
+            if (
+              !inventoryItemDocInitial.personInCharge.find((_) =>
+                _._id.equals(req.user._id)
+              )
+            ) {
+              res.json({
+                success: false,
+                msg: "You are no longer a person in charge of this item. Please refresh the page. If this is a mistake, please inform the other admins.",
+              });
+              return;
+            }
+
+            if (inventoryItemDocInitial.borrowers[0].approved) {
+              res.json({
+                success: false,
+                msg: "Borrow request has been already been approved. Please refresh the page.",
               });
               return;
             }
@@ -2147,14 +2453,27 @@ try {
                 projection: {
                   _id: 0,
                   "borrowers.$": 1,
+                  "personInCharge._id": 1,
                 },
               }
             );
 
             if (!inventoryItemDocInitial) {
               res.json({
-                success: true,
-                msg: "Borrow request has already been processed. Please refresh the page.",
+                success: false,
+                msg: "Borrow request has already been processed by another admin or cancelled by the user. Please refresh the page.",
+              });
+              return;
+            }
+
+            if (
+              !inventoryItemDocInitial.personInCharge.find((_) =>
+                _._id.equals(req.user._id)
+              )
+            ) {
+              res.json({
+                success: false,
+                msg: "You are no longer a person in charge of this item. Please refresh the page. If this is a mistake, please inform the other admins.",
               });
               return;
             }
@@ -2279,6 +2598,26 @@ try {
   );
 
   router.get(
+    "/inventory/overview",
+    passport.authenticate("admin", {
+      session: false,
+      failureRedirect: "/auth",
+    }),
+    syncHandler,
+    async (req, res, next) => {
+      console.log("(inventory/overview) fetch", req.query);
+
+      try {
+        res.json({ success: true, msg: "Hello world" });
+      } catch (err) {
+        console.log("Error fetching inventory overview");
+        console.error(err);
+        res.json({ succes: false, msg: "Error fetching inventory overview" });
+      }
+    }
+  );
+
+  router.get(
     "/inventory/history",
     passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
     syncHandler,
@@ -2293,12 +2632,32 @@ try {
         query = { mode: { $in: ["add", "remove"] } };
       } else if (mode === "borrowedItems") {
         query = {
-          mode: { $in: ["borrow", "cancel", "return", "approve", "reject"] },
+          mode: {
+            $in: [
+              "borrow",
+              "cancel",
+              "return",
+              "approve",
+              "reject",
+              "borrowAdd",
+              "cancelAdd",
+            ],
+          },
           "borrowingUser._id": req.user._id,
         };
       } else if (mode === "manage") {
         query = {
-          mode: { $in: ["borrow", "cancel", "return", "approve", "reject"] },
+          mode: {
+            $in: [
+              "borrow",
+              "cancel",
+              "return",
+              "approve",
+              "reject",
+              "approveAdd",
+              "rejectAdd",
+            ],
+          },
         };
       }
 
@@ -2315,9 +2674,12 @@ try {
           .limit(10)
           .toArray();
 
-        if (historyRecords) {
+        if (Array.isArray(historyRecords)) {
           res.json({ success: true, historyRecords });
         } else {
+          console.error(
+            `Error ${historyRecords?.code}: ${historyRecords?.errmsg}`
+          );
           res.json({ success: false, msg: "Failed to fetch history records" });
         }
       } catch (err) {
@@ -2336,6 +2698,7 @@ try {
     }),
     syncHandler,
     async (req, res, next) => {
+      console.log("post /activities");
       const {
         activity,
         details,
@@ -2398,6 +2761,11 @@ try {
             { projection: { firstName: 1, lastName: 1, _id: 1 } }
           );
           const students = await cursor.toArray();
+          if (!Array.isArray(students)) {
+            console.error(`Error ${students?.code}: ${students?.errmsg}`);
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
           const studentsWithInitialScores = students.map((student) => {
             return { ...student, score: 0 };
           });
@@ -2486,13 +2854,16 @@ try {
               )
               .toArray();
 
-            if (activityDocs) {
+            if (Array.isArray(activityDocs)) {
               res.json({
                 success: true,
                 activityDocs,
               });
             } else {
               console.log("Failed to fetch activityDocs");
+              console.error(
+                `Error ${activityDocs?.code}: ${activityDocs?.errmsg}`
+              );
               res.json({ success: false, msg: "An error occured" });
             }
           } else if (mode === "list") {
@@ -2500,14 +2871,17 @@ try {
               .find({ trackScores: true }, { projection: { activity: 1 } })
               .toArray();
 
-            if (activityDocs) {
+            if (Array.isArray(activityDocs)) {
               res.json({
                 success: true,
                 msg: "Activities list fetched",
                 activityDocs,
               });
             } else {
-              console.log("Failed to fetch activitys list");
+              console.log("Failed to fetch activites list");
+              console.error(
+                `Error ${activityDocs?.code}: ${activityDocs?.errmsg}`
+              );
               res.json({ success: false, msg: "An error occured" });
             }
           }
@@ -2562,6 +2936,14 @@ try {
                 })
                 .toArray();
 
+              if (!Array.isArray(activitiesWithScores)) {
+                console.error(
+                  `Error ${activitiesWithScores?.code}: ${activitiesWithScores?.errmsg}`
+                );
+                res.json({ success: false, msg: "An error occured" });
+                return;
+              }
+
               activities = [...activities, ...activitiesWithScores];
             }
 
@@ -2572,6 +2954,7 @@ try {
               studentsNum,
             });
           } else {
+            console.error(`Error ${activities?.code}: ${activities?.errmsg}`);
             res.json({ success: false, msg: "An error occured" });
           }
         }
@@ -2591,6 +2974,7 @@ try {
     }),
     syncHandler,
     async (req, res, next) => {
+      console.log("delete /activities");
       const _id = req.query._id;
       const userId = req.user._id;
       const subject = req.query.subject;
@@ -2626,6 +3010,7 @@ try {
     }),
     syncHandler,
     async (req, res, next) => {
+      console.log("patch /activities");
       const { scoresState, activityId, subject, section } = req.body;
 
       try {
@@ -2678,6 +3063,7 @@ try {
     }),
     syncHandler,
     async (req, res, next) => {
+      console.log("post /events");
       const { title, details, start, end } = req.body;
 
       console.log("post event", req.body);
@@ -2722,8 +3108,6 @@ try {
   router.get("/events", async (req, res, next) => {
     const { start, end } = req.query;
 
-    console.log("(events) fetch", req.query);
-
     try {
       const db = await connectToDB();
       const eventsCollection = db.collection("events");
@@ -2751,6 +3135,12 @@ try {
         })
         .toArray();
 
+      if (!Array.isArray(events)) {
+        console.error(`Error ${events?.code}: ${events?.errmsg}`);
+        res.json({ success: false, msg: "An error occured" });
+        return;
+      }
+
       res.json({ success: true, events });
     } catch (err) {
       console.log("Failed to fetch events");
@@ -2767,6 +3157,7 @@ try {
     }),
     syncHandler,
     async (req, res, next) => {
+      console.log("delete /events");
       const { _id } = req.query;
 
       try {
@@ -2833,6 +3224,7 @@ try {
     syncHandler,
     uploadPostImages.array("images"),
     async (req, res, next) => {
+      console.log("post /posts");
       if (req instanceof multer.MulterError) {
         res.json({ success: false, msg: req.message });
         return;
@@ -2960,6 +3352,12 @@ try {
         .limit(10)
         .toArray();
 
+      if (!Array.isArray(posts)) {
+        console.error(`Error ${posts?.code}: ${posts?.errmsg}`);
+        res.json({ success: false, msg: "An error occured" });
+        return;
+      }
+
       const trackCollection = db.collection(`track`);
       const orgPostsCount = await trackCollection.findOne(
         { name: "orgsPostsCount" },
@@ -2992,6 +3390,7 @@ try {
     }),
     syncHandler,
     async (req, res, next) => {
+      console.log("delete /events");
       const _id = req.query._id;
       const userId = req.user._id;
 
@@ -3093,6 +3492,7 @@ try {
     syncHandler,
     uploadPostImages.array("images"),
     async (req, res, next) => {
+      console.log("patch /posts");
       const { body, postAs, _id } = req.body;
       let { imagesToBeDeleted } = req.body;
 
@@ -3219,6 +3619,7 @@ try {
     syncHandler,
     uploadUser.single("imageFile"),
     async function (req, res) {
+      console.log("post /profile-pic");
       if (req instanceof multer.MulterError) {
         res.json({ success: false, msg: req.message });
         return;
@@ -3321,6 +3722,7 @@ try {
     passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
     syncHandler,
     async (req, res, next) => {
+      console.log("delete /profile-pic");
       const user = req.user;
 
       try {
@@ -3426,8 +3828,6 @@ try {
   router.get("/post", async (req, res, next) => {
     const _id = req.query._id;
 
-    console.log("(post) fetch");
-
     try {
       const db = await connectToDB();
       const postsCollection = db.collection(`posts`);
@@ -3466,6 +3866,12 @@ try {
         const sections = await sectionsCollection
           .find({}, { projection: { subjects: 0, students: 0 } })
           .toArray();
+
+        if (!Array.isArray(sections)) {
+          console.error(`Error ${sections?.code}: ${sections?.errmsg}`);
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
 
         res.json({
           success: true,
@@ -3513,6 +3919,7 @@ try {
   );
 
   router.post("/verify-recaptcha-token", async (req, res, next) => {
+    console.log("post /verify-recaptcha-token");
     const { reCAPTCHA_TOKEN, secretKey } = req.body;
 
     try {
@@ -3662,6 +4069,7 @@ try {
     }),
     syncHandler,
     async (req, res, next) => {
+      console.log("post /report-card");
       const user = req.user;
       const { studentId, reportCard, section } = req.body;
 
@@ -3718,6 +4126,7 @@ try {
     syncHandler,
     uploadLessonAttachments.array("attachments"),
     async (req, res, next) => {
+      console.log("post /lessons");
       if (req instanceof multer.MulterError) {
         res.json({ success: false, msg: req.message });
         return;
@@ -3772,8 +4181,6 @@ try {
   router.get("/lessons", async (req, res, next) => {
     const { subject } = req.query;
 
-    console.log("(lessons) fetch", req.query);
-
     try {
       const db = await connectToDB();
       const lessonsCollection = db.collection(`${subject}.lessons`);
@@ -3781,13 +4188,14 @@ try {
         .find({}, { projection: { title: 1, author: 1 } })
         .toArray();
 
-      if (lessons) {
+      if (Array.isArray(lessons)) {
         res.json({
           success: true,
           msg: "Lessons fetched",
           lessons,
         });
       } else {
+        console.error(`Error ${lessons?.code}: ${lessons?.errmsg}`);
         res.json({ success: false, msg: "An error occured" });
       }
     } catch (err) {
@@ -3832,6 +4240,7 @@ try {
     }),
     syncHandler,
     async (req, res, next) => {
+      console.log("delete /lessons");
       const { _id, userId, subject } = req.query;
       console.log(`(delete lesson)`, req.query);
 
@@ -3893,6 +4302,7 @@ try {
     syncHandler,
     uploadLessonAttachments.array("attachments"),
     async (req, res, next) => {
+      console.log("patch /lessons");
       if (req instanceof multer.MulterError) {
         res.json({ success: false, msg: req.message });
         return;

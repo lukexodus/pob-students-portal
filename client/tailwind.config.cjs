@@ -4,7 +4,6 @@ const { fontFamily } = require("tailwindcss/defaultTheme");
 module.exports = {
   darkMode: ["class"],
   content: ["./index.html", "./src/**/*.{html,js,ts,jsx,tsx}"],
-  mode: "jit",
   theme: {
     container: {
       center: true,
@@ -54,8 +53,8 @@ module.exports = {
         },
       },
       borderRadius: {
-        lg: `var(--radius)`,
-        md: `calc(var(--radius) - 2px)`,
+        lg: "var(--radius)",
+        md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
@@ -76,6 +75,6 @@ module.exports = {
         "accordion-up": "accordion-up 0.2s ease-out",
       },
     },
-    plugins: [require("tailwindcss-animate")],
   },
+  plugins: [require("tailwindcss-animate")],
 };
