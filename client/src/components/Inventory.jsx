@@ -15,7 +15,7 @@ import ScrollToTopButton from "./ScrollToTopButton";
 
 const options = [
   {
-    name: "Inventory List",
+    name: "Inventory",
     value: "inventoryList",
   },
   {

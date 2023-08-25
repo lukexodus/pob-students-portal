@@ -22,6 +22,7 @@ const {
   getCurrentDateTimeString,
   createDirectoryIfNotExist,
   appendUserDemographics,
+  getCountOfDatesInRange,
 } = require("../lib/utils");
 const axios = require("axios");
 const nodemailer = require("nodemailer");
@@ -2027,6 +2028,7 @@ try {
                   },
                   $inc: {
                     borrowedItemsNum: borrowingUser.itemsToBorrowNum,
+                    timesBorrowed: 1,
                   },
                 },
                 {
@@ -2607,8 +2609,109 @@ try {
     async (req, res, next) => {
       console.log("(inventory/overview) fetch", req.query);
 
+      const { previousDataRange, customDates } = req.query;
+      const query = { mode: "approve" };
+
+      const currentDate = new Date();
+
+      let startDate;
+      let endDate;
+
+      if (customDates) {
+        const customStartDate = new Date(customDates.from);
+        const customEndDate = new Date(customDates.to);
+        customStartDate.setHours(8, 0, 0, 0);
+        customStartDate.setDate(
+          customStartDate.getDate() -
+            getCountOfDatesInRange(customStartDate, customEndDate)
+        );
+        customEndDate.setHours(8, 0, 0, 0);
+        customEndDate.setDate(customEndDate.getDate() + 1);
+        query.date = { $gte: customStartDate, $lt: customEndDate };
+
+        customEndDate.setDate(customEndDate.getDate() - 1);
+        startDate = customStartDate.toISOString().split("T")[0];
+        endDate = customEndDate.toISOString().split("T")[0];
+        customEndDate.setDate(customEndDate.getDate() + 1);
+      } else if (
+        !customDates &&
+        previousDataRange &&
+        [0, 1, 7, 30].includes(parseInt(previousDataRange))
+      ) {
+        if (previousDataRange === "0") {
+          // Today
+          const startDateObj = new Date(currentDate);
+          const endDateObj = new Date(currentDate);
+          endDateObj.setDate(endDateObj.getDate() + 1);
+          startDateObj.setDate(startDateObj.getDate() - 1);
+          endDateObj.setHours(8, 0, 0, 0);
+          startDateObj.setHours(8, 0, 0, 0);
+          query.date = { $gte: startDateObj, $lt: endDateObj };
+
+          endDateObj.setDate(endDateObj.getDate() - 1);
+          startDate = startDateObj.toISOString().split("T")[0];
+          endDate = endDateObj.toISOString().split("T")[0];
+          endDateObj.setDate(endDateObj.getDate() + 1);
+        } else if (previousDataRange === "1") {
+          const startDateObj = new Date(currentDate);
+          const endDateObj = new Date(currentDate);
+          startDateObj.setDate(startDateObj.getDate() - 2);
+          endDateObj.setHours(8, 0, 0, 0);
+          startDateObj.setHours(8, 0, 0, 0);
+          query.date = { $gte: startDateObj, $lt: endDateObj };
+
+          endDateObj.setDate(endDateObj.getDate() - 1);
+          startDate = startDateObj.toISOString().split("T")[0];
+          endDate = endDateObj.toISOString().split("T")[0];
+          endDateObj.setDate(endDateObj.getDate() + 1);
+        } else if (previousDataRange === "7") {
+          // Last 7 days
+          const startDateObj = new Date(currentDate);
+          const endDateObj = new Date(currentDate);
+          startDateObj.setDate(startDateObj.getDate() - 7 * 2);
+          endDateObj.setHours(8, 0, 0, 0);
+          startDateObj.setHours(8, 0, 0, 0);
+          query.date = { $gte: startDateObj, $lt: endDateObj };
+
+          endDateObj.setDate(endDateObj.getDate() - 1);
+          startDate = startDateObj.toISOString().split("T")[0];
+          endDate = endDateObj.toISOString().split("T")[0];
+          endDateObj.setDate(endDateObj.getDate() + 1);
+        } else if (previousDataRange === "30") {
+          // Last 30 days
+          const startDateObj = new Date(currentDate);
+          const endDateObj = new Date(currentDate);
+          startDateObj.setDate(startDateObj.getDate() - 30 * 2);
+          endDateObj.setHours(8, 0, 0, 0);
+          startDateObj.setHours(8, 0, 0, 0);
+          query.date = { $gte: startDateObj, $lt: endDateObj };
+
+          endDateObj.setDate(endDateObj.getDate() - 1);
+          startDate = startDateObj.toISOString().split("T")[0];
+          endDate = endDateObj.toISOString().split("T")[0];
+          endDateObj.setDate(endDateObj.getDate() + 1);
+        }
+      } else {
+        console.log("Invalid query");
+        res.json({ success: false, msg: "Invalid query" });
+        return;
+      }
+
+      console.log("query", query);
+
       try {
-        res.json({ success: true, msg: "Hello world" });
+        const db = await connectToDB();
+        const inventoryHistoryCollection = db.collection(`inventory.history`);
+
+        const historyRecords = await inventoryHistoryCollection
+          .find(query, { projection: { borrowers: 0 } })
+          .toArray();
+        if (Array.isArray(historyRecords)) {
+          res.json({ success: true, historyRecords, startDate, endDate });
+        } else {
+          console.log("Failed to fetch history records");
+          res.json({ success: false, msg: "An error occured" });
+        }
       } catch (err) {
         console.log("Error fetching inventory overview");
         console.error(err);

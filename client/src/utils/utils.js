@@ -110,11 +110,34 @@ export function average(numbers) {
   return total / numbers.length;
 }
 
-export function computePercentageRatio(number1, number2) {
-  if (number2 === 0) {
-    throw new Error("Cannot divide by zero.");
+export function calculatePercentageChange(initialValue, finalValue) {
+  const change = finalValue - initialValue;
+  const percentageChange = (change / initialValue) * 100;
+  return percentageChange.toFixed(2) + "%";
+}
+
+export function getDatesListFromRange(startDateStr, endDateStr) {
+  const startDate = new Date(startDateStr);
+  const endDate = new Date(endDateStr);
+  const datesList = [];
+
+  for (
+    let date = startDate;
+    date <= endDate;
+    date.setDate(date.getDate() + 1)
+  ) {
+    datesList.push(date.toISOString().split("T")[0]);
   }
 
-  const ratio = (number1 / number2) * 100;
-  return ratio.toFixed(2); // Return the result with two decimal places
+  return datesList;
+}
+
+export function getCountOfDatesInRange(startDateStr, endDateStr) {
+  const startDate = new Date(startDateStr);
+  const endDate = new Date(endDateStr);
+  const millisecondsPerDay = 24 * 60 * 60 * 1000; // Number of milliseconds in a day
+
+  const daysInRange =
+    Math.floor((endDate - startDate) / millisecondsPerDay) + 1;
+  return daysInRange;
 }
