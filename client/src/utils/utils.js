@@ -111,6 +111,9 @@ export function average(numbers) {
 }
 
 export function calculatePercentageChange(initialValue, finalValue) {
+  if (initialValue === 0 || finalValue === 0) {
+    return "-";
+  }
   const change = finalValue - initialValue;
   const percentageChange = (change / initialValue) * 100;
   return percentageChange.toFixed(2) + "%";

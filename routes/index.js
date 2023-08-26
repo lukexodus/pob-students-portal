@@ -2620,11 +2620,11 @@ try {
       if (customDates) {
         const customStartDate = new Date(customDates.from);
         const customEndDate = new Date(customDates.to);
-        customStartDate.setHours(8, 0, 0, 0);
         customStartDate.setDate(
           customStartDate.getDate() -
             getCountOfDatesInRange(customStartDate, customEndDate)
         );
+        customStartDate.setHours(8, 0, 0, 0);
         customEndDate.setHours(8, 0, 0, 0);
         customEndDate.setDate(customEndDate.getDate() + 1);
         query.date = { $gte: customStartDate, $lt: customEndDate };

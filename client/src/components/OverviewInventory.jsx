@@ -85,20 +85,27 @@ const OverviewInventory = () => {
           for (let i = dates.length - timesToIterate; i < dates.length; i++) {
             const dateStr = dates[i];
             const prevDate = new Date(dateStr);
-            prevDate.setDate(
-              prevDate.getDate() -
-                (timesToIterate !== 1 ? timesToIterate + 1 : timesToIterate)
-            );
+            prevDate.setDate(prevDate.getDate() - timesToIterate);
             const prevDateStr = prevDate.toISOString().split("T")[0];
+            const xLabelDateOptions = {
+              month: "short",
+              day: "numeric",
+            };
             datesData.push({
-              date: dateStr,
-              prevDate: prevDateStr,
               val: historyRecords
                 .filter((_) => _.date.split("T")[0] === dateStr)
                 .reduce((sum, obj) => sum + obj.itemsToBorrowNum, 0),
               prevVal: historyRecords
                 .filter((_) => _.date.split("T")[0] === prevDateStr)
                 .reduce((sum, obj) => sum + obj.itemsToBorrowNum, 0),
+              date: new Date(dateStr).toLocaleString(
+                "en-US",
+                xLabelDateOptions
+              ),
+              prevDate: new Date(prevDateStr).toLocaleString(
+                "en-US",
+                xLabelDateOptions
+              ),
             });
           }
           setLineChartData(datesData);
@@ -196,7 +203,7 @@ const OverviewInventory = () => {
                   }}
                 >
                   <XAxis
-                    dataKey="name"
+                    dataKey="date"
                     style={{
                       stroke: "#ffffff",
                     }}
@@ -209,18 +216,13 @@ const OverviewInventory = () => {
                   <Tooltip
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
-                        console.log("payload", payload);
+                        // console.log("payload", payload);
                         return (
                           <div className="rounded-lg border bg-background p-2 shadow-sm">
                             <div className="grid grid-cols-2 gap-2">
                               <div className="flex flex-col">
                                 <span className="text-[0.70rem] uppercase text-muted-foreground">
-                                  {new Date(
-                                    payload[0].payload.prevDate
-                                  ).toLocaleString("en-US", {
-                                    month: "short",
-                                    day: "numeric",
-                                  })}
+                                  {payload[0].payload.prevDate}
                                 </span>
                                 <span className="font-bold text-muted-foreground">
                                   {payload[0].value}
@@ -228,12 +230,7 @@ const OverviewInventory = () => {
                               </div>
                               <div className="flex flex-col">
                                 <span className="text-[0.70rem] uppercase text-muted-foreground">
-                                  {new Date(
-                                    payload[0].payload.date
-                                  ).toLocaleString("en-US", {
-                                    month: "short",
-                                    day: "numeric",
-                                  })}
+                                  {payload[0].payload.date}
                                 </span>
                                 <span className="font-bold text-muted-foreground">
                                   {payload[1].value}
@@ -245,18 +242,20 @@ const OverviewInventory = () => {
                                 </span>
                                 <span
                                   className={`font-bold ${
-                                    payload[0].value > payload[1].value
+                                    payload[0].value === 0 ||
+                                    payload[1].value === 0
+                                      ? "text-muted-foreground"
+                                      : payload[0].value > payload[1].value
                                       ? "text-red-400"
                                       : payload[0].value < payload[1].value
                                       ? "text-green-400"
-                                      : "text-muted-foreground"
+                                      : ""
                                   }`}
                                 >
                                   {calculatePercentageChange(
                                     payload[0].value,
                                     payload[1].value
                                   )}
-                                  %
                                 </span>
                               </div>
                             </div>
