@@ -4,7 +4,7 @@ import { useToast } from "./contexts/ToastContext";
 import Spinner from "./Spinner";
 import InventoryHistoryItem from "./InventoryHistoryItem";
 
-const InventoryHistory = ({ mode, ...props }) => {
+const InventoryHistory = ({ mode, itemId, paddings, bgColor, ...props }) => {
   const { setToast } = useToast();
   const [historyRecords, setHistoryRecords] = useState([]);
   const [previousLastId, setPreviousLastId] = useState(null);
@@ -16,6 +16,9 @@ const InventoryHistory = ({ mode, ...props }) => {
     let params = { mode };
     if (historyRecords.length !== 0) {
       params.previousLastId = previousLastId;
+    }
+    if (itemId) {
+      params.itemId = itemId;
     }
     axios
       .get("/api/v1/inventory/history", { params: params })
@@ -43,9 +46,9 @@ const InventoryHistory = ({ mode, ...props }) => {
 
   return (
     <div
-      className={`flex flex-col space-y-2 ${
-        props.className && props.className
-      } p-5 lg:p-6 xl:p-8`}
+      className={`flex flex-col space-y-2 ${props.className || ""} ${
+        paddings || ""
+      }`}
     >
       <div className="flex flex-col justify-between space-y-3">
         <div className="flex justify-between items-center">
@@ -58,7 +61,10 @@ const InventoryHistory = ({ mode, ...props }) => {
                 {historyRecords.map((historyRecord, i) => {
                   return (
                     <li key={i} className="w-full">
-                      <InventoryHistoryItem historyRecord={historyRecord} />
+                      <InventoryHistoryItem
+                        historyRecord={historyRecord}
+                        bgColor={bgColor}
+                      />
                     </li>
                   );
                 })}
@@ -85,6 +91,10 @@ const InventoryHistory = ({ mode, ...props }) => {
       </div>
     </div>
   );
+};
+
+InventoryHistory.defaultProps = {
+  paddings: "p-5 lg:p-6 xl:p-8",
 };
 
 export default InventoryHistory;

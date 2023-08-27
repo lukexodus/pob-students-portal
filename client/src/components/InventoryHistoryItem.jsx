@@ -22,7 +22,7 @@ const icons = [
   { value: "rejectAdd", icon: <HiOutlineBan /> },
 ];
 
-const InventoryHistoryItem = ({ historyRecord, ...props }) => {
+const InventoryHistoryItem = ({ historyRecord, bgColor, ...props }) => {
   const {
     mode,
     borrowingUser,
@@ -55,7 +55,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/user/${borrowingUser._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {borrowingUser.firstName} {borrowingUser.lastName}
           </a>{" "}
@@ -63,7 +65,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/inventory/${item._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {item.item}
           </a>
@@ -77,7 +81,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/user/${borrowingUser._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {borrowingUser.firstName} {borrowingUser.lastName}
           </a>{" "}
@@ -85,7 +91,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/inventory/${item._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {item.item}
           </a>
@@ -99,7 +107,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/user/${borrowingUser._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {borrowingUser.firstName} {borrowingUser.lastName}
           </a>{" "}
@@ -107,7 +117,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/inventory/${item._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {item.item}
           </a>
@@ -121,7 +133,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/user/${borrowingUser._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {borrowingUser.firstName} {borrowingUser.lastName}
           </a>{" "}
@@ -129,7 +143,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/inventory/${item._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {item.item}
           </a>
@@ -143,7 +159,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/user/${borrowingUser._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {borrowingUser.firstName} {borrowingUser.lastName}
           </a>{" "}
@@ -151,7 +169,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/inventory/${item._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {item.item}
           </a>
@@ -165,7 +185,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/user/${user._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {user.firstName} {user.lastName}
           </a>{" "}
@@ -173,7 +195,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/inventory/${item._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {item.item}
           </a>
@@ -188,7 +212,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/user/${user._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {user.firstName} {user.lastName}
           </a>{" "}
@@ -196,7 +222,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/inventory/${item._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {item.item}
           </a>
@@ -211,7 +239,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/user/${managingUser._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {managingUser.firstName} {managingUser.lastName}
           </a>{" "}
@@ -219,7 +249,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/user/${borrowingUser._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {borrowingUser.firstName} {borrowingUser.lastName}
           </a>
@@ -227,7 +259,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/inventory/${item._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {item.item}
           </a>
@@ -241,7 +275,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/user/${managingUser._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {managingUser.firstName} {managingUser.lastName}
           </a>{" "}
@@ -249,7 +285,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/user/${borrowingUser._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {borrowingUser.firstName} {borrowingUser.lastName}
           </a>
@@ -257,7 +295,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/inventory/${item._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {item.item}
           </a>
@@ -271,7 +311,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/user/${managingUser._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {managingUser.firstName} {managingUser.lastName}
           </a>{" "}
@@ -279,7 +321,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/user/${borrowingUser._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {borrowingUser.firstName} {borrowingUser.lastName}
           </a>
@@ -287,7 +331,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/inventory/${item._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {item.item}
           </a>
@@ -301,7 +347,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/user/${managingUser._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {managingUser.firstName} {managingUser.lastName}
           </a>{" "}
@@ -309,7 +357,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/user/${borrowingUser._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {borrowingUser.firstName} {borrowingUser.lastName}
           </a>
@@ -317,7 +367,9 @@ const InventoryHistoryItem = ({ historyRecord, ...props }) => {
           <a
             href={`/dashboard/inventory/${item._id}`}
             target="_blank"
-            className="text-blue-200 hover:underline"
+            className={`hover:underline ${
+              bgColor && bgColor === "white" ? "text-blue-700" : "text-blue-200"
+            }`}
           >
             {item.item}
           </a>

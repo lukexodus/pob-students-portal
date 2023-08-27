@@ -13,6 +13,7 @@ import BorrowOrReturn from "./BorrowOrReturn";
 import ItemStatus from "./ItemStatus";
 import EditItem from "./EditItem";
 import Tooltip from "./Tooltip";
+import InventoryHistory from "./InventoryHistory";
 
 import { BsThreeDots } from "react-icons/bs";
 import Dropdown from "./Dropdown";
@@ -443,7 +444,14 @@ const InventoryItem = ({ item, setRefetch, ...props }) => {
                 size="small"
                 type="button"
                 onClick={() => {
-                  setCustomModal(<>History</>);
+                  setCustomModal(
+                    <InventoryHistory
+                      mode="item"
+                      paddings=""
+                      itemId={item._id}
+                      bgColor="white"
+                    />
+                  );
                 }}
                 pill={true}
                 className="text-xs z-10 w-min mr-2 mt-2"

@@ -21,6 +21,7 @@ import { BsThreeDots } from "react-icons/bs";
 import ItemStatus from "./ItemStatus";
 import Tooltip from "./Tooltip";
 import EditItem from "./EditItem";
+import InventoryHistory from "./InventoryHistory";
 
 import { BiChair, BiCctv } from "react-icons/bi";
 import { BsSpeakerFill, BsLadder } from "react-icons/bs";
@@ -523,7 +524,14 @@ const InventoryItemPage = ({ ...props }) => {
                           size="small"
                           type="button"
                           onClick={() => {
-                            setCustomModal(<>History</>);
+                            setCustomModal(
+                              <InventoryHistory
+                                mode="item"
+                                paddings=""
+                                itemId={itemObj._id}
+                                bgColor="white"
+                              />
+                            );
                           }}
                           pill={true}
                           className="text-xs z-10 w-min mr-2 mt-2"

@@ -197,7 +197,7 @@ const OverviewInventory = () => {
                   ).name
               );
               if (sectionObj) {
-                sectionObj.itemsBorrowed += historyObj.itemsToBorrowNum;
+                sectionObj.value += historyObj.itemsToBorrowNum;
               } else {
                 sectionsDataList.push({
                   name: data.map.sections.find(
@@ -216,11 +216,6 @@ const OverviewInventory = () => {
           setSectionsDataList(sectionsDataList);
           setIsHistoryRecordsReady(true);
           setTotalItemsBorrowed(
-            sectionsDataList.reduce((sum, obj) => sum + obj.value, 0)
-          );
-          console.log(
-            "sectionsDataList",
-            sectionsDataList,
             sectionsDataList.reduce((sum, obj) => sum + obj.value, 0)
           );
         } else {

@@ -13,6 +13,7 @@ import BorrowOrReturn from "./BorrowOrReturn";
 import ItemStatus from "./ItemStatus";
 import EditItem from "./EditItem";
 import Tooltip from "./Tooltip";
+import InventoryHistory from "./InventoryHistory";
 
 import { HiBadgeCheck } from "react-icons/hi";
 
@@ -478,7 +479,14 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
               size="small"
               type="button"
               onClick={() => {
-                setCustomModal(<>History</>);
+                setCustomModal(
+                  <InventoryHistory
+                    mode="item"
+                    paddings=""
+                    itemId={item._id}
+                    bgColor="white"
+                  />
+                );
               }}
               pill={true}
               className="text-xs mr-2 mt-2 z-10 w-min"

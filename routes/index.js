@@ -1398,7 +1398,7 @@ try {
 
           insertHistoryResult = await inventoryHistoryCollection.insertOne({
             mode: "borrow",
-            item: { item: inventoryItemDoc.item, _id },
+            item: { item: inventoryItemDoc.item, _id: new ObjectId(_id) },
             borrowingUser,
             date: currentDate,
             itemsToBorrowNum,
@@ -1493,7 +1493,7 @@ try {
 
           insertHistoryResult = await inventoryHistoryCollection.insertOne({
             mode: "borrowAdd",
-            item: { item: inventoryItemDoc.item, _id },
+            item: { item: inventoryItemDoc.item, _id: new ObjectId(_id) },
             borrowingUser,
             date: currentDate,
             itemsToBorrowNum,
@@ -1690,7 +1690,7 @@ try {
 
           insertHistoryResult = await inventoryHistoryCollection.insertOne({
             mode: "return",
-            item: { item: inventoryItemDoc.item, _id },
+            item: { item: inventoryItemDoc.item, _id: new ObjectId(_id) },
             managingUser,
             borrowingUser,
             date: currentDate,
@@ -1798,7 +1798,7 @@ try {
 
           insertHistoryResult = await inventoryHistoryCollection.insertOne({
             mode: "cancel",
-            item: { item: inventoryItemDoc.item, _id },
+            item: { item: inventoryItemDoc.item, _id: new ObjectId(_id) },
             borrowingUser,
             date: currentDate,
             itemsToBorrowNum: itemsBorrowedNum,
@@ -1908,7 +1908,7 @@ try {
 
           insertHistoryResult = await inventoryHistoryCollection.insertOne({
             mode: "cancelAdd",
-            item: { item: inventoryItemDoc.item, _id },
+            item: { item: inventoryItemDoc.item, _id: new ObjectId(_id) },
             borrowingUser,
             date: currentDate,
             itemsToBorrowNum: additionalRequestNum,
@@ -2112,7 +2112,7 @@ try {
 
             insertHistoryResult = await inventoryHistoryCollection.insertOne({
               mode: "approve",
-              item: { item: inventoryItemDoc.item, _id },
+              item: { item: inventoryItemDoc.item, _id: new ObjectId(_id) },
               borrowingUser: borrowingUserObj,
               managingUser,
               date: currentDate,
@@ -2279,7 +2279,7 @@ try {
 
             insertHistoryResult = await inventoryHistoryCollection.insertOne({
               mode: "approveAdd",
-              item: { item: inventoryItemDoc.item, _id },
+              item: { item: inventoryItemDoc.item, _id: new ObjectId(_id) },
               borrowingUser: borrowingUserObj,
               managingUser,
               date: currentDate,
@@ -2415,7 +2415,7 @@ try {
 
             insertHistoryResult = await inventoryHistoryCollection.insertOne({
               mode: "reject",
-              item: { item: inventoryItemDoc.item, _id },
+              item: { item: inventoryItemDoc.item, _id: new ObjectId(_id) },
               borrowingUser: borrowingUserObj,
               managingUser,
               date: currentDate,
@@ -2552,7 +2552,7 @@ try {
 
             insertHistoryResult = await inventoryHistoryCollection.insertOne({
               mode: "rejectAdd",
-              item: { item: inventoryItemDoc.item, _id },
+              item: { item: inventoryItemDoc.item, _id: new ObjectId(_id) },
               borrowingUser: borrowingUserObj,
               managingUser,
               date: currentDate,
@@ -2725,8 +2725,7 @@ try {
     passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
     syncHandler,
     async (req, res, next) => {
-      const mode = req.query.mode;
-      const previousLastId = req.query?.previousLastId;
+      const { mode, previousLastId, itemId } = req.query;
 
       console.log("(inventory/history) fetch", req.query);
 
@@ -2744,6 +2743,8 @@ try {
               "reject",
               "borrowAdd",
               "cancelAdd",
+              "approveAdd",
+              "rejectAdd",
             ],
           },
           "borrowingUser._id": req.user._id,
@@ -2757,6 +2758,26 @@ try {
               "return",
               "approve",
               "reject",
+              "borrowAdd",
+              "cancelAdd",
+              "approveAdd",
+              "rejectAdd",
+            ],
+          },
+        };
+      } else if (mode === "item") {
+        query = {
+          "item._id": new ObjectId(itemId),
+          mode: {
+            $in: [
+              "add",
+              "borrow",
+              "cancel",
+              "return",
+              "approve",
+              "reject",
+              "borrowAdd",
+              "cancelAdd",
               "approveAdd",
               "rejectAdd",
             ],
@@ -2767,6 +2788,8 @@ try {
       if (previousLastId) {
         query._id = { $lt: new ObjectId(previousLastId) };
       }
+
+      console.log("query", query);
 
       try {
         const db = await connectToDB();
