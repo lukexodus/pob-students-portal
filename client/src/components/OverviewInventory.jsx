@@ -105,6 +105,10 @@ const OverviewInventory = () => {
       params.customDates = customDates;
     } else {
       params.previousDataRange = previousDataRange;
+      localStorage.setItem(
+        "inventoryOverviewPreferredRange",
+        previousDataRange
+      );
     }
 
     axios

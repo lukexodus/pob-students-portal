@@ -144,3 +144,25 @@ export function getCountOfDatesInRange(startDateStr, endDateStr) {
     Math.floor((endDate - startDate) / millisecondsPerDay) + 1;
   return daysInRange;
 }
+
+export function idToReadable(id) {
+  if (id.length !== 24) {
+    throw new Error("ID invalid");
+  }
+
+  return (
+    id.substr(0, 8) +
+    "-" +
+    id.substr(8, 5) +
+    "-" +
+    id.substr(13, 5) +
+    "-" +
+    id.substr(18, 6)
+  );
+}
+
+export function idParseReadable(id) {
+  return (
+    id.substr(0, 8) + id.substr(9, 5) + id.substr(15, 5) + id.substr(21, 6)
+  );
+}
