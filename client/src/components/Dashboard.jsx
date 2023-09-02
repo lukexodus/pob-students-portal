@@ -15,7 +15,8 @@ function Dashboard() {
         } transition-all duration-300 flex flex-col text-white`}
       >
         <span className="text-yellow-100 w-full text-center">
-          みんなとエテルの未来のため頑張って！
+          {/* みんなとエテルの未来のために頑張って！ */}
+          エーテルに君の最高を捧げよ！
         </span>
         <Outlet />
       </div>

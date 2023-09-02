@@ -138,7 +138,13 @@ const InventoryItem = ({ item, setRefetch, ...props }) => {
       });
   };
 
-  async function borrowCancelHandler(itemObj, mode, itemsToBorrowNum) {
+  async function borrowCancelHandler({
+    itemObj,
+    mode,
+    itemsToBorrowNum,
+    userId,
+    remarks,
+  }) {
     const _id = itemObj._id;
     let message;
 
@@ -328,7 +334,7 @@ const InventoryItem = ({ item, setRefetch, ...props }) => {
                       message: `Cancel borrow request for ${item.item}?`,
                       primary: "Confirm",
                       handler: () => {
-                        borrowCancelHandler(item, "cancel");
+                        borrowCancelHandler({ itemObj: item, mode: "cancel" });
                       },
                     });
                   }}
@@ -385,12 +391,13 @@ const InventoryItem = ({ item, setRefetch, ...props }) => {
                         message: `Cancel additional borrow request for ${item.item}?`,
                         primary: "Confirm",
                         handler: () => {
-                          borrowCancelHandler(
-                            item,
-                            "cancelAdd",
-                            item.borrowers.find((_) => _._id === data.user._id)
-                              .additionalRequestNum
-                          );
+                          borrowCancelHandler({
+                            itemObj: item,
+                            mode: "cancelAdd",
+                            itemsToBorrowNum: item.borrowers.find(
+                              (_) => _._id === data.user._id
+                            ).additionalRequestNum,
+                          });
                         },
                       });
                     }}

@@ -442,7 +442,7 @@ const Auth = (props) => {
         <img src="/login.svg" className="w-[200%]" />
         <span className="absolute xl:-bottom-14 2xl:-bottom-12 3xl:bottom-16 xl:w-[50rem] xl:mx-auto left-0 right-0 transform text-center text-white text-5xl font-black">
           Your{" "}
-          <mark class="px-2 text-white bg-gradient-to-r hover:bg-gradient-to-l from-indigo-500 to-sky-400 rounded dark:bg-blue-500">
+          <mark className="px-2 text-white bg-gradient-to-r hover:bg-gradient-to-l from-indigo-500 to-sky-400 rounded dark:bg-blue-500">
             All-in-One
           </mark>{" "}
           Learning Partner

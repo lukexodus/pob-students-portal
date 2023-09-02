@@ -133,12 +133,13 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
       });
   };
 
-  const borrowCancelReturnHandler = (
+  const borrowCancelReturnHandler = ({
     itemObj,
     mode,
     itemsToBorrowNum,
-    userId
-  ) => {
+    userId,
+    remarks,
+  }) => {
     const _id = itemObj._id;
     let message;
 
@@ -165,6 +166,9 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
         requestData.borrowingUserId = userId;
       } else {
         requestData.borrowingUserId = data.user._id;
+      }
+      if (remarks) {
+        requestData.remarks = remarks;
       }
     }
 
@@ -428,7 +432,10 @@ const InventoryItemManage = ({ item, setRefetch, ...props }) => {
                     message: `Cancel borrow request for ${item.item}?`,
                     primary: "Confirm",
                     handler: () => {
-                      borrowCancelReturnHandler(item, "cancel");
+                      borrowCancelReturnHandler({
+                        itemObj: item,
+                        mode: "cancel",
+                      });
                     },
                   });
                 }}

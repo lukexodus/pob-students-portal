@@ -921,6 +921,28 @@ try {
       try {
         const db = await connectToDB();
         const inventoryCollection = db.collection("inventory");
+
+        const usersCollection = db.collection("users");
+
+        const userDocs = await usersCollection
+          .find(
+            { _id: { $in: doc.personInCharge.map((_) => _._id) } },
+            { projection: { email: 1 } }
+          )
+          .toArray();
+
+        if (!Array.isArray(userDocs)) {
+          console.error("Failed to fetch user emails");
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
+
+        for (const personInChargeDoc of doc.personInCharge) {
+          personInChargeDoc.email = userDocs.find((_) =>
+            _._id.equals(personInChargeDoc._id)
+          ).email;
+        }
+
         const insertResult = await inventoryCollection.insertOne(doc);
 
         const inventoryHistoryCollection = db.collection(`inventory.history`);
@@ -1367,6 +1389,7 @@ try {
                     lastName: req.user.lastName,
                     approved: false,
                     itemsToBorrowNum,
+                    date: currentDate,
                   },
                 },
               },
@@ -1415,7 +1438,7 @@ try {
             )
             .toArray();
 
-          if (!userDocs || !Array.isArray(userDocs)) {
+          if (!Array.isArray(userDocs)) {
             console.log("Error fetching userDocs");
             res.json({
               success: false,
@@ -1470,6 +1493,7 @@ try {
               {
                 $set: {
                   "borrowers.$.additionalRequestNum": itemsToBorrowNum,
+                  "borrowers.$.additionalRequestDate": currentDate,
                 },
               },
               {
@@ -1528,6 +1552,7 @@ try {
           } on ${currentDate.toLocaleString("en-US", options)}`;
           mailData.text = `To process the borrow request you can go to this link ${process.env.CLIENT_URL}/dashboard/inventory`;
         } else if (mode === "return") {
+          const remarks = req.body?.remarks;
           inventoryItemDoc = await inventoryCollection.findOne(
             {
               _id: new ObjectId(_id),
@@ -1663,6 +1688,8 @@ try {
                 nonTeaching: 1,
                 isCustodian: 1,
                 adviseeSection: 1,
+                email: 1,
+                lrn: 1,
               },
             }
           );
@@ -1681,21 +1708,37 @@ try {
             lastName: borrowingUserDoc.lastName,
             _id: borrowingUserDoc._id,
             role: borrowingUserDoc.role,
+            email: borrowingUserDoc.email,
           };
+
+          if (borrowingUserDoc.lrn) {
+            borrowingUser.lrn = borrowingUserDoc.lrn;
+          }
 
           borrowingUser = appendUserDemographics(
             borrowingUser,
             borrowingUserDoc
           );
 
-          insertHistoryResult = await inventoryHistoryCollection.insertOne({
+          const historyDoc = {
             mode: "return",
             item: { item: inventoryItemDoc.item, _id: new ObjectId(_id) },
             managingUser,
             borrowingUser,
             date: currentDate,
             itemsToBorrowNum,
-          });
+            previouslyBorrowedNum: itemsBorrowedNum,
+            dateBorrowed: inventoryItemDoc.borrowers[0].date,
+            dueDate: inventoryItemDoc.borrowers[0].dueDate
+          };
+
+          if (remarks) {
+            historyDoc.remarks = remarks;
+          }
+
+          insertHistoryResult = await inventoryHistoryCollection.insertOne(
+            historyDoc
+          );
 
           const userDocs = await usersCollection
             .find(
@@ -1879,6 +1922,7 @@ try {
               {
                 $unset: {
                   "borrowers.$.additionalRequestNum": 1,
+                  "borrowers.$.additionalRequestDate": 1,
                 },
               },
               { returnNewDocument: true, projection: { _id: 1, item: 1 } }
@@ -1960,6 +2004,7 @@ try {
                   totalItemsNum: 1,
                   borrowedItemsNum: 1,
                   "personInCharge._id": 1,
+                  duration: 1,
                 },
               }
             );
@@ -2014,6 +2059,11 @@ try {
               return;
             }
 
+            const dueDate = new Date();
+            dueDate.setDate(
+              dueDate.getDate() + inventoryItemDocInitial.duration
+            );
+
             const findOneAndUpdateResult =
               await inventoryCollection.findOneAndUpdate(
                 {
@@ -2025,6 +2075,7 @@ try {
                 {
                   $set: {
                     "borrowers.$.approved": true,
+                    "borrowers.$.dueDate": dueDate,
                   },
                   $inc: {
                     borrowedItemsNum: borrowingUser.itemsToBorrowNum,
@@ -2088,6 +2139,7 @@ try {
                   isCustodian: 1,
                   adviseeSection: 1,
                   email: 1,
+                  lrn: 1,
                 },
               }
             );
@@ -2103,7 +2155,12 @@ try {
               lastName: borrowingUserDoc.lastName,
               _id: borrowingUserDoc._id,
               role: borrowingUserDoc.role,
+              email: borrowingUserDoc.email,
             };
+
+            if (borrowingUserDoc.lrn) {
+              borrowingUserObj.lrn = borrowingUserDoc.lrn;
+            }
 
             borrowingUserObj = appendUserDemographics(
               borrowingUserObj,
@@ -2117,6 +2174,8 @@ try {
               managingUser,
               date: currentDate,
               itemsToBorrowNum: borrowingUser.itemsToBorrowNum,
+              dueDate: dueDate,
+              dateBorrowed: inventoryItemDocInitial.borrowers[0].date
             });
 
             mailData.to = borrowingUserDoc.email;
@@ -2255,6 +2314,7 @@ try {
                   isCustodian: 1,
                   adviseeSection: 1,
                   email: 1,
+                  lrn: 1,
                 },
               }
             );
@@ -2270,7 +2330,12 @@ try {
               lastName: borrowingUserDoc.lastName,
               _id: borrowingUserDoc._id,
               role: borrowingUserDoc.role,
+              email: borrowingUserDoc.email,
             };
+
+            if (borrowingUserDoc.lrn) {
+              borrowingUserObj.lrn = borrowingUserDoc.lrn;
+            }
 
             borrowingUserObj = appendUserDemographics(
               borrowingUserObj,
@@ -2284,6 +2349,8 @@ try {
               managingUser,
               date: currentDate,
               itemsToBorrowNum: borrowingUser.additionalRequestNum,
+              dateBorrowed: inventoryItemDocInitial.borrowers[0].additionalRequestDate,
+              dueDate: inventoryItemDocInitial.borrowers[0].dueDate
             });
 
             mailData.to = borrowingUserDoc.email;
@@ -2714,6 +2781,53 @@ try {
         }
       } catch (err) {
         console.log("Error fetching inventory overview");
+        console.error(err);
+        res.json({ succes: false, msg: "Error fetching inventory overview" });
+      }
+    }
+  );
+
+  router.get(
+    "/inventory/item",
+    passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
+    syncHandler,
+    async (req, res, next) => {
+      const { _id } = req.query;
+
+      try {
+        const db = await connectToDB();
+        const inventoryCollection = db.collection("inventory");
+
+        const itemDocs = await inventoryCollection
+          .aggregate([
+            { $match: { _id: new ObjectId(_id) } },
+            { $limit: 1 },
+            {
+              $project: {
+                personInCharge: { _id: 1, email: 1, firstName: 1, lastName: 1 },
+              },
+            },
+          ])
+          .toArray();
+
+        if (!Array.isArray(itemDocs)) {
+          console.error(`Error ${itemDocs?.code}: ${itemDocs?.errmsg}`);
+          res.json({ success: false, msg: "An error occured" });
+          return;
+        }
+
+        if (itemDocs.length !== 0) {
+          res.json({
+            success: true,
+            personInCharge: itemDocs[0].personInCharge,
+            schoolYear: await getSchoolYear(),
+          });
+        } else {
+          console.log("Item can't be found");
+          res.json({ success: false, msg: "An error occured" });
+        }
+      } catch (err) {
+        console.log("Error fetching item data");
         console.error(err);
         res.json({ succes: false, msg: "Error fetching inventory overview" });
       }

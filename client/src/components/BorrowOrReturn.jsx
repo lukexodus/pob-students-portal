@@ -18,6 +18,7 @@ const BorrowOrReturn = ({
 
   const [formState, inputHandler] = useForm({
     itemsToBorrowNum: { value: 1 },
+    remarks: { value: "" },
   });
 
   useEffect(() => {
@@ -31,6 +32,7 @@ const BorrowOrReturn = ({
 
   const submitHandler = () => {
     const itemsToBorrowNum = formState.inputs.itemsToBorrowNum.value;
+    const remarks = formState.inputs.remarks.value;
     if (!itemsToBorrowNum || itemsToBorrowNum < 1) {
       setToast({
         message: "Number can't be zero or a negative value",
@@ -65,7 +67,11 @@ const BorrowOrReturn = ({
 
     setIsProcessing(true);
 
-    borrowCancelReturnHandler(item, mode, itemsToBorrowNum, userId);
+    const queryPayload = { itemObj: item, mode, itemsToBorrowNum, userId };
+    if (remarks) {
+      queryPayload.remarks = remarks;
+    }
+    borrowCancelReturnHandler(queryPayload);
   };
 
   return (
@@ -74,7 +80,7 @@ const BorrowOrReturn = ({
         {mode === "borrowAdd" ? (
           <>
             Borrow{" "}
-            <span class="underline underline-offset-3 decoration-3 decoration-blue-400 dark:decoration-blue-600">
+            <span className="underline underline-offset-3 decoration-3 decoration-blue-400 dark:decoration-blue-600">
               More
             </span>
           </>
@@ -111,6 +117,21 @@ const BorrowOrReturn = ({
           variant="simple"
           defaultValue={borrowedItemsNum}
         />
+        {mode === "return" ? (
+          <Input
+            element="input"
+            id="remarks"
+            name="remarks"
+            type="text"
+            label={`Remarks (Optional)`}
+            labelStyle="block mb-2 text-sm font-medium text-gray-900"
+            onInput={inputHandler}
+            size="normalEven"
+            variant="simple"
+          />
+        ) : (
+          ""
+        )}
         <Button
           variant="blue"
           className="w-full"

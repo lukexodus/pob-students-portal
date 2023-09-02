@@ -211,7 +211,7 @@ const OverviewAttendance = () => {
                       {todayIsSchoolDay ? (
                         <>
                           You are{" "}
-                          <mark class="px-2 text-white bg-sky-500 rounded dark:bg-sky-400">
+                          <mark className="px-2 text-white bg-sky-500 rounded dark:bg-sky-400">
                             {todayRecord.title}
                           </mark>{" "}
                           today!
@@ -219,7 +219,7 @@ const OverviewAttendance = () => {
                       ) : (
                         <>
                           There are{" "}
-                          <mark class="px-2 text-white bg-sky-500 rounded dark:bg-sky-400">
+                          <mark className="px-2 text-white bg-sky-500 rounded dark:bg-sky-400">
                             no classes
                           </mark>{" "}
                           for today!

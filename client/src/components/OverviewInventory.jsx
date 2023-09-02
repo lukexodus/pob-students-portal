@@ -77,6 +77,8 @@ const usersTableColumns = [
 ];
 
 const OverviewInventory = () => {
+  document.title = `Inventory | Overview`;
+
   const { setToast } = useToast();
   const { data } = useData();
 

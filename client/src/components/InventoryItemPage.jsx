@@ -192,7 +192,13 @@ const InventoryItemPage = ({ ...props }) => {
       });
   };
 
-  async function borrowCancelHandler(itemObj, mode, itemsToBorrowNum) {
+  async function borrowCancelHandler({
+    itemObj,
+    mode,
+    itemsToBorrowNum,
+    userId,
+    remarks,
+  }) {
     const _id = itemObj._id;
     let message;
 
@@ -400,7 +406,10 @@ const InventoryItemPage = ({ ...props }) => {
                                 message: `Cancel borrow request for ${itemObj.item}?`,
                                 primary: "Confirm",
                                 handler: () => {
-                                  borrowCancelHandler(itemObj, "cancel");
+                                  borrowCancelHandler({
+                                    itemObj: itemObj,
+                                    mode: "cancel",
+                                  });
                                 },
                               });
                             }}
@@ -459,13 +468,13 @@ const InventoryItemPage = ({ ...props }) => {
                                   message: `Cancel additional borrow request for ${itemObj.item}?`,
                                   primary: "Confirm",
                                   handler: () => {
-                                    borrowCancelHandler(
-                                      itemObj,
-                                      "cancelAdd",
-                                      itemObj.borrowers.find(
+                                    borrowCancelHandler({
+                                      itemObj: itemObj,
+                                      mode: "cancelAdd",
+                                      itemsToBorrowNum: itemObj.borrowers.find(
                                         (_) => _._id === data.user._id
-                                      ).additionalRequestNum
-                                    );
+                                      ).additionalRequestNum,
+                                    });
                                   },
                                 });
                               }}
