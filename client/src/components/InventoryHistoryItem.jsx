@@ -46,6 +46,7 @@ const InventoryHistoryItem = ({ historyRecord, bgColor, ...props }) => {
     dueDate,
     dateBorrowed,
     previouslyBorrowedNum,
+    remarks,
   } = historyRecord;
 
   const { setToast } = useToast();
@@ -763,6 +764,10 @@ const InventoryHistoryItem = ({ historyRecord, bgColor, ...props }) => {
         termsAndConditionsY += lineHeight;
       }
     } else if (mode === "return") {
+      doc.text(9.9, 126.55, remarks, {
+        align: "left",
+        maxWidth: 81.4,
+      });
     }
 
     doc.setFont("helvetica", "bold");

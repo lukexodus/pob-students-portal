@@ -2686,8 +2686,11 @@ try {
       let endDate;
 
       if (customDates) {
+        console.log("customDates", customDates);
         const customStartDate = new Date(customDates.from);
-        const customEndDate = new Date(customDates.to);
+        const customEndDate = new Date(
+          customDates.to ? customDates.to : customDates.from
+        );
         customStartDate.setDate(
           customStartDate.getDate() -
             getCountOfDatesInRange(customStartDate, customEndDate)

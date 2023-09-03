@@ -63,6 +63,13 @@ const BorrowOrReturn = ({
         });
         return;
       }
+      if (remarks.length > 600) {
+        setToast({
+          message: "Remarks cannot exceed 600 characters",
+          icon: "cross",
+        });
+        return;
+      }
     }
 
     setIsProcessing(true);
@@ -119,15 +126,15 @@ const BorrowOrReturn = ({
         />
         {mode === "return" ? (
           <Input
-            element="input"
+            element="textarea"
             id="remarks"
             name="remarks"
-            type="text"
             label={`Remarks (Optional)`}
             labelStyle="block mb-2 text-sm font-medium text-gray-900"
             onInput={inputHandler}
             size="normalEven"
             variant="simple"
+            placeholder="Describe the status of the items..."
           />
         ) : (
           ""
