@@ -9,10 +9,12 @@ const InventoryHistory = ({ mode, itemId, paddings, bgColor, ...props }) => {
   const [historyRecords, setHistoryRecords] = useState([]);
   const [previousLastId, setPreviousLastId] = useState(null);
   const [loadMore, setLoadMore] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isHistoryRecordsReady, setIsHistoryRecordsReady] = useState(false);
   const [noMoreItems, setNoMoreItems] = useState(false);
 
   useEffect(() => {
+    setIsLoadingMore(true);
     let params = { mode };
     if (historyRecords.length !== 0) {
       params.previousLastId = previousLastId;
@@ -41,6 +43,9 @@ const InventoryHistory = ({ mode, itemId, paddings, bgColor, ...props }) => {
         console.log("Error fetching inventory history records");
         console.error(err);
         setToast({ message: "An error occured", icon: "cross" });
+      })
+      .finally(() => {
+        setIsLoadingMore(false);
       });
   }, [loadMore]);
 
@@ -74,7 +79,9 @@ const InventoryHistory = ({ mode, itemId, paddings, bgColor, ...props }) => {
               ) : (
                 <div className="flex justify-center ">
                   <span
-                    className="hover:underline"
+                    className={`hover:underline ${
+                      isLoadingMore ? "opacity-50 pointer-events-none" : ""
+                    }`}
                     onClick={() => setLoadMore((prev) => !prev)}
                   >
                     Load more

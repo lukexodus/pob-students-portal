@@ -1729,7 +1729,7 @@ try {
             itemsToBorrowNum,
             previouslyBorrowedNum: itemsBorrowedNum,
             dateBorrowed: inventoryItemDoc.borrowers[0].date,
-            dueDate: inventoryItemDoc.borrowers[0].dueDate
+            dueDate: inventoryItemDoc.borrowers[0].dueDate,
           };
 
           if (remarks) {
@@ -2175,7 +2175,7 @@ try {
               date: currentDate,
               itemsToBorrowNum: borrowingUser.itemsToBorrowNum,
               dueDate: dueDate,
-              dateBorrowed: inventoryItemDocInitial.borrowers[0].date
+              dateBorrowed: inventoryItemDocInitial.borrowers[0].date,
             });
 
             mailData.to = borrowingUserDoc.email;
@@ -2349,8 +2349,9 @@ try {
               managingUser,
               date: currentDate,
               itemsToBorrowNum: borrowingUser.additionalRequestNum,
-              dateBorrowed: inventoryItemDocInitial.borrowers[0].additionalRequestDate,
-              dueDate: inventoryItemDocInitial.borrowers[0].dueDate
+              dateBorrowed:
+                inventoryItemDocInitial.borrowers[0].additionalRequestDate,
+              dueDate: inventoryItemDocInitial.borrowers[0].dueDate,
             });
 
             mailData.to = borrowingUserDoc.email;

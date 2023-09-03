@@ -107,7 +107,7 @@ function Header({ links }) {
               ) : (
                 <span className="flex space-x-1 items-center">
                   <MdSpaceDashboard size={17} />
-                  <span className="hidden sm:block">DASHBOARD</span>
+                  <span className="hidden sm:block">CLASSROOM</span>
                 </span>
               )}
             </Button>
