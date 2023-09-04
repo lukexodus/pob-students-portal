@@ -1730,6 +1730,7 @@ try {
             previouslyBorrowedNum: itemsBorrowedNum,
             dateBorrowed: inventoryItemDoc.borrowers[0].date,
             dueDate: inventoryItemDoc.borrowers[0].dueDate,
+            schoolYear: await getSchoolYear(),
           };
 
           if (remarks) {
@@ -2176,6 +2177,7 @@ try {
               itemsToBorrowNum: borrowingUser.itemsToBorrowNum,
               dueDate: dueDate,
               dateBorrowed: inventoryItemDocInitial.borrowers[0].date,
+              schoolYear: await getSchoolYear(),
             });
 
             mailData.to = borrowingUserDoc.email;
@@ -2352,6 +2354,7 @@ try {
               dateBorrowed:
                 inventoryItemDocInitial.borrowers[0].additionalRequestDate,
               dueDate: inventoryItemDocInitial.borrowers[0].dueDate,
+              schoolYear: await getSchoolYear(),
             });
 
             mailData.to = borrowingUserDoc.email;
@@ -2824,7 +2827,6 @@ try {
           res.json({
             success: true,
             personInCharge: itemDocs[0].personInCharge,
-            schoolYear: await getSchoolYear(),
           });
         } else {
           console.log("Item can't be found");

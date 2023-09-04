@@ -15,6 +15,7 @@ const BorrowOrReturn = ({
   const { setToast } = useToast();
   const [borrowedItemsNum, setBorrowedItemsNum] = useState(0);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [remarksCharsLength, setRemarksCharsLength] = useState(0);
 
   const [formState, inputHandler] = useForm({
     itemsToBorrowNum: { value: 1 },
@@ -29,6 +30,13 @@ const BorrowOrReturn = ({
       );
     }
   }, []);
+
+  useEffect(() => {
+    console.log("formState.inputs", formState.inputs);
+    setRemarksCharsLength(
+      formState.inputs.remarks.value ? formState.inputs.remarks.value.length : 0
+    );
+  }, [formState.inputs]);
 
   const submitHandler = () => {
     const itemsToBorrowNum = formState.inputs.itemsToBorrowNum.value;
@@ -125,17 +133,22 @@ const BorrowOrReturn = ({
           defaultValue={borrowedItemsNum}
         />
         {mode === "return" ? (
-          <Input
-            element="textarea"
-            id="remarks"
-            name="remarks"
-            label={`Remarks (Optional)`}
-            labelStyle="block mb-2 text-sm font-medium text-gray-900"
-            onInput={inputHandler}
-            size="normalEven"
-            variant="simple"
-            placeholder="Describe the status of the items..."
-          />
+          <div>
+            <Input
+              element="textarea"
+              id="remarks"
+              name="remarks"
+              label={`Remarks (Optional)`}
+              labelStyle="block mb-2 text-sm font-medium text-gray-900"
+              onInput={inputHandler}
+              size="normalEven"
+              variant="simple"
+              placeholder="Describe the status of the items..."
+            />
+            <div className="text-xs font-light w-full flex justify-end items-center">
+              <span className="">{remarksCharsLength}/600</span>
+            </div>
+          </div>
         ) : (
           ""
         )}

@@ -47,6 +47,7 @@ const InventoryHistoryItem = ({ historyRecord, bgColor, ...props }) => {
     dateBorrowed,
     previouslyBorrowedNum,
     remarks,
+    schoolYear,
   } = historyRecord;
 
   const { setToast } = useToast();
@@ -451,13 +452,13 @@ const InventoryHistoryItem = ({ historyRecord, bgColor, ...props }) => {
     };
   }
 
-  async function startGeneration({ personInCharge, schoolYear }) {
+  async function startGeneration({ personInCharge }) {
     await getSvgImgFromUrl(`/qrcodes/${item._id}.svg`, (qrCodeImg) =>
-      generatePDF({ personInCharge, schoolYear, qrCodeImg })
+      generatePDF({ personInCharge, qrCodeImg })
     );
   }
 
-  function generatePDF({ personInCharge, schoolYear, qrCodeImg }) {
+  function generatePDF({ personInCharge, qrCodeImg }) {
     let doc = new jsPDF();
 
     const lineHeight = 4.25;
@@ -563,12 +564,21 @@ const InventoryHistoryItem = ({ historyRecord, bgColor, ...props }) => {
     doc.text(32.6, 224 + verticalSpaceOffset, "Borrower's Signature", {
       align: "left",
     });
-    doc.text(150.45, 224 + verticalSpaceOffset, "Approver's Signature", {
-      align: "left",
-    });
+    doc.text(
+      150.45,
+      224 + verticalSpaceOffset,
+      ["approve", "approveAdd"].includes(mode)
+        ? "Approver's Signature"
+        : mode === "return"
+        ? "Confirmer's Signature"
+        : new Error(""),
+      {
+        align: "left",
+      }
+    );
 
     doc.setFont("helvetica", "bold");
-    doc.text(9.9, 46.05, "Transaction Details", {
+    doc.text(9.9, 46.05, "Transaction Details:", {
       align: "left",
     });
 
@@ -610,7 +620,7 @@ const InventoryHistoryItem = ({ historyRecord, bgColor, ...props }) => {
     if (mode === "return") {
       transactionDetailsFields.push([
         "Date of Returning: ",
-        date.toLocaleString("en-US", options),
+        dateDate.toLocaleString("en-US", options),
       ]);
     }
     transactionDetailsFields = transactionDetailsFields.concat([
@@ -621,10 +631,16 @@ const InventoryHistoryItem = ({ historyRecord, bgColor, ...props }) => {
           : item.item,
       ],
       [
-        "No. of Items Requested: ",
+        ["approve", "approveAdd"].includes(mode)
+          ? "No. of Items Requested: "
+          : mode === "return"
+          ? "No. of Items Returned"
+          : new Error("mode inalivd"),
         ["approve", "approveAdd"].includes(mode)
           ? itemsToBorrowNum
-          : `${itemsToBorrowNum}/${previouslyBorrowedNum}`,
+          : mode === "return"
+          ? `${itemsToBorrowNum}/${previouslyBorrowedNum}  (Returned / Previously Borrowed)`
+          : new Error("mode inalivd"),
       ],
       [
         "Borrowing Period: ",
@@ -652,17 +668,17 @@ const InventoryHistoryItem = ({ historyRecord, bgColor, ...props }) => {
     }
 
     doc.setFont("helvetica", "bold");
-    const approvalOrConfirmation = ["approve", "aprpoveAdd"].includes(mode)
+    const approvalOrConfirmation = ["approve", "approveAdd"].includes(mode)
       ? "Approval"
       : mode === "return"
       ? "Confirmation"
       : new Error("mode invalid");
-    const approvalOrConfirmation2 = ["approve", "aprpoveAdd"].includes(mode)
+    const approvalOrConfirmation2 = ["approve", "approveAdd"].includes(mode)
       ? "Approved"
       : mode === "return"
       ? "Confirmed"
       : new Error("mode invalid");
-    doc.text(9.9, 100.25, `${approvalOrConfirmation} Details`, {
+    doc.text(9.9, 100.25, `${approvalOrConfirmation} Details:`, {
       align: "left",
     });
     doc.setFont("helvetica", "normal");
@@ -677,7 +693,7 @@ const InventoryHistoryItem = ({ historyRecord, bgColor, ...props }) => {
         managingUser.firstName.length + managingUser.lastName.length >
         charLimitNum1 - 2
           ? managingUserFullname.substr(0, charLimitNum1) + "..."
-          : `${managingUser.lastName}, ${managingUser.firstName}`,
+          : managingUserFullname,
         ,
       ],
       [
@@ -698,7 +714,7 @@ const InventoryHistoryItem = ({ historyRecord, bgColor, ...props }) => {
     }
 
     doc.setFont("helvetica", "bold");
-    doc.text(155.55, 46.05, "Record Keeping", {
+    doc.text(155.55, 46.05, "Record Keeping:", {
       align: "left",
     });
     doc.setFont("helvetica", "normal");
@@ -764,6 +780,11 @@ const InventoryHistoryItem = ({ historyRecord, bgColor, ...props }) => {
         termsAndConditionsY += lineHeight;
       }
     } else if (mode === "return") {
+      doc.setFont("helvetica", "bold");
+      doc.text(9.9, 120.2, "Remarks: ", {
+        align: "left",
+      });
+      doc.setFont("helvetica", "normal");
       doc.text(9.9, 126.55, remarks, {
         align: "left",
         maxWidth: 81.4,
@@ -821,7 +842,6 @@ const InventoryHistoryItem = ({ historyRecord, bgColor, ...props }) => {
           console.log("res.data", res.data);
           startGeneration({
             personInCharge: res.data.personInCharge,
-            schoolYear: res.data.schoolYear,
           });
           setToast(null);
         } else {
