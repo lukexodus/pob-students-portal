@@ -1,0 +1,8 @@
+node_modules
+npm-debug.log
+.git
+.github
+client/node_modules
+client/public
+*.pem
+.env

@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test test/",
     "start": "node server",
-    "dev": "nodemon server"
+    "dev": "nodemon server",
+    "seed": "node seed.js"
   },
   "repository": {
     "type": "git",
