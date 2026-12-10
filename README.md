@@ -38,6 +38,7 @@ cp .env.example .env          # then fill in DB_STRING and the JWT keys
 npm ci
 npm run seed                  # 1 admin, 1 teacher, 12 demo students
 npm start                     # http://localhost:5000
+# login: POST /api/v1/users/login  { email, password }
 ```
 
 Generate the keys once, outside the repository:

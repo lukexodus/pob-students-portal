@@ -118,6 +118,37 @@ async function main() {
     { upsert: true }
   );
 
+  // categories and places are read during login; without them the payload
+  // throws on a null document. Seed a small representative set.
+  await variables.updateOne(
+    { name: "categories" },
+    {
+      $set: {
+        name: "categories",
+        value: [
+          { value: "furnitures", name: "Furnitures and fixtures" },
+          { value: "labEquipment", name: "Lab equipment" },
+          { value: "computerHardwareAndPeripherals", name: "Computer hardware and peripherals" },
+        ],
+      },
+    },
+    { upsert: true }
+  );
+  await variables.updateOne(
+    { name: "places" },
+    {
+      $set: {
+        name: "places",
+        value: [
+          { value: "adminOffice", name: "Admin Office" },
+          { value: "library", name: "Library" },
+          { value: "storageArea", name: "Storage Area" },
+        ],
+      },
+    },
+    { upsert: true }
+  );
+
   const teacherId = await upsertUser(users, hash, {
     firstName: "Demo",
     lastName: "Teacher",
