@@ -6,3 +6,8 @@ config/config.js
 package-lock.json
 *.log
 bakc.py
+
+# secrets
+*.pem
+.env.*
+!.env.example

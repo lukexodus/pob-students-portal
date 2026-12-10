@@ -7,8 +7,21 @@ const ObjectId = require("mongodb").ObjectId;
 
 require("dotenv").config();
 
-const pathToKey = path.join(__dirname, "..", "id_rsa_pub.pem");
-const PUB_KEY = fs.readFileSync(pathToKey, "utf8");
+function loadPublicKey() {
+  const inline = process.env.JWT_PUBLIC_KEY;
+  if (inline && inline.includes("BEGIN")) {
+    return inline.replace(/\\n/g, "\n");
+  }
+  const keyPath = process.env.JWT_PUBLIC_KEY_PATH;
+  if (keyPath && fs.existsSync(keyPath)) {
+    return fs.readFileSync(keyPath, "utf8");
+  }
+  throw new Error(
+    "JWT public key is not configured. Set JWT_PUBLIC_KEY (PEM contents) or JWT_PUBLIC_KEY_PATH."
+  );
+}
+
+const PUB_KEY = loadPublicKey();
 
 const options = {
   jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),

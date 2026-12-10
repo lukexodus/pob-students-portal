@@ -4164,24 +4164,34 @@ try {
     }
   );
 
-  router.post("/verify-recaptcha-token", async (req, res, next) => {
-    console.log("post /verify-recaptcha-token");
-    const { reCAPTCHA_TOKEN, secretKey } = req.body;
+  router.post("/verify-recaptcha-token", async (req, res) => {
+    const { reCAPTCHA_TOKEN } = req.body;
+    const secret = process.env.RECAPTCHA_SECRET_KEY;
+
+    if (!secret) {
+      console.error("RECAPTCHA_SECRET_KEY is not configured");
+      return res
+        .status(500)
+        .json({ success: false, msg: "Verification is unavailable" });
+    }
 
     try {
-      let response = await axios.post(
-        `https://www.google.com/recaptcha/api/siteverify?secret=${secretKey}&response=${reCAPTCHA_TOKEN}`
+      const response = await axios.post(
+        "https://www.google.com/recaptcha/api/siteverify",
+        new URLSearchParams({ secret, response: reCAPTCHA_TOKEN }).toString(),
+        { headers: { "Content-Type": "application/x-www-form-urlencoded" } }
       );
-      console.log(response.data);
+
+      const verified = Boolean(response.data && response.data.success);
 
       return res.json({
-        success: true,
-        message: "Verified",
-        verificationInfo: res.data,
+        success: verified,
+        message: verified ? "Verified" : "Rejected",
+        verificationInfo: response.data,
       });
     } catch (err) {
-      console.error(err);
-      res.json({
+      console.error(err.message);
+      return res.json({
         success: false,
         msg: "Error verifying that you are not a robot",
       });

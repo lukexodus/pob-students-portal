@@ -13,7 +13,7 @@ import { useToast } from "./contexts/ToastContext";
 import passwordValidator from "password-validator";
 import { IoMdArrowRoundBack } from "react-icons/io";
 import ReCAPTCHA from "react-google-recaptcha";
-import { RECAPTCHA_SITE_KEY, RECAPTCHA_SECRET_KEY } from "../config/config";
+import { RECAPTCHA_SITE_KEY } from "../config/config";
 
 let schema = new passwordValidator();
 
@@ -306,7 +306,6 @@ const Auth = (props) => {
         try {
           let res = await axios.post(`/api/v1/verify-recaptcha-token`, {
             reCAPTCHA_TOKEN: token,
-            secretKey: RECAPTCHA_SECRET_KEY,
           });
 
           APIResponse.push(res["data"]);
