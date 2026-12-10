@@ -73,3 +73,53 @@ test("the registry holds nothing but public exceptions", () => {
 
   assert.deepEqual(wrong, [], "the table lists exceptions; anything requiring authentication is simply absent");
 });
+
+// --- mutations behind the generic "user" strategy -------------------------------
+//
+// Authentication alone is not authorisation. These checks do not claim the roles are
+// right; they force every mutation that any signed-in user can perform to be looked at.
+
+const { USER_STRATEGY_MUTATIONS, VERDICTS } = require("../config/authorization.js");
+
+const MUTATING = ["POST", "PATCH", "PUT", "DELETE"];
+
+test("every mutation behind the generic user strategy is declared", () => {
+  const undeclared = listRoutes()
+    .filter(
+      (route) =>
+        MUTATING.includes(route.method) &&
+        route.strategy === "user" &&
+        !USER_STRATEGY_MUTATIONS[key(route)]
+    )
+    .map(key);
+
+  assert.deepEqual(
+    undeclared,
+    [],
+    "declare these in config/authorization.js and say whether the handler scopes the write to req.user"
+  );
+});
+
+test("no declared user-strategy mutation is stale", () => {
+  const routes = new Map(listRoutes().map((route) => [key(route), route]));
+  const problems = [];
+
+  for (const declared of Object.keys(USER_STRATEGY_MUTATIONS)) {
+    const route = routes.get(declared);
+    if (!route) {
+      problems.push(`${declared}: declared, but no such route exists`);
+    } else if (route.strategy !== "user") {
+      problems.push(`${declared}: declared as a user-strategy mutation, but it now uses "${route.strategy}"`);
+    }
+  }
+
+  assert.deepEqual(problems, []);
+});
+
+test("every declared mutation carries a verdict and the evidence for it", () => {
+  const incomplete = Object.entries(USER_STRATEGY_MUTATIONS)
+    .filter(([, entry]) => !VERDICTS.includes(entry.verdict) || !entry.reason || entry.reason.trim().length < 30)
+    .map(([route]) => route);
+
+  assert.deepEqual(incomplete, []);
+});

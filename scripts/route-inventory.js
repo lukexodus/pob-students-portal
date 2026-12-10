@@ -44,11 +44,14 @@ function listRoutes() {
       const nextDeclaration = tail.slice(match[0].length).search(new RegExp(`router\\.(${HTTP.join("|")})\\(`));
       const chain = nextDeclaration === -1 ? tail : tail.slice(0, match[0].length + nextDeclaration);
 
+      const strategy = chain.match(/passport\.authenticate\(\s*["']([\w]+)["']/);
+
       routes.push({
         method,
         path: `/api/v1${prefix}${routePath}`.replace(/\/+/g, "/"),
         source: `routes/${file}`,
         authenticated: /passport\.authenticate\(/.test(chain),
+        strategy: strategy ? strategy[1] : null,
       });
     }
   }
