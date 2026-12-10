@@ -84,12 +84,20 @@ The API refuses to start if the JWT keys are missing, rather than falling back t
 ## Tests
 
 ```bash
-npm test        # 7 tests, node:test, no extra dependencies
+npm test                                        # 20 tests, no services needed
+DB_STRING=mongodb://127.0.0.1:27017 DB_NAME=x npm test   # 28 tests, including HTTP
 ```
 
-They cover the property behind the postmortem: a token signed by any key other than the
-configured one is rejected, plus HMAC/`alg:none` confusion, expiry reporting, and refusal to
-start without keys.
+Three layers, in order of what they can catch:
+
+- **Contract** — a token signed by any key other than the configured one is rejected, plus
+  HMAC and `alg:none` confusion, expiry reporting, and refusal to start without keys.
+- **Static gates** — `config/authz.js` lists every endpoint reachable without a token, with a
+  reason, and `config/authorization.js` lists every mutation any signed-in account can
+  perform, with a verdict. The suite fails when code and either table disagree.
+- **HTTP** — `supertest` against the real handlers, with fixtures from `seed.js`. The database
+  comes from `DB_STRING`/`DB_NAME`; without them these tests are reported as skipped rather
+  than silently absent. CI runs a `mongo:7` service so they always execute there.
 
 ## Security
 

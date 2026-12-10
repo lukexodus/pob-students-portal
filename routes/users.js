@@ -1026,7 +1026,7 @@ router.get(
     } catch (err) {
       console.log("Error fetching users.");
       console.error(err);
-      res.json({ succes: false, msg: "Error fetching users" });
+      res.json({ success: false, msg: "Error fetching users" });
     }
   }
 );
@@ -1606,7 +1606,7 @@ router.get(
     } catch (err) {
       console.log("Error fetching user data");
       console.error(err);
-      res.json({ succes: false, msg: "Error fetching user data" });
+      res.json({ success: false, msg: "Error fetching user data" });
     }
   }
 );

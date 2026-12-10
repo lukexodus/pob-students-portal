@@ -162,7 +162,7 @@ router.post(
     } catch (err) {
       console.log("Error adding exclusion");
       console.error(err);
-      res.json({ succes: false, msg: "An error occured" });
+      res.json({ success: false, msg: "An error occured" });
     }
   }
 );
@@ -378,7 +378,7 @@ router.delete(
     } catch (err) {
       console.log("Error deleting exclusion");
       console.error(err);
-      res.json({ succes: false, msg: "Error deleting exclusion" });
+      res.json({ success: false, msg: "Error deleting exclusion" });
     }
   }
 );
@@ -768,7 +768,7 @@ router.post(
     } catch (err) {
       console.log("Error updating attendance settings");
       console.error(err);
-      res.json({ succes: false, msg: "An error occured" });
+      res.json({ success: false, msg: "An error occured" });
     }
   }
 );

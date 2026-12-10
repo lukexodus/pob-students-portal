@@ -27,7 +27,15 @@ async function connectToDB() {
   return client.db(dbName);
 }
 
-module.exports = { connectToDB };
+// The server keeps one client for its lifetime; tests need to let go of it or the
+// process stays alive after the last assertion.
+async function closeDB() {
+  if (!client) return;
+  await client.close();
+  client = undefined;
+}
+
+module.exports = { connectToDB, closeDB };
 
 // main()
 // .then(console.log)
