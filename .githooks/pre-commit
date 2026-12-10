@@ -1,0 +1,19 @@
+#!/usr/bin/env sh
+# Block commits that contain secrets.
+# Install once per clone with: ./scripts/setup-hooks.sh
+# Context: SECURITY-postmortem-2026-12.md
+set -e
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks not found, skipping secret scan" >&2
+  echo "            install it: sudo pacman -S gitleaks" >&2
+  exit 0
+fi
+
+if ! gitleaks git --pre-commit --staged --redact --no-banner . >/dev/null 2>&1; then
+  echo "" >&2
+  echo "pre-commit: a secret was detected in staged changes. Commit blocked." >&2
+  echo "            run: gitleaks git --pre-commit --staged ." >&2
+  echo "            see: SECURITY-postmortem-2026-12.md" >&2
+  exit 1
+fi

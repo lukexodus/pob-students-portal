@@ -90,9 +90,12 @@ Checked explicitly, rather than assumed:
   not invalidate it.
 - **Rotate or delete the MongoDB users** referenced by `DB_STRING_PROD`, and review the
   cluster's access list and connection log for the exposure window.
-- Add a `gitleaks` pre-commit hook (CI is in place; the local hook is not).
-- Add the regression test that mints a token with the historical key as a fixture and
-  asserts the server rejects it.
+- ~~`gitleaks` pre-commit hook~~ — done: `.githooks/pre-commit`, installed per clone with
+  `scripts/setup-hooks.sh`. CI runs the same scan over full history.
+- ~~Regression test~~ — done: `test/token.test.js`. It asserts that a token signed by any
+  key other than the configured one is rejected, plus HS256 confusion and `alg:none`. It
+  deliberately does **not** commit the historical key as a fixture — it generates fresh
+  keypairs, which tests the same property without putting a secret back in the repository.
 - If old blobs must be unreachable rather than merely unpushed, ask GitHub Support to purge
   cached views of the rewritten commits.
 
