@@ -12,6 +12,8 @@ const {
 } = require("../lib/services");
 require("dotenv").config();
 const { syncHandler } = require("../lib/middlewares");
+const { optionalUser } = require("../lib/optionalAuth");
+const { selectDataFields } = require("../lib/dataRequest");
 const { ObjectId } = require("mongodb");
 const qr = require("qr-image");
 const fs = require("fs");
@@ -40,13 +42,22 @@ try {
   router.use("/users", require("./users"));
   router.use("/attendance", require("./attendance"));
 
-  router.get("/data", async (req, res, next) => {
+  router.get("/data", optionalUser, async (req, res, next) => {
     const dataToFetch = JSON.parse(req.query.dataToFetch);
+    const { fields, denied } = selectDataFields(dataToFetch, Boolean(req.user));
+
+    if (denied.length) {
+      return res.status(403).json({
+        success: false,
+        msg: `Authentication required for: ${denied.join(", ")}`,
+      });
+    }
+
     const response = { success: true };
     console.log("(data) fetch", req.query);
 
     try {
-      for (const item of dataToFetch) {
+      for (const item of fields) {
         if (item === "sections") {
           response.sections = await getSections();
         } else if (item === "subjects") {
@@ -159,7 +170,10 @@ try {
     }
   );
 
-  router.get("/announcements", async (req, res, next) => {
+  router.get(
+    "/announcements",
+    passport.authenticate("user", { session: false }),
+    async (req, res, next) => {
     try {
       const mode = req.query.mode;
 
@@ -3351,7 +3365,10 @@ try {
     }
   );
 
-  router.get("/events", async (req, res, next) => {
+  router.get(
+    "/events",
+    passport.authenticate("user", { session: false }),
+    async (req, res, next) => {
     const { start, end } = req.query;
 
     try {
@@ -3568,7 +3585,10 @@ try {
     }
   );
 
-  router.get("/posts", async (req, res, next) => {
+  router.get(
+    "/posts",
+    passport.authenticate("user", { session: false }),
+    async (req, res, next) => {
     let author = req?.query?.author;
     const previousLastId = req?.query?.previousLastId;
 
@@ -4071,7 +4091,10 @@ try {
     }
   );
 
-  router.get("/post", async (req, res, next) => {
+  router.get(
+    "/post",
+    passport.authenticate("user", { session: false }),
+    async (req, res, next) => {
     const _id = req.query._id;
 
     try {
@@ -4434,7 +4457,10 @@ try {
     }
   );
 
-  router.get("/lessons", async (req, res, next) => {
+  router.get(
+    "/lessons",
+    passport.authenticate("user", { session: false }),
+    async (req, res, next) => {
     const { subject } = req.query;
 
     try {
@@ -4460,7 +4486,10 @@ try {
       res.json({ succes: false, msg: "Error fetching lessons" });
     }
   });
-  router.get("/lesson", async (req, res, next) => {
+  router.get(
+    "/lesson",
+    passport.authenticate("user", { session: false }),
+    async (req, res, next) => {
     const { subject, _id } = req.query;
 
     console.log("(lesson) fetch", req.query);

@@ -1,13 +1,14 @@
 # Student Portal — CBNHS Poblacion
 
 A school management system for a Philippine public high school: attendance, grades,
-inventory, class sections and a small class feed. Written in 2023 and deployed at two
-schools (CBNHS Poblacion and General Artemio Ricarte SHS).
+inventory, class sections and a small class feed. Written in 2023 for CBNHS Poblacion; it was
+never put into service there. The build that did run in production is the GARSH one, in
+`garshs-portal-api` and `garshs-portal-client`.
 
-**Status:** no longer in production at either school. Security-hardened in December 2026
-after a JWT signing key was found committed to this public repository — see
-[`SECURITY-postmortem-2026-12.md`](SECURITY-postmortem-2026-12.md). It is kept public as a
-reference for the students and teachers who used it.
+**Status:** never deployed. Security-hardened in December 2026 after a JWT signing key was
+found committed to this public repository — see
+[`SECURITY-postmortem-2026-12.md`](SECURITY-postmortem-2026-12.md). Kept public as a
+reference.
 
 ## What it does
 
