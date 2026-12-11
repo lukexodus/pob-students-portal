@@ -419,6 +419,16 @@ try {
         });
       }
 
+      // The branches below serve teaching staff and students only. Any other caller — a
+      // superadmin, a non-teaching admin — matched nothing and the request was left open,
+      // which the client sees as a hang. Answer instead.
+      if (!(user.role === "admin" && !user.nonTeaching) && user.role !== "student") {
+        return res.status(403).json({
+          success: false,
+          msg: "This endpoint serves teaching staff and students.",
+        });
+      }
+
       try {
         const db = await connectToDB();
         const requirementsCollection = db.collection(

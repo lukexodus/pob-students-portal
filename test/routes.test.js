@@ -134,15 +134,23 @@ describe("the API over HTTP", { skip: SKIP }, () => {
     assert.notEqual(mine.status, 403, "the student's own section must not be refused");
   });
 
-  it("asks staff for no such thing and lets them read any section", async () => {
-    const login = await request(app).post("/api/v1/users/login").send(ADMIN);
+  it("lets teaching staff read any section, including one that holds nothing", async () => {
+    // teacher@demo.local is an admin who teaches; admin@demo.local is a superadmin, which
+    // this endpoint does not serve.
+    const login = await request(app)
+      .post("/api/v1/users/login")
+      .send({ email: "teacher@demo.local", password: ADMIN.password });
 
+    // mode: "list" is a real branch. The section does not exist, so this also covers the
+    // getter that used to throw a TypeError when the document was missing.
     const res = await request(app)
       .get("/api/v1/requirements")
-      .query({ section: "12-gold", subject: "math", mode: "teacher" })
+      .query({ section: "no-such-section", subject: "math", mode: "list" })
       .set("Authorization", login.body.token);
 
-    assert.notEqual(res.status, 403);
+    assert.equal(res.status, 200);
+    assert.equal(res.body.success, true, `body said: ${JSON.stringify(res.body).slice(0, 120)}`);
+    assert.deepEqual(res.body.requirementDocs, []);
   });
 
   it("keeps a student to their own attendance record", async () => {
@@ -167,6 +175,20 @@ describe("the API over HTTP", { skip: SKIP }, () => {
       .set("Authorization", login.body.token);
 
     assert.notEqual(own.status, 403, "the student's own record must not be refused");
+  });
+
+  it("answers a role this endpoint does not serve, instead of leaving the request open", async () => {
+    // admin@demo.local is a superadmin: neither branch of /requirements applies to it, and
+    // before the guard the request simply never completed.
+    const login = await request(app).post("/api/v1/users/login").send(ADMIN);
+
+    const res = await request(app)
+      .get("/api/v1/requirements")
+      .query({ section: "no-such-section", subject: "math", mode: "list" })
+      .set("Authorization", login.body.token);
+
+    assert.equal(res.status, 403);
+    assert.match(res.body.msg, /teaching staff and students/);
   });
 
   it("does not serve announcements to an anonymous caller", async () => {
