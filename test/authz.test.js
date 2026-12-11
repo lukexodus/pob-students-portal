@@ -10,7 +10,7 @@ const assert = require("node:assert");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { listRoutes } = require("../scripts/route-inventory.js");
+const { listRoutes, duplicateRoutes } = require("../scripts/route-inventory.js");
 const { PUBLIC_ROUTES } = require("../config/authz.js");
 
 const key = (route) => `${route.method} ${route.path}`;
@@ -122,4 +122,12 @@ test("every declared mutation carries a verdict and the evidence for it", () => 
     .map(([route]) => route);
 
   assert.deepEqual(incomplete, []);
+});
+
+// --- routing hygiene ------------------------------------------------------------
+
+test("no method and path is declared twice", () => {
+  // A second declaration for the same method and path is dead code: Express answers from
+  // the first one. It looks alive in review, so it is checked here instead.
+  assert.deepEqual(duplicateRoutes(), []);
 });

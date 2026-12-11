@@ -11,16 +11,12 @@
 //   ownership-scoped  the query is filtered by req.user, so the caller can only touch their own row
 //   unresolved        no scoping found; needs a decision about who may perform it
 
-const VERDICTS = ["self-service", "ownership-scoped", "unresolved"];
+const VERDICTS = ["self-service", "ownership-scoped", "role-checked-in-handler", "unresolved"];
 
 const USER_STRATEGY_MUTATIONS = {
-  "PATCH /api/v1/attendance/record": {
-    verdict: "unresolved",
-    reason: "Writes to `${req.user.schoolYear}.attendance` for an _id taken from the request body, and the handler checks no role. A signed-in student can rewrite attendance.",
-  },
   "PATCH /api/v1/inventory": {
-    verdict: "unresolved",
-    reason: "Targets an _id from the request body and also carries the borrowing flow (borrowingUserId, mail to the custodian), so it may legitimately serve students as well as staff. Choosing a strategy needs that answer first.",
+    verdict: "role-checked-in-handler",
+    reason: "One endpoint serves borrowers and custodians: borrow/return/cancel act on the caller's own loan, approve is staff-only, and an unknown mode is refused. The decision lives in lib/inventoryPolicy.js so it can be tested without a database.",
   },
   "PATCH /api/v1/requirements": {
     verdict: "ownership-scoped",

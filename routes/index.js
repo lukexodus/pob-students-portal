@@ -14,6 +14,7 @@ require("dotenv").config();
 const { syncHandler } = require("../lib/middlewares");
 const { optionalUser } = require("../lib/optionalAuth");
 const { selectDataFields } = require("../lib/dataRequest");
+const { mayMode, mayActFor } = require("../lib/inventoryPolicy");
 const { ObjectId } = require("mongodb");
 const qr = require("qr-image");
 const fs = require("fs");
@@ -1346,6 +1347,22 @@ try {
       const itemsToBorrowNum = req.body?.itemsToBorrowNum;
 
       console.log("patch /inventory", mode);
+
+      // The route can only say "signed in". Whether this caller may approve a request, or
+      // act on someone else's loan, is decided here — see lib/inventoryPolicy.js.
+      if (!mayMode(req.user, mode)) {
+        return res.status(403).json({
+          success: false,
+          msg: `Your role cannot perform: ${mode}`,
+        });
+      }
+
+      if (!mayActFor(req.user, borrowingUserId)) {
+        return res.status(403).json({
+          success: false,
+          msg: "You can only act on your own borrowing.",
+        });
+      }
 
       const currentDate = new Date();
       // currentDate.setDate(currentDate.getDate() - 1);

@@ -92,6 +92,22 @@ describe("the API over HTTP", { skip: SKIP }, () => {
     assert.equal(typeof res.body.orgPostsCount, "number");
   });
 
+  it("does not let a student approve a borrowing request", async () => {
+    const login = await request(app)
+      .post("/api/v1/users/login")
+      .send({ email: "student01@demo.local", password: ADMIN.password });
+
+    assert.equal(login.body.success, true, "the seeded student should be able to sign in");
+
+    const res = await request(app)
+      .patch("/api/v1/inventory")
+      .set("Authorization", login.body.token)
+      .send({ mode: "approve", _id: "000000000000000000000000" });
+
+    assert.equal(res.status, 403);
+    assert.match(res.body.msg, /cannot perform/);
+  });
+
   it("does not serve announcements to an anonymous caller", async () => {
     const res = await request(app).get("/api/v1/announcements");
     assert.equal(res.status, 401);

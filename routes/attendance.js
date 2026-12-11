@@ -1123,7 +1123,10 @@ router.get(
 
 router.patch(
   "/record",
-  passport.authenticate("user", {
+  // Writing attendance is the teacher's job: the overview this feeds is shown only to
+  // teaching staff and superadmins (see Attendance.jsx), so the API asks for the same role
+  // rather than accepting a record from any signed-in account.
+  passport.authenticate("educators", {
     session: false,
     failureRedirect: "/auth",
   }),

@@ -59,7 +59,18 @@ function listRoutes() {
   return routes.sort((a, b) => (a.path === b.path ? a.method.localeCompare(b.method) : a.path.localeCompare(b.path)));
 }
 
-module.exports = { listRoutes };
+// Express matches the first declaration for a method and path, so a second one is dead
+// code that looks alive. Worth failing on rather than discovering later.
+function duplicateRoutes(routes = listRoutes()) {
+  const seen = new Map();
+  for (const route of routes) {
+    const key = `${route.method} ${route.path}`;
+    seen.set(key, (seen.get(key) || 0) + 1);
+  }
+  return [...seen].filter(([, count]) => count > 1).map(([key, count]) => `${key} (x${count})`);
+}
+
+module.exports = { listRoutes, duplicateRoutes };
 
 if (require.main === module) {
   const routes = listRoutes();
