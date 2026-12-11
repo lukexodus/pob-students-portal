@@ -2,6 +2,7 @@ const router = require("express").Router();
 const passport = require("passport");
 require("dotenv").config();
 const { connectToDB } = require("../config/database");
+const { mayReadOwnRecord } = require("../lib/readScope");
 const { ObjectId } = require("mongodb");
 const {
   getSchoolDays,
@@ -1216,6 +1217,15 @@ router.get(
       const { _id, date } = req.query;
 
       console.log("(attendance record) get", req.query);
+
+      // The record is identified by _id from the query string; a student may only ask for
+      // their own. See lib/readScope.js.
+      if (!mayReadOwnRecord(req.user, _id)) {
+        return res.status(403).json({
+          success: false,
+          msg: "You can only read your own attendance record.",
+        });
+      }
 
       const datePh = new Date(date);
 

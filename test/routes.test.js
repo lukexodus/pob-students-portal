@@ -108,6 +108,67 @@ describe("the API over HTTP", { skip: SKIP }, () => {
     assert.match(res.body.msg, /cannot perform/);
   });
 
+  it("keeps a student inside their own section's requirements", async () => {
+    const login = await request(app)
+      .post("/api/v1/users/login")
+      .send({ email: "student01@demo.local", password: ADMIN.password });
+
+    // The seeded section differs between these two repositories, so it is read from the
+    // login response rather than assumed here.
+    const ownSection = login.body.user.section;
+    assert.ok(ownSection, "the seeded student should carry a section");
+
+    const otherSection = await request(app)
+      .get("/api/v1/requirements")
+      .query({ section: "not-a-real-section", subject: "math", mode: "student" })
+      .set("Authorization", login.body.token);
+
+    assert.equal(otherSection.status, 403);
+    assert.match(otherSection.body.msg, /own section/);
+
+    const mine = await request(app)
+      .get("/api/v1/requirements")
+      .query({ section: ownSection, subject: "math", mode: "student" })
+      .set("Authorization", login.body.token);
+
+    assert.notEqual(mine.status, 403, "the student's own section must not be refused");
+  });
+
+  it("asks staff for no such thing and lets them read any section", async () => {
+    const login = await request(app).post("/api/v1/users/login").send(ADMIN);
+
+    const res = await request(app)
+      .get("/api/v1/requirements")
+      .query({ section: "12-gold", subject: "math", mode: "teacher" })
+      .set("Authorization", login.body.token);
+
+    assert.notEqual(res.status, 403);
+  });
+
+  it("keeps a student to their own attendance record", async () => {
+    const login = await request(app)
+      .post("/api/v1/users/login")
+      .send({ email: "student01@demo.local", password: ADMIN.password });
+
+    const someoneElse = "507f1f77bcf86cd799439011";
+    const date = new Date().toISOString();
+
+    const other = await request(app)
+      .get("/api/v1/attendance/record")
+      .query({ _id: someoneElse, date })
+      .set("Authorization", login.body.token);
+
+    assert.equal(other.status, 403);
+    assert.match(other.body.msg, /own attendance record/);
+
+    const own = await request(app)
+      .get("/api/v1/attendance/record")
+      .query({ _id: login.body.user._id, date })
+      .set("Authorization", login.body.token);
+
+    assert.notEqual(own.status, 403, "the student's own record must not be refused");
+  });
+
   it("does not serve announcements to an anonymous caller", async () => {
     const res = await request(app).get("/api/v1/announcements");
     assert.equal(res.status, 401);

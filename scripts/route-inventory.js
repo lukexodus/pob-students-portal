@@ -50,6 +50,7 @@ function listRoutes() {
         method,
         path: `/api/v1${prefix}${routePath}`.replace(/\/+/g, "/"),
         source: `routes/${file}`,
+        line: source.slice(0, match.index).split("\n").length,
         authenticated: /passport\.authenticate\(/.test(chain),
         strategy: strategy ? strategy[1] : null,
       });

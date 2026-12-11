@@ -15,6 +15,7 @@ const { syncHandler } = require("../lib/middlewares");
 const { optionalUser } = require("../lib/optionalAuth");
 const { selectDataFields } = require("../lib/dataRequest");
 const { mayMode, mayActFor } = require("../lib/inventoryPolicy");
+const { mayReadSection } = require("../lib/readScope");
 const { ObjectId } = require("mongodb");
 const qr = require("qr-image");
 const fs = require("fs");
@@ -408,6 +409,15 @@ try {
         req.query;
 
       console.log("(requirements) status", mode, status);
+
+      // The section comes from the query string, so it is checked against the caller before
+      // the collection name is built from it. See lib/readScope.js.
+      if (!mayReadSection(req.user, section)) {
+        return res.status(403).json({
+          success: false,
+          msg: "You can only read your own section's requirements.",
+        });
+      }
 
       try {
         const db = await connectToDB();
